@@ -4,13 +4,41 @@ import {
   ensurePermission,
   listOfficeFiles,
   loadDirectoryHandle,
-  pickDirectory,
   readFileBuffer,
   supportsFileSystemAccess,
   type WorkspaceFile
 } from './fs/workspace'
-import { LanguageSwitcher, useLocale } from './i18n'
+import { useLocale } from './i18n'
 import { setPendingDoc } from './pendingDoc'
+import { listRecents, type RecentItem } from './recents'
+import { openFileObject, pickLocalFile, startNew, type Ext } from './newDoc'
+
+type Kind = 'all' | 'word' | 'cell' | 'slide' | 'pdf'
+type Item = WorkspaceFile | RecentItem
+
+const CARDS: { ext?: Ext; label: string; sub: string; cls: string; badge: string }[] = [
+  { ext: 'docx', label: 'Docs', sub: '.docx', cls: 'word', badge: 'W' },
+  { ext: 'xlsx', label: 'Sheets', sub: '.xlsx', cls: 'cell', badge: 'X' },
+  { ext: 'pptx', label: 'Slides', sub: '.pptx', cls: 'slide', badge: 'P' },
+  { ext: 'pdf', label: 'PDF', sub: '.pdf', cls: 'pdf', badge: 'PDF' }
+]
+
+const CHIPS: { k: Kind; label: string }[] = [
+  { k: 'all', label: 'All' },
+  { k: 'word', label: 'Docs' },
+  { k: 'cell', label: 'Sheets' },
+  { k: 'slide', label: 'Slides' },
+  { k: 'pdf', label: 'PDFs' }
+]
+
+const STAR_KEY = 'oo-web-local-stars'
+
+function kindOf(ft: string): Exclude<Kind, 'all'> {
+  if (ft === 'xlsx' || ft === 'xls' || ft === 'ods') return 'cell'
+  if (ft === 'pptx' || ft === 'ppt' || ft === 'odp') return 'slide'
+  if (ft === 'pdf') return 'pdf'
+  return 'word'
+}
 
 function formatSize(bytes: number): string {
   if (!bytes) return '0 B'
@@ -19,12 +47,32 @@ function formatSize(bytes: number): string {
   return `${(bytes / 1024 ** i).toFixed(i ? 1 : 0)} ${units[i]}`
 }
 
-const NEW_TYPES: { ext: 'docx' | 'xlsx' | 'pptx' | 'pdf'; key: 'typeWord' | 'typeCell' | 'typeSlide' | 'typePdf'; cls: string }[] = [
-  { ext: 'docx', key: 'typeWord', cls: 'word' },
-  { ext: 'xlsx', key: 'typeCell', cls: 'cell' },
-  { ext: 'pptx', key: 'typeSlide', cls: 'slide' },
-  { ext: 'pdf', key: 'typePdf', cls: 'pdf' }
-]
+function fmtDate(ms: number): string {
+  const d = new Date(ms)
+  const now = new Date()
+  if (d.toDateString() === now.toDateString()) return 'Today'
+  const y = new Date(now)
+  y.setDate(now.getDate() - 1)
+  if (d.toDateString() === y.toDateString()) return 'Yesterday'
+  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+}
+
+function greeting(): string {
+  const h = new Date().getHours()
+  if (h >= 5 && h < 12) return 'Good morning'
+  if (h >= 12 && h < 18) return 'Good afternoon'
+  if (h >= 18 && h < 22) return 'Good evening'
+  return 'Good night'
+}
+
+function loadStars(): string[] {
+  try {
+    const v = JSON.parse(localStorage.getItem(STAR_KEY) || '[]')
+    return Array.isArray(v) ? v : []
+  } catch {
+    return []
+  }
+}
 
 export function HomePage(props: { navigate: (to: string) => void }) {
   const { navigate } = props
@@ -33,9 +81,13 @@ export function HomePage(props: { navigate: (to: string) => void }) {
   const [dir, setDir] = useState<FileSystemDirectoryHandle | null>(null)
   const [needAuth, setNeedAuth] = useState(false)
   const [files, setFiles] = useState<WorkspaceFile[]>([])
-  const [status, setStatus] = useState('')
+  const [recents, setRecents] = useState<RecentItem[]>([])
   const [error, setError] = useState('')
   const [dragOver, setDragOver] = useState(false)
+  const [view, setView] = useState<'recent' | 'starred'>('recent')
+  const [kind, setKind] = useState<Kind>('all')
+  const [q, setQ] = useState('')
+  const [stars, setStars] = useState<string[]>(loadStars)
 
   const refreshList = useCallback(async (handle: FileSystemDirectoryHandle) => {
     setFiles(await listOfficeFiles(handle))
@@ -49,12 +101,11 @@ export function HomePage(props: { navigate: (to: string) => void }) {
         const saved = await loadDirectoryHandle()
         if (!saved || cancelled) return
         const perm = await saved.queryPermission({ mode: 'readwrite' })
+        setDir(saved)
         if (perm === 'granted') {
-          setDir(saved)
           setNeedAuth(false)
           await refreshList(saved)
         } else {
-          setDir(saved)
           setNeedAuth(true)
         }
       } catch (e) {
@@ -66,56 +117,31 @@ export function HomePage(props: { navigate: (to: string) => void }) {
     }
   }, [fsOk, refreshList])
 
-  function openNew(ext: 'docx' | 'xlsx' | 'pptx' | 'pdf') {
-    setPendingDoc({
-      title: `${t('newDocTitle')}.${ext}`,
-      fileType: ext,
-      buffer: null,
-      ephemeral: true
-    })
-    navigate(`/editor?new=${ext}`)
-  }
+  useEffect(() => {
+    const load = () => void listRecents().then(setRecents).catch(() => {})
+    load()
+    window.addEventListener('oo-recents-changed', load)
+    return () => window.removeEventListener('oo-recents-changed', load)
+  }, [])
 
-  async function openFile(file: File) {
-    const fileType = file.name.split('.').pop()?.toLowerCase() || 'docx'
-    const buffer = await file.arrayBuffer()
-    setPendingDoc({
-      title: file.name,
-      fileType,
-      buffer,
-      ephemeral: true
-    })
-    navigate(`/editor?open=${fileType}`)
-  }
-
-  async function openWorkspaceFile(file: WorkspaceFile) {
+  function toggleStar(name: string) {
+    const next = stars.includes(name) ? stars.filter((n) => n !== name) : [...stars, name]
+    setStars(next)
     try {
-      const buffer = await readFileBuffer(file.handle)
-      setPendingDoc({
-        title: file.name,
-        fileType: file.fileType,
-        buffer,
-        handle: file.handle
-      })
+      localStorage.setItem(STAR_KEY, JSON.stringify(next))
+    } catch {}
+  }
+
+  async function openWorkspaceFile(file: Item) {
+    try {
+      const buffer = 'buffer' in file ? file.buffer : await readFileBuffer(file.handle)
+      setPendingDoc({ title: file.name, fileType: file.fileType, buffer, handle: 'buffer' in file ? undefined : file.handle })
       navigate(`/editor?open=${file.fileType}`)
     } catch (e) {
       setError(`${t('openFailed')}${(e as Error)?.message || e}`)
     }
   }
 
-  async function onPickDir() {
-    setError('')
-    try {
-      const handle = await pickDirectory()
-      setDir(handle)
-      setNeedAuth(false)
-      await refreshList(handle)
-      setStatus(`${t('workspacePrefix')}${handle.name}`)
-    } catch (e) {
-      if ((e as DOMException)?.name === 'AbortError') return
-      setError(String((e as Error)?.message || e))
-    }
-  }
 
   async function onReauth() {
     if (!dir) return
@@ -132,165 +158,182 @@ export function HomePage(props: { navigate: (to: string) => void }) {
     e.preventDefault()
     setDragOver(false)
     const f = e.dataTransfer.files?.[0]
-    if (f) void openFile(f)
+    if (f) void openFileObject(f, navigate)
   }
 
+  const shown = useMemo(() => {
+    const needle = q.trim().toLowerCase()
+    const names = new Set(files.map((f) => f.name))
+    const merged: Item[] = [...files, ...recents.filter((r) => !names.has(r.name))]
+    return merged
+      .filter((f) => (kind === 'all' ? true : kindOf(f.fileType) === kind))
+      .filter((f) => (view === 'starred' ? stars.includes(f.name) : true))
+      .filter((f) => (needle ? f.name.toLowerCase().includes(needle) : true))
+      .sort((a, b) => b.lastModified - a.lastModified)
+  }, [files, recents, kind, view, q, stars])
+
+  const side = (k: Kind, label: string, cls: string, badge: string) => (
+    <button
+      type="button"
+      className={`zh-nav${kind === k && view === 'recent' ? ' on' : ''}`}
+      onClick={() => {
+        setView('recent')
+        setKind(k)
+      }}
+    >
+      <span className={`zh-mini ${cls}`}>{badge}</span>
+      {label}
+    </button>
+  )
+
   return (
-    <div className="shell">
-      <aside className="sider">
-        <div className="brand">
-          <span className="logo">OO</span>
-          <div>
-            <div className="brand-name">office-web-local</div>
-            <div className="brand-sub">{t('brandSub')}</div>
-          </div>
+    <div
+      className={`zh${dragOver ? ' over' : ''}`}
+      onDragOver={(e) => {
+        e.preventDefault()
+        setDragOver(true)
+      }}
+      onDragLeave={() => setDragOver(false)}
+      onDrop={onDrop}
+    >
+      <aside className="zh-side">
+        <div className="zh-brand">
+          <span className="zh-logo">OO</span>
+          <b>office-web-local</b>
         </div>
 
-        <button type="button" className="nav-new" onClick={() => openNew('docx')}>
-          <span className="plus">+</span> {t('navNew')}
+        <button
+          type="button"
+          className={`zh-nav${view === 'recent' && kind === 'all' ? ' on' : ''}`}
+          onClick={() => {
+            setView('recent')
+            setKind('all')
+          }}
+        >
+          <span className="zh-gl">◷</span>Recent
         </button>
-
-        <nav className="nav">
-          <button type="button" className="nav-item active" onClick={() => navigate('/')}>
-            {t('navOpen')}
+        <button type="button" className={`zh-nav${view === 'starred' ? ' on' : ''}`} onClick={() => setView('starred')}>
+          <span className="zh-gl">☆</span>Starred
+        </button>
+        {needAuth && (
+          <button type="button" className="zh-nav" onClick={() => void onReauth()}>
+            <span className="zh-gl">⟳</span>Re-authorize folder
           </button>
-          {fsOk && (
-            <button type="button" className="nav-item" onClick={() => void onPickDir()}>
-              {t('navFolder')}
-            </button>
-          )}
-          {needAuth && (
-            <button type="button" className="nav-item" onClick={() => void onReauth()}>
-              {t('navReauth')}
-            </button>
-          )}
-        </nav>
+        )}
 
-        <div className="sider-foot">
-          <LanguageSwitcher />
+        <div className="zh-line" />
+        <div className="zh-cap">WORKSPACE</div>
+        {side('word', 'Docs', 'word', 'W')}
+        {side('cell', 'Sheets', 'cell', 'X')}
+        {side('slide', 'Slides', 'slide', 'P')}
+        {side('pdf', 'PDF', 'pdf', 'PDF')}
+
+        <div className="zh-foot">
+          <button type="button" className="zh-open" onClick={() => pickLocalFile(navigate)}>
+            ↑ Open local file
+          </button>
+          <div className="zh-where">
+            <span className="zh-dot" />
+            <span>
+              <b>On this device</b>
+              <i>{dir ? dir.name : 'No folder selected'}</i>
+            </span>
+          </div>
           {dir && (
-            <button
-              type="button"
-              className="nav-item mute"
-              onClick={() => {
-                void clearDirectoryHandle()
-                setDir(null)
-                setFiles([])
-                setStatus(t('workspaceCleared'))
-              }}
-            >
-              {t('navClearWorkspace')}
-            </button>
+            <div className="zh-mini-links">
+              <button type="button" className="linkish" onClick={() => void refreshList(dir)}>
+                Refresh
+              </button>
+              <button
+                type="button"
+                className="linkish mute"
+                onClick={() => {
+                  void clearDirectoryHandle()
+                  setDir(null)
+                  setFiles([])
+                }}
+              >
+                Clear workspace
+              </button>
+            </div>
           )}
         </div>
       </aside>
 
-      <main className="main-pane">
-        <div className="quick-types">
-          {NEW_TYPES.map((item) => (
-            <button
-              key={item.ext}
-              type="button"
-              className={`type-chip ${item.cls}`}
-              title={`${t('navNew')} ${t(item.key)}`}
-              onClick={() => openNew(item.ext)}
-            >
-              {item.ext === 'docx' ? 'W' : item.ext === 'xlsx' ? 'X' : item.ext === 'pptx' ? 'P' : 'PDF'}
-            </button>
-          ))}
-        </div>
+      <main className="zh-main">
+        <div className="zh-in">
+          <div className="zh-hello">{greeting()}</div>
+          <h1 className="zh-title">What would you like to create today?</h1>
+          <p className="zh-sub">Open a file or start something new. Everything stays on this device.</p>
 
-        {error && <div className="banner warn">{error}</div>}
-        {status && <p className="hint-line">{status}</p>}
+          {error && <div className="banner warn">{error}</div>}
 
-        <label
-          className={`dropzone${dragOver ? ' over' : ''}`}
-          onDragOver={(e) => {
-            e.preventDefault()
-            setDragOver(true)
-          }}
-          onDragLeave={() => setDragOver(false)}
-          onDrop={onDrop}
-        >
-          <input
-            type="file"
-            hidden
-            accept=".docx,.xlsx,.pptx,.pdf,.doc,.xls,.ppt,.odt,.ods,.odp"
-            onChange={(e) => {
-              const f = e.target.files?.[0]
-              if (f) void openFile(f)
-              e.target.value = ''
-            }}
-          />
-          <div className="drop-icon">↑</div>
-          <h3>{t('dropTitle')}</h3>
-          <p>{t('dropHint')}</p>
-          <p className="formats">Supports: DOCX, DOC, XLSX, XLS, PPTX, PPT, PDF</p>
-        </label>
-
-        <section className="block">
-          <h2>{t('sectionNew')}</h2>
-          <div className="new-grid">
-            {NEW_TYPES.map((item) => (
-              <button key={item.ext} type="button" className="new-card" onClick={() => openNew(item.ext)}>
-                <span className={`type-icon ${item.cls}`}>
-                  {item.ext === 'docx' ? 'W' : item.ext === 'xlsx' ? 'X' : item.ext === 'pptx' ? 'P' : 'PDF'}
-                </span>
-                <span>{t(item.key)}</span>
-              </button>
-            ))}
-          </div>
-        </section>
-
-        <section className="block">
-          <div className="block-head">
-            <h2>
-              {t('sectionRecent')}
-              {dir ? ` · ${dir.name}` : ''}
-            </h2>
-            {dir && (
-              <button type="button" className="linkish" onClick={() => void refreshList(dir)}>
-                {t('refresh')}
-              </button>
-            )}
-          </div>
-          <div className="recent-list">
-            {!files.length && (
-              <div className="recent-empty">
-                <p>{t('recentEmpty')}</p>
-                <p className="mute">{t('recentEmptyHint')}</p>
-              </div>
-            )}
-            {files.map((f) => (
+          <div className="zh-cards">
+            {CARDS.map((c) => (
               <button
-                key={f.name}
+                key={c.label}
                 type="button"
-                className="recent-item"
-                onClick={() => void openWorkspaceFile(f)}
+                className={`zh-card${c.ext ? '' : ' off'}`}
+                disabled={!c.ext}
+                onClick={() => c.ext && startNew(c.ext, t('newDocTitle'), navigate)}
               >
-                <span
-                  className={`type-icon sm ${
-                    f.fileType === 'xlsx' || f.fileType === 'xls'
-                      ? 'cell'
-                      : f.fileType === 'pptx' || f.fileType === 'ppt'
-                        ? 'slide'
-                        : f.fileType === 'pdf'
-                          ? 'pdf'
-                          : 'word'
-                  }`}
-                >
-                  {f.fileType.slice(0, 3).toUpperCase()}
-                </span>
-                <span className="recent-meta">
-                  <span className="name">{f.name}</span>
-                  <span className="sub">
-                    {formatSize(f.size)} · {new Date(f.lastModified).toLocaleString()}
-                  </span>
+                <span className={`zh-ico ${c.cls}`}>{c.badge}</span>
+                <span className="zh-ct">
+                  <b>{c.label}</b>
+                  <i>{c.sub}</i>
                 </span>
               </button>
             ))}
           </div>
-        </section>
+
+          <div className="zh-bar">
+            <h2>
+              {view === 'starred' ? 'Starred' : 'Recent'} <span>· {shown.length} files</span>
+            </h2>
+            <input className="zh-search" placeholder="Search files" value={q} onChange={(e) => setQ(e.target.value)} />
+            <div className="zh-chips">
+              {CHIPS.map((c) => (
+                <button key={c.k} type="button" className={kind === c.k ? 'on' : ''} onClick={() => setKind(c.k)}>
+                  {c.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="zh-head">
+            <span />
+            <span />
+            <span>Name</span>
+            <span>Modified</span>
+            <span>Size</span>
+          </div>
+
+          {!shown.length ? (
+            <div className="zh-empty">
+              <b>No files yet</b>
+              <span>Files you save will show up here.</span>
+            </div>
+          ) : (
+            shown.map((f) => (
+              <div key={f.name} className="zh-row" role="button" tabIndex={0} onClick={() => void openWorkspaceFile(f)}>
+                <button
+                  type="button"
+                  className={`zh-star${stars.includes(f.name) ? ' on' : ''}`}
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    toggleStar(f.name)
+                  }}
+                >
+                  {stars.includes(f.name) ? '★' : '☆'}
+                </button>
+                <span className={`zh-mini ${kindOf(f.fileType)}`}>{f.fileType.slice(0, 3).toUpperCase()}</span>
+                <span className="zh-name">{f.name}</span>
+                <span className="zh-mut">{fmtDate(f.lastModified)}</span>
+                <span className="zh-mut">{formatSize(f.size)}</span>
+              </div>
+            ))
+          )}
+        </div>
       </main>
     </div>
   )

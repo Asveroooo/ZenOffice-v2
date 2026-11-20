@@ -73,13 +73,176 @@ function hookDownloadInFrame(frame: HTMLIFrameElement): boolean {
 }
 
 /** 挂载后周期性尝试 hook；不永久打开 OO_FILE_STREAM_ONLY */
+// OO-KEYS3: shortcut sadar-editor (Word/Sheet/Slide)
+function ctrlAction(e: KeyboardEvent): boolean {
+  try {
+    if (!(e.ctrlKey || e.metaKey) || e.altKey) return false
+    if ((e as unknown as { __ooFixed?: boolean }).__ooFixed) return false
+    let k = String(e.key || '').toLowerCase()
+    if (k.length !== 1) {
+      const m = /^Key([A-Z])$/.exec(String(e.code || ''))
+      k = m ? m[1].toLowerCase() : ''
+    }
+    if (!k) return false
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const w = e.view as any
+    const ed = w && w.Asc && (w.Asc.editor || w.editor)
+    if (!ed) return false
+    const d: Document = w.document
+    const click = (ids: string[]): boolean => {
+      for (const id of ids) {
+        const el = d.getElementById(id)
+        if (!el) continue
+        const b = (el.tagName === 'BUTTON' ? el : el.querySelector('button') || el) as HTMLElement
+        if (b.classList.contains('disabled') || el.classList.contains('disabled')) continue
+        b.click()
+        return true
+      }
+      return false
+    }
+    const call = (names: string[]): boolean => {
+      for (const n of names) {
+        if (typeof ed[n] === 'function') { ed[n](); return true }
+      }
+      return false
+    }
+    let ok = false
+    if (!e.shiftKey && k === 'b') ok = click(['id-toolbar-btn-bold'])
+    else if (!e.shiftKey && k === 'i') ok = click(['id-toolbar-btn-italic'])
+    else if (!e.shiftKey && k === 'u') ok = click(['id-toolbar-btn-underline'])
+    else if (k === 'z' && !e.shiftKey) ok = call(['Undo', 'asc_Undo', 'asc_undo']) || click(['id-toolbar-btn-undo', 'id-toolbar-btn-undo-header'])
+    else if (k === 'y' || (k === 'z' && e.shiftKey)) ok = call(['Redo', 'asc_Redo', 'asc_redo']) || click(['id-toolbar-btn-redo', 'id-toolbar-btn-redo-header'])
+    else if (k === 'a' && !e.shiftKey) ok = call(['asc_EditSelectAll', 'asc_selectAll'])
+    console.log('[oo-key3] ctrl+' + (e.shiftKey ? 'shift+' : '') + k, ok ? 'ditangani' : 'diteruskan')
+    if (ok) {
+      e.preventDefault()
+      e.stopImmediatePropagation()
+    }
+    return ok
+  } catch {
+    return false
+  }
+}
+
+function fixKeys(e: KeyboardEvent): void {
+  try {
+    if (!(e.ctrlKey || e.metaKey) || e.altKey) return
+    if ((e as unknown as { __ooFixed?: boolean }).__ooFixed) return
+    let ch = String(e.key || '')
+    if (ch.length !== 1 || !/[a-z]/i.test(ch)) {
+      const m = /^Key([A-Z])$/.exec(String(e.code || ''))
+      ch = m ? m[1] : ''
+    }
+    if (!ch) return
+    ch = ch.toLowerCase()
+    if (ch === 's' || ch === 'c' || ch === 'v' || ch === 'x') return
+    const want = ch.toUpperCase().charCodeAt(0)
+    console.log('[oo-key] ctrl+' + ch, 'keyCode=' + e.keyCode, 'which=' + e.which, 'code=' + e.code)
+    if (e.keyCode === want) return
+    const W = ((e.view as unknown) as typeof window) || window
+    const ne = new W.KeyboardEvent('keydown', {
+      key: e.key, code: e.code, ctrlKey: e.ctrlKey, metaKey: e.metaKey,
+      shiftKey: e.shiftKey, altKey: false, bubbles: true, cancelable: true, composed: true
+    })
+    Object.defineProperty(ne, 'keyCode', { get: () => want })
+    Object.defineProperty(ne, 'which', { get: () => want })
+    Object.defineProperty(ne, '__ooFixed', { value: true })
+    e.preventDefault()
+    e.stopImmediatePropagation()
+    if (e.target) (e.target as EventTarget).dispatchEvent(ne)
+  } catch {
+    /* ignore */
+  }
+}
+
+function hookNativeClicks(frame: HTMLIFrameElement, host: HTMLElement): void {
+  const emit = (type: string, detail: Record<string, unknown>) => {
+    host.dispatchEvent(new CustomEvent(type, { detail }))
+  }
+  try {
+    const win = frame.contentWindow as any
+    const doc = frame.contentDocument as any
+    if (!win || !doc || doc.__ooClickHooked) return
+    doc.__ooClickHooked = true
+    const SKIP = /save-?as|save-?copy|download|autosave|auto-save|recover|chb|cmb|txt/i
+    doc.addEventListener(
+      'click',
+      (e: Event) => {
+        let el = e.target as HTMLElement | null
+        for (let i = 0; el && i < 5; i++, el = el.parentElement) {
+          const cls = typeof el.className === 'string' ? el.className : ''
+          const key = (el.id || '') + ' ' + cls
+          if (/save/i.test(key) && !SKIP.test(key)) {
+            e.preventDefault()
+            e.stopPropagation()
+            emit('oo-native-save', { from: el.id || cls })
+            return
+          }
+        }
+      },
+      true
+    )
+    doc.addEventListener(
+      'keydown',
+      (e: KeyboardEvent) => {
+        if (ctrlAction(e)) return
+        fixKeys(e)
+        if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && String(e.key).toLowerCase() === 's') {
+          e.preventDefault()
+          e.stopPropagation()
+          emit('oo-native-save', { from: 'Ctrl+S' })
+        }
+      },
+      true
+    )
+  } catch {
+    /* ignore */
+  }
+}
+
+function hookNativeSave(frame: HTMLIFrameElement, host: HTMLElement): string | null {
+  const emit = (type: string, detail: Record<string, unknown>) => {
+    host.dispatchEvent(new CustomEvent(type, { detail }))
+  }
+  try {
+    const win = frame.contentWindow as any
+    if (!win) return null
+    const safe = (f: () => any) => { try { return f() } catch { return undefined } }
+    const cands: [string, any][] = [
+      ['Asc.editor', safe(() => win.Asc && win.Asc.editor)],
+      ['editor', safe(() => win.editor)],
+      ['DE', safe(() => win.DE.getController('Main').api)],
+      ['SSE', safe(() => win.SSE.getController('Main').api)],
+      ['PE', safe(() => win.PE.getController('Main').api)],
+      ['PDFE', safe(() => win.PDFE.getController('Main').api)]
+    ]
+    for (const [name, api] of cands) {
+      if (api && typeof api.asc_Save === 'function') {
+        if (api.asc_Save.__ooHooked) return name
+        const fn: any = function () {
+          emit('oo-native-save', { from: 'asc_Save' })
+        }
+        fn.__ooHooked = true
+        api.asc_Save = fn
+        emit('oo-native-save-hooked', { how: name })
+        return name
+      }
+    }
+  } catch {
+    /* ignore */
+  }
+  return null
+}
+
 export function prepareSaveStream(container: HTMLElement): () => void {
   let attempts = 0
   const timer = window.setInterval(() => {
     attempts += 1
     const frame = findEditorIframe(container)
     if (frame) hookDownloadInFrame(frame)
-    if (attempts > 50) window.clearInterval(timer)
+    if (frame) hookNativeSave(frame, container)
+    if (frame) hookNativeClicks(frame, container)
+    if (attempts > 150) window.clearInterval(timer)
   }, 200)
 
   return () => window.clearInterval(timer)

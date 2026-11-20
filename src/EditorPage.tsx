@@ -1,106 +1,160 @@
-import { useEffect, useRef, useState } from 'react'
-import {
-  bufferToBlobUrl,
-  createEditor,
-  type OfficeEditor
-} from 'oo-offline'
-import { LanguageSwitcher, useLocale } from './i18n'
-import { clearPendingDoc, getPendingDoc, type PendingDoc } from './pendingDoc'
+import { addRecent } from './recents'
+import { saveNative } from './nativeSave'
+import { useEffect, useRef } from 'react'
+import { bufferToBlobUrl, createEditor, type OfficeEditor } from 'oo-offline'
+import { useLocale } from './i18n'
 import { writeFileBuffer } from './fs/workspace'
-import { parseEditorQuery } from './route'
+import type { PendingDoc } from './pendingDoc'
+import { editorThemeId, type Theme } from './theme'
 
 const BASE_URL = new URL(import.meta.env.BASE_URL || './', window.location.href).href
 
-function docFromPath(
-  path: string,
-  titles: { newDoc: string; doc: string }
-): PendingDoc | null {
-  const q = parseEditorQuery(path.includes('?') ? path.slice(path.indexOf('?')) : '')
-  if (!q) return null
-  return {
-    title: q.isNew ? `${titles.newDoc}.${q.fileType}` : `${titles.doc}.${q.fileType}`,
-    fileType: q.fileType,
-    buffer: null,
-    ephemeral: true
-  }
+export type EditorHandle = { save: () => Promise<void>; setTheme: (t: Theme) => void }
+
+type Props = {
+  id: string
+  doc: PendingDoc
+  theme: Theme
+  error: string
+  register: (id: string, h: EditorHandle | null) => void
+  onStatus: (id: string, s: string) => void
+  onModified: (id: string, m: boolean) => void
+  onError: (id: string, m: string) => void
+  onClose: (id: string) => void
 }
 
-/** 同页 DocsAPI 直挂：createEditor → DocsAPI.DocEditor */
-export function EditorPage(props: { path: string; navigate: (to: string) => void }) {
-  const { path, navigate } = props
+export function EditorPage(props: Props) {
   const { t, editorLang } = useLocale()
+  const tRef = useRef(t)
+  tRef.current = t
+  const langRef = useRef(editorLang)
+  langRef.current = editorLang
+  const propsRef = useRef(props)
+  propsRef.current = props
   const mountRef = useRef<HTMLDivElement>(null)
   const editorRef = useRef<OfficeEditor | null>(null)
-  const launchRef = useRef<PendingDoc | null>(null)
   const blobUrlRef = useRef<string | null>(null)
 
-  const [doc, setDoc] = useState<PendingDoc | null>(null)
-  const [error, setError] = useState('')
-  const [status, setStatus] = useState(() => t('loadingEditor'))
-  const [modified, setModified] = useState(false)
-  const [saving, setSaving] = useState(false)
+  function pushTheme(theme: Theme) {
+    const tid = editorThemeId(theme)
+    try { localStorage.setItem('ui-theme-id', tid) } catch {}
+    const frame = mountRef.current?.querySelector('iframe') as HTMLIFrameElement | null
+    try { (frame?.contentWindow as any)?.Common?.UI?.Themes?.setTheme?.(tid) } catch {}
+  }
+
+  const savingRef = useRef(false)
+  const savedNameRef = useRef<string | null>(null)
+  useEffect(() => {
+    const hostEl = mountRef.current
+    if (!hostEl) return
+    const onMsg = (e: Event) => {
+      const d = { type: e.type, ...((e as CustomEvent).detail || {}) } as { type: string; how?: string; from?: string }
+      if (d.type === 'oo-native-save-hooked') {
+        propsRef.current.onStatus(propsRef.current.id, 'Native save linked (' + d.how + ')')
+        return
+      }
+      propsRef.current.onStatus(propsRef.current.id, 'Save requested' + (d.from ? ' (' + d.from + ')' : ''))
+      if (savingRef.current) return
+      savingRef.current = true
+      void onSave().finally(() => {
+        setTimeout(() => {
+          savingRef.current = false
+        }, 1500)
+      })
+    }
+    hostEl.addEventListener('oo-native-save', onMsg)
+    hostEl.addEventListener('oo-native-save-hooked', onMsg)
+    return () => {
+      hostEl.removeEventListener('oo-native-save', onMsg)
+      hostEl.removeEventListener('oo-native-save-hooked', onMsg)
+    }
+  }, [])
+
+  async function onSave() {
+    const editor = editorRef.current
+    const { id, doc, onStatus, onModified, onError } = propsRef.current
+    if (!editor) return
+    onError(id, '')
+    try {
+      const result = await editor.save(doc.fileType)
+      const nativeRes = doc.handle
+        ? null
+        : await saveNative(savedNameRef.current || doc.title, result.buffer, !!savedNameRef.current)
+      if (nativeRes) savedNameRef.current = nativeRes.name
+      if (doc.handle) {
+        await writeFileBuffer(doc.handle, result.buffer)
+        onStatus(id, `${tRef.current('savedLocal')}${doc.title}`)
+      } else if (nativeRes) {
+        onStatus(id, 'Saved to ' + nativeRes.path)
+      } else {
+        const a = document.createElement('a')
+        a.href = URL.createObjectURL(new Blob([result.buffer]))
+        a.download = doc.title
+        a.click()
+        URL.revokeObjectURL(a.href)
+        onStatus(id, `${tRef.current('downloaded')}${doc.title}`)
+      }
+      onModified(id, false)
+      void addRecent({ name: doc.title, fileType: doc.fileType, buffer: result.buffer.slice(0) })
+    } catch (e) {
+      onError(id, `${tRef.current('saveFailed')}${(e as Error)?.message || e}`)
+    }
+  }
 
   useEffect(() => {
-    if (!launchRef.current) {
-      launchRef.current =
-        getPendingDoc() ||
-        docFromPath(path, { newDoc: t('newDocTitle'), doc: t('docTitle') })
-    }
-    const launch = launchRef.current
-    if (!launch) {
-      setError(t('noPendingDoc'))
-      return
-    }
-    setDoc(launch)
-    setError('')
-    setStatus(t('loadingEditor'))
-
+    const { id, doc } = propsRef.current
     const mount = mountRef.current
     if (!mount) return
-
     let cancelled = false
+    propsRef.current.register(id, { save: onSave, setTheme: pushTheme })
+    propsRef.current.onStatus(id, tRef.current('loadingEditor'))
+    try { localStorage.setItem('ui-theme-id', editorThemeId(propsRef.current.theme)) } catch {}
 
     ;(async () => {
       try {
         let url: string | undefined
-        if (launch.buffer && launch.buffer.byteLength > 0) {
-          url = bufferToBlobUrl(launch.buffer, launch.fileType)
+        if (doc.buffer && doc.buffer.byteLength > 0) {
+          url = bufferToBlobUrl(doc.buffer, doc.fileType)
           blobUrlRef.current = url
+        } else if (doc.fileType === 'docx') {
+          try {
+            const r = await fetch(import.meta.env.BASE_URL + 'assets/blank.docx')
+            if (r.ok) {
+              url = bufferToBlobUrl(await r.arrayBuffer(), 'docx')
+              blobUrlRef.current = url
+            }
+          } catch {}
         }
-
         const editor = await createEditor({
           container: mount,
           baseUrl: BASE_URL,
           document: {
             url,
-            fileType: launch.fileType,
-            title: launch.title,
-            key: `demo-${Date.now()}`,
-            isForm: launch.fileType === 'pdf' ? false : undefined
+            fileType: doc.fileType,
+            title: doc.title,
+            key: `${id}-${Date.now()}`,
+            isForm: doc.fileType === 'pdf' ? false : undefined
           },
-          lang: editorLang,
-          onReady: () => {
-            clearPendingDoc()
-            setStatus(t('editorReady'))
-          },
-          onDocumentReady: () => setStatus(t('docOpened')),
-          onStateChange: setModified,
-          onError: (err) => setError(err.message),
-          onRequestClose: () => navigate('/')
+          lang: langRef.current,
+          onReady: () => propsRef.current.onStatus(id, tRef.current('editorReady')),
+          onDocumentReady: () => propsRef.current.onStatus(id, tRef.current('docOpened')),
+          onStateChange: (m) => propsRef.current.onModified(id, m),
+          onError: (err) => propsRef.current.onError(id, err.message),
+          onRequestClose: () => propsRef.current.onClose(id)
         })
-
         if (cancelled) {
           editor.destroy()
           return
         }
         editorRef.current = editor
       } catch (e) {
-        if (!cancelled) setError(String((e as Error)?.message || e))
+        if (!cancelled) propsRef.current.onError(id, String((e as Error)?.message || e))
       }
     })()
 
     return () => {
       cancelled = true
+      propsRef.current.register(id, null)
       editorRef.current?.destroy()
       editorRef.current = null
       if (blobUrlRef.current) {
@@ -108,51 +162,12 @@ export function EditorPage(props: { path: string; navigate: (to: string) => void
         blobUrlRef.current = null
       }
     }
-  }, [path, navigate, editorLang, t])
-
-  async function onSave() {
-    const editor = editorRef.current
-    const active = doc
-    if (!editor || !active) return
-    setSaving(true)
-    setError('')
-    try {
-      const result = await editor.save(active.fileType)
-      if (active.handle) {
-        await writeFileBuffer(active.handle, result.buffer)
-        setStatus(`${t('savedLocal')}${active.title}`)
-      } else {
-        const a = document.createElement('a')
-        a.href = URL.createObjectURL(new Blob([result.buffer]))
-        a.download = active.title
-        a.click()
-        URL.revokeObjectURL(a.href)
-        setStatus(`${t('downloaded')}${active.title}`)
-      }
-      setModified(false)
-    } catch (e) {
-      setError(`${t('saveFailed')}${(e as Error)?.message || e}`)
-    } finally {
-      setSaving(false)
-    }
-  }
+  }, [])
 
   return (
-    <div className="editor-page">
-      <div className="editor-bar">
-        <button type="button" className="btn ghost" onClick={() => navigate('/')}>
-          {t('home')}
-        </button>
-        <span className={`dot${modified ? ' on' : ''}`} />
-        <span className="title">{doc?.title || t('editor')}</span>
-        <span className="bar-status">{status}</span>
-        <LanguageSwitcher />
-        <button type="button" className="btn primary" disabled={saving || !doc} onClick={() => void onSave()}>
-          {saving ? t('saving') : t('save')}
-        </button>
-      </div>
-      {error && <div className="banner warn editor-err">{error}</div>}
-      <div className="editor-mount" ref={mountRef} />
+    <div className="tab-editor">
+      {props.error && <div className="banner warn editor-err">{props.error}</div>}
+      <div className="tab-mount" ref={mountRef} />
     </div>
   )
 }
