@@ -241,7 +241,7 @@ export function EditorPage(props: Props) {
             isForm: doc.fileType === 'pdf' ? false : undefined
           },
           lang: langRef.current,
-          user: { id: 'local-user', name: getProfile().name },
+          user: { id: 'local-user', name: getProfile().name, ...(getProfile().photo ? { image: getProfile().photo } : {}) }, // ZS44
           onReady: () => { propsRef.current.onStatus(id, tRef.current('editorReady')); try { applyZen(mountRef.current?.querySelector('iframe') as HTMLIFrameElement | null, propsRef.current.theme) } catch {} },
           onDocumentReady: () => { propsRef.current.onStatus(id, tRef.current('docOpened')); try { applyZen(mountRef.current?.querySelector('iframe') as HTMLIFrameElement | null, propsRef.current.theme) } catch {} },
           onStateChange: (m) => propsRef.current.onModified(id, m),
