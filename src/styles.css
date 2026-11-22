@@ -1071,3 +1071,37 @@ body { background: var(--bg); }
 
 /* ZS-HOME-V4: hero dihapus, rapatkan jarak atas */
 .zs-top{margin-bottom:0}
+
+/* ZS-HOME-V5: kartu profil + popup settings */
+.zs-profile{display:flex;align-items:center;gap:10px;width:100%;margin-top:10px;padding:10px 8px;border:0;background:transparent;color:var(--ink);text-align:left;border-radius:12px}
+.zs-profile:hover{background:var(--soft,#f3f5fa)}
+.zs-avatar{width:34px;height:34px;border-radius:50%;color:#fff;display:grid;place-items:center;font-weight:800;font-size:14px;flex:none}
+.zs-avatar.big{width:64px;height:64px;font-size:24px}
+.zs-pname{min-width:0;display:grid}.zs-pname strong{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.zs-pname small{font-size:11px;color:var(--muted)}
+.zs-modal-bg{position:fixed;inset:0;z-index:9000;background:#0b1224a8;display:grid;place-items:center;padding:20px}
+.zs-modal{display:grid;grid-template-columns:200px minmax(0,1fr);width:min(860px,100%);height:min(560px,100%);background:var(--panel,#fff);color:var(--ink);border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 30px 80px #0006}
+.zs-modal button{font:inherit;cursor:pointer}
+.zs-modal-nav{background:var(--soft,#f6f7fb);border-right:1px solid var(--line);padding:20px 12px;display:flex;flex-direction:column;gap:4px;overflow:hidden}
+.zs-modal-nav h2{margin:0 8px 14px;font-size:17px}
+.zs-modal-nav button{border:0;background:transparent;color:var(--muted);text-align:left;padding:11px 12px;border-radius:10px;font-size:14px}
+.zs-modal-nav button:hover{background:var(--panel,#fff)}
+.zs-modal-nav button.on{background:var(--accent-soft,#eaf0ff);color:var(--accent,#3559d8);font-weight:700}
+.zs-modal-body{display:flex;flex-direction:column;min-width:0;min-height:0}
+.zs-modal-head{display:flex;justify-content:space-between;align-items:center;padding:20px 26px 0}
+.zs-modal-head h3{margin:0;font-size:16px}
+.zs-x{border:0;background:transparent;color:var(--muted);font-size:26px;line-height:1}
+.zs-modal-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;padding:18px 26px 26px}
+.zs-field{display:grid;gap:8px;margin-bottom:18px}
+.zs-field label{font-size:12px;color:var(--muted);font-weight:700}
+.zs-field input{border:1px solid var(--line);background:var(--panel,#fff);color:var(--ink);border-radius:10px;padding:11px 13px;font:inherit;font-size:14px;outline:none;width:100%}
+.zs-field input:focus{border-color:#9aafff;box-shadow:0 0 0 3px #3559d815}
+.zs-hint{font-size:12px;color:var(--muted);margin:0}
+.zs-prof-prev{display:flex;align-items:center;gap:16px;margin-bottom:22px}
+.zs-swatches{display:flex;gap:10px;flex-wrap:wrap}
+.zs-swatches button{width:34px;height:34px;border-radius:50%;border:3px solid transparent}
+.zs-swatches button.on{border-color:var(--ink)}
+.zs-chips{display:flex;gap:8px;flex-wrap:wrap}
+.zs-chips button{border:1px solid var(--line);background:var(--soft,#f4f6fa);color:var(--ink);border-radius:9px;padding:9px 14px;font-size:13px}
+.zs-chips button.on{background:var(--accent-soft,#eaf0ff);color:var(--accent,#3559d8);border-color:var(--accent,#3559d8);font-weight:700}
+.zs-msg{font-size:12px;color:var(--muted);margin:14px 0 0}
+@media(max-width:680px){.zs-modal{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}.zs-modal-nav{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:10px}.zs-modal-nav h2{display:none}.zs-modal-scroll{padding:16px}}
