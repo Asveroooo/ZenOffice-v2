@@ -48,7 +48,7 @@ export function EditorPage(props: Props) {
   }
 
   const savingRef = useRef(false)
-  const savedNameRef = useRef<string | null>(null)
+  const savedNameRef = useRef<string | null>(propsRef.current.doc.nativeName ?? null)
   useEffect(() => {
     const hostEl = mountRef.current
     if (!hostEl) return

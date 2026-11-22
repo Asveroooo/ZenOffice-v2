@@ -5,6 +5,7 @@ export type PendingDoc = {
   buffer?: ArrayBuffer | null
   handle?: FileSystemFileHandle
   ephemeral?: boolean
+  nativeName?: string
 }
 
 let pending: PendingDoc | null = null

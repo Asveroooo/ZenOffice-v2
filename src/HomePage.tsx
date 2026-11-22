@@ -268,7 +268,7 @@ export function HomePage(props: { navigate: (to: string) => void }) {
     try {
       const buffer = await readNativeFile(f.name)
       touchRecent(f.name)
-      setPendingDoc({ title: f.name, fileType: f.fileType, buffer, handle: undefined })
+      setPendingDoc({ title: f.name, fileType: f.fileType, buffer, handle: undefined, nativeName: f.name })
       navigate('/editor?open=' + f.fileType)
     } catch (e) {
       setError(t('openFailed') + ((e as Error)?.message || e))
