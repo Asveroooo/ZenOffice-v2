@@ -111,7 +111,11 @@ export function HomePage(props: { navigate: (to: string) => void }) {
   const [needAuth, setNeedAuth] = useState(false)
   const [files, setFiles] = useState<WorkspaceFile[]>([])
   const [recents, setRecents] = useState<RecentItem[]>([])
-  const [error, setError] = useState('')
+  const [error, setErrorRaw] = useState('')
+  const setError = (m: string | null | undefined) => {
+    if (m) zsToast(String(m))
+  }
+  void setErrorRaw
   const [dragOver, setDragOver] = useState(false)
   const [view, setView] = useState<View>('recent')
   const [kind, setKind] = useState<Kind>('all')
@@ -274,7 +278,7 @@ export function HomePage(props: { navigate: (to: string) => void }) {
       setPendingDoc({ title: file.name, fileType: file.fileType, buffer, handle: 'buffer' in file ? undefined : file.handle })
       navigate(`/editor?open=${file.fileType}`)
     } catch (e) {
-      setError(`${t('openFailed')}${(e as Error)?.message || e}`)
+      setError('Failed to open file: ' + ((e as Error)?.message || e))
     }
   }
 
@@ -290,9 +294,9 @@ export function HomePage(props: { navigate: (to: string) => void }) {
       const msg = String((e as Error)?.message || e)
       if (msg.includes('tidak valid')) {
         forgetRecentPath(p)
-        zsToast('File tidak ditemukan: ' + (p.split('/').pop() || p) + ' (dihapus dari Recent)')
+        zsToast('File not found: ' + (p.split('/').pop() || p) + ' (removed from Recent)')
       } else {
-        setError(t('openFailed') + msg)
+        setError('Failed to open file: ' + msg)
       }
     }
   }
@@ -304,7 +308,7 @@ export function HomePage(props: { navigate: (to: string) => void }) {
       setPendingDoc({ title: f.name, fileType: f.fileType, buffer, handle: undefined, nativeName: f.name })
       navigate('/editor?open=' + f.fileType)
     } catch (e) {
-      setError(t('openFailed') + ((e as Error)?.message || e))
+      setError('Failed to open file: ' + ((e as Error)?.message || e))
     }
   }
 
@@ -312,7 +316,7 @@ export function HomePage(props: { navigate: (to: string) => void }) {
     if (!dir) return
     const perm = await ensurePermission(dir, 'readwrite')
     if (perm !== 'granted') {
-      setError(t('permDenied'))
+      setError('Storage permission denied. Allow all files access in Settings.')
       return
     }
     setNeedAuth(false)

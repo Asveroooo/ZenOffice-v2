@@ -46,7 +46,7 @@ export function installSaveAs(w: any): void {
             onSave: async (dir: string, n: string) => {
               const p = dir ? dir + '/' + n : n
               await savePath(p, toB64(copy))
-              hostToast('Tersimpan: ' + p)
+              hostToast('Saved: ' + p)
             }
           },
           onSystem: () => {
