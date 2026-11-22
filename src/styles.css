@@ -1134,7 +1134,7 @@ body { background: var(--bg); }
 @keyframes zs-pane-back{from{opacity:0;transform:translateX(-20px)}to{opacity:1;transform:none}}
 @keyframes zs-fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
 @media(max-width:680px){.zs-nav-pill{display:none}.zs-modal-tabs{flex-direction:row}.zs-modal-tabs button{height:auto;white-space:nowrap}.zs-modal-tabs button.on,.zs-modal-tabs button.on:hover{background:var(--accent-soft,#eaf0ff)}}
-@media(prefers-reduced-motion:reduce){.zs-modal-bg,.zs-modal,.zs-pane,.zs-h3,.zs-modal-tabs button,.zs-nav-pill{animation:none!important;transition:none!important}}
+
 
 /* ZS-HOME-V8: popup settings lebih kecil (13px), tanpa blur */
 .zs-modal-bg,.zs-modal-bg.in{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
@@ -1194,10 +1194,53 @@ body { background: var(--bg); }
 
 /* ZS-HOME-V12: menu/dialog solid, tanpa pinch zoom */
 html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
-.zs-fm,.zs-fd{opacity:1;backdrop-filter:none;-webkit-backdrop-filter:none}
 .zs-fd h4,.zs-fd p,.zs-fd-row span{color:inherit!important}
 .zs-fd-row input{color:inherit!important;background:transparent!important}
 .zs-fd-actions button{color:inherit!important}
 .zs-fd-actions button.ok,.zs-fd-actions button.danger{color:#fff!important}
 .zs-fm button{color:inherit!important}
 .zs-fm button.danger{color:#d75c69!important}
+
+/* ZS-HOME-V13: animasi di semua sisi */
+@keyframes zs13-row{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes zs13-rowout{from{opacity:1;transform:none;max-height:100px}to{opacity:0;transform:translateX(36px);max-height:0;padding-top:0;padding-bottom:0}}
+@keyframes zs13-rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes zs13-pop{from{opacity:0;transform:translateY(16px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes zs13-view{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes zs13-fade{from{opacity:0}to{opacity:1}}
+@keyframes zs13-star{0%{transform:scale(1)}40%{transform:scale(1.45) rotate(-12deg)}100%{transform:scale(1)}}
+@keyframes zs13-shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+@keyframes zs13-toast{0%{opacity:0;transform:translate(-50%,14px) scale(.96)}9%{opacity:1;transform:translate(-50%,0) scale(1)}88%{opacity:1;transform:translate(-50%,0) scale(1)}100%{opacity:0;transform:translate(-50%,10px) scale(.98)}}
+
+.view.on:not(.ed){animation:zs13-view .32s cubic-bezier(.2,.8,.2,1) backwards}
+.view.on.ed{animation:zs13-fade .28s ease backwards}
+.zs-panel{animation:zs13-rise .5s cubic-bezier(.2,.8,.2,1) backwards}
+aside.zs-panel{animation-delay:.09s}
+.zs-tool{animation:zs13-pop .5s cubic-bezier(.2,.8,.2,1) backwards;transition:transform .22s cubic-bezier(.2,.8,.2,1),box-shadow .22s ease}
+.zs-tool:nth-child(1){animation-delay:.04s}
+.zs-tool:nth-child(2){animation-delay:.09s}
+.zs-tool:nth-child(3){animation-delay:.14s}
+.zs-tool:nth-child(4){animation-delay:.19s}
+.zs-tool:hover{transform:translateY(-4px)}
+.zs-tool:active{transform:scale(.97)}
+
+.zs-file{animation:zs13-row .4s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i,0)*34ms);transition:background .18s ease}
+.zs-file.zs-leave{overflow:hidden;pointer-events:none;animation:zs13-rowout .26s ease-in forwards;animation-delay:0s}
+.zs-group,.zs-sortbar{animation:zs13-fade .35s ease backwards}
+.zs-panel button,.zs-side button,.zs-viewtabs button{transition:background .2s ease,color .2s ease,border-color .2s ease,transform .15s ease}
+.zs-panel button:active,.zs-side button:active{transform:scale(.95)}
+.zs-star.on{animation:zs13-star .36s cubic-bezier(.3,1.6,.5,1)}
+
+.zs-fm,.zs-fd{backdrop-filter:none;-webkit-backdrop-filter:none}
+.zs-fm{opacity:0;transform:translateY(-8px) scale(.9);transform-origin:top right;transition:opacity .14s ease-in,transform .14s ease-in}
+.zs-fm.in{opacity:1;transform:none;transition:opacity .16s ease-out,transform .3s cubic-bezier(.2,.9,.25,1.12)}
+.zs-fm button{opacity:0;transform:translateX(10px);transition:opacity .1s ease,transform .1s ease,background .15s ease}
+.zs-fm.in button{opacity:1;transform:none;transition:opacity .22s ease calc(var(--i,0)*45ms + 70ms),transform .3s cubic-bezier(.2,.9,.25,1) calc(var(--i,0)*45ms + 70ms),background .15s ease}
+.zs-fd-bg{opacity:0;transition:opacity .2s ease-in}
+.zs-fd-bg.in{opacity:1;transition:opacity .24s ease-out}
+.zs-fd{opacity:0;transform:translateY(20px) scale(.93);transition:transform .2s ease-in,opacity .2s ease-in}
+.zs-fd-bg.in .zs-fd{opacity:1;transform:none;transition:transform .36s cubic-bezier(.2,.9,.25,1.08),opacity .24s ease-out}
+.zs-fd-actions button{transition:transform .15s ease,opacity .2s ease}
+.zs-fd-actions button:active{transform:scale(.95)}
+.zs-fd p.zs-fd-err{animation:zs13-shake .36s ease}
+.zs-toast{animation:zs13-toast 2.6s cubic-bezier(.2,.8,.2,1) both}

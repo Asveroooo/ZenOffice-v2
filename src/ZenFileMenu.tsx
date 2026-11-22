@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { createPortal } from 'react-dom'
 import { NATIVE_DIR, deletePath, hasAllFiles, readNativeFile, renamePath, savePath } from './nativeFiles'
+import { useMountTransition } from './useMountTransition'
 
 export type MenuTarget = { name: string; x: number; y: number; bg: string; fg: string }
 type Dlg = { kind: 'rename' | 'delete'; name: string; bg: string; fg: string }
@@ -61,6 +62,14 @@ export function ZenFileMenu(props: {
   const [err, setErr] = useState('')
   const [toast, setToast] = useState('')
   const timer = useRef<number | undefined>(undefined)
+  const lastT = useRef<MenuTarget | null>(target)
+  const lastD = useRef<Dlg | null>(dlg)
+  if (target) lastT.current = target
+  if (dlg) lastD.current = dlg
+  const tg = target ?? lastT.current
+  const dg = dlg ?? lastD.current
+  const mm = useMountTransition(!!target, 160)
+  const dm = useMountTransition(!!dlg, 200)
 
   const say = (m: string) => {
     setToast(m)
@@ -142,53 +151,67 @@ export function ZenFileMenu(props: {
     setBusy(false)
   }
 
+  const idx = (i: number) => ({ '--i': i }) as CSSProperties
+
   return (
     <>
-      {target &&
+      {mm.mounted &&
+        tg &&
         createPortal(
           <>
             <div className="zs-fm-bg" onClick={onClose} />
-            <div className="zs-fm" role="menu" style={{ left: target.x, top: target.y, background: target.bg, color: target.fg }}>
-              <button type="button" onClick={() => pick('rename')}>
+            <div className={`zs-fm${mm.visible ? ' in' : ''}`} role="menu" style={{ left: tg.x, top: tg.y, background: tg.bg, color: tg.fg }}>
+              <button type="button" style={idx(0)} onClick={() => pick('rename')}>
                 Rename
               </button>
-              <button type="button" onClick={() => pick('copy')}>
+              <button type="button" style={idx(1)} onClick={() => pick('copy')}>
                 Duplicate
               </button>
-              <button type="button" className="danger" onClick={() => pick('delete')}>
+              <button type="button" style={idx(2)} className="danger" onClick={() => pick('delete')}>
                 Delete
               </button>
             </div>
           </>,
           document.body
         )}
-      {dlg &&
+      {dm.mounted &&
+        dg &&
         createPortal(
-          <div className="zs-fd-bg" onMouseDown={(e) => e.target === e.currentTarget && !busy && setDlg(null)}>
-            <div className="zs-fd" role="dialog" style={{ background: dlg.bg, color: dlg.fg }}>
-              <h4>{dlg.kind === 'rename' ? 'Rename file' : 'Delete file?'}</h4>
-              {dlg.kind === 'rename' ? (
+          <div className={`zs-fd-bg${dm.visible ? ' in' : ''}`} onMouseDown={(e) => e.target === e.currentTarget && !busy && setDlg(null)}>
+            <div className="zs-fd" role="dialog" style={{ background: dg.bg, color: dg.fg }}>
+              <h4>{dg.kind === 'rename' ? 'Rename file' : 'Delete file?'}</h4>
+              {dg.kind === 'rename' ? (
                 <div className="zs-fd-row">
                   <input autoFocus value={text} maxLength={120} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && void submit()} />
-                  <span>{splitName(dlg.name).ext}</span>
+                  <span>{splitName(dg.name).ext}</span>
                 </div>
               ) : (
-                <p>“{dlg.name}” will be permanently deleted. This can’t be undone.</p>
+                <p>“{dg.name}” will be permanently deleted. This can’t be undone.</p>
               )}
-              {err && <p className="zs-fd-err">{err}</p>}
+              {err && (
+                <p className="zs-fd-err" key={err}>
+                  {err}
+                </p>
+              )}
               <div className="zs-fd-actions">
                 <button type="button" disabled={busy} onClick={() => setDlg(null)}>
                   Cancel
                 </button>
-                <button type="button" className={dlg.kind === 'delete' ? 'danger' : 'ok'} disabled={busy} onClick={() => void submit()}>
-                  {busy ? '…' : dlg.kind === 'rename' ? 'Rename' : 'Delete'}
+                <button type="button" className={dg.kind === 'delete' ? 'danger' : 'ok'} disabled={busy} onClick={() => void submit()}>
+                  {busy ? '…' : dg.kind === 'rename' ? 'Rename' : 'Delete'}
                 </button>
               </div>
             </div>
           </div>,
           document.body
         )}
-      {toast && createPortal(<div className="zs-toast">{toast}</div>, document.body)}
+      {toast &&
+        createPortal(
+          <div className="zs-toast" key={toast}>
+            {toast}
+          </div>,
+          document.body
+        )}
     </>
   )
 }

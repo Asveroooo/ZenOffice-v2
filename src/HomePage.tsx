@@ -1,3 +1,4 @@
+import type { CSSProperties as ZsCSS } from 'react'
 import { ZenFileMenu, menuColors, type MenuTarget } from './ZenFileMenu'
 import { Fragment as ZsFrag } from 'react'
 import { useCallback, useEffect, useMemo, useState, type DragEvent } from 'react'
@@ -115,6 +116,7 @@ export function HomePage(props: { navigate: (to: string) => void }) {
   const [sortAsc, setSortAsc] = useState(false)
   const [stars, setStars] = useState<string[]>(loadStars)
   const [rowMenu, setRowMenu] = useState<MenuTarget | null>(null)
+  const [leaving, setLeaving] = useState('')
   const [nativeFiles, setNativeFiles] = useState<any[]>([])
   const [disk, setDisk] = useState<{ free: number; total: number }>({ free: 0, total: 0 })
   const loadNative = useCallback(() => {
@@ -196,7 +198,11 @@ export function HomePage(props: { navigate: (to: string) => void }) {
       })
     }
     if (kind === 'delete') {
-      setNativeFiles((fs) => fs.filter((f) => f.name !== name))
+      setLeaving(name)
+      window.setTimeout(() => {
+        setNativeFiles((fs) => fs.filter((f) => f.name !== name))
+        setLeaving('')
+      }, 260)
       moveStar(name)
     } else if (kind === 'rename' && to) {
       setNativeFiles((fs) => fs.map((f) => (f.name === name ? { ...f, name: to } : f)))
@@ -452,7 +458,7 @@ export function HomePage(props: { navigate: (to: string) => void }) {
                 ))}
               </div>
               <ZenFileMenu target={rowMenu} names={nativeFiles.map((f) => f.name)} onClose={() => setRowMenu(null)} onDone={onFileDone} />
-              <div className="zs-scroll">
+              <div className="zs-scroll" key={`${view}-${kind}-${sortKey}-${sortAsc}`}>
 {!listShown.length ? (
                 <div className="zs-empty">
                   <b>No files yet</b>
@@ -462,7 +468,7 @@ export function HomePage(props: { navigate: (to: string) => void }) {
                 listShown.map((f, i) => (
                   <ZsFrag key={f.name}>
                   {groupOn && (i === 0 || grp(listShown[i - 1]) !== grp(f)) && <div className="zs-group">{grp(f)}</div>}
-                  <div className="zs-file" role="button" tabIndex={0} onClick={() => void ('native' in f ? openNative(f) : openWorkspaceFile(f))}>
+                  <div className={`zs-file${f.name === leaving ? ' zs-leave' : ''}`} style={{ '--i': Math.min(i, 14) } as ZsCSS} role="button" tabIndex={0} onClick={() => void ('native' in f ? openNative(f) : openWorkspaceFile(f))}>
                     <span className={`zs-ficon ${kindOf(f.fileType)}`}>
                       <FormaIcon kind={kindFromCls(kindOf(f.fileType))} size={24} />
                     </span>
