@@ -1273,3 +1273,11 @@ aside.zs-panel{animation-delay:.09s}
 .zs-top{margin-bottom:10px}
 .zs-head{margin-top:0}
 }
+
+/* ZS30: kartu tidak saling menimpa di lebar menengah, teks kecil dipotong satu baris */
+.zs-fname small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:1000px){
+.zs-main>.zs-lower{display:flex;flex-direction:column;gap:17px;grid-template-rows:none}
+.zs-main>.zs-lower>.zs-panel{flex:none;min-height:auto}
+.zs-main>.zs-lower .zs-scroll,.zs-main>.zs-lower .zs-act-list,.zs-main>.zs-lower .zs-activity{flex:none;min-height:auto;overflow:visible}
+}
