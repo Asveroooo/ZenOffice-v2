@@ -1138,7 +1138,6 @@ body { background: var(--bg); }
 
 /* ZS-HOME-V8: popup settings lebih kecil (13px), tanpa blur */
 .zs-modal-bg,.zs-modal-bg.in{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-.zs-modal{width:min(640px,92vw);height:min(420px,86vh)}
 .zs-modal,.zs-modal button,.zs-modal input,.zs-modal label,.zs-modal p{font-size:13px}
 .zs-modal-nav h2,.zs-h3{font-size:15px}
 .zs-modal-tabs button{height:36px;padding:0 12px}
@@ -1149,3 +1148,13 @@ body { background: var(--bg); }
 .zs-swatches button{width:28px;height:28px}
 .zs-avatar.big{width:56px;height:56px;font-size:22px}
 .zs-x{font-size:20px}
+
+/* ZS-HOME-V9: font & tombol lebih kecil, ukuran popup tidak diubah */
+.zs-modal,.zs-modal *{font-size:13px!important}
+.zs-modal-nav h2,.zs-modal .zs-h3{font-size:15px!important}
+.zs-modal .zs-avatar.big{font-size:22px!important}
+.zs-modal .zs-x{font-size:20px!important}
+.zs-modal .zs-primary{font-size:12.5px!important;padding:6px 14px!important;height:auto!important;min-height:0!important;border-radius:8px!important;font-weight:600!important}
+.zs-modal .zs-field input{font-size:13px!important;padding:7px 11px!important;height:auto!important;border-radius:8px!important}
+.zs-modal .zs-chips button{padding:5px 11px!important}
+.zs-modal .zs-hint{font-size:12px!important}
