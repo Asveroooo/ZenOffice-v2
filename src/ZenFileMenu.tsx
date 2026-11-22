@@ -54,10 +54,11 @@ export function ZenFileMenu(props: {
   names: string[]
   canForget?: boolean
   pathNames?: string[]
+  starredNames?: string[]
   onClose: () => void
-  onDone: (kind: 'rename' | 'delete' | 'copy' | 'forget', name: string, to?: string, size?: number) => void
+  onDone: (kind: 'rename' | 'delete' | 'copy' | 'forget' | 'open' | 'pin' | 'openCopy', name: string, to?: string, size?: number) => void
 }) {
-  const { target, names, canForget, pathNames, onClose, onDone } = props
+  const { target, names, canForget, pathNames, starredNames, onClose, onDone } = props
   const [dlg, setDlg] = useState<Dlg | null>(null)
   const [text, setText] = useState('')
   const [busy, setBusy] = useState(false)
@@ -106,10 +107,14 @@ export function ZenFileMenu(props: {
     }
   }
 
-  function pick(kind: 'rename' | 'delete' | 'copy' | 'forget') {
+  function pick(kind: 'rename' | 'delete' | 'copy' | 'forget' | 'open' | 'pin' | 'openCopy') {
     if (!target) return
     const { name, bg, fg } = target
     onClose()
+    if (kind === 'open' || kind === 'pin' || kind === 'openCopy') {
+      onDone(kind, name)
+      return
+    }
     if (pathNames && pathNames.includes(name) && kind !== 'forget') return
     if (kind === 'forget') {
       onDone('forget', name)
@@ -159,6 +164,7 @@ export function ZenFileMenu(props: {
   }
 
   const pathOnly = !!(tg && pathNames && pathNames.includes(tg.name))
+  const isStar = !!(tg && starredNames && starredNames.includes(tg.name))
   const idx = (i: number) => ({ '--i': i }) as CSSProperties
 
   return (
@@ -169,25 +175,35 @@ export function ZenFileMenu(props: {
           <>
             <div className="zs-fm-bg" onClick={onClose} />
             <div className={`zs-fm${mm.visible ? ' in' : ''}`} role="menu" style={{ left: tg.x, top: tg.y, background: tg.bg, color: tg.fg }}>
-              {!pathOnly && (
+              {canForget || pathOnly ? (
+                <>
+                  <button type="button" style={idx(0)} onClick={() => pick('open')}>
+                    Open
+                  </button>
+                  <button type="button" style={idx(1)} onClick={() => pick('pin')}>
+                    {isStar ? (canForget ? 'Unpin' : 'Remove star') : canForget ? 'Pin' : 'Star'}
+                  </button>
+                  <button type="button" style={idx(2)} onClick={() => pick('openCopy')}>
+                    Open a copy
+                  </button>
+                  {canForget && (
+                    <button type="button" style={idx(3)} onClick={() => pick('forget')}>
+                      Remove from list
+                    </button>
+                  )}
+                </>
+              ) : (
                 <>
                   <button type="button" style={idx(0)} onClick={() => pick('rename')}>
-                Rename
-              </button>
-              <button type="button" style={idx(1)} onClick={() => pick('copy')}>
-                Duplicate
-              </button>
+                    Rename
+                  </button>
+                  <button type="button" style={idx(1)} onClick={() => pick('copy')}>
+                    Duplicate
+                  </button>
+                  <button type="button" style={idx(2)} className="danger" onClick={() => pick('delete')}>
+                    Delete
+                  </button>
                 </>
-              )}
-              {canForget && (
-                <button type="button" style={idx(2)} onClick={() => pick('forget')}>
-                  Remove from list
-                </button>
-              )}
-              {!pathOnly && (
-                <button type="button" style={idx(3)} className="danger" onClick={() => pick('delete')}>
-                Delete
-              </button>
               )}
             </div>
           </>,

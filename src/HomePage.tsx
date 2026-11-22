@@ -222,7 +222,11 @@ export function HomePage(props: { navigate: (to: string) => void }) {
     setRowMenu({ name, x, y, bg, fg })
   }
 
-  function onFileDone(kind: 'rename' | 'delete' | 'copy' | 'forget', name: string, to?: string, size?: number) {
+  function onFileDone(kind: 'rename' | 'delete' | 'copy' | 'forget' | 'open' | 'pin' | 'openCopy', name: string, to?: string, size?: number) {
+    if (kind === 'open' || kind === 'pin' || kind === 'openCopy') {
+      zsRecentAction(kind, name)
+      return
+    }
     if (kind === 'forget') {
       setLeaving(name)
       window.setTimeout(() => {
@@ -259,6 +263,36 @@ export function HomePage(props: { navigate: (to: string) => void }) {
       setNativeFiles((fs) => [{ name: to, fileType: ext, size: size ?? 0, modified: Date.now() }, ...fs])
     }
     if (kind !== 'copy') void removeRecent(name).then(() => listRecents().then(setRecents)).catch(() => {})
+  }
+
+  function zsRecentAction(kind: 'open' | 'pin' | 'openCopy', name: string) {
+    const f: any = nativeByName.get(name) || pathItems.find((x: any) => x.name === name)
+    if (!f) return
+    if (kind === 'open') {
+      if (f.zsPath) void openByPath(f.zsPath)
+      else void openNative(f)
+      return
+    }
+    if (kind === 'pin') {
+      const k = skey(f)
+      setStars((prev) => {
+        const next = prev.includes(k) ? prev.filter((x) => x !== k) : [...prev, k]
+        try {
+          localStorage.setItem(STAR_KEY, JSON.stringify(next))
+        } catch {}
+        return next
+      })
+      return
+    }
+    void (async () => {
+      try {
+        const buf = f.zsPath ? await zsReadPath(f.zsPath) : await readNativeFile(f.name)
+        setPendingDoc({ title: f.name, fileType: f.fileType, buffer: buf, ephemeral: true })
+        navigate('/editor?open=' + f.fileType)
+      } catch (e) {
+        setError('Failed to open file: ' + ((e as Error)?.message || e))
+      }
+    })()
   }
 
   function goView(v: View) {
@@ -577,7 +611,7 @@ export function HomePage(props: { navigate: (to: string) => void }) {
                   </button>
                 </div>
               </div>
-              <ZenFileMenu target={rowMenu} names={nativeFiles.map((f) => f.name)} onClose={() => setRowMenu(null)} canForget={view === 'recent'} pathNames={pathOnlyNames} onDone={onFileDone} />
+              <ZenFileMenu target={rowMenu} names={nativeFiles.map((f) => f.name)} onClose={() => setRowMenu(null)} canForget={view === 'recent'} pathNames={pathOnlyNames} starredNames={[...nativeItems, ...pathItems].filter((f: any) => stars.includes(skey(f))).map((f: any) => f.name)} onDone={onFileDone} />
               <div className={`zs-scroll${layout === 'grid' ? ' grid' : ''}`} key={`${view}-${kind}-${sortKey}-${sortAsc}-${layout}`}>
 {!listShown.length ? (
                 <div className="zs-empty">
