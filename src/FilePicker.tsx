@@ -68,7 +68,7 @@ export type PickOpts = {
   accept?: string
   onPick?: (f: File) => void
   onSystem?: () => void
-  save?: { name: string; ext: string; onSave: (dir: string, name: string) => Promise<void> }
+  save?: { name: string; ext: string; types?: { ext: string; label: string }[]; onSave: (dir: string, name: string, ext?: string) => Promise<void> }
 }
 
 const MIME_EXT: Record<string, string> = {
@@ -372,10 +372,17 @@ function PlaceIcon(props: { k: string }) {
   )
 }
 
+function zsSwapExt(n: string, e: string, types: { ext: string }[]): string {
+  const i = n.lastIndexOf('.')
+  const cur = i > 0 ? n.slice(i + 1).toLowerCase() : ''
+  const base = i > 0 && types.some((t) => t.ext === cur) ? n.slice(0, i) : n
+  return base + '.' + e
+}
+
 function Picker(props: { navigate: (to: string) => void; onDone: () => void; opts?: PickOpts }) {
   const { navigate, onDone, opts } = props
   const ax = opts && opts.accept ? acceptExts(opts.accept) : []
-  const FL = useMemo(() => (ax.length ? [{ k: 'accept', label: opts && opts.save && ax[0] ? ax[0].toUpperCase() + ' files' : 'Supported files', exts: ax }, ...FILTERS] : FILTERS), [ax.join(',')])
+  const FL = useMemo(() => (opts && opts.save && opts.save.types ? opts.save.types.map((t) => ({ k: t.ext, label: t.label, exts: [t.ext] })) : ax.length ? [{ k: 'accept', label: opts && opts.save && ax[0] ? ax[0].toUpperCase() + ' files' : 'Supported files', exts: ax }, ...FILTERS] : FILTERS), [ax.join(',')])
   const [shown, setShown] = useState(false)
   const [perm, setPerm] = useState<boolean | null>(null)
   const [hist, setHist] = useState<string[]>([opts && opts.save ? lastSaveDir() : 'Download'])
@@ -391,7 +398,7 @@ function Picker(props: { navigate: (to: string) => void; onDone: () => void; opt
   const [fname, setFname] = useState(opts && opts.save ? opts.save.name : '')
   const [conf, setConf] = useState<string | null>(null)
   const [dark, setDark] = useState(false)
-  const [filter, setFilter] = useState(ax.length ? 'accept' : opts ? 'all' : 'office')
+  const [filter, setFilter] = useState(opts && opts.save && opts.save.types ? opts.save.ext.toLowerCase() : ax.length ? 'accept' : opts ? 'all' : 'office')
   const [fOpen, setFOpen] = useState(false)
   const [q, setQ] = useState('')
   const [menu, setMenu] = useState<Menu>(null)
@@ -705,7 +712,8 @@ function Picker(props: { navigate: (to: string) => void; onDone: () => void; opt
     if (!sv || busy || !loaded) return
     let n = (nameArg !== undefined ? nameArg : fname).trim().replace(/[\\/:*?"<>|]/g, '_')
     if (!n) return
-    if (sv.ext && extOf(n) !== sv.ext.toLowerCase()) n += '.' + sv.ext
+    const te = sv.types ? (sv.types.find((t) => t.ext === extOf(n))?.ext ?? filter) : (sv.ext || '').toLowerCase()
+    if (te && extOf(n) !== te) n += '.' + te
     const low = n.toLowerCase()
     const hit = raw.find((e) => e.name.toLowerCase() === low)
     if (hit && hit.dir) {
@@ -718,7 +726,7 @@ function Picker(props: { navigate: (to: string) => void; onDone: () => void; opt
     }
     setBusy(true)
     try {
-      await sv.onSave(path, n)
+      await sv.onSave(path, n, te)
       rememberSaveDir(path)
       close()
     } catch (e) {
@@ -1061,6 +1069,10 @@ function openItem(it: DirEntry) {
                   className={f.k === filter ? 'on' : ''}
                   onClick={() => {
                     setFilter(f.k)
+                    {
+                      const zt = opts && opts.save ? opts.save.types : undefined
+                      if (zt) setFname((n0: string) => zsSwapExt(n0, f.k, zt))
+                    }
                     setFOpen(false)
                   }}
                 >

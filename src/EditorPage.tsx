@@ -29,6 +29,16 @@ type Props = {
   onClose: (id: string) => void
 }
 
+function zsTypes(ext: string): { ext: string; label: string }[] | undefined {
+  const L: Record<string, [string, string][]> = {
+    docx: [['docx', 'Word Document (*.docx)'], ['pdf', 'PDF (*.pdf)'], ['odt', 'OpenDocument Text (*.odt)'], ['rtf', 'Rich Text Format (*.rtf)'], ['txt', 'Plain Text (*.txt)'], ['html', 'HTML (*.html)'], ['dotx', 'Word Template (*.dotx)'], ['ott', 'OpenDocument Template (*.ott)']],
+    xlsx: [['xlsx', 'Excel Workbook (*.xlsx)'], ['pdf', 'PDF (*.pdf)'], ['ods', 'OpenDocument Spreadsheet (*.ods)'], ['csv', 'CSV (*.csv)'], ['xltx', 'Excel Template (*.xltx)'], ['ots', 'OpenDocument Template (*.ots)']],
+    pptx: [['pptx', 'PowerPoint Presentation (*.pptx)'], ['pdf', 'PDF (*.pdf)'], ['odp', 'OpenDocument Presentation (*.odp)'], ['potx', 'PowerPoint Template (*.potx)'], ['otp', 'OpenDocument Template (*.otp)']]
+  }
+  const l = L[ext]
+  return l ? l.map(([e, label]) => ({ ext: e, label })) : undefined
+}
+
 export function EditorPage(props: Props) {
   const { t, editorLang } = useLocale()
   const tRef = useRef(t)
@@ -78,6 +88,22 @@ export function EditorPage(props: Props) {
     }
   }, [])
 
+  async function zsExportTo(dir: string, n: string, fmt: string) {
+    const { id } = propsRef.current
+    const editor = editorRef.current
+    if (!editor) throw new Error('Editor not ready')
+    const r = await editor.save(fmt)
+    const p = dir ? dir + '/' + n : n
+    await zsSavePath(p, bufToB64(r.buffer))
+    if (p.startsWith(NATIVE_DIR + '/') && p.indexOf('/', NATIVE_DIR.length + 1) < 0) {
+      touchRecent(p.slice(NATIVE_DIR.length + 1))
+      window.dispatchEvent(new Event('oo-recents-changed'))
+    } else {
+      touchRecentPath(p, r.buffer.byteLength)
+    }
+    propsRef.current.onStatus(id, 'Exported to ' + p)
+  }
+
   function askSaveLocation(buf: ArrayBuffer) {
     const { id, doc, onStatus } = propsRef.current
     if (document.querySelector('.fp[role="dialog"]')) return
@@ -90,7 +116,12 @@ export function EditorPage(props: Props) {
           save: {
             name: doc.title,
             ext,
-            onSave: async (dir: string, n: string) => {
+            types: zsTypes(ext),
+            onSave: async (dir: string, n: string, fmt?: string) => {
+              if (fmt && fmt !== ext) {
+                await zsExportTo(dir, n, fmt)
+                return
+              }
               const p = dir ? dir + '/' + n : n
               let shown = p
               let title = n
