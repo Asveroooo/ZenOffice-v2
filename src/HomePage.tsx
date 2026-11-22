@@ -114,6 +114,19 @@ export function HomePage(props: { navigate: (to: string) => void }) {
   const [q, setQ] = useState('')
   const [sortKey, setSortKey] = useState<'date' | 'name' | 'size'>('date')
   const [sortAsc, setSortAsc] = useState(false)
+  const [layout, setLayout] = useState<'list' | 'grid'>(() => {
+    try {
+      return localStorage.getItem('zs-layout') === 'grid' ? 'grid' : 'list'
+    } catch {
+      return 'list'
+    }
+  })
+  const pickLayout = (l: 'list' | 'grid') => {
+    setLayout(l)
+    try {
+      localStorage.setItem('zs-layout', l)
+    } catch {}
+  }
   const [stars, setStars] = useState<string[]>(loadStars)
   const [rowMenu, setRowMenu] = useState<MenuTarget | null>(null)
   const [leaving, setLeaving] = useState('')
@@ -456,9 +469,40 @@ export function HomePage(props: { navigate: (to: string) => void }) {
                     {sortKey === k ? (sortAsc ? ' ↑' : ' ↓') : ''}
                   </button>
                 ))}
+                <button type="button" className="zs-sortdir" aria-label="Reverse order" title="Reverse order" onClick={() => setSortAsc(!sortAsc)}>
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="14"
+                    height="14"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    style={{ transform: sortAsc ? 'rotate(180deg)' : 'none', transition: 'transform .3s cubic-bezier(.2,.8,.2,1)' }}
+                  >
+                    <path d="M12 5v14M6 13l6 6 6-6" />
+                  </svg>
+                </button>
+                <span className="zs-sp" />
+                <div className="zs-layout" role="group" aria-label="Layout">
+                  <button type="button" className={layout === 'list' ? 'on' : ''} aria-label="List view" onClick={() => pickLayout('list')}>
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                      <path d="M4 6h16M4 12h16M4 18h16" />
+                    </svg>
+                  </button>
+                  <button type="button" className={layout === 'grid' ? 'on' : ''} aria-label="Grid view" onClick={() => pickLayout('grid')}>
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
+                      <rect x="4" y="4" width="6.5" height="6.5" rx="1.5" />
+                      <rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5" />
+                      <rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5" />
+                      <rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5" />
+                    </svg>
+                  </button>
+                </div>
               </div>
               <ZenFileMenu target={rowMenu} names={nativeFiles.map((f) => f.name)} onClose={() => setRowMenu(null)} onDone={onFileDone} />
-              <div className="zs-scroll" key={`${view}-${kind}-${sortKey}-${sortAsc}`}>
+              <div className={`zs-scroll${layout === 'grid' ? ' grid' : ''}`} key={`${view}-${kind}-${sortKey}-${sortAsc}-${layout}`}>
 {!listShown.length ? (
                 <div className="zs-empty">
                   <b>No files yet</b>

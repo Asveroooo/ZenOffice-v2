@@ -1244,3 +1244,25 @@ aside.zs-panel{animation-delay:.09s}
 .zs-fd-actions button:active{transform:scale(.95)}
 .zs-fd p.zs-fd-err{animation:zs13-shake .36s ease}
 .zs-toast{animation:zs13-toast 2.6s cubic-bezier(.2,.8,.2,1) both}
+
+/* ZS-HOME-V14: list/grid + tombol balik urutan */
+@keyframes zs14-pop{from{opacity:0;transform:translateY(14px) scale(.94)}to{opacity:1;transform:none}}
+.zs-sortbar{flex-wrap:wrap;row-gap:6px}
+.zs-sp{flex:1}
+.zs-sortbar .zs-sortdir{display:inline-flex;align-items:center;justify-content:center;width:30px;height:26px;padding:0}
+.zs-sortbar .zs-sortdir:active{transform:scale(.92)}
+.zs-layout{display:inline-flex;gap:2px;padding:3px;border-radius:10px;background:var(--soft,#f4f5f8)}
+.zs-sortbar .zs-layout button{display:inline-flex;align-items:center;justify-content:center;width:30px;height:26px;padding:0;border:0;border-radius:8px;background:transparent;color:var(--muted);font-weight:400;transition:background .2s ease,color .2s ease,box-shadow .2s ease,transform .15s ease}
+.zs-sortbar .zs-layout button.on{background:var(--panel,#fff);color:var(--accent,#3559d8);box-shadow:0 1px 4px rgba(0,0,0,.18)}
+.zs-sortbar .zs-layout button:active{transform:scale(.9)}
+.zs-scroll.grid{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;align-content:start;padding:2px 2px 8px}
+.zs-scroll.grid .zs-group,.zs-scroll.grid .zs-empty{grid-column:1/-1}
+.zs-scroll.grid .zs-file{grid-template-columns:minmax(0,1fr) 28px 28px;grid-template-areas:"ico ico ico" "nm nm nm" "tm st mo";gap:8px 2px;padding:14px;border:1px solid var(--line);border-radius:16px;align-items:center;animation-name:zs14-pop;transition:transform .22s cubic-bezier(.2,.8,.2,1),box-shadow .22s ease,background .18s ease}
+.zs-scroll.grid .zs-file.zs-leave{animation-name:zs13-rowout}
+.zs-scroll.grid .zs-file:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(0,0,0,.12)}
+.zs-scroll.grid .zs-file>.zs-ficon{grid-area:ico;width:48px;height:48px}
+.zs-scroll.grid .zs-file>.zs-fname{grid-area:nm;min-width:0}
+.zs-scroll.grid .zs-file>time{grid-area:tm;display:block}
+.zs-scroll.grid .zs-file>.zs-star{grid-area:st}
+.zs-scroll.grid .zs-file>.zs-more,.zs-scroll.grid .zs-file>.zs-more-ph{grid-area:mo}
+.zs-scroll.grid .zs-fname strong{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:normal;word-break:break-word}
