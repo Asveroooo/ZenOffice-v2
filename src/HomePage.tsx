@@ -88,14 +88,6 @@ function loadStars(): string[] {
   }
 }
 
-function greeting(): string {
-  const h = new Date().getHours()
-  if (h >= 5 && h < 12) return 'Good morning'
-  if (h >= 12 && h < 18) return 'Good afternoon'
-  if (h >= 18 && h < 22) return 'Good evening'
-  return 'Good night'
-}
-
 // ZS-V2
 export function HomePage(props: { navigate: (to: string) => void }) {
   const { navigate } = props
@@ -323,21 +315,6 @@ export function HomePage(props: { navigate: (to: string) => void }) {
 
           {error && <div className="banner warn">{error}</div>}
 
-          <section className="zs-hero">
-            <div className="zs-hero-copy">
-              <div className="zs-eyebrow">{greeting().toUpperCase()}</div>
-              <h1>Everything in one place.</h1>
-              <p>Create, edit, organize and manage your documents with a unified office workspace. Everything stays on this device.</p>
-            </div>
-            <div className="zs-hero-btns">
-              <button type="button" className="zs-primary light" onClick={newDoc}>
-                ＋ Create new file
-              </button>
-              <button type="button" className="zs-secondary" onClick={() => pickLocalFile(navigate)}>
-                ↑ Open local file
-              </button>
-            </div>
-          </section>
 
           <div className="zs-head">
             <div>

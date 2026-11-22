@@ -1068,3 +1068,6 @@ body { background: var(--bg); }
 .zs-activity{display:flex;flex-direction:column;flex:1 1 auto;min-height:0}
 @media(max-width:1000px){.zs-main>.zs-lower{overflow-y:auto;grid-template-rows:none;align-items:start}.zs-scroll,.zs-act-list{overflow:visible}}
 @media(max-width:680px){.zs-main>.zs-lower{overflow:visible}}
+
+/* ZS-HOME-V4: hero dihapus, rapatkan jarak atas */
+.zs-top{margin-bottom:0}
