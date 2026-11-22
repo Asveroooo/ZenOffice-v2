@@ -2,7 +2,7 @@ import { getProfile } from './profile'
 import { addRecent } from './recents'
 import { touchRecent } from './recentLog'
 import { touchRecentPath, bufToB64 } from './recentPath'
-import { savePath as zsSavePath } from './nativeFiles'
+import { savePath as zsSavePath, nativeFilesOk, NATIVE_DIR } from './nativeFiles'
 import { applyZen } from './zenTheme'
 import { saveNative } from './nativeSave'
 import { useEffect, useRef } from 'react'
@@ -51,6 +51,7 @@ export function EditorPage(props: Props) {
 
   const savingRef = useRef(false)
   const savedNameRef = useRef<string | null>(propsRef.current.doc.nativeName ?? null)
+  const savedPathRef = useRef<string | null>(null)
   useEffect(() => {
     const hostEl = mountRef.current
     if (!hostEl) return
@@ -77,6 +78,45 @@ export function EditorPage(props: Props) {
     }
   }, [])
 
+  function askSaveLocation(buf: ArrayBuffer) {
+    const { id, doc, onStatus } = propsRef.current
+    if (document.querySelector('.fp[role="dialog"]')) return
+    const ext = String(doc.fileType || 'docx').toLowerCase()
+    onStatus(id, 'Choose where to save')
+    import('./FilePicker')
+      .then((m) =>
+        m.showFilePicker(() => {}, {
+          accept: '.' + ext,
+          save: {
+            name: doc.title,
+            ext,
+            onSave: async (dir: string, n: string) => {
+              const p = dir ? dir + '/' + n : n
+              let shown = p
+              let title = n
+              if (p.startsWith(NATIVE_DIR + '/') && p.indexOf('/', NATIVE_DIR.length + 1) < 0) {
+                const r = await saveNative(n, buf, true)
+                if (!r) throw new Error('Save failed')
+                savedNameRef.current = r.name
+                shown = r.path
+                title = r.name
+                touchRecent(r.name)
+                window.dispatchEvent(new Event('oo-recents-changed'))
+              } else {
+                await zsSavePath(p, bufToB64(buf))
+                savedPathRef.current = p
+                touchRecentPath(p, buf.byteLength)
+              }
+              window.dispatchEvent(new CustomEvent('zs-tab-rename', { detail: { id, title } }))
+              propsRef.current.onStatus(id, 'Saved to ' + shown)
+              propsRef.current.onModified(id, false)
+            }
+          }
+        })
+      )
+      .catch(() => propsRef.current.onError(id, 'Could not open the save dialog'))
+  }
+
   async function onSave() {
     const editor = editorRef.current
     const { id, doc, onStatus, onModified, onError } = propsRef.current
@@ -84,6 +124,20 @@ export function EditorPage(props: Props) {
     onError(id, '')
     try {
       const result = await editor.save(doc.fileType)
+      if (nativeFilesOk() && !doc.handle) {
+        const known = doc.path || savedPathRef.current
+        if (known) {
+          await zsSavePath(known, bufToB64(result.buffer))
+          onStatus(id, 'Saved to ' + known)
+          onModified(id, false)
+          touchRecentPath(known, result.buffer.byteLength)
+          return
+        }
+        if (!savedNameRef.current) {
+          askSaveLocation(result.buffer)
+          return
+        }
+      }
       const nativeRes = doc.handle || doc.path
         ? null
         : await saveNative(savedNameRef.current || doc.title, result.buffer, !!savedNameRef.current)

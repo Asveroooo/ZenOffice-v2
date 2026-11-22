@@ -49,6 +49,16 @@ export default function App() {
     else delete handles.current[id]
   }
 
+  useEffect(() => {
+    const f = (e: Event) => {
+      const d = (e as CustomEvent).detail as { id: string; title: string } | undefined
+      if (!d) return
+      setTabs((ts) => ts.map((x) => (x.id === d.id ? { ...x, doc: Object.assign(x.doc, { title: d.title }) } : x)))
+    }
+    window.addEventListener('zs-tab-rename', f)
+    return () => window.removeEventListener('zs-tab-rename', f)
+  }, [])
+
   const navigate = (to: string) => {
     if (!to.startsWith('/editor')) {
       setActive('home')
