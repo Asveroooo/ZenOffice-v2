@@ -2,7 +2,7 @@ import { FormaIcon, kindFromName } from './formaIcons'
 import { useEffect, useRef, useState } from 'react'
 import { HomePage } from './HomePage'
 import { NewMenu } from './NewMenu'
-import { SettingsMenu } from './SettingsMenu'
+import { ZenSettings, type SettingsSection } from './ZenSettings'
 import { Dialog, type DialogSpec } from './Dialog'
 import { EditorPage, type EditorHandle } from './EditorPage'
 import { useLocale } from './i18n'
@@ -25,6 +25,15 @@ export default function App() {
   const [menu, setMenu] = useState<{ left: number; bottom: number } | null>(null)
   const [dlg, setDlg] = useState<DialogSpec | null>(null)
   const [settingsAnchor, setSettingsAnchor] = useState<{ left: number; bottom: number } | null>(null)
+  const [settingsSec, setSettingsSec] = useState<SettingsSection>('appearance')
+  useEffect(() => {
+    const f = (e: Event) => {
+      setSettingsSec(((e as CustomEvent).detail as SettingsSection) || 'profile')
+      setSettingsAnchor({ left: 0, bottom: 0 })
+    }
+    window.addEventListener('zs-open-settings', f)
+    return () => window.removeEventListener('zs-open-settings', f)
+  }, [])
   const handles = useRef<Record<string, EditorHandle>>({})
 
   useEffect(() => {
@@ -139,6 +148,7 @@ export default function App() {
             className="tab"
             onClick={(e) => {
               const r = e.currentTarget.getBoundingClientRect()
+              setSettingsSec('appearance')
               setSettingsAnchor({ left: r.left, bottom: r.bottom })
             }}
             aria-label="Settings"
@@ -198,7 +208,7 @@ export default function App() {
         )}
       </div>
       <NewMenu anchor={menu} onClose={() => setMenu(null)} navigate={navigate} />
-      <SettingsMenu anchor={settingsAnchor} onClose={() => setSettingsAnchor(null)} theme={theme} setTheme={setTheme} />
+      <ZenSettings open={!!settingsAnchor} section={settingsSec} onClose={() => setSettingsAnchor(null)} theme={theme} setTheme={setTheme} />
       <Dialog spec={dlg} onDismiss={() => setDlg(null)} />
       <div className="views">
         <div className={`view${active === 'home' ? ' on' : ''}`}>

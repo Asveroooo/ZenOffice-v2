@@ -14,7 +14,6 @@ import { useLocale } from './i18n'
 import { setPendingDoc } from './pendingDoc'
 import { listRecents, type RecentItem } from './recents'
 import { openFileObject, pickLocalFile, startNew, type Ext } from './newDoc'
-import { ZenSettings } from './ZenSettings'
 import { getProfile, initials } from './profile'
 
 type Kind = 'all' | 'word' | 'cell' | 'slide' | 'pdf'
@@ -94,7 +93,6 @@ function loadStars(): string[] {
 export function HomePage(props: { navigate: (to: string) => void }) {
   const { navigate } = props
   const { t } = useLocale()
-  const [settingsOpen, setSettingsOpen] = useState(false)
   const [profile, setProf] = useState(getProfile)
   useEffect(() => {
     const f = () => setProf(getProfile())
@@ -303,7 +301,7 @@ export function HomePage(props: { navigate: (to: string) => void }) {
               )}
               <small>{disk.total ? `${formatSize(disk.free)} free of ${formatSize(disk.total)}` : `${merged.length} documents`}</small>
             </div>
-          <button type="button" className="zs-profile" onClick={() => setSettingsOpen(true)}>
+          <button type="button" className="zs-profile" onClick={() => window.dispatchEvent(new CustomEvent('zs-open-settings', { detail: 'profile' }))}>
             <span className="zs-avatar" style={{ background: profile.color }}>{initials(profile.name)}</span>
             <span className="zs-pname">
               <strong>{profile.name}</strong>
@@ -481,7 +479,6 @@ export function HomePage(props: { navigate: (to: string) => void }) {
           </footer>
         </main>
       </div>
-      <ZenSettings open={settingsOpen} onClose={() => setSettingsOpen(false)} />
     </div>
   )
 }
