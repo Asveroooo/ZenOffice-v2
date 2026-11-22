@@ -1,3 +1,4 @@
+import { zsToast } from './zsToast'
 import { loadRecentPaths, touchRecentPath, forgetRecentPath, type RecentPathItem } from './recentPath'
 import { readPath as zsReadPath } from './nativeFiles'
 import { loadRecentLog, touchRecent, forgetRecent, renameRecent, seedRecentLog, type RecentLogItem } from './recentLog'
@@ -289,7 +290,7 @@ export function HomePage(props: { navigate: (to: string) => void }) {
       const msg = String((e as Error)?.message || e)
       if (msg.includes('tidak valid')) {
         forgetRecentPath(p)
-        setError('File not found: ' + p + ' (dihapus dari Recent)')
+        zsToast('File tidak ditemukan: ' + (p.split('/').pop() || p) + ' (dihapus dari Recent)')
       } else {
         setError(t('openFailed') + msg)
       }
