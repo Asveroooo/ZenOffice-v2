@@ -1355,3 +1355,7 @@ aside.zs-panel{animation-delay:.09s}
 .zs-side{display:flex!important;flex-direction:column;height:100%;padding-bottom:8px!important;box-sizing:border-box}
 .zs-side>.zs-side-bottom{margin-top:auto!important;padding-bottom:0!important}
 .zs-profile{margin-bottom:0!important}
+
+/* ZS42: ikon isi kartu grid lebih besar */
+.zs-scroll.grid .zs-file>.zs-ficon{width:48px;height:48px;border-radius:12px}
+.zs-scroll.grid .zs-file>.zs-ficon svg{width:34px;height:34px}
