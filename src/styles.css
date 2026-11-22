@@ -1059,3 +1059,12 @@ body { background: var(--bg); }
 .zs-tile.pdf,.zs-ficon.pdf{background:color-mix(in srgb,#ef4444 15%,transparent)}
 .zs-tool:hover{border-color:color-mix(in srgb,var(--accent,#3559d8) 50%,var(--line))}
 @media(max-width:680px){.of{height:auto;overflow:visible}.zs-app,.zs-main{height:auto;overflow:visible}.zs-main>.zs-lower{overflow:visible}}
+
+/* ZS-HOME-V3: yang scroll cuma daftar file dan daftar aktivitas */
+.zs-main>.zs-lower{overflow:hidden;padding-bottom:0;align-items:stretch;grid-template-rows:minmax(0,1fr)}
+.zs-lower>.zs-panel{display:flex;flex-direction:column;min-height:0}
+.zs-lower>.zs-panel>.zs-panel-head,.zs-lower>.zs-panel>.zs-viewtabs,.zs-stats,.zs-quick{flex:none}
+.zs-scroll,.zs-act-list{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.zs-activity{display:flex;flex-direction:column;flex:1 1 auto;min-height:0}
+@media(max-width:1000px){.zs-main>.zs-lower{overflow-y:auto;grid-template-rows:none;align-items:start}.zs-scroll,.zs-act-list{overflow:visible}}
+@media(max-width:680px){.zs-main>.zs-lower{overflow:visible}}

@@ -232,7 +232,7 @@ export function HomePage(props: { navigate: (to: string) => void }) {
       ? nativeItems.filter((f) => (kind === 'all' || kindOf(f.fileType) === kind) && (!q || f.name.toLowerCase().includes(q.toLowerCase())))
       : (shown as any[])
   const totalSize = merged.reduce((n, f) => n + (Number(f.size) || 0), 0)
-  const activity = [...merged].sort((a, b) => b.lastModified - a.lastModified).slice(0, 3)
+  const activity = [...merged].sort((a, b) => b.lastModified - a.lastModified).slice(0, 20)
   const pct = disk.total ? Math.min(100, Math.max(2, (totalSize / disk.total) * 100)) : 0
   const viewLabel = view === 'starred' ? 'Starred' : view === 'files' ? 'Files' : 'Home'
   const panelTitle = view === 'starred' ? 'Starred files' : view === 'files' ? 'Files' : 'Recent files'
@@ -384,7 +384,8 @@ export function HomePage(props: { navigate: (to: string) => void }) {
                 </button>
               </div>
 
-              {!listShown.length ? (
+              <div className="zs-scroll">
+{!listShown.length ? (
                 <div className="zs-empty">
                   <b>No files yet</b>
                   <span>Files you save will show up here.</span>
@@ -416,6 +417,7 @@ export function HomePage(props: { navigate: (to: string) => void }) {
                   </div>
                 ))
               )}
+</div>
             </section>
 
             <aside className="zs-panel">
@@ -434,7 +436,8 @@ export function HomePage(props: { navigate: (to: string) => void }) {
               </div>
               <div className="zs-activity">
                 <h3>Recent activity</h3>
-                {!activity.length && <p className="zs-none">No activity yet.</p>}
+                <div className="zs-act-list">
+{!activity.length && <p className="zs-none">No activity yet.</p>}
                 {activity.map((f) => (
                   <div key={f.name} className="zs-act">
                     <span className={`zs-dot ${kindOf(f.fileType)}`} />
@@ -446,6 +449,7 @@ export function HomePage(props: { navigate: (to: string) => void }) {
                     </p>
                   </div>
                 ))}
+</div>
               </div>
               <div className="zs-quick">
                 <h3>Quick access</h3>
