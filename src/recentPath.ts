@@ -40,7 +40,7 @@ export function clearRecentPaths(): void {
     const v = JSON.parse(localStorage.getItem(STAR_KEY) || '[]')
     if (Array.isArray(v)) stars = v
   } catch {}
-  save(loadRecentPaths().filter((x) => stars.includes(x.name)))
+  save(loadRecentPaths().filter((x) => stars.includes(x.path)))
 }
 
 export function bufToB64(buf: ArrayBuffer): string {

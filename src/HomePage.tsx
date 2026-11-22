@@ -54,6 +54,7 @@ const D_FILES = 'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 
 const D_STAR = 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z'
 
 const STAR_KEY = 'oo-web-local-stars'
+const skey = (f: any): string => (f && f.zsPath) || f.name
 
 function Ico(props: { d: string }) {
   return (
@@ -336,7 +337,7 @@ export function HomePage(props: { navigate: (to: string) => void }) {
     const merged: Item[] = [...files, ...recents.filter((r) => !names.has(r.name))]
     return merged
       .filter((f) => (kind === 'all' ? true : kindOf(f.fileType) === kind))
-      .filter((f) => (view === 'starred' ? stars.includes(f.name) : true))
+      .filter((f) => (view === 'starred' ? stars.includes(skey(f)) : true))
       .filter((f) => (needle ? f.name.toLowerCase().includes(needle) : true))
       .sort((a, b) => b.lastModified - a.lastModified)
   }, [files, recents, kind, view, q, stars])
@@ -355,7 +356,7 @@ export function HomePage(props: { navigate: (to: string) => void }) {
   const pathOnlyNames: string[] = pathItems.filter((f) => !nativeByName.has(f.name)).map((f) => f.name)
   const listBase: any[] =
     view === 'files' || (view === 'starred' && nativeFilesOk()) // ZS15
-      ? nativeItems.filter((f) => (kind === 'all' || kindOf(f.fileType) === kind) && (!q || f.name.toLowerCase().includes(q.toLowerCase())) && (view !== 'starred' || stars.includes(f.name)))
+      ? nativeItems.filter((f) => (kind === 'all' || kindOf(f.fileType) === kind) && (!q || f.name.toLowerCase().includes(q.toLowerCase())) && (view !== 'starred' || stars.includes(skey(f))))
       : view === 'recent' && nativeFilesOk()
         ? recentAll
         : (shown as any[])
@@ -368,14 +369,14 @@ export function HomePage(props: { navigate: (to: string) => void }) {
           : (Number(a.lastModified) || 0) - (Number(b.lastModified) || 0)
     return sortAsc ? r : -r
   }
-  const listSorted: any[] = [...listBase].sort(cmp)
+  const listSorted: any[] = [...listBase, ...(view === 'starred' && nativeFilesOk() ? pathItems.filter((f) => stars.includes(f.zsPath)) : [])].sort(cmp)
   const listShown: any[] =
     view === 'recent' && sortKey === 'date'
-      ? [...listSorted.filter((f) => stars.includes(f.name)), ...listSorted.filter((f) => !stars.includes(f.name))]
+      ? [...listSorted.filter((f) => stars.includes(skey(f))), ...listSorted.filter((f) => !stars.includes(skey(f)))]
       : listSorted
   const groupOn = sortKey === 'date'
   const grp = (f: any) => {
-    if (view === 'recent' && stars.includes(f.name)) return 'Pinned'
+    if (view === 'recent' && stars.includes(skey(f))) return 'Pinned'
     const d = new Date(f.lastModified)
     const now = new Date()
     if (d.toDateString() === now.toDateString()) return 'Today'
@@ -600,14 +601,14 @@ export function HomePage(props: { navigate: (to: string) => void }) {
                     <time>{fmtDate(f.lastModified)}</time>
                     <button
                       type="button"
-                      className={`zs-star${stars.includes(f.name) ? ' on' : ''}`}
+                      className={`zs-star${stars.includes(skey(f)) ? ' on' : ''}`}
                       aria-label="Star"
                       onClick={(e) => {
                         e.stopPropagation()
-                        toggleStar(f.name)
+                        toggleStar(skey(f))
                       }}
                     >
-                      {stars.includes(f.name) ? '★' : '☆'}
+                      {stars.includes(skey(f)) ? '★' : '☆'}
                     </button>
                     {'native' in f ? (
                       <button
@@ -642,7 +643,7 @@ export function HomePage(props: { navigate: (to: string) => void }) {
                 </div>
                 <div className="zs-stat">
                   <small>Starred files</small>
-                  <strong>{merged.filter((f) => stars.includes(f.name)).length}</strong>
+                  <strong>{merged.filter((f) => stars.includes(skey(f))).length + pathItems.filter((f) => stars.includes(f.zsPath)).length}</strong>
                 </div>
               </div>
               <div className="zs-activity">

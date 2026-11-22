@@ -158,6 +158,7 @@ export function ZenFileMenu(props: {
     setBusy(false)
   }
 
+  const pathOnly = !!(tg && pathNames && pathNames.includes(tg.name))
   const idx = (i: number) => ({ '--i': i }) as CSSProperties
 
   return (
@@ -168,20 +169,26 @@ export function ZenFileMenu(props: {
           <>
             <div className="zs-fm-bg" onClick={onClose} />
             <div className={`zs-fm${mm.visible ? ' in' : ''}`} role="menu" style={{ left: tg.x, top: tg.y, background: tg.bg, color: tg.fg }}>
-              <button type="button" style={idx(0)} onClick={() => pick('rename')}>
+              {!pathOnly && (
+                <>
+                  <button type="button" style={idx(0)} onClick={() => pick('rename')}>
                 Rename
               </button>
               <button type="button" style={idx(1)} onClick={() => pick('copy')}>
                 Duplicate
               </button>
+                </>
+              )}
               {canForget && (
                 <button type="button" style={idx(2)} onClick={() => pick('forget')}>
                   Remove from list
                 </button>
               )}
-              <button type="button" style={idx(3)} className="danger" onClick={() => pick('delete')}>
+              {!pathOnly && (
+                <button type="button" style={idx(3)} className="danger" onClick={() => pick('delete')}>
                 Delete
               </button>
+              )}
             </div>
           </>,
           document.body
