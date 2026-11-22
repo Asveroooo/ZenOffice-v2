@@ -1,3 +1,4 @@
+import { Fragment as ZsFrag } from 'react'
 import { useCallback, useEffect, useMemo, useState, type DragEvent } from 'react'
 import { FormaIcon, kindFromCls } from './formaIcons'
 import { NATIVE_DIR, listNativeFiles, nativeFilesOk, readNativeFile, storageInfo } from './nativeFiles'
@@ -109,6 +110,8 @@ export function HomePage(props: { navigate: (to: string) => void }) {
   const [view, setView] = useState<View>('recent')
   const [kind, setKind] = useState<Kind>('all')
   const [q, setQ] = useState('')
+  const [sortKey, setSortKey] = useState<'date' | 'name' | 'size'>('date')
+  const [sortAsc, setSortAsc] = useState(false)
   const [stars, setStars] = useState<string[]>(loadStars)
   const [nativeFiles, setNativeFiles] = useState<any[]>([])
   const [disk, setDisk] = useState<{ free: number; total: number }>({ free: 0, total: 0 })
@@ -226,10 +229,37 @@ export function HomePage(props: { navigate: (to: string) => void }) {
 
   const nativeItems: any[] = nativeFiles.map((f) => ({ name: f.name, fileType: f.fileType, lastModified: f.modified, size: f.size, native: true }))
   const merged: any[] = nativeFilesOk() ? nativeItems : [...files, ...recents.filter((r) => !files.some((f) => f.name === r.name))]
-  const listShown: any[] =
+  const listBase: any[] =
     view === 'files'
       ? nativeItems.filter((f) => (kind === 'all' || kindOf(f.fileType) === kind) && (!q || f.name.toLowerCase().includes(q.toLowerCase())))
       : (shown as any[])
+  const cmp = (a: any, b: any) => {
+    const r =
+      sortKey === 'name'
+        ? String(a.name).localeCompare(String(b.name), undefined, { numeric: true, sensitivity: 'base' })
+        : sortKey === 'size'
+          ? (Number(a.size) || 0) - (Number(b.size) || 0)
+          : (Number(a.lastModified) || 0) - (Number(b.lastModified) || 0)
+    return sortAsc ? r : -r
+  }
+  const listShown: any[] = [...listBase].sort(cmp)
+  const groupOn = sortKey === 'date'
+  const grp = (f: any) => {
+    const d = new Date(f.lastModified)
+    const now = new Date()
+    if (d.toDateString() === now.toDateString()) return 'Today'
+    const y = new Date(now)
+    y.setDate(now.getDate() - 1)
+    if (d.toDateString() === y.toDateString()) return 'Yesterday'
+    return 'Earlier'
+  }
+  const pickSort = (k: 'date' | 'name' | 'size') => {
+    if (k === sortKey) setSortAsc(!sortAsc)
+    else {
+      setSortKey(k)
+      setSortAsc(k === 'name')
+    }
+  }
   const totalSize = merged.reduce((n, f) => n + (Number(f.size) || 0), 0)
   const activity = [...merged].sort((a, b) => b.lastModified - a.lastModified).slice(0, 20)
   const pct = disk.total ? Math.min(100, Math.max(2, (totalSize / disk.total) * 100)) : 0
@@ -375,6 +405,15 @@ export function HomePage(props: { navigate: (to: string) => void }) {
                 </button>
               </div>
 
+              <div className="zs-sortbar">
+                <span>Sort</span>
+                {(['date', 'name', 'size'] as const).map((k) => (
+                  <button key={k} type="button" className={sortKey === k ? 'on' : ''} onClick={() => pickSort(k)}>
+                    {k === 'date' ? 'Date' : k === 'name' ? 'Name' : 'Size'}
+                    {sortKey === k ? (sortAsc ? ' ↑' : ' ↓') : ''}
+                  </button>
+                ))}
+              </div>
               <div className="zs-scroll">
 {!listShown.length ? (
                 <div className="zs-empty">
@@ -382,8 +421,10 @@ export function HomePage(props: { navigate: (to: string) => void }) {
                   <span>Files you save will show up here.</span>
                 </div>
               ) : (
-                listShown.map((f) => (
-                  <div key={f.name} className="zs-file" role="button" tabIndex={0} onClick={() => void ('native' in f ? openNative(f) : openWorkspaceFile(f))}>
+                listShown.map((f, i) => (
+                  <ZsFrag key={f.name}>
+                  {groupOn && (i === 0 || grp(listShown[i - 1]) !== grp(f)) && <div className="zs-group">{grp(f)}</div>}
+                  <div className="zs-file" role="button" tabIndex={0} onClick={() => void ('native' in f ? openNative(f) : openWorkspaceFile(f))}>
                     <span className={`zs-ficon ${kindOf(f.fileType)}`}>
                       <FormaIcon kind={kindFromCls(kindOf(f.fileType))} size={24} />
                     </span>
@@ -406,6 +447,7 @@ export function HomePage(props: { navigate: (to: string) => void }) {
                       {stars.includes(f.name) ? '★' : '☆'}
                     </button>
                   </div>
+                  </ZsFrag>
                 ))
               )}
 </div>
