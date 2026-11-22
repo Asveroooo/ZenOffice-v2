@@ -1340,3 +1340,13 @@ aside.zs-panel{animation-delay:.09s}
 .zs-nav button{padding:13px 0}
 .zs-nav button svg{width:26px;height:26px}
 }
+
+/* ZS37: tanpa satuan vh, sidebar setinggi jendela, hanya kolom kanan yang scroll */
+@media(max-width:1000px){
+.of{height:100%;overflow:hidden}
+.zs-app{height:100%;min-height:0;overflow:hidden;background:none}
+.zs-side{position:static;height:100%;align-self:stretch;overflow:hidden}
+.zs-main{height:100%;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}
+.zs-main>.zs-lower{flex:none;min-height:auto}
+.zs-side>div:nth-of-type(3) .zs-nav button svg{width:22px;height:22px;flex:none}
+}
