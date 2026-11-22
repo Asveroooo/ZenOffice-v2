@@ -692,7 +692,7 @@ function Picker(props: { navigate: (to: string) => void; onDone: () => void; opt
       const buf = await readPath(join(name))
       const file = new File([buf], name, { type: mimeOf(name) })
       if (opts && opts.onPick) opts.onPick(file)
-      else await openFileObject(file, navigate)
+      else await openFileObject(file, navigate, join(name))
       close()
     } catch (e) {
       show(String((e as Error)?.message || e))

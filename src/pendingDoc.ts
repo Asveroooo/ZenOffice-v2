@@ -6,6 +6,7 @@ export type PendingDoc = {
   handle?: FileSystemFileHandle
   ephemeral?: boolean
   nativeName?: string
+  path?: string
 }
 
 let pending: PendingDoc | null = null

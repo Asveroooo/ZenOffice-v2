@@ -1,5 +1,7 @@
 import { setPendingDoc } from './pendingDoc'
-import { nativeFilesOk } from './nativeFiles'
+import { nativeFilesOk, NATIVE_DIR } from './nativeFiles'
+import { touchRecent } from './recentLog'
+import { touchRecentPath } from './recentPath'
 
 export type Ext = 'docx' | 'xlsx' | 'pptx' | 'pdf'
 
@@ -8,10 +10,19 @@ export function startNew(ext: Ext, title: string, navigate: (to: string) => void
   navigate(`/editor?new=${ext}`)
 }
 
-export async function openFileObject(file: File, navigate: (to: string) => void) {
+export async function openFileObject(file: File, navigate: (to: string) => void, path?: string) {
   const fileType = file.name.split('.').pop()?.toLowerCase() || 'docx'
   const buffer = await file.arrayBuffer()
-  setPendingDoc({ title: file.name, fileType, buffer, ephemeral: true })
+  let nativeName: string | undefined
+  let p = path
+  if (p && p.startsWith(NATIVE_DIR + '/') && p.indexOf('/', NATIVE_DIR.length + 1) < 0) {
+    nativeName = p.slice(NATIVE_DIR.length + 1)
+    p = undefined
+    touchRecent(nativeName)
+  } else if (p) {
+    touchRecentPath(p, buffer.byteLength)
+  }
+  setPendingDoc({ title: file.name, fileType, buffer, ephemeral: true, nativeName, path: p })
   navigate(`/editor?open=${fileType}`)
 }
 

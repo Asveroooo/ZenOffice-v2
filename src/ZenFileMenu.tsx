@@ -53,10 +53,11 @@ export function ZenFileMenu(props: {
   target: MenuTarget | null
   names: string[]
   canForget?: boolean
+  pathNames?: string[]
   onClose: () => void
   onDone: (kind: 'rename' | 'delete' | 'copy' | 'forget', name: string, to?: string, size?: number) => void
 }) {
-  const { target, names, canForget, onClose, onDone } = props
+  const { target, names, canForget, pathNames, onClose, onDone } = props
   const [dlg, setDlg] = useState<Dlg | null>(null)
   const [text, setText] = useState('')
   const [busy, setBusy] = useState(false)
@@ -109,6 +110,7 @@ export function ZenFileMenu(props: {
     if (!target) return
     const { name, bg, fg } = target
     onClose()
+    if (pathNames && pathNames.includes(name) && kind !== 'forget') return
     if (kind === 'forget') {
       onDone('forget', name)
       return

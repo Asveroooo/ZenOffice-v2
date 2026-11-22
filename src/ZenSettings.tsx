@@ -3,6 +3,7 @@ import { lastSaveDir, rememberSaveDir } from './nativeFiles'
 import { PROFILE_COLORS, getProfile, initials, setProfile } from './profile'
 import { clearRecents } from './recents'
 import { clearRecentLog } from './recentLog'
+import { clearRecentPaths } from './recentPath'
 import { THEMES, type Theme } from './theme'
 import { SCALES, getScale, setScale } from './uiScale'
 import { useMountTransition } from './useMountTransition'
@@ -102,6 +103,7 @@ export function ZenSettings(props: {
     try {
       await clearRecents()
       clearRecentLog()
+      clearRecentPaths()
     } catch {}
     setConfirmClear(false)
     setMsg('Recent list cleared')

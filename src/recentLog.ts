@@ -1,3 +1,4 @@
+import { forgetRecentPathsByName } from './recentPath'
 const KEY = 'zs-recent-log'
 const STAR_KEY = 'oo-web-local-stars'
 const MAX = 50
@@ -26,6 +27,7 @@ export function touchRecent(name: string): void {
 
 export function forgetRecent(name: string): void {
   save(loadRecentLog().filter((x) => x.name !== name))
+  forgetRecentPathsByName(name)
 }
 
 export function renameRecent(from: string, to: string): void {

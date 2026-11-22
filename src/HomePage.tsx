@@ -1,3 +1,5 @@
+import { loadRecentPaths, touchRecentPath, forgetRecentPath, type RecentPathItem } from './recentPath'
+import { readPath as zsReadPath } from './nativeFiles'
 import { loadRecentLog, touchRecent, forgetRecent, renameRecent, seedRecentLog, type RecentLogItem } from './recentLog'
 import type { CSSProperties as ZsCSS } from 'react'
 import { ZenFileMenu, menuColors, type MenuTarget } from './ZenFileMenu'
@@ -134,6 +136,12 @@ export function HomePage(props: { navigate: (to: string) => void }) {
   const [nativeFiles, setNativeFiles] = useState<any[]>([])
   const [disk, setDisk] = useState<{ free: number; total: number }>({ free: 0, total: 0 })
   const [rlog, setRlog] = useState<RecentLogItem[]>(loadRecentLog)
+  const [plog, setPlog] = useState<RecentPathItem[]>(loadRecentPaths)
+  useEffect(() => {
+    const f = () => setPlog(loadRecentPaths())
+    window.addEventListener('zs-recent-log-changed', f)
+    return () => window.removeEventListener('zs-recent-log-changed', f)
+  }, [])
   useEffect(() => {
     const f = () => setRlog(loadRecentLog())
     window.addEventListener('zs-recent-log-changed', f)
@@ -255,12 +263,36 @@ export function HomePage(props: { navigate: (to: string) => void }) {
   }
 
   async function openWorkspaceFile(file: Item) {
+    const zp = (file as any).zsPath as string | undefined
+    if (zp) {
+      await openByPath(zp)
+      return
+    }
     try {
       const buffer = 'buffer' in file ? file.buffer : await readFileBuffer(file.handle)
       setPendingDoc({ title: file.name, fileType: file.fileType, buffer, handle: 'buffer' in file ? undefined : file.handle })
       navigate(`/editor?open=${file.fileType}`)
     } catch (e) {
       setError(`${t('openFailed')}${(e as Error)?.message || e}`)
+    }
+  }
+
+  async function openByPath(p: string) {
+    try {
+      const buffer = await zsReadPath(p)
+      const name = p.split('/').pop() || p
+      const ext = (name.split('.').pop() || 'docx').toLowerCase()
+      touchRecentPath(p, buffer.byteLength)
+      setPendingDoc({ title: name, fileType: ext, buffer, ephemeral: true, path: p })
+      navigate('/editor?open=' + ext)
+    } catch (e) {
+      const msg = String((e as Error)?.message || e)
+      if (msg.includes('tidak valid')) {
+        forgetRecentPath(p)
+        setError('File not found: ' + p + ' (dihapus dari Recent)')
+      } else {
+        setError(t('openFailed') + msg)
+      }
     }
   }
 
@@ -311,11 +343,16 @@ export function HomePage(props: { navigate: (to: string) => void }) {
     .filter((r) => nativeByName.has(r.name))
     .map((r) => ({ ...nativeByName.get(r.name), lastModified: r.t }))
     .filter((f) => (kind === 'all' || kindOf(f.fileType) === kind) && (!q || f.name.toLowerCase().includes(q.toLowerCase())))
+  const pathItems: any[] = plog
+    .map((r) => ({ name: r.name, fileType: (r.name.split('.').pop() || '').toLowerCase(), size: r.size, modified: r.t, lastModified: r.t, zsPath: r.path }))
+    .filter((f) => (kind === 'all' || kindOf(f.fileType) === kind) && (!q || f.name.toLowerCase().includes(q.toLowerCase())))
+  const recentAll: any[] = [...recentItems, ...pathItems]
+  const pathOnlyNames: string[] = pathItems.filter((f) => !nativeByName.has(f.name)).map((f) => f.name)
   const listBase: any[] =
     view === 'files' || (view === 'starred' && nativeFilesOk()) // ZS15
       ? nativeItems.filter((f) => (kind === 'all' || kindOf(f.fileType) === kind) && (!q || f.name.toLowerCase().includes(q.toLowerCase())) && (view !== 'starred' || stars.includes(f.name)))
       : view === 'recent' && nativeFilesOk()
-        ? recentItems
+        ? recentAll
         : (shown as any[])
   const cmp = (a: any, b: any) => {
     const r =
@@ -534,7 +571,7 @@ export function HomePage(props: { navigate: (to: string) => void }) {
                   </button>
                 </div>
               </div>
-              <ZenFileMenu target={rowMenu} names={nativeFiles.map((f) => f.name)} onClose={() => setRowMenu(null)} canForget={view === 'recent'} onDone={onFileDone} />
+              <ZenFileMenu target={rowMenu} names={nativeFiles.map((f) => f.name)} onClose={() => setRowMenu(null)} canForget={view === 'recent'} pathNames={pathOnlyNames} onDone={onFileDone} />
               <div className={`zs-scroll${layout === 'grid' ? ' grid' : ''}`} key={`${view}-${kind}-${sortKey}-${sortAsc}-${layout}`}>
 {!listShown.length ? (
                 <div className="zs-empty">

@@ -1,6 +1,8 @@
 import { getProfile } from './profile'
 import { addRecent } from './recents'
 import { touchRecent } from './recentLog'
+import { touchRecentPath, bufToB64 } from './recentPath'
+import { savePath as zsSavePath } from './nativeFiles'
 import { applyZen } from './zenTheme'
 import { saveNative } from './nativeSave'
 import { useEffect, useRef } from 'react'
@@ -82,13 +84,16 @@ export function EditorPage(props: Props) {
     onError(id, '')
     try {
       const result = await editor.save(doc.fileType)
-      const nativeRes = doc.handle
+      const nativeRes = doc.handle || doc.path
         ? null
         : await saveNative(savedNameRef.current || doc.title, result.buffer, !!savedNameRef.current)
       if (nativeRes) savedNameRef.current = nativeRes.name
       if (doc.handle) {
         await writeFileBuffer(doc.handle, result.buffer)
         onStatus(id, `${tRef.current('savedLocal')}${doc.title}`)
+      } else if (doc.path) {
+        await zsSavePath(doc.path, bufToB64(result.buffer))
+        onStatus(id, 'Saved to ' + doc.path)
       } else if (nativeRes) {
         onStatus(id, 'Saved to ' + nativeRes.path)
       } else {
@@ -104,7 +109,11 @@ export function EditorPage(props: Props) {
         touchRecent(nativeRes.name)
         window.dispatchEvent(new Event('oo-recents-changed'))
       } else {
-        void addRecent({ name: doc.title, fileType: doc.fileType, buffer: result.buffer.slice(0) })
+        if (doc.path) {
+          touchRecentPath(doc.path, result.buffer.byteLength)
+        } else {
+          void addRecent({ name: doc.title, fileType: doc.fileType, buffer: result.buffer.slice(0) })
+        }
       }
     } catch (e) {
       onError(id, `${tRef.current('saveFailed')}${(e as Error)?.message || e}`)
