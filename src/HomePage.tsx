@@ -1,3 +1,4 @@
+import { loadRecentLog, touchRecent, forgetRecent, renameRecent, seedRecentLog, type RecentLogItem } from './recentLog'
 import type { CSSProperties as ZsCSS } from 'react'
 import { ZenFileMenu, menuColors, type MenuTarget } from './ZenFileMenu'
 import { Fragment as ZsFrag } from 'react'
@@ -132,6 +133,15 @@ export function HomePage(props: { navigate: (to: string) => void }) {
   const [leaving, setLeaving] = useState('')
   const [nativeFiles, setNativeFiles] = useState<any[]>([])
   const [disk, setDisk] = useState<{ free: number; total: number }>({ free: 0, total: 0 })
+  const [rlog, setRlog] = useState<RecentLogItem[]>(loadRecentLog)
+  useEffect(() => {
+    const f = () => setRlog(loadRecentLog())
+    window.addEventListener('zs-recent-log-changed', f)
+    return () => window.removeEventListener('zs-recent-log-changed', f)
+  }, [])
+  useEffect(() => {
+    if (nativeFiles.length) seedRecentLog(nativeFiles)
+  }, [nativeFiles])
   const loadNative = useCallback(() => {
     if (!nativeFilesOk()) return
     void listNativeFiles().then(setNativeFiles).catch(() => {})
@@ -192,13 +202,23 @@ export function HomePage(props: { navigate: (to: string) => void }) {
     const r = e.currentTarget.getBoundingClientRect()
     const { bg, fg } = menuColors(e.currentTarget)
     const w = 168
-    const h = 132
+    const h = 172
     const x = Math.max(8, Math.min(r.right - w, window.innerWidth - w - 8))
     const y = r.bottom + 4 + h > window.innerHeight ? Math.max(8, r.top - h - 4) : r.bottom + 4
     setRowMenu({ name, x, y, bg, fg })
   }
 
-  function onFileDone(kind: 'rename' | 'delete' | 'copy', name: string, to?: string, size?: number) {
+  function onFileDone(kind: 'rename' | 'delete' | 'copy' | 'forget', name: string, to?: string, size?: number) {
+    if (kind === 'forget') {
+      setLeaving(name)
+      window.setTimeout(() => {
+        forgetRecent(name)
+        setLeaving('')
+      }, 260)
+      return
+    }
+    if (kind === 'delete') window.setTimeout(() => forgetRecent(name), 260)
+    if (kind === 'rename' && to) renameRecent(name, to)
     const moveStar = (from: string, into?: string) => {
       setStars((prev) => {
         if (!prev.includes(from)) return prev
@@ -247,6 +267,7 @@ export function HomePage(props: { navigate: (to: string) => void }) {
   async function openNative(f: any) {
     try {
       const buffer = await readNativeFile(f.name)
+      touchRecent(f.name)
       setPendingDoc({ title: f.name, fileType: f.fileType, buffer, handle: undefined })
       navigate('/editor?open=' + f.fileType)
     } catch (e) {
@@ -285,10 +306,17 @@ export function HomePage(props: { navigate: (to: string) => void }) {
 
   const nativeItems: any[] = nativeFiles.map((f) => ({ name: f.name, fileType: f.fileType, lastModified: f.modified, size: f.size, native: true }))
   const merged: any[] = nativeFilesOk() ? nativeItems : [...files, ...recents.filter((r) => !files.some((f) => f.name === r.name))]
+  const nativeByName = new Map<string, any>(nativeItems.map((f): [string, any] => [f.name, f]))
+  const recentItems: any[] = rlog
+    .filter((r) => nativeByName.has(r.name))
+    .map((r) => ({ ...nativeByName.get(r.name), lastModified: r.t }))
+    .filter((f) => (kind === 'all' || kindOf(f.fileType) === kind) && (!q || f.name.toLowerCase().includes(q.toLowerCase())))
   const listBase: any[] =
     view === 'files' || (view === 'starred' && nativeFilesOk()) // ZS15
       ? nativeItems.filter((f) => (kind === 'all' || kindOf(f.fileType) === kind) && (!q || f.name.toLowerCase().includes(q.toLowerCase())) && (view !== 'starred' || stars.includes(f.name)))
-      : (shown as any[])
+      : view === 'recent' && nativeFilesOk()
+        ? recentItems
+        : (shown as any[])
   const cmp = (a: any, b: any) => {
     const r =
       sortKey === 'name'
@@ -298,9 +326,14 @@ export function HomePage(props: { navigate: (to: string) => void }) {
           : (Number(a.lastModified) || 0) - (Number(b.lastModified) || 0)
     return sortAsc ? r : -r
   }
-  const listShown: any[] = [...listBase].sort(cmp)
+  const listSorted: any[] = [...listBase].sort(cmp)
+  const listShown: any[] =
+    view === 'recent' && sortKey === 'date'
+      ? [...listSorted.filter((f) => stars.includes(f.name)), ...listSorted.filter((f) => !stars.includes(f.name))]
+      : listSorted
   const groupOn = sortKey === 'date'
   const grp = (f: any) => {
+    if (view === 'recent' && stars.includes(f.name)) return 'Pinned'
     const d = new Date(f.lastModified)
     const now = new Date()
     if (d.toDateString() === now.toDateString()) return 'Today'
@@ -501,7 +534,7 @@ export function HomePage(props: { navigate: (to: string) => void }) {
                   </button>
                 </div>
               </div>
-              <ZenFileMenu target={rowMenu} names={nativeFiles.map((f) => f.name)} onClose={() => setRowMenu(null)} onDone={onFileDone} />
+              <ZenFileMenu target={rowMenu} names={nativeFiles.map((f) => f.name)} onClose={() => setRowMenu(null)} canForget={view === 'recent'} onDone={onFileDone} />
               <div className={`zs-scroll${layout === 'grid' ? ' grid' : ''}`} key={`${view}-${kind}-${sortKey}-${sortAsc}-${layout}`}>
 {!listShown.length ? (
                 <div className="zs-empty">

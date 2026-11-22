@@ -52,10 +52,11 @@ async function why(e: unknown): Promise<string> {
 export function ZenFileMenu(props: {
   target: MenuTarget | null
   names: string[]
+  canForget?: boolean
   onClose: () => void
-  onDone: (kind: 'rename' | 'delete' | 'copy', name: string, to?: string, size?: number) => void
+  onDone: (kind: 'rename' | 'delete' | 'copy' | 'forget', name: string, to?: string, size?: number) => void
 }) {
-  const { target, names, onClose, onDone } = props
+  const { target, names, canForget, onClose, onDone } = props
   const [dlg, setDlg] = useState<Dlg | null>(null)
   const [text, setText] = useState('')
   const [busy, setBusy] = useState(false)
@@ -104,10 +105,14 @@ export function ZenFileMenu(props: {
     }
   }
 
-  function pick(kind: 'rename' | 'delete' | 'copy') {
+  function pick(kind: 'rename' | 'delete' | 'copy' | 'forget') {
     if (!target) return
     const { name, bg, fg } = target
     onClose()
+    if (kind === 'forget') {
+      onDone('forget', name)
+      return
+    }
     if (kind === 'copy') {
       void duplicate(name)
       return
@@ -167,7 +172,12 @@ export function ZenFileMenu(props: {
               <button type="button" style={idx(1)} onClick={() => pick('copy')}>
                 Duplicate
               </button>
-              <button type="button" style={idx(2)} className="danger" onClick={() => pick('delete')}>
+              {canForget && (
+                <button type="button" style={idx(2)} onClick={() => pick('forget')}>
+                  Remove from list
+                </button>
+              )}
+              <button type="button" style={idx(3)} className="danger" onClick={() => pick('delete')}>
                 Delete
               </button>
             </div>

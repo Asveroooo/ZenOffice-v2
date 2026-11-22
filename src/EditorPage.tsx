@@ -1,5 +1,6 @@
 import { getProfile } from './profile'
 import { addRecent } from './recents'
+import { touchRecent } from './recentLog'
 import { applyZen } from './zenTheme'
 import { saveNative } from './nativeSave'
 import { useEffect, useRef } from 'react'
@@ -99,7 +100,12 @@ export function EditorPage(props: Props) {
         onStatus(id, `${tRef.current('downloaded')}${doc.title}`)
       }
       onModified(id, false)
-      void addRecent({ name: doc.title, fileType: doc.fileType, buffer: result.buffer.slice(0) })
+      if (nativeRes) {
+        touchRecent(nativeRes.name)
+        window.dispatchEvent(new Event('oo-recents-changed'))
+      } else {
+        void addRecent({ name: doc.title, fileType: doc.fileType, buffer: result.buffer.slice(0) })
+      }
     } catch (e) {
       onError(id, `${tRef.current('saveFailed')}${(e as Error)?.message || e}`)
     }
