@@ -1,3 +1,5 @@
+import { ensureLocCss } from './zsLoc'
+import { NATIVE_DIR as ZS_NDIR } from './nativeFiles'
 import { zsToast } from './zsToast'
 import { loadRecentPaths, touchRecentPath, forgetRecentPath, type RecentPathItem } from './recentPath'
 import { readPath as zsReadPath } from './nativeFiles'
@@ -142,6 +144,24 @@ export function HomePage(props: { navigate: (to: string) => void }) {
   const [nativeFiles, setNativeFiles] = useState<any[]>([])
   const [disk, setDisk] = useState<{ free: number; total: number }>({ free: 0, total: 0 })
   const [rlog, setRlog] = useState<RecentLogItem[]>(loadRecentLog)
+  const [showLoc, setShowLoc] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('zs-show-loc') === '1'
+    } catch {
+      return false
+    }
+  })
+  const toggleLoc = () =>
+    setShowLoc((v) => {
+      try {
+        localStorage.setItem('zs-show-loc', v ? '0' : '1')
+      } catch {}
+      return !v
+    })
+  useEffect(() => {
+    ensureLocCss()
+  }, [])
+  const locOf = (f: any): string => (f.zsPath ? f.zsPath.split('/').slice(0, -1).join('/') || '/' : ZS_NDIR)
   const [plog, setPlog] = useState<RecentPathItem[]>(loadRecentPaths)
   useEffect(() => {
     const f = () => setPlog(loadRecentPaths())
@@ -595,6 +615,13 @@ export function HomePage(props: { navigate: (to: string) => void }) {
                   </svg>
                 </button>
                 <span className="zs-sp" />
+                <div className="zs-layout" role="group" aria-label="Location" style={{ marginRight: 8 }}>
+                  <button type="button" className={showLoc ? 'on' : ''} aria-label="Show file location" aria-pressed={showLoc} title="Show file location" onClick={toggleLoc}>
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                    </svg>
+                  </button>
+                </div>
                 <div className="zs-layout" role="group" aria-label="Layout">
                   <button type="button" className={layout === 'list' ? 'on' : ''} aria-label="List view" onClick={() => pickLayout('list')}>
                     <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
@@ -630,6 +657,7 @@ export function HomePage(props: { navigate: (to: string) => void }) {
                       <strong>{f.name}</strong>
                       <small>
                         {f.fileType.toUpperCase()} · {formatSize(f.size)}
+                        {showLoc && <span className="zs-loc"> · {locOf(f)}</span>}
                       </small>
                     </span>
                     <time>{fmtDate(f.lastModified)}</time>
@@ -644,7 +672,7 @@ export function HomePage(props: { navigate: (to: string) => void }) {
                     >
                       {stars.includes(skey(f)) ? '★' : '☆'}
                     </button>
-                    {'native' in f ? (
+                    {'native' in f || f.zsPath ? (
                       <button
                         type="button"
                         className="zs-more"
