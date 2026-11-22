@@ -1281,3 +1281,14 @@ aside.zs-panel{animation-delay:.09s}
 .zs-main>.zs-lower>.zs-panel{flex:none;min-height:auto}
 .zs-main>.zs-lower .zs-scroll,.zs-main>.zs-lower .zs-act-list,.zs-main>.zs-lower .zs-activity{flex:none;min-height:auto;overflow:visible}
 }
+
+/* ZS31: sidebar jadi rail ikon di lebar menengah */
+.zs-app{transition:grid-template-columns .25s cubic-bezier(.2,.8,.2,1)}
+@media(min-width:681px) and (max-width:1000px){
+.zs-app{grid-template-columns:64px minmax(0,1fr)}
+.zs-side{padding:18px 8px;align-items:center}
+.zs-brand{justify-content:center}
+.zs-brand b,.zs-ws,.zs-label{display:none}
+.zs-nav button{font-size:0;gap:0;justify-content:center;padding:11px 0;width:100%}
+.zs-nav button svg{width:20px;height:20px;flex:none}
+}
