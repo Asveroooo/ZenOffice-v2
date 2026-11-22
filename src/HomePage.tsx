@@ -307,7 +307,7 @@ export function HomePage(props: { navigate: (to: string) => void }) {
     void (async () => {
       try {
         const buf = f.zsPath ? await zsReadPath(f.zsPath) : await readNativeFile(f.name)
-        setPendingDoc({ title: f.name, fileType: f.fileType, buffer: buf, ephemeral: true })
+        setPendingDoc({ title: 'Copy of ' + f.name, fileType: f.fileType, buffer: buf, ephemeral: true })
         navigate('/editor?open=' + f.fileType)
       } catch (e) {
         setError('Failed to open file: ' + ((e as Error)?.message || e))
