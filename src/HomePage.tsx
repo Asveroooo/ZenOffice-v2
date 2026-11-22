@@ -231,7 +231,7 @@ export function HomePage(props: { navigate: (to: string) => void }) {
     setView(v)
     setKind('all')
     setQ('')
-    if (v === 'files') loadNative()
+    loadNative()
   }
 
   async function openWorkspaceFile(file: Item) {
@@ -286,8 +286,8 @@ export function HomePage(props: { navigate: (to: string) => void }) {
   const nativeItems: any[] = nativeFiles.map((f) => ({ name: f.name, fileType: f.fileType, lastModified: f.modified, size: f.size, native: true }))
   const merged: any[] = nativeFilesOk() ? nativeItems : [...files, ...recents.filter((r) => !files.some((f) => f.name === r.name))]
   const listBase: any[] =
-    view === 'files'
-      ? nativeItems.filter((f) => (kind === 'all' || kindOf(f.fileType) === kind) && (!q || f.name.toLowerCase().includes(q.toLowerCase())))
+    view === 'files' || (view === 'starred' && nativeFilesOk()) // ZS15
+      ? nativeItems.filter((f) => (kind === 'all' || kindOf(f.fileType) === kind) && (!q || f.name.toLowerCase().includes(q.toLowerCase())) && (view !== 'starred' || stars.includes(f.name)))
       : (shown as any[])
   const cmp = (a: any, b: any) => {
     const r =
@@ -567,7 +567,7 @@ export function HomePage(props: { navigate: (to: string) => void }) {
                 </div>
                 <div className="zs-stat">
                   <small>Starred files</small>
-                  <strong>{stars.length}</strong>
+                  <strong>{merged.filter((f) => stars.includes(f.name)).length}</strong>
                 </div>
               </div>
               <div className="zs-activity">
