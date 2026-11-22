@@ -517,7 +517,7 @@ export function HomePage(props: { navigate: (to: string) => void }) {
               <small>{disk.total ? `${formatSize(disk.free)} free of ${formatSize(disk.total)}` : `${merged.length} documents`}</small>
             </div>
           <button type="button" className="zs-profile" onClick={() => window.dispatchEvent(new CustomEvent('zs-open-settings', { detail: 'profile' }))}>
-            <span className="zs-avatar" style={{ background: profile.color }}>{initials(profile.name)}</span>
+            <span className="zs-avatar" style={profile.photo ? { backgroundImage: `url(${profile.photo})`, backgroundSize: 'cover', backgroundPosition: 'center' } : { background: profile.color }}>{profile.photo ? null : initials(profile.name)}</span>
             <span className="zs-pname">
               <strong>{profile.name}</strong>
               <small>Profile · Settings</small>

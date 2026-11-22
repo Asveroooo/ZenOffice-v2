@@ -1,6 +1,6 @@
 import { useEffect, useState, type CSSProperties } from 'react'
 import { lastSaveDir, rememberSaveDir } from './nativeFiles'
-import { PROFILE_COLORS, getProfile, initials, setProfile } from './profile'
+import { PROFILE_COLORS, getProfile, initials, photoFromFile, setProfile } from './profile'
 import { clearRecents } from './recents'
 import { clearRecentLog } from './recentLog'
 import { clearRecentPaths } from './recentPath'
@@ -12,7 +12,6 @@ export type SettingsSection = 'profile' | 'appearance' | 'files' | 'data'
 const SECS: { k: SettingsSection; label: string }[] = [
   { k: 'profile', label: 'Profile' },
   { k: 'appearance', label: 'Appearance' },
-  { k: 'files', label: 'Files' },
   { k: 'data', label: 'Data' }
 ]
 
@@ -25,10 +24,11 @@ export function ZenSettings(props: {
 }) {
   const { open, section, onClose, theme, setTheme } = props
   const { mounted, visible } = useMountTransition(open, 260)
-  const [sec, setSec] = useState<SettingsSection>(section)
+  const [sec, setSec] = useState<SettingsSection>(section === 'files' ? 'profile' : section)
   const [dirn, setDirn] = useState<'fwd' | 'back'>('fwd')
   const [name, setName] = useState('')
   const [color, setColor] = useState(PROFILE_COLORS[0])
+  const [photo, setPhoto] = useState<string | undefined>(undefined)
   const [scale, setSc] = useState(1)
   const [dir, setDir] = useState('')
   const [msg, setMsg] = useState('')
@@ -37,10 +37,11 @@ export function ZenSettings(props: {
   useEffect(() => {
     if (!open) return
     const p = getProfile()
-    setSec(section)
+    setSec(section === 'files' ? 'profile' : section)
     setDirn('fwd')
     setName(p.name)
     setColor(p.color)
+    setPhoto(p.photo)
     setSc(getScale())
     setDir(lastSaveDir())
     setMsg('')
@@ -137,14 +138,38 @@ export function ZenSettings(props: {
               {sec === 'profile' && (
                 <>
                   <div className="zs-prof-prev">
-                    <span className="zs-avatar big" style={{ background: color }}>
-                      {initials(name)}
+                    <span className="zs-avatar big" style={photo ? { backgroundImage: `url(${photo})`, backgroundSize: 'cover', backgroundPosition: 'center' } : { background: color }}>
+                      {photo ? null : initials(name)}
                     </span>
                     <p className="zs-hint">This name shows in comments, track changes and the editor header.</p>
                   </div>
                   <div className="zs-field">
                     <label htmlFor="zs-name">Display name</label>
                     <input id="zs-name" value={name} maxLength={40} onChange={(e) => setName(e.target.value)} />
+                  </div>
+                  <div className="zs-field">
+                    <label>Photo</label>
+                    <div className="zs-chips">
+                      <button type="button" onClick={() => document.getElementById('zs-photo-in')?.click()}>
+                        Choose photo
+                      </button>
+                      {photo && (
+                        <button type="button" onClick={() => { setPhoto(undefined); setProfile({ photo: undefined }) }}>
+                          Remove
+                        </button>
+                      )}
+                      <input
+                        id="zs-photo-in"
+                        type="file"
+                        accept="image/*"
+                        hidden
+                        onChange={(e) => {
+                          const f = e.target.files?.[0]
+                          e.target.value = ''
+                          if (f) void photoFromFile(f).then((d) => { setPhoto(d); setProfile({ photo: d }) }).catch(() => {})
+                        }}
+                      />
+                    </div>
                   </div>
                   <div className="zs-field">
                     <label>Avatar color</label>
