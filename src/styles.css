@@ -1292,3 +1292,18 @@ aside.zs-panel{animation-delay:.09s}
 .zs-nav button{font-size:0;gap:0;justify-content:center;padding:11px 0;width:100%}
 .zs-nav button svg{width:20px;height:20px;flex:none}
 }
+
+/* ZS32: panel selebar kolom, halaman bisa di-scroll, rail ikon rapi */
+@media(max-width:1000px){
+.of{height:100%;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}
+.zs-app,.zs-main{height:auto;min-height:100%;overflow:visible}
+.zs-main>.zs-lower{display:flex;flex-direction:column;align-items:stretch;overflow:visible}
+.zs-main>.zs-lower>.zs-panel{width:100%;max-width:none;box-sizing:border-box}
+.zs-main>.zs-foot{margin-bottom:12px}
+}
+@media(min-width:681px) and (max-width:1000px){
+.zs-side{position:sticky;top:0;height:100vh;align-self:start;overflow:hidden}
+.zs-storage,.zs-pname{display:none}
+.zs-side-bottom{display:flex;flex-direction:column;align-items:center;margin-top:auto}
+.zs-profile{justify-content:center;padding:6px;width:auto;gap:0}
+}
