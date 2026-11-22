@@ -27,18 +27,18 @@ const CARDS: { ext: Ext; label: string; cls: string }[] = [
 ]
 
 const CHIPS: { k: Kind; label: string }[] = [
-  { k: 'all', label: 'Semua' },
+  { k: 'all', label: 'All' },
   { k: 'word', label: 'Docs' },
   { k: 'cell', label: 'Sheets' },
   { k: 'slide', label: 'Slides' },
-  { k: 'pdf', label: 'PDF' }
+  { k: 'pdf', label: 'PDFs' }
 ]
 
 const INFO: Record<string, { title: string; desc: string }> = {
-  word: { title: 'Word Processor', desc: 'Dokumen dan penulisan' },
-  cell: { title: 'Spreadsheet', desc: 'Data, tabel, dan rumus' },
-  slide: { title: 'Presentation', desc: 'Slide dan cerita visual' },
-  pdf: { title: 'PDF Reader', desc: 'Baca dan kelola PDF' }
+  word: { title: 'Word Processor', desc: 'Documents and text editing' },
+  cell: { title: 'Spreadsheet', desc: 'Tables, formulas and data' },
+  slide: { title: 'Presentation', desc: 'Slides and visual storytelling' },
+  pdf: { title: 'PDF Reader', desc: 'View and manage PDF files' }
 }
 
 const D_HOME = 'M3 11l9-8 9 8M5 10v10h14V10'
@@ -72,11 +72,11 @@ function formatSize(bytes: number): string {
 function fmtDate(ms: number): string {
   const d = new Date(ms)
   const now = new Date()
-  if (d.toDateString() === now.toDateString()) return 'Hari ini'
+  if (d.toDateString() === now.toDateString()) return 'Today'
   const y = new Date(now)
   y.setDate(now.getDate() - 1)
-  if (d.toDateString() === y.toDateString()) return 'Kemarin'
-  return d.toLocaleDateString('id-ID', { month: 'short', day: 'numeric' })
+  if (d.toDateString() === y.toDateString()) return 'Yesterday'
+  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
 }
 
 function loadStars(): string[] {
@@ -88,6 +88,15 @@ function loadStars(): string[] {
   }
 }
 
+function greeting(): string {
+  const h = new Date().getHours()
+  if (h >= 5 && h < 12) return 'Good morning'
+  if (h >= 12 && h < 18) return 'Good afternoon'
+  if (h >= 18 && h < 22) return 'Good evening'
+  return 'Good night'
+}
+
+// ZS-V2
 export function HomePage(props: { navigate: (to: string) => void }) {
   const { navigate } = props
   const { t } = useLocale()
@@ -225,8 +234,8 @@ export function HomePage(props: { navigate: (to: string) => void }) {
   const totalSize = merged.reduce((n, f) => n + (Number(f.size) || 0), 0)
   const activity = [...merged].sort((a, b) => b.lastModified - a.lastModified).slice(0, 3)
   const pct = disk.total ? Math.min(100, Math.max(2, (totalSize / disk.total) * 100)) : 0
-  const viewLabel = view === 'starred' ? 'Favorit' : view === 'files' ? 'Semua file' : 'Beranda'
-  const panelTitle = view === 'starred' ? 'Dokumen favorit' : view === 'files' ? 'Semua file' : 'Dokumen kamu'
+  const viewLabel = view === 'starred' ? 'Starred' : view === 'files' ? 'Files' : 'Home'
+  const panelTitle = view === 'starred' ? 'Starred files' : view === 'files' ? 'Files' : 'Recent files'
   const newDoc = () => startNew('docx', t('newDocTitle'), navigate)
 
   return (
@@ -249,28 +258,28 @@ export function HomePage(props: { navigate: (to: string) => void }) {
           </div>
           <div className="zs-ws">
             <small>WORKSPACE</small>
-            <strong>Workspace pribadi</strong>
-            <span>{nativeFilesOk() ? NATIVE_DIR : dir ? dir.name : 'Belum ada folder dipilih'}</span>
+            <strong>Personal workspace</strong>
+            <span>{nativeFilesOk() ? NATIVE_DIR : dir ? dir.name : 'No folder selected'}</span>
           </div>
           <div>
-            <div className="zs-label">MENU UTAMA</div>
+            <div className="zs-label">MAIN MENU</div>
             <nav className="zs-nav">
               <button type="button" className={view === 'recent' ? 'on' : ''} onClick={() => goView('recent')}>
                 <Ico d={D_HOME} />
-                Beranda
+                Home
               </button>
               <button type="button" className={view === 'files' ? 'on' : ''} onClick={() => goView('files')}>
                 <Ico d={D_FILES} />
-                Semua file
+                Files
               </button>
               <button type="button" className={view === 'starred' ? 'on' : ''} onClick={() => goView('starred')}>
                 <Ico d={D_STAR} />
-                Favorit
+                Starred
               </button>
             </nav>
           </div>
           <div>
-            <div className="zs-label">APLIKASI</div>
+            <div className="zs-label">APPLICATIONS</div>
             <nav className="zs-nav">
               {CARDS.map((c) => (
                 <button key={c.label} type="button" onClick={() => startNew(c.ext, t('newDocTitle'), navigate)}>
@@ -283,7 +292,7 @@ export function HomePage(props: { navigate: (to: string) => void }) {
           <div className="zs-side-bottom">
             <div className="zs-storage">
               <div className="zs-storage-top">
-                <strong>Penyimpanan</strong>
+                <strong>Storage</strong>
                 <span>{formatSize(totalSize)}</span>
               </div>
               {disk.total > 0 && (
@@ -291,7 +300,7 @@ export function HomePage(props: { navigate: (to: string) => void }) {
                   <i style={{ width: `${pct}%` }} />
                 </div>
               )}
-              <small>{disk.total ? `${formatSize(disk.free)} kosong dari ${formatSize(disk.total)}` : `${merged.length} dokumen`}</small>
+              <small>{disk.total ? `${formatSize(disk.free)} free of ${formatSize(disk.total)}` : `${merged.length} documents`}</small>
             </div>
           </div>
         </aside>
@@ -304,10 +313,10 @@ export function HomePage(props: { navigate: (to: string) => void }) {
             <div className="zs-top-actions">
               <label className="zs-search">
                 <span>⌕</span>
-                <input placeholder="Cari dokumen..." value={q} onChange={(e) => setQ(e.target.value)} />
+                <input placeholder="Search files..." value={q} onChange={(e) => setQ(e.target.value)} />
               </label>
               <button type="button" className="zs-primary" onClick={newDoc}>
-                ＋ Buat baru
+                ＋ Create new
               </button>
             </div>
           </header>
@@ -316,30 +325,26 @@ export function HomePage(props: { navigate: (to: string) => void }) {
 
           <section className="zs-hero">
             <div className="zs-hero-copy">
-              <div className="zs-eyebrow">RUANG KERJA DIGITALMU</div>
-              <h1>
-                Selamat datang di
-                <br />
-                ruang produktifmu.
-              </h1>
-              <p>Semua dokumen, ide, dan pekerjaan tersusun rapi dalam satu tempat.</p>
+              <div className="zs-eyebrow">{greeting().toUpperCase()}</div>
+              <h1>Everything in one place.</h1>
+              <p>Create, edit, organize and manage your documents with a unified office workspace. Everything stays on this device.</p>
             </div>
             <div className="zs-hero-btns">
               <button type="button" className="zs-primary light" onClick={newDoc}>
-                ＋ Buat dokumen
+                ＋ Create new file
               </button>
               <button type="button" className="zs-secondary" onClick={() => pickLocalFile(navigate)}>
-                ↥ Buka file lokal
+                ↑ Open local file
               </button>
             </div>
           </section>
 
           <div className="zs-head">
             <div>
-              <h2>Aplikasi</h2>
-              <p>Pilih alat untuk mulai bekerja</p>
+              <h2>Applications</h2>
+              <p>Pick a tool to get started</p>
             </div>
-            <span>4 ALAT TERSEDIA</span>
+            <span>4 AVAILABLE TOOLS</span>
           </div>
           <section className="zs-tools">
             {CARDS.map((c) => (
@@ -369,20 +374,20 @@ export function HomePage(props: { navigate: (to: string) => void }) {
               </div>
               <div className="zs-viewtabs">
                 <button type="button" className={view === 'recent' ? 'on' : ''} onClick={() => goView('recent')}>
-                  Terbaru
+                  Recent
                 </button>
                 <button type="button" className={view === 'starred' ? 'on' : ''} onClick={() => goView('starred')}>
-                  Favorit
+                  Starred
                 </button>
                 <button type="button" className={view === 'files' ? 'on' : ''} onClick={() => goView('files')}>
-                  Semua file
+                  Files
                 </button>
               </div>
 
               {!listShown.length ? (
                 <div className="zs-empty">
-                  <b>Belum ada file</b>
-                  <span>File yang kamu simpan akan muncul di sini.</span>
+                  <b>No files yet</b>
+                  <span>Files you save will show up here.</span>
                 </div>
               ) : (
                 listShown.map((f) => (
@@ -400,7 +405,7 @@ export function HomePage(props: { navigate: (to: string) => void }) {
                     <button
                       type="button"
                       className={`zs-star${stars.includes(f.name) ? ' on' : ''}`}
-                      aria-label="Favorit"
+                      aria-label="Star"
                       onClick={(e) => {
                         e.stopPropagation()
                         toggleStar(f.name)
@@ -415,26 +420,26 @@ export function HomePage(props: { navigate: (to: string) => void }) {
 
             <aside className="zs-panel">
               <div className="zs-panel-head">
-                <h2>Ringkasan workspace</h2>
+                <h2>Workspace overview</h2>
               </div>
               <div className="zs-stats">
                 <div className="zs-stat">
-                  <small>Total dokumen</small>
+                  <small>Total documents</small>
                   <strong>{merged.length}</strong>
                 </div>
                 <div className="zs-stat">
-                  <small>Favorit</small>
+                  <small>Starred files</small>
                   <strong>{stars.length}</strong>
                 </div>
               </div>
               <div className="zs-activity">
-                <h3>Aktivitas terbaru</h3>
-                {!activity.length && <p className="zs-none">Belum ada aktivitas.</p>}
+                <h3>Recent activity</h3>
+                {!activity.length && <p className="zs-none">No activity yet.</p>}
                 {activity.map((f) => (
                   <div key={f.name} className="zs-act">
                     <span className={`zs-dot ${kindOf(f.fileType)}`} />
                     <p>
-                      <b>{f.name}</b> diperbarui
+                      <b>{f.name}</b> updated
                       <small>
                         {fmtDate(f.lastModified)} · {INFO[kindOf(f.fileType)].title}
                       </small>
@@ -443,18 +448,18 @@ export function HomePage(props: { navigate: (to: string) => void }) {
                 ))}
               </div>
               <div className="zs-quick">
-                <h3>Akses cepat</h3>
+                <h3>Quick access</h3>
                 <button type="button" onClick={() => pickLocalFile(navigate)}>
-                  Buka file lokal <span>→</span>
+                  Open local file <span>→</span>
                 </button>
                 {needAuth && (
                   <button type="button" onClick={() => void onReauth()}>
-                    Otorisasi ulang folder <span>→</span>
+                    Re-authorize folder <span>→</span>
                   </button>
                 )}
                 {dir && (
                   <button type="button" onClick={() => void refreshList(dir)}>
-                    Segarkan <span>→</span>
+                    Refresh <span>→</span>
                   </button>
                 )}
                 {dir && (
@@ -466,7 +471,7 @@ export function HomePage(props: { navigate: (to: string) => void }) {
                       setFiles([])
                     }}
                   >
-                    Hapus workspace <span>→</span>
+                    Clear workspace <span>→</span>
                   </button>
                 )}
               </div>
