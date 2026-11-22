@@ -1,6 +1,6 @@
-import { FormaIcon, kindFromCls } from './formaIcons'
-import { NATIVE_DIR, listNativeFiles, nativeFilesOk, readNativeFile } from './nativeFiles'
 import { useCallback, useEffect, useMemo, useState, type DragEvent } from 'react'
+import { FormaIcon, kindFromCls } from './formaIcons'
+import { NATIVE_DIR, listNativeFiles, nativeFilesOk, readNativeFile, storageInfo } from './nativeFiles'
 import {
   clearDirectoryHandle,
   ensurePermission,
@@ -16,24 +16,44 @@ import { listRecents, type RecentItem } from './recents'
 import { openFileObject, pickLocalFile, startNew, type Ext } from './newDoc'
 
 type Kind = 'all' | 'word' | 'cell' | 'slide' | 'pdf'
+type View = 'recent' | 'starred' | 'files'
 type Item = WorkspaceFile | RecentItem
 
-const CARDS: { ext?: Ext; label: string; sub: string; cls: string; badge: string }[] = [
-  { ext: 'docx', label: 'Docs', sub: '.docx', cls: 'word', badge: 'W' },
-  { ext: 'xlsx', label: 'Sheets', sub: '.xlsx', cls: 'cell', badge: 'X' },
-  { ext: 'pptx', label: 'Slides', sub: '.pptx', cls: 'slide', badge: 'P' },
-  { ext: 'pdf', label: 'PDF', sub: '.pdf', cls: 'pdf', badge: 'PDF' }
+const CARDS: { ext: Ext; label: string; cls: string }[] = [
+  { ext: 'docx', label: 'Docs', cls: 'word' },
+  { ext: 'xlsx', label: 'Sheets', cls: 'cell' },
+  { ext: 'pptx', label: 'Slides', cls: 'slide' },
+  { ext: 'pdf', label: 'PDF', cls: 'pdf' }
 ]
 
 const CHIPS: { k: Kind; label: string }[] = [
-  { k: 'all', label: 'All' },
+  { k: 'all', label: 'Semua' },
   { k: 'word', label: 'Docs' },
   { k: 'cell', label: 'Sheets' },
   { k: 'slide', label: 'Slides' },
-  { k: 'pdf', label: 'PDFs' }
+  { k: 'pdf', label: 'PDF' }
 ]
 
+const INFO: Record<string, { title: string; desc: string }> = {
+  word: { title: 'Word Processor', desc: 'Dokumen dan penulisan' },
+  cell: { title: 'Spreadsheet', desc: 'Data, tabel, dan rumus' },
+  slide: { title: 'Presentation', desc: 'Slide dan cerita visual' },
+  pdf: { title: 'PDF Reader', desc: 'Baca dan kelola PDF' }
+}
+
+const D_HOME = 'M3 11l9-8 9 8M5 10v10h14V10'
+const D_FILES = 'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'
+const D_STAR = 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z'
+
 const STAR_KEY = 'oo-web-local-stars'
+
+function Ico(props: { d: string }) {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d={props.d} />
+    </svg>
+  )
+}
 
 function kindOf(ft: string): Exclude<Kind, 'all'> {
   if (ft === 'xlsx' || ft === 'xls' || ft === 'ods') return 'cell'
@@ -52,19 +72,11 @@ function formatSize(bytes: number): string {
 function fmtDate(ms: number): string {
   const d = new Date(ms)
   const now = new Date()
-  if (d.toDateString() === now.toDateString()) return 'Today'
+  if (d.toDateString() === now.toDateString()) return 'Hari ini'
   const y = new Date(now)
   y.setDate(now.getDate() - 1)
-  if (d.toDateString() === y.toDateString()) return 'Yesterday'
-  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
-}
-
-function greeting(): string {
-  const h = new Date().getHours()
-  if (h >= 5 && h < 12) return 'Good morning'
-  if (h >= 12 && h < 18) return 'Good afternoon'
-  if (h >= 18 && h < 22) return 'Good evening'
-  return 'Good night'
+  if (d.toDateString() === y.toDateString()) return 'Kemarin'
+  return d.toLocaleDateString('id-ID', { month: 'short', day: 'numeric' })
 }
 
 function loadStars(): string[] {
@@ -86,11 +98,12 @@ export function HomePage(props: { navigate: (to: string) => void }) {
   const [recents, setRecents] = useState<RecentItem[]>([])
   const [error, setError] = useState('')
   const [dragOver, setDragOver] = useState(false)
-  const [view, setView] = useState<'recent' | 'starred' | 'files'>('recent')
+  const [view, setView] = useState<View>('recent')
   const [kind, setKind] = useState<Kind>('all')
   const [q, setQ] = useState('')
   const [stars, setStars] = useState<string[]>(loadStars)
   const [nativeFiles, setNativeFiles] = useState<any[]>([])
+  const [disk, setDisk] = useState<{ free: number; total: number }>({ free: 0, total: 0 })
   const loadNative = useCallback(() => {
     if (!nativeFilesOk()) return
     void listNativeFiles().then(setNativeFiles).catch(() => {})
@@ -100,6 +113,9 @@ export function HomePage(props: { navigate: (to: string) => void }) {
     window.addEventListener('oo-recents-changed', loadNative)
     return () => window.removeEventListener('oo-recents-changed', loadNative)
   }, [loadNative])
+  useEffect(() => {
+    if (nativeFilesOk()) void storageInfo().then(setDisk).catch(() => {})
+  }, [])
 
   const refreshList = useCallback(async (handle: FileSystemDirectoryHandle) => {
     setFiles(await listOfficeFiles(handle))
@@ -144,6 +160,13 @@ export function HomePage(props: { navigate: (to: string) => void }) {
     } catch {}
   }
 
+  function goView(v: View) {
+    setView(v)
+    setKind('all')
+    setQ('')
+    if (v === 'files') loadNative()
+  }
+
   async function openWorkspaceFile(file: Item) {
     try {
       const buffer = 'buffer' in file ? file.buffer : await readFileBuffer(file.handle)
@@ -153,7 +176,6 @@ export function HomePage(props: { navigate: (to: string) => void }) {
       setError(`${t('openFailed')}${(e as Error)?.message || e}`)
     }
   }
-
 
   async function openNative(f: any) {
     try {
@@ -201,12 +223,11 @@ export function HomePage(props: { navigate: (to: string) => void }) {
       ? nativeItems.filter((f) => (kind === 'all' || kindOf(f.fileType) === kind) && (!q || f.name.toLowerCase().includes(q.toLowerCase())))
       : (shown as any[])
   const totalSize = merged.reduce((n, f) => n + (Number(f.size) || 0), 0)
-  const INFO: Record<string, { title: string; desc: string }> = {
-    word: { title: 'Word Processor', desc: 'Documents and text editing' },
-    cell: { title: 'Spreadsheet', desc: 'Tables, formulas and data' },
-    slide: { title: 'Presentation', desc: 'Slides and visual storytelling' },
-    pdf: { title: 'PDF Reader', desc: 'View and manage PDF files' }
-  }
+  const activity = [...merged].sort((a, b) => b.lastModified - a.lastModified).slice(0, 3)
+  const pct = disk.total ? Math.min(100, Math.max(2, (totalSize / disk.total) * 100)) : 0
+  const viewLabel = view === 'starred' ? 'Favorit' : view === 'files' ? 'Semua file' : 'Beranda'
+  const panelTitle = view === 'starred' ? 'Dokumen favorit' : view === 'files' ? 'Semua file' : 'Dokumen kamu'
+  const newDoc = () => startNew('docx', t('newDocTitle'), navigate)
 
   return (
     <div
@@ -218,190 +239,245 @@ export function HomePage(props: { navigate: (to: string) => void }) {
       onDragLeave={() => setDragOver(false)}
       onDrop={onDrop}
     >
-      <div className="of-wrap">
-        <header className="of-head">
-          <div className="of-logo">
-            <i>Z</i>ZenSuite<em>.</em>
+      <div className="zs-app">
+        <aside className="zs-side">
+          <div className="zs-brand">
+            <i>Z</i>
+            <b>
+              Zen<span>Suite</span>
+            </b>
           </div>
-          <label className="of-search">
-            <span>⌕</span>
-            <input placeholder="Search files..." value={q} onChange={(e) => setQ(e.target.value)} />
-          </label>
-        </header>
-
-        {error && <div className="banner warn">{error}</div>}
-
-        <section className="of-hero">
-          <div className="of-hero-in">
-            <small>{greeting()}</small>
-            <h1>Everything in one place.</h1>
-            <p>
-              Create, edit, organize and manage your documents
-              <br />
-              with a unified office workspace. Everything stays on this device.
-            </p>
+          <div className="zs-ws">
+            <small>WORKSPACE</small>
+            <strong>Workspace pribadi</strong>
+            <span>{nativeFilesOk() ? NATIVE_DIR : dir ? dir.name : 'Belum ada folder dipilih'}</span>
           </div>
-          <div className="of-hero-btns">
-            <button type="button" className="of-b1" onClick={() => startNew('docx', t('newDocTitle'), navigate)}>
-              ＋ Create new file
-            </button>
-            <button type="button" className="of-b2" onClick={() => pickLocalFile(navigate)}>
-              ↑ Open local file
-            </button>
-          </div>
-        </section>
-
-        <section className="of-sec">
-          <div className="of-heading">
-            <h2>Applications</h2>
-            <span>4 AVAILABLE TOOLS</span>
-          </div>
-          <div className="of-apps">
-            {CARDS.map((c) => (
-              <button
-                key={c.label}
-                type="button"
-                className={`of-app${c.ext ? '' : ' off'}`}
-                disabled={!c.ext}
-                onClick={() => c.ext && startNew(c.ext, t('newDocTitle'), navigate)}
-              >
-                <div className="of-app-top">
-                  <span className={`of-tile ${c.cls}`}>
-                    <FormaIcon kind={kindFromCls(c.cls)} size={36} />
-                  </span>
-                  <span className="of-arrow">↗</span>
-                </div>
-                <h3>{INFO[c.cls]?.title ?? c.label}</h3>
-                <p>{INFO[c.cls]?.desc ?? c.sub}</p>
+          <div>
+            <div className="zs-label">MENU UTAMA</div>
+            <nav className="zs-nav">
+              <button type="button" className={view === 'recent' ? 'on' : ''} onClick={() => goView('recent')}>
+                <Ico d={D_HOME} />
+                Beranda
               </button>
-            ))}
+              <button type="button" className={view === 'files' ? 'on' : ''} onClick={() => goView('files')}>
+                <Ico d={D_FILES} />
+                Semua file
+              </button>
+              <button type="button" className={view === 'starred' ? 'on' : ''} onClick={() => goView('starred')}>
+                <Ico d={D_STAR} />
+                Favorit
+              </button>
+            </nav>
           </div>
-        </section>
-
-        <section className="of-sec of-content">
-          <div className="of-panel">
-            <div className="of-panel-head">
-              <h2>
-                {view === 'starred' ? 'Starred files' : view === 'files' ? 'Files' : 'Recent files'} <span>· {listShown.length}</span>
-              </h2>
-              <div className="of-tabs">
-                <button type="button" className={view === 'recent' ? 'on' : ''} onClick={() => setView('recent')}>
-                  Recent
-                </button>
-                <button type="button" className={view === 'starred' ? 'on' : ''} onClick={() => setView('starred')}>
-                  Starred
-                </button>
-                <button
-                  type="button"
-                  className={view === 'files' ? 'on' : ''}
-                  onClick={() => {
-                    setView('files')
-                    loadNative()
-                  }}
-                >
-                  Files
-                </button>
-              </div>
-            </div>
-            <div className="of-filters">
-              {CHIPS.map((c) => (
-                <button key={c.k} type="button" className={kind === c.k ? 'active' : ''} onClick={() => setKind(c.k)}>
-                  {c.label}
+          <div>
+            <div className="zs-label">APLIKASI</div>
+            <nav className="zs-nav">
+              {CARDS.map((c) => (
+                <button key={c.label} type="button" onClick={() => startNew(c.ext, t('newDocTitle'), navigate)}>
+                  <FormaIcon kind={kindFromCls(c.cls)} size={20} />
+                  {INFO[c.cls].title}
                 </button>
               ))}
-            </div>
-
-            {!listShown.length ? (
-              <div className="of-empty">
-                <b>No files yet</b>
-                <span>Files you save will show up here.</span>
+            </nav>
+          </div>
+          <div className="zs-side-bottom">
+            <div className="zs-storage">
+              <div className="zs-storage-top">
+                <strong>Penyimpanan</strong>
+                <span>{formatSize(totalSize)}</span>
               </div>
-            ) : (
-              listShown.map((f) => (
-                <div key={f.name} className="of-row" role="button" tabIndex={0} onClick={() => void ('native' in f ? openNative(f) : openWorkspaceFile(f))}>
+              {disk.total > 0 && (
+                <div className="zs-track">
+                  <i style={{ width: `${pct}%` }} />
+                </div>
+              )}
+              <small>{disk.total ? `${formatSize(disk.free)} kosong dari ${formatSize(disk.total)}` : `${merged.length} dokumen`}</small>
+            </div>
+          </div>
+        </aside>
+
+        <main className="zs-main">
+          <header className="zs-top">
+            <div className="zs-crumb">
+              Workspace <span> / </span> <b>{viewLabel}</b>
+            </div>
+            <div className="zs-top-actions">
+              <label className="zs-search">
+                <span>⌕</span>
+                <input placeholder="Cari dokumen..." value={q} onChange={(e) => setQ(e.target.value)} />
+              </label>
+              <button type="button" className="zs-primary" onClick={newDoc}>
+                ＋ Buat baru
+              </button>
+            </div>
+          </header>
+
+          {error && <div className="banner warn">{error}</div>}
+
+          <section className="zs-hero">
+            <div className="zs-hero-copy">
+              <div className="zs-eyebrow">RUANG KERJA DIGITALMU</div>
+              <h1>
+                Selamat datang di
+                <br />
+                ruang produktifmu.
+              </h1>
+              <p>Semua dokumen, ide, dan pekerjaan tersusun rapi dalam satu tempat.</p>
+            </div>
+            <div className="zs-hero-btns">
+              <button type="button" className="zs-primary light" onClick={newDoc}>
+                ＋ Buat dokumen
+              </button>
+              <button type="button" className="zs-secondary" onClick={() => pickLocalFile(navigate)}>
+                ↥ Buka file lokal
+              </button>
+            </div>
+          </section>
+
+          <div className="zs-head">
+            <div>
+              <h2>Aplikasi</h2>
+              <p>Pilih alat untuk mulai bekerja</p>
+            </div>
+            <span>4 ALAT TERSEDIA</span>
+          </div>
+          <section className="zs-tools">
+            {CARDS.map((c) => (
+              <button key={c.label} type="button" className="zs-tool" onClick={() => startNew(c.ext, t('newDocTitle'), navigate)}>
+                <span className={`zs-tile ${c.cls}`}>
+                  <FormaIcon kind={kindFromCls(c.cls)} size={26} />
+                </span>
+                <strong>{INFO[c.cls].title}</strong>
+                <small>{INFO[c.cls].desc}</small>
+              </button>
+            ))}
+          </section>
+
+          <div className="zs-lower">
+            <section className="zs-panel">
+              <div className="zs-panel-head">
+                <h2>
+                  {panelTitle} <span>· {listShown.length}</span>
+                </h2>
+                <div className="zs-tabs">
+                  {CHIPS.map((c) => (
+                    <button key={c.k} type="button" className={kind === c.k ? 'on' : ''} onClick={() => setKind(c.k)}>
+                      {c.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div className="zs-viewtabs">
+                <button type="button" className={view === 'recent' ? 'on' : ''} onClick={() => goView('recent')}>
+                  Terbaru
+                </button>
+                <button type="button" className={view === 'starred' ? 'on' : ''} onClick={() => goView('starred')}>
+                  Favorit
+                </button>
+                <button type="button" className={view === 'files' ? 'on' : ''} onClick={() => goView('files')}>
+                  Semua file
+                </button>
+              </div>
+
+              {!listShown.length ? (
+                <div className="zs-empty">
+                  <b>Belum ada file</b>
+                  <span>File yang kamu simpan akan muncul di sini.</span>
+                </div>
+              ) : (
+                listShown.map((f) => (
+                  <div key={f.name} className="zs-file" role="button" tabIndex={0} onClick={() => void ('native' in f ? openNative(f) : openWorkspaceFile(f))}>
+                    <span className={`zs-ficon ${kindOf(f.fileType)}`}>
+                      <FormaIcon kind={kindFromCls(kindOf(f.fileType))} size={24} />
+                    </span>
+                    <span className="zs-fname">
+                      <strong>{f.name}</strong>
+                      <small>
+                        {f.fileType.toUpperCase()} · {formatSize(f.size)}
+                      </small>
+                    </span>
+                    <time>{fmtDate(f.lastModified)}</time>
+                    <button
+                      type="button"
+                      className={`zs-star${stars.includes(f.name) ? ' on' : ''}`}
+                      aria-label="Favorit"
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        toggleStar(f.name)
+                      }}
+                    >
+                      {stars.includes(f.name) ? '★' : '☆'}
+                    </button>
+                  </div>
+                ))
+              )}
+            </section>
+
+            <aside className="zs-panel">
+              <div className="zs-panel-head">
+                <h2>Ringkasan workspace</h2>
+              </div>
+              <div className="zs-stats">
+                <div className="zs-stat">
+                  <small>Total dokumen</small>
+                  <strong>{merged.length}</strong>
+                </div>
+                <div className="zs-stat">
+                  <small>Favorit</small>
+                  <strong>{stars.length}</strong>
+                </div>
+              </div>
+              <div className="zs-activity">
+                <h3>Aktivitas terbaru</h3>
+                {!activity.length && <p className="zs-none">Belum ada aktivitas.</p>}
+                {activity.map((f) => (
+                  <div key={f.name} className="zs-act">
+                    <span className={`zs-dot ${kindOf(f.fileType)}`} />
+                    <p>
+                      <b>{f.name}</b> diperbarui
+                      <small>
+                        {fmtDate(f.lastModified)} · {INFO[kindOf(f.fileType)].title}
+                      </small>
+                    </p>
+                  </div>
+                ))}
+              </div>
+              <div className="zs-quick">
+                <h3>Akses cepat</h3>
+                <button type="button" onClick={() => pickLocalFile(navigate)}>
+                  Buka file lokal <span>→</span>
+                </button>
+                {needAuth && (
+                  <button type="button" onClick={() => void onReauth()}>
+                    Otorisasi ulang folder <span>→</span>
+                  </button>
+                )}
+                {dir && (
+                  <button type="button" onClick={() => void refreshList(dir)}>
+                    Segarkan <span>→</span>
+                  </button>
+                )}
+                {dir && (
                   <button
                     type="button"
-                    className={`of-star${stars.includes(f.name) ? ' on' : ''}`}
-                    onClick={(e) => {
-                      e.stopPropagation()
-                      toggleStar(f.name)
+                    onClick={() => {
+                      void clearDirectoryHandle()
+                      setDir(null)
+                      setFiles([])
                     }}
                   >
-                    {stars.includes(f.name) ? '★' : '☆'}
+                    Hapus workspace <span>→</span>
                   </button>
-                  <span className={`of-ficon ${kindOf(f.fileType)}`}>
-                    <FormaIcon kind={kindFromCls(kindOf(f.fileType))} size={26} />
-                  </span>
-                  <span className="of-fname">
-                    <strong>{f.name}</strong>
-                    <small>
-                      {f.fileType.toUpperCase()} · {formatSize(f.size)}
-                    </small>
-                  </span>
-                  <span className="of-fdate">{fmtDate(f.lastModified)}</span>
-                </div>
-              ))
-            )}
+                )}
+              </div>
+            </aside>
           </div>
 
-          <aside className="of-panel">
-            <div className="of-panel-head">
-              <h2>Workspace overview</h2>
-            </div>
-            <div className="of-stat">
-              <label>Total documents</label>
-              <strong>{merged.length}</strong>
-            </div>
-            <div className="of-stat">
-              <label>Starred files</label>
-              <strong>{stars.length}</strong>
-            </div>
-            <div className="of-stat">
-              <label>Storage used</label>
-              <strong>{formatSize(totalSize)}</strong>
-            </div>
-            <div className="of-where">
-              <span className="of-dot" />
-              <span>
-                <b>On this device</b>
-                <i>{nativeFilesOk() ? NATIVE_DIR : dir ? dir.name : 'No folder selected'}</i>
-              </span>
-            </div>
-            <div className="of-quick">
-              <h3>Quick access</h3>
-              <button type="button" onClick={() => pickLocalFile(navigate)}>
-                Open local file <span>→</span>
-              </button>
-              {needAuth && (
-                <button type="button" onClick={() => void onReauth()}>
-                  Re-authorize folder <span>→</span>
-                </button>
-              )}
-              {dir && (
-                <button type="button" onClick={() => void refreshList(dir)}>
-                  Refresh <span>→</span>
-                </button>
-              )}
-              {dir && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    void clearDirectoryHandle()
-                    setDir(null)
-                    setFiles([])
-                  }}
-                >
-                  Clear workspace <span>→</span>
-                </button>
-              )}
-            </div>
-          </aside>
-        </section>
-
-        <footer className="of-foot">
-          <span>ZENSUITE © 2026</span>
-          <span>Powered by ONLYOFFICE · AGPLv3</span>
-        </footer>
+          <footer className="zs-foot">
+            <span>ZENSUITE © 2026</span>
+            <span>Powered by ONLYOFFICE · AGPLv3</span>
+          </footer>
+        </main>
       </div>
     </div>
   )
