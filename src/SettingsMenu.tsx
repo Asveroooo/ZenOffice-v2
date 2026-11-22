@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { THEMES, type Theme } from './theme'
-import { SCALES, getScale, setScale } from './uiScale'
+
 import { useMountTransition } from './useMountTransition'
 import { clearRecents } from './recents'
 
@@ -16,7 +16,7 @@ export function SettingsMenu(props: {
   if (anchor) last.current = anchor
   const a = anchor ?? last.current
   const [open, setOpen] = useState<'theme' | 'scale' | null>(null)
-  const [scale, setScaleState] = useState<number>(getScale)
+  
   const [confirmClear, setConfirmClear] = useState(false)
 
   useEffect(() => {
@@ -58,30 +58,6 @@ export function SettingsMenu(props: {
                 }}
               >
                 {x.label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="sm-field">
-          <span>Interface scale</span>
-          <button type="button" className={`sm-sel${open === 'scale' ? ' open' : ''}`} onClick={() => setOpen(open === 'scale' ? null : 'scale')}>
-            {Math.round(scale * 100)}%
-            <i>▾</i>
-          </button>
-          <div className={`sm-list${open === 'scale' ? ' open' : ''}`}>
-            {SCALES.map((x) => (
-              <button
-                key={x}
-                type="button"
-                className={`sm-opt${x === scale ? ' on' : ''}`}
-                onClick={() => {
-                  setScaleState(x)
-                  setScale(x)
-                  setOpen(null)
-                }}
-              >
-                {Math.round(x * 100)}%
               </button>
             ))}
           </div>

@@ -1,3 +1,4 @@
+import { FormaIcon, kindFromName } from './formaIcons'
 import { useEffect, useRef, useState } from 'react'
 import { HomePage } from './HomePage'
 import { NewMenu } from './NewMenu'
@@ -5,11 +6,12 @@ import { SettingsMenu } from './SettingsMenu'
 import { Dialog, type DialogSpec } from './Dialog'
 import { EditorPage, type EditorHandle } from './EditorPage'
 import { useLocale } from './i18n'
+import { AddFontButton } from './AddFontButton'
 import { clearPendingDoc, getPendingDoc, type PendingDoc } from './pendingDoc'
 import { parseEditorQuery } from './route'
 import { applyTheme, getInitialTheme, type Theme } from './theme'
 
-const MAX_TABS = 5
+const MAX_TABS = 15
 let seq = 0
 
 type Tab = { id: string; doc: PendingDoc; modified: boolean; status: string; error: string }
@@ -131,7 +133,7 @@ export default function App() {
   return (
     <div className="shell">
       <div className="tabbar">
-        <div className="tabs">
+        <div className="tabs-lead">
           <button
             type="button"
             className="tab"
@@ -151,13 +153,17 @@ export default function App() {
           >
             ⌂
           </button>
+        </div>
+        <div className="tabs">
           {tabs.map((tb) => (
             <div
               key={tb.id}
               className={`tab${active === tb.id ? ' on' : ''}`}
+              data-kind={kindFromName(tb.doc.title)}
               onClick={() => setActive(tb.id)}
             >
               {tb.modified && <span className="dot" />}
+              <FormaIcon kind={kindFromName(tb.doc.title)} size={16} style={{ flex: 'none', marginRight: 6 }} />
               <span className="name">{tb.doc.title}</span>
               <button
                 type="button"
@@ -184,6 +190,7 @@ export default function App() {
           </button>
         </div>
         {activeTab && <span className="tabbar-status">{activeTab.status}</span>}
+        <AddFontButton />
         {activeTab && (
           <button type="button" className="btn primary" disabled={saving} onClick={() => void onSave()}>
             {saving ? t('saving') : t('save')}

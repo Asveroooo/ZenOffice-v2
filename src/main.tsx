@@ -1,4 +1,6 @@
-import { applyScale, getScale } from './uiScale'
+import { applyScale } from './uiScale'
+import { installFileIntercept } from './fileIntercept'
+import { installSaveAs } from './saveAs'
 import { createRoot } from 'react-dom/client'
 import App from './App'
 import { LocaleProvider } from './i18n'
@@ -10,4 +12,6 @@ createRoot(document.getElementById('root')!).render(
     <App />
   </LocaleProvider>
 )
-applyScale(getScale())
+applyScale(1)
+installFileIntercept(window)
+installSaveAs(window)

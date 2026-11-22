@@ -1,4 +1,5 @@
 import { setPendingDoc } from './pendingDoc'
+import { nativeFilesOk } from './nativeFiles'
 
 export type Ext = 'docx' | 'xlsx' | 'pptx' | 'pdf'
 
@@ -14,7 +15,7 @@ export async function openFileObject(file: File, navigate: (to: string) => void)
   navigate(`/editor?open=${fileType}`)
 }
 
-export function pickLocalFile(navigate: (to: string) => void) {
+export function pickLocalFileSystem(navigate: (to: string) => void) {
   const inp = document.createElement('input')
   inp.type = 'file'
   inp.accept = '.docx,.xlsx,.pptx,.pdf,.doc,.xls,.ppt,.odt,.ods,.odp'
@@ -22,5 +23,16 @@ export function pickLocalFile(navigate: (to: string) => void) {
     const f = inp.files?.[0]
     if (f) void openFileObject(f, navigate)
   }
+  (inp as any).__ooBypass = true
   inp.click()
+}
+
+export function pickLocalFile(navigate: (to: string) => void) {
+  if (nativeFilesOk()) {
+    import('./FilePicker')
+      .then((mod) => mod.showFilePicker(navigate))
+      .catch(() => pickLocalFileSystem(navigate))
+    return
+  }
+  pickLocalFileSystem(navigate)
 }

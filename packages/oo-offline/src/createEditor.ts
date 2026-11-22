@@ -5,6 +5,138 @@ import type { CreateEditorOptions, OfficeEditor, SaveResult } from './types'
 
 let editorSeq = 0
 
+function installMailMergeShim(host: HTMLElement): void {
+  const hook = (w: any, depth: number): void => {
+    try {
+      if (!w || depth > 4) return
+      const ed = w.Asc && w.Asc.editor
+      if (ed && !ed.__ooMM && typeof ed.downloadAs === 'function' && typeof ed.asc_StartMailMergeByList === 'function') {
+        ed.__ooMM = true
+        const orig = ed.downloadAs
+        ed.downloadAs = function (this: any, ...a: any[]) {
+          const d = this.mailMergeFileData
+          if (d && (d.data || d.url)) {
+            this.mailMergeFileData = null
+            const self = this
+            ;(async () => {
+              try {
+                const M: any = await import('xlsx')
+                const X: any = M.read ? M : M.default
+                let src: Uint8Array = d.data
+                if (!src && d.url) {
+                  const rr = await fetch(d.url)
+                  src = new Uint8Array(await rr.arrayBuffer())
+                }
+                const buf = src.buffer.slice(src.byteOffset, src.byteOffset + src.byteLength)
+                const wb = X.read(new Uint8Array(buf), { type: 'array' })
+                const ws = wb.Sheets[wb.SheetNames[0]]
+                const rows: any[][] = X.utils.sheet_to_json(ws, { header: 1, raw: false, defval: '' })
+                let out: string[][] = rows.map((r) => r.map((c) => (c == null ? '' : String(c))))
+                out = out.filter((r) => r.some((c) => c !== ''))
+                if (!out.length) throw new Error('kosong')
+                const w0 = Math.max(...out.map((r) => r.length))
+                out = out.map((r) => { while (r.length < w0) r.push(''); return r })
+                self.asc_StartMailMergeByList(w.JSON.parse(JSON.stringify(out)))
+              } catch (err) {
+                console.error('[mm]', err)
+                self.sendEvent('asc_onError', w.Asc.c_oAscError.ID.MailMergeLoadFile, w.Asc.c_oAscError.Level.NoCritical)
+              }
+            })()
+            return
+          }
+          return orig.apply(this, a)
+        }
+      }
+      for (let i = 0; i < w.frames.length; i++) hook(w.frames[i], depth + 1)
+    } catch {
+      /* frame lintas origin diabaikan */
+    }
+  }
+  const f = host.querySelector('iframe') as HTMLIFrameElement | null
+  if (f && f.contentWindow) hook(f.contentWindow, 0)
+}
+
+function installFileInterceptHost(host: HTMLElement): void {
+  const inst = (window as any).__ooInstallFI
+  if (typeof inst !== 'function') return
+  const walk = (w: any, d: number): void => {
+    try {
+      if (!w || d > 4) return
+      inst(w)
+      for (let i = 0; i < w.frames.length; i++) walk(w.frames[i], d + 1)
+    } catch {
+      /* frame lintas origin diabaikan */
+    }
+  }
+  const f = host.querySelector('iframe') as HTMLIFrameElement | null
+  if (f && f.contentWindow) walk(f.contentWindow, 0)
+}
+
+function installUploadShim(host: HTMLElement): void {
+  installMailMergeShim(host)
+  installFileInterceptHost(host)
+  const patch = (w: any, depth: number): void => {
+    try {
+      if (!w || depth > 4) return
+      if (!w.__ooUpShim && w.XMLHttpRequest) {
+        w.__ooUpShim = true
+        const P = w.XMLHttpRequest.prototype
+        const open = P.open
+        const setH = P.setRequestHeader
+        const send = P.send
+        P.open = function (this: any, ...a: any[]) {
+          this.__ooUp = /\/upload\//.test(String(a[1]))
+          this.__ooType = ''
+          return open.apply(this, a as any)
+        }
+        P.setRequestHeader = function (this: any, ...a: any[]) {
+          if (this.__ooUp && String(a[0]).toLowerCase() === 'content-type') this.__ooType = String(a[1])
+          return setH.apply(this, a as any)
+        }
+        P.send = function (this: any, ...a: any[]) {
+          if (!this.__ooUp) return send.apply(this, a as any)
+          const xhr: any = this
+          const body: any = a[0]
+          const finish = (status: number, text: string): void => {
+            const def = (k: string, v: unknown): void => {
+              Object.defineProperty(xhr, k, { configurable: true, value: v })
+            }
+            def('readyState', 4)
+            def('status', status)
+            def('responseText', text)
+            def('response', text)
+            if (typeof xhr.onreadystatechange === 'function') xhr.onreadystatechange.call(xhr)
+          }
+          try {
+            const isBlob = body && typeof body.size === 'number' && typeof body.slice === 'function'
+            const blob: any = isBlob ? body : new w.Blob([body || ''], { type: xhr.__ooType })
+            const type: string = blob.type || xhr.__ooType || 'image/png'
+            const fr = new w.FileReader()
+            fr.onload = () => {
+              const raw = (type.split('/')[1] || 'png').replace('svg+xml', 'svg').replace('jpeg', 'jpg')
+              const ext = raw.replace(/[^a-z0-9]/gi, '') || 'png'
+              const out: Record<string, string> = {}
+              out['media/image' + Date.now() + '.' + ext] = String(fr.result)
+              finish(200, JSON.stringify(out))
+            }
+            fr.onerror = () => finish(500, '{}')
+            fr.readAsDataURL(blob)
+          } catch {
+            finish(500, '{}')
+          }
+        }
+      }
+      for (let i = 0; i < w.frames.length; i++) patch(w.frames[i], depth + 1)
+    } catch {
+      /* frame lintas origin diabaikan */
+    }
+  }
+  const f = host.querySelector('iframe') as HTMLIFrameElement | null
+  if (f && f.contentWindow) patch(f.contentWindow, 0)
+}
+
+
+
 function resolveContainer(container: HTMLElement | string): HTMLElement {
   if (typeof container === 'string') {
     const el = document.getElementById(container)
@@ -50,9 +182,11 @@ export async function createEditor(options: CreateEditorOptions): Promise<Office
     height: options.height,
     events: {
       onAppReady: () => {
+        installUploadShim(host)
         options.onReady?.()
       },
       onDocumentReady: () => {
+        installUploadShim(host)
         stopPrepare = prepareSaveStream(host)
         options.onDocumentReady?.()
       },

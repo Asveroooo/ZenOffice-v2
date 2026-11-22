@@ -7,6 +7,8 @@ export type Theme =
   | 'gray'
   | 'modern-light'
   | 'modern-dark'
+  | 'zen-light'
+  | 'zen-dark'
 
 const KEY = 'app-theme'
 
@@ -18,7 +20,9 @@ export const THEMES: { value: Theme; label: string; id: string; dark: boolean }[
   { value: 'contrast-dark', label: 'Contrast Dark', id: 'theme-contrast-dark', dark: true },
   { value: 'gray', label: 'Gray', id: 'theme-gray', dark: false },
   { value: 'modern-light', label: 'Modern Light', id: 'theme-white', dark: false },
-  { value: 'modern-dark', label: 'Modern Dark', id: 'theme-night', dark: true }
+  { value: 'modern-dark', label: 'Modern Dark', id: 'theme-night', dark: true },
+  { value: 'zen-light', label: 'Zen Light', id: 'theme-white', dark: false },
+  { value: 'zen-dark', label: 'Zen Dark', id: 'theme-night', dark: true }
 ]
 
 function isDark(t: Theme): boolean {

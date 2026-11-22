@@ -1,8 +1,10 @@
 import { addRecent } from './recents'
+import { applyZen } from './zenTheme'
 import { saveNative } from './nativeSave'
 import { useEffect, useRef } from 'react'
 import { bufferToBlobUrl, createEditor, type OfficeEditor } from 'oo-offline'
 import { useLocale } from './i18n'
+import { prepareCustomFonts } from './customFonts'
 import { writeFileBuffer } from './fs/workspace'
 import type { PendingDoc } from './pendingDoc'
 import { editorThemeId, type Theme } from './theme'
@@ -40,6 +42,7 @@ export function EditorPage(props: Props) {
     try { localStorage.setItem('ui-theme-id', tid) } catch {}
     const frame = mountRef.current?.querySelector('iframe') as HTMLIFrameElement | null
     try { (frame?.contentWindow as any)?.Common?.UI?.Themes?.setTheme?.(tid) } catch {}
+    try { applyZen(frame, theme) } catch {}
   }
 
   const savingRef = useRef(false)
@@ -125,6 +128,7 @@ export function EditorPage(props: Props) {
             }
           } catch {}
         }
+        await prepareCustomFonts().catch(() => {})
         const editor = await createEditor({
           container: mount,
           baseUrl: BASE_URL,
@@ -136,8 +140,8 @@ export function EditorPage(props: Props) {
             isForm: doc.fileType === 'pdf' ? false : undefined
           },
           lang: langRef.current,
-          onReady: () => propsRef.current.onStatus(id, tRef.current('editorReady')),
-          onDocumentReady: () => propsRef.current.onStatus(id, tRef.current('docOpened')),
+          onReady: () => { propsRef.current.onStatus(id, tRef.current('editorReady')); try { applyZen(mountRef.current?.querySelector('iframe') as HTMLIFrameElement | null, propsRef.current.theme) } catch {} },
+          onDocumentReady: () => { propsRef.current.onStatus(id, tRef.current('docOpened')); try { applyZen(mountRef.current?.querySelector('iframe') as HTMLIFrameElement | null, propsRef.current.theme) } catch {} },
           onStateChange: (m) => propsRef.current.onModified(id, m),
           onError: (err) => propsRef.current.onError(id, err.message),
           onRequestClose: () => propsRef.current.onClose(id)

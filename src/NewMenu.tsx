@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useLocale } from './i18n'
 import { pickLocalFile, startNew, type Ext } from './newDoc'
 import { useMountTransition } from './useMountTransition'
+import { FormaIcon, type FormaKind } from './formaIcons'
 
 type Tone = 'word' | 'cell' | 'slide' | 'pdf'
 
@@ -71,7 +72,7 @@ export function NewMenu(props: {
                 startNew(x.ext, t('newDocTitle'), navigate)
               }}
             >
-              <span className={`nm-ico ${x.cls}`}>{x.badge}</span>
+              <span className={`nm-ico forma ${x.cls}`}><FormaIcon kind={x.ext as FormaKind} size={30} /></span>
               <span className="nm-name">{x.label}</span>
               {x.ext === 'docx' && <span className="nm-def">Default</span>}
               <span className="nm-ext">.{x.ext}</span>

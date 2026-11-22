@@ -1,3 +1,5 @@
+import { FormaIcon, kindFromCls } from './formaIcons'
+import { NATIVE_DIR, listNativeFiles, nativeFilesOk, readNativeFile } from './nativeFiles'
 import { useCallback, useEffect, useMemo, useState, type DragEvent } from 'react'
 import {
   clearDirectoryHandle,
@@ -84,10 +86,20 @@ export function HomePage(props: { navigate: (to: string) => void }) {
   const [recents, setRecents] = useState<RecentItem[]>([])
   const [error, setError] = useState('')
   const [dragOver, setDragOver] = useState(false)
-  const [view, setView] = useState<'recent' | 'starred'>('recent')
+  const [view, setView] = useState<'recent' | 'starred' | 'files'>('recent')
   const [kind, setKind] = useState<Kind>('all')
   const [q, setQ] = useState('')
   const [stars, setStars] = useState<string[]>(loadStars)
+  const [nativeFiles, setNativeFiles] = useState<any[]>([])
+  const loadNative = useCallback(() => {
+    if (!nativeFilesOk()) return
+    void listNativeFiles().then(setNativeFiles).catch(() => {})
+  }, [])
+  useEffect(() => {
+    loadNative()
+    window.addEventListener('oo-recents-changed', loadNative)
+    return () => window.removeEventListener('oo-recents-changed', loadNative)
+  }, [loadNative])
 
   const refreshList = useCallback(async (handle: FileSystemDirectoryHandle) => {
     setFiles(await listOfficeFiles(handle))
@@ -143,6 +155,16 @@ export function HomePage(props: { navigate: (to: string) => void }) {
   }
 
 
+  async function openNative(f: any) {
+    try {
+      const buffer = await readNativeFile(f.name)
+      setPendingDoc({ title: f.name, fileType: f.fileType, buffer, handle: undefined })
+      navigate('/editor?open=' + f.fileType)
+    } catch (e) {
+      setError(t('openFailed') + ((e as Error)?.message || e))
+    }
+  }
+
   async function onReauth() {
     if (!dir) return
     const perm = await ensurePermission(dir, 'readwrite')
@@ -172,23 +194,23 @@ export function HomePage(props: { navigate: (to: string) => void }) {
       .sort((a, b) => b.lastModified - a.lastModified)
   }, [files, recents, kind, view, q, stars])
 
-  const side = (k: Kind, label: string, cls: string, badge: string) => (
-    <button
-      type="button"
-      className={`zh-nav${kind === k && view === 'recent' ? ' on' : ''}`}
-      onClick={() => {
-        setView('recent')
-        setKind(k)
-      }}
-    >
-      <span className={`zh-mini ${cls}`}>{badge}</span>
-      {label}
-    </button>
-  )
+  const nativeItems: any[] = nativeFiles.map((f) => ({ name: f.name, fileType: f.fileType, lastModified: f.modified, size: f.size, native: true }))
+  const merged: any[] = nativeFilesOk() ? nativeItems : [...files, ...recents.filter((r) => !files.some((f) => f.name === r.name))]
+  const listShown: any[] =
+    view === 'files'
+      ? nativeItems.filter((f) => (kind === 'all' || kindOf(f.fileType) === kind) && (!q || f.name.toLowerCase().includes(q.toLowerCase())))
+      : (shown as any[])
+  const totalSize = merged.reduce((n, f) => n + (Number(f.size) || 0), 0)
+  const INFO: Record<string, { title: string; desc: string }> = {
+    word: { title: 'Word Processor', desc: 'Documents and text editing' },
+    cell: { title: 'Spreadsheet', desc: 'Tables, formulas and data' },
+    slide: { title: 'Presentation', desc: 'Slides and visual storytelling' },
+    pdf: { title: 'PDF Reader', desc: 'View and manage PDF files' }
+  }
 
   return (
     <div
-      className={`zh${dragOver ? ' over' : ''}`}
+      className={`of${dragOver ? ' over' : ''}`}
       onDragOver={(e) => {
         e.preventDefault()
         setDragOver(true)
@@ -196,145 +218,191 @@ export function HomePage(props: { navigate: (to: string) => void }) {
       onDragLeave={() => setDragOver(false)}
       onDrop={onDrop}
     >
-      <aside className="zh-side">
-        <div className="zh-brand">
-          <span className="zh-logo">OO</span>
-          <b>office-web-local</b>
-        </div>
-
-        <button
-          type="button"
-          className={`zh-nav${view === 'recent' && kind === 'all' ? ' on' : ''}`}
-          onClick={() => {
-            setView('recent')
-            setKind('all')
-          }}
-        >
-          <span className="zh-gl">◷</span>Recent
-        </button>
-        <button type="button" className={`zh-nav${view === 'starred' ? ' on' : ''}`} onClick={() => setView('starred')}>
-          <span className="zh-gl">☆</span>Starred
-        </button>
-        {needAuth && (
-          <button type="button" className="zh-nav" onClick={() => void onReauth()}>
-            <span className="zh-gl">⟳</span>Re-authorize folder
-          </button>
-        )}
-
-        <div className="zh-line" />
-        <div className="zh-cap">WORKSPACE</div>
-        {side('word', 'Docs', 'word', 'W')}
-        {side('cell', 'Sheets', 'cell', 'X')}
-        {side('slide', 'Slides', 'slide', 'P')}
-        {side('pdf', 'PDF', 'pdf', 'PDF')}
-
-        <div className="zh-foot">
-          <button type="button" className="zh-open" onClick={() => pickLocalFile(navigate)}>
-            ↑ Open local file
-          </button>
-          <div className="zh-where">
-            <span className="zh-dot" />
-            <span>
-              <b>On this device</b>
-              <i>{dir ? dir.name : 'No folder selected'}</i>
-            </span>
+      <div className="of-wrap">
+        <header className="of-head">
+          <div className="of-logo">
+            <i>Z</i>ZenSuite<em>.</em>
           </div>
-          {dir && (
-            <div className="zh-mini-links">
-              <button type="button" className="linkish" onClick={() => void refreshList(dir)}>
-                Refresh
-              </button>
-              <button
-                type="button"
-                className="linkish mute"
-                onClick={() => {
-                  void clearDirectoryHandle()
-                  setDir(null)
-                  setFiles([])
-                }}
-              >
-                Clear workspace
-              </button>
-            </div>
-          )}
-        </div>
-      </aside>
+          <label className="of-search">
+            <span>⌕</span>
+            <input placeholder="Search files..." value={q} onChange={(e) => setQ(e.target.value)} />
+          </label>
+        </header>
 
-      <main className="zh-main">
-        <div className="zh-in">
-          <div className="zh-hello">{greeting()}</div>
-          <h1 className="zh-title">What would you like to create today?</h1>
-          <p className="zh-sub">Open a file or start something new. Everything stays on this device.</p>
+        {error && <div className="banner warn">{error}</div>}
 
-          {error && <div className="banner warn">{error}</div>}
+        <section className="of-hero">
+          <div className="of-hero-in">
+            <small>{greeting()}</small>
+            <h1>Everything in one place.</h1>
+            <p>
+              Create, edit, organize and manage your documents
+              <br />
+              with a unified office workspace. Everything stays on this device.
+            </p>
+          </div>
+          <div className="of-hero-btns">
+            <button type="button" className="of-b1" onClick={() => startNew('docx', t('newDocTitle'), navigate)}>
+              ＋ Create new file
+            </button>
+            <button type="button" className="of-b2" onClick={() => pickLocalFile(navigate)}>
+              ↑ Open local file
+            </button>
+          </div>
+        </section>
 
-          <div className="zh-cards">
+        <section className="of-sec">
+          <div className="of-heading">
+            <h2>Applications</h2>
+            <span>4 AVAILABLE TOOLS</span>
+          </div>
+          <div className="of-apps">
             {CARDS.map((c) => (
               <button
                 key={c.label}
                 type="button"
-                className={`zh-card${c.ext ? '' : ' off'}`}
+                className={`of-app${c.ext ? '' : ' off'}`}
                 disabled={!c.ext}
                 onClick={() => c.ext && startNew(c.ext, t('newDocTitle'), navigate)}
               >
-                <span className={`zh-ico ${c.cls}`}>{c.badge}</span>
-                <span className="zh-ct">
-                  <b>{c.label}</b>
-                  <i>{c.sub}</i>
-                </span>
+                <div className="of-app-top">
+                  <span className={`of-tile ${c.cls}`}>
+                    <FormaIcon kind={kindFromCls(c.cls)} size={36} />
+                  </span>
+                  <span className="of-arrow">↗</span>
+                </div>
+                <h3>{INFO[c.cls]?.title ?? c.label}</h3>
+                <p>{INFO[c.cls]?.desc ?? c.sub}</p>
               </button>
             ))}
           </div>
+        </section>
 
-          <div className="zh-bar">
-            <h2>
-              {view === 'starred' ? 'Starred' : 'Recent'} <span>· {shown.length} files</span>
-            </h2>
-            <input className="zh-search" placeholder="Search files" value={q} onChange={(e) => setQ(e.target.value)} />
-            <div className="zh-chips">
+        <section className="of-sec of-content">
+          <div className="of-panel">
+            <div className="of-panel-head">
+              <h2>
+                {view === 'starred' ? 'Starred files' : view === 'files' ? 'Files' : 'Recent files'} <span>· {listShown.length}</span>
+              </h2>
+              <div className="of-tabs">
+                <button type="button" className={view === 'recent' ? 'on' : ''} onClick={() => setView('recent')}>
+                  Recent
+                </button>
+                <button type="button" className={view === 'starred' ? 'on' : ''} onClick={() => setView('starred')}>
+                  Starred
+                </button>
+                <button
+                  type="button"
+                  className={view === 'files' ? 'on' : ''}
+                  onClick={() => {
+                    setView('files')
+                    loadNative()
+                  }}
+                >
+                  Files
+                </button>
+              </div>
+            </div>
+            <div className="of-filters">
               {CHIPS.map((c) => (
-                <button key={c.k} type="button" className={kind === c.k ? 'on' : ''} onClick={() => setKind(c.k)}>
+                <button key={c.k} type="button" className={kind === c.k ? 'active' : ''} onClick={() => setKind(c.k)}>
                   {c.label}
                 </button>
               ))}
             </div>
+
+            {!listShown.length ? (
+              <div className="of-empty">
+                <b>No files yet</b>
+                <span>Files you save will show up here.</span>
+              </div>
+            ) : (
+              listShown.map((f) => (
+                <div key={f.name} className="of-row" role="button" tabIndex={0} onClick={() => void ('native' in f ? openNative(f) : openWorkspaceFile(f))}>
+                  <button
+                    type="button"
+                    className={`of-star${stars.includes(f.name) ? ' on' : ''}`}
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      toggleStar(f.name)
+                    }}
+                  >
+                    {stars.includes(f.name) ? '★' : '☆'}
+                  </button>
+                  <span className={`of-ficon ${kindOf(f.fileType)}`}>
+                    <FormaIcon kind={kindFromCls(kindOf(f.fileType))} size={26} />
+                  </span>
+                  <span className="of-fname">
+                    <strong>{f.name}</strong>
+                    <small>
+                      {f.fileType.toUpperCase()} · {formatSize(f.size)}
+                    </small>
+                  </span>
+                  <span className="of-fdate">{fmtDate(f.lastModified)}</span>
+                </div>
+              ))
+            )}
           </div>
 
-          <div className="zh-head">
-            <span />
-            <span />
-            <span>Name</span>
-            <span>Modified</span>
-            <span>Size</span>
-          </div>
-
-          {!shown.length ? (
-            <div className="zh-empty">
-              <b>No files yet</b>
-              <span>Files you save will show up here.</span>
+          <aside className="of-panel">
+            <div className="of-panel-head">
+              <h2>Workspace overview</h2>
             </div>
-          ) : (
-            shown.map((f) => (
-              <div key={f.name} className="zh-row" role="button" tabIndex={0} onClick={() => void openWorkspaceFile(f)}>
+            <div className="of-stat">
+              <label>Total documents</label>
+              <strong>{merged.length}</strong>
+            </div>
+            <div className="of-stat">
+              <label>Starred files</label>
+              <strong>{stars.length}</strong>
+            </div>
+            <div className="of-stat">
+              <label>Storage used</label>
+              <strong>{formatSize(totalSize)}</strong>
+            </div>
+            <div className="of-where">
+              <span className="of-dot" />
+              <span>
+                <b>On this device</b>
+                <i>{nativeFilesOk() ? NATIVE_DIR : dir ? dir.name : 'No folder selected'}</i>
+              </span>
+            </div>
+            <div className="of-quick">
+              <h3>Quick access</h3>
+              <button type="button" onClick={() => pickLocalFile(navigate)}>
+                Open local file <span>→</span>
+              </button>
+              {needAuth && (
+                <button type="button" onClick={() => void onReauth()}>
+                  Re-authorize folder <span>→</span>
+                </button>
+              )}
+              {dir && (
+                <button type="button" onClick={() => void refreshList(dir)}>
+                  Refresh <span>→</span>
+                </button>
+              )}
+              {dir && (
                 <button
                   type="button"
-                  className={`zh-star${stars.includes(f.name) ? ' on' : ''}`}
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    toggleStar(f.name)
+                  onClick={() => {
+                    void clearDirectoryHandle()
+                    setDir(null)
+                    setFiles([])
                   }}
                 >
-                  {stars.includes(f.name) ? '★' : '☆'}
+                  Clear workspace <span>→</span>
                 </button>
-                <span className={`zh-mini ${kindOf(f.fileType)}`}>{f.fileType.slice(0, 3).toUpperCase()}</span>
-                <span className="zh-name">{f.name}</span>
-                <span className="zh-mut">{fmtDate(f.lastModified)}</span>
-                <span className="zh-mut">{formatSize(f.size)}</span>
-              </div>
-            ))
-          )}
-        </div>
-      </main>
+              )}
+            </div>
+          </aside>
+        </section>
+
+        <footer className="of-foot">
+          <span>ZENSUITE © 2026</span>
+          <span>Powered by ONLYOFFICE · AGPLv3</span>
+        </footer>
+      </div>
     </div>
   )
 }

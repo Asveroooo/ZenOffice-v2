@@ -62,6 +62,8 @@ function hookDownloadInFrame(frame: HTMLIFrameElement): boolean {
       if (win.OO_FILE_STREAM_ONLY === true || window.OO_FILE_STREAM_ONLY === true) {
         return
       }
+      const sa = (window as unknown as { __ooSaveAs?: (d: unknown, n: string, m?: string, fb?: () => void) => boolean }).__ooSaveAs
+      if (typeof sa === 'function' && sa(data, fileName, mime, () => original.call(win.AscCommon, data, fileName, mime)) === true) return
       original.call(win.AscCommon, data, fileName, mime)
     }
     hooked.__ooHooked = true
@@ -73,6 +75,30 @@ function hookDownloadInFrame(frame: HTMLIFrameElement): boolean {
 }
 
 /** 挂载后周期性尝试 hook；不永久打开 OO_FILE_STREAM_ONLY */
+function ooToast(e: KeyboardEvent, text: string): void {
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const w = e.view as any
+    const d: Document = w.document
+    let t = d.getElementById('oo-key-toast') as HTMLElement | null
+    if (!t) {
+      t = d.createElement('div')
+      t.id = 'oo-key-toast'
+      t.style.cssText = 'position:fixed;top:8px;right:8px;z-index:2147483647;background:#000d;color:#ff8;font:13px monospace;padding:4px 8px;border-radius:6px;pointer-events:none;white-space:pre'
+      d.body.appendChild(t)
+    }
+    const el = t
+    const where = String(w.location.pathname).split('/').slice(-3, -1).join('/')
+    el.textContent = where + ' ' + text
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const anyEl = el as any
+    w.clearTimeout(anyEl.__h)
+    anyEl.__h = w.setTimeout(() => { el.textContent = '' }, 2500)
+  } catch {
+    /* ignore */
+  }
+}
+
 // OO-KEYS3: shortcut sadar-editor (Word/Sheet/Slide)
 function ctrlAction(e: KeyboardEvent): boolean {
   try {
@@ -87,7 +113,7 @@ function ctrlAction(e: KeyboardEvent): boolean {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const w = e.view as any
     const ed = w && w.Asc && (w.Asc.editor || w.editor)
-    if (!ed) return false
+    if (!ed) { ooToast(e, 'ctrl+' + k + ' TIDAK ADA editor (Asc.editor)'); return false }
     const d: Document = w.document
     const click = (ids: string[]): boolean => {
       for (const id of ids) {
@@ -113,7 +139,7 @@ function ctrlAction(e: KeyboardEvent): boolean {
     else if (k === 'z' && !e.shiftKey) ok = call(['Undo', 'asc_Undo', 'asc_undo']) || click(['id-toolbar-btn-undo', 'id-toolbar-btn-undo-header'])
     else if (k === 'y' || (k === 'z' && e.shiftKey)) ok = call(['Redo', 'asc_Redo', 'asc_redo']) || click(['id-toolbar-btn-redo', 'id-toolbar-btn-redo-header'])
     else if (k === 'a' && !e.shiftKey) ok = call(['asc_EditSelectAll', 'asc_selectAll'])
-    console.log('[oo-key3] ctrl+' + (e.shiftKey ? 'shift+' : '') + k, ok ? 'ditangani' : 'diteruskan')
+    void ooToast
     if (ok) {
       e.preventDefault()
       e.stopImmediatePropagation()
