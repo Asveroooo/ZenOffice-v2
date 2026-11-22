@@ -111,7 +111,7 @@ export function ZenSettings(props: {
         <nav className="zs-modal-nav">
           <h2>Settings</h2>
           <div className="zs-modal-tabs">
-            <i className="zs-nav-pill" style={{ transform: `translateY(${idx * 48}px)` }} />
+            <i className="zs-nav-pill" style={{ transform: `translateY(${idx * 40}px)` }} />
             {SECS.map((x, i) => (
               <button key={x.k} type="button" className={sec === x.k ? 'on' : ''} style={{ '--i': i } as CSSProperties} onClick={() => go(x.k)}>
                 {x.label}
