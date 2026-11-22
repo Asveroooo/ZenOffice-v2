@@ -5,7 +5,6 @@ import { clearRecents } from './recents'
 import { clearRecentLog } from './recentLog'
 import { clearRecentPaths } from './recentPath'
 import { THEMES, type Theme } from './theme'
-import { SCALES, getScale, setScale } from './uiScale'
 import { useMountTransition } from './useMountTransition'
 
 export type SettingsSection = 'profile' | 'appearance' | 'files' | 'data'
@@ -29,7 +28,6 @@ export function ZenSettings(props: {
   const [name, setName] = useState('')
   const [color, setColor] = useState(PROFILE_COLORS[0])
   const [photo, setPhoto] = useState<string | undefined>(undefined)
-  const [scale, setSc] = useState(1)
   const [dir, setDir] = useState('')
   const [msg, setMsg] = useState('')
   const [confirmClear, setConfirmClear] = useState(false)
@@ -42,7 +40,6 @@ export function ZenSettings(props: {
     setName(p.name)
     setColor(p.color)
     setPhoto(p.photo)
-    setSc(getScale())
     setDir(lastSaveDir())
     setMsg('')
     setConfirmClear(false)
@@ -192,24 +189,6 @@ export function ZenSettings(props: {
                       {THEMES.map((x) => (
                         <button key={x.value} type="button" className={theme === x.value ? 'on' : ''} onClick={() => setTheme(x.value)}>
                           {x.label}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                  <div className="zs-field">
-                    <label>UI scale</label>
-                    <div className="zs-chips">
-                      {SCALES.map((v) => (
-                        <button
-                          key={v}
-                          type="button"
-                          className={scale === v ? 'on' : ''}
-                          onClick={() => {
-                            setScale(v)
-                            setSc(v)
-                          }}
-                        >
-                          {Math.round(v * 100)}%
                         </button>
                       ))}
                     </div>
