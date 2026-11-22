@@ -1266,3 +1266,10 @@ aside.zs-panel{animation-delay:.09s}
 .zs-scroll.grid .zs-file>.zs-star{grid-area:st}
 .zs-scroll.grid .zs-file>.zs-more,.zs-scroll.grid .zs-file>.zs-more-ph{grid-area:mo}
 .zs-scroll.grid .zs-fname strong{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:normal;word-break:break-word}
+
+/* ZS29: jarak kiri/kanan/atas halaman Home dirapatkan */
+@media(min-width:681px){
+.zs-main{--zs-gx:clamp(12px,1.4vw,20px);padding-left:var(--zs-gx);padding-right:var(--zs-gx);padding-top:18px;max-width:none}
+.zs-top{margin-bottom:10px}
+.zs-head{margin-top:0}
+}
