@@ -1324,3 +1324,19 @@ aside.zs-panel{animation-delay:.09s}
 .zs-scroll.grid .zs-file>.zs-fname{min-width:0;overflow:hidden}
 .zs-scroll.grid .zs-fname small{display:block;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .zs-scroll.grid .zs-file>time{white-space:nowrap}
+
+/* ZS36: kartu grid tidak terpotong, rail lebih besar, tanpa strip di bawah sidebar */
+.zs-scroll.grid{grid-auto-rows:max-content}
+.zs-scroll.grid .zs-file{overflow:visible;min-height:auto;height:auto}
+@media(min-width:681px) and (max-width:1000px){
+.zs-app{grid-template-columns:72px minmax(0,1fr);background:linear-gradient(to right,var(--panel,#fff) 72px,transparent 72px)}
+.zs-side{height:100dvh}
+.zs-nav button{padding:13px 0}
+.zs-nav button svg{width:26px;height:26px}
+}
+@media(max-width:680px){
+.zs-app{grid-template-columns:64px minmax(0,1fr);background:linear-gradient(to right,var(--panel,#fff) 64px,transparent 64px)}
+.zs-side{height:100dvh}
+.zs-nav button{padding:13px 0}
+.zs-nav button svg{width:26px;height:26px}
+}
