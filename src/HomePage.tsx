@@ -451,7 +451,6 @@ export function HomePage(props: { navigate: (to: string) => void }) {
   const pct = disk.total ? Math.min(100, Math.max(2, (totalSize / disk.total) * 100)) : 0
   const viewLabel = view === 'starred' ? 'Starred' : view === 'files' ? 'Files' : 'Home'
   const panelTitle = view === 'starred' ? 'Starred files' : view === 'files' ? 'Files' : 'Recent files'
-  const newDoc = () => startNew('docx', t('newDocTitle'), navigate)
 
   return (
     <div
@@ -537,9 +536,6 @@ export function HomePage(props: { navigate: (to: string) => void }) {
                 <span>⌕</span>
                 <input placeholder="Search files..." value={q} onChange={(e) => setQ(e.target.value)} />
               </label>
-              <button type="button" className="zs-primary" onClick={newDoc}>
-                ＋ Create new
-              </button>
             </div>
           </header>
 

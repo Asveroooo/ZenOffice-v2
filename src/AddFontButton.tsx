@@ -37,9 +37,6 @@ export function AddFontButton() {
           e.target.value = ''
         }}
       />
-      <button type="button" className="btn" onClick={() => ref.current?.click()}>
-        Add font
-      </button>
       {toast && (
         <div
           onClick={() => setToast(null)}
