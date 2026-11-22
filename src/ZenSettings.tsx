@@ -1,14 +1,12 @@
 import { useEffect, useState } from 'react'
-import { LanguageSwitcher } from './i18n'
 import { lastSaveDir, rememberSaveDir } from './nativeFiles'
 import { PROFILE_COLORS, getProfile, initials, setProfile } from './profile'
 import { SCALES, getScale, setScale } from './uiScale'
 
-type Sec = 'profile' | 'appearance' | 'language' | 'files'
+type Sec = 'profile' | 'appearance' | 'files'
 const SECS: { k: Sec; label: string }[] = [
   { k: 'profile', label: 'Profile' },
   { k: 'appearance', label: 'Appearance' },
-  { k: 'language', label: 'Language' },
   { k: 'files', label: 'Files' }
 ]
 
@@ -134,12 +132,6 @@ export function ZenSettings(props: { open: boolean; onClose: () => void }) {
                     </button>
                   ))}
                 </div>
-              </div>
-            )}
-            {sec === 'language' && (
-              <div className="zs-field">
-                <label>Interface language</label>
-                <LanguageSwitcher />
               </div>
             )}
             {sec === 'files' && (

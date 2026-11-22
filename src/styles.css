@@ -1105,3 +1105,9 @@ body { background: var(--bg); }
 .zs-chips button.on{background:var(--accent-soft,#eaf0ff);color:var(--accent,#3559d8);border-color:var(--accent,#3559d8);font-weight:700}
 .zs-msg{font-size:12px;color:var(--muted);margin:14px 0 0}
 @media(max-width:680px){.zs-modal{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}.zs-modal-nav{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:10px}.zs-modal-nav h2{display:none}.zs-modal-scroll{padding:16px}}
+
+/* ZS-HOME-V6: perbaikan popup (tombol kosong, backdrop netral) */
+.of{--zs-blue:#3559d8;--zs-blue2:#eaf0ff}
+.zs-modal-bg{background:rgba(0,0,0,.55)}
+.zs-modal-body .zs-primary{background:#3559d8;color:#fff;border:0;border-radius:10px;padding:11px 20px;font-weight:650;box-shadow:none}
+.zs-modal-body .zs-primary:hover{background:#294bc3}
