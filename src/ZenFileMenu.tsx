@@ -163,6 +163,26 @@ export function ZenFileMenu(props: {
     setBusy(false)
   }
 
+  // zs-fm-autoclose: menu tertutup saat scroll, ketukan di luar menu juga menutup
+  useEffect(() => {
+    if (!target) return
+    const close = () => onClose()
+    const down = (e: Event) => {
+      const el = e.target as HTMLElement | null
+      if (el && el.closest && el.closest('.zs-fm')) return
+      onClose()
+    }
+    window.addEventListener('scroll', close, true)
+    window.addEventListener('wheel', close, { passive: true, capture: true })
+    window.addEventListener('touchmove', close, { passive: true, capture: true })
+    window.addEventListener('pointerdown', down, true)
+    return () => {
+      window.removeEventListener('scroll', close, true)
+      window.removeEventListener('wheel', close, true)
+      window.removeEventListener('touchmove', close, true)
+      window.removeEventListener('pointerdown', down, true)
+    }
+  }, [target])
   const pathOnly = !!(tg && pathNames && pathNames.includes(tg.name))
   const isStar = !!(tg && starredNames && starredNames.includes(tg.name))
   const idx = (i: number) => ({ '--i': i }) as CSSProperties
@@ -173,7 +193,7 @@ export function ZenFileMenu(props: {
         tg &&
         createPortal(
           <>
-            <div className="zs-fm-bg" onClick={onClose} />
+            <div className="zs-fm-bg" style={{ pointerEvents: 'none' }} onClick={onClose} />
             <div className={`zs-fm${mm.visible ? ' in' : ''}`} role="menu" style={{ left: tg.x, top: tg.y, background: tg.bg, color: tg.fg }}>
               {canForget || pathOnly ? (
                 <>
