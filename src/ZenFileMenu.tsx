@@ -6,12 +6,11 @@ export type MenuTarget = { name: string; x: number; y: number; bg: string; fg: s
 type Dlg = { kind: 'rename' | 'delete'; name: string; bg: string; fg: string }
 
 export function menuColors(el: Element): { bg: string; fg: string } {
-  const fg = getComputedStyle(el).color
-  for (let n: Element | null = el; n; n = n.parentElement) {
-    const b = getComputedStyle(n).backgroundColor
-    if (b && b !== 'transparent' && !/,\s*0\)$/.test(b)) return { bg: b, fg }
-  }
-  return { bg: getComputedStyle(document.body).backgroundColor || '#ffffff', fg }
+  const row = el.closest('.zs-file')
+  const probe = (row && row.querySelector('strong')) || el
+  const nums = (getComputedStyle(probe).color.match(/\d+(\.\d+)?/g) || ['0', '0', '0']).slice(0, 3).map(Number)
+  const lum = 0.299 * nums[0] + 0.587 * nums[1] + 0.114 * nums[2]
+  return lum > 140 ? { bg: '#23242a', fg: '#ececf1' } : { bg: '#ffffff', fg: '#1b1c20' }
 }
 
 function splitName(name: string): { base: string; ext: string } {

@@ -1191,3 +1191,13 @@ body { background: var(--bg); }
 .zs-fd-actions button.danger{background:#d75c69;color:#fff;border-color:transparent;font-weight:600}
 .zs-fd-actions button:disabled{opacity:.6}
 .zs-toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:9200;max-width:88vw;padding:9px 16px;border-radius:999px;background:#1c1d22;color:#fff;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+
+/* ZS-HOME-V12: menu/dialog solid, tanpa pinch zoom */
+html,body{touch-action:pan-x pan-y;-webkit-text-size-adjust:100%}
+.zs-fm,.zs-fd{opacity:1;backdrop-filter:none;-webkit-backdrop-filter:none}
+.zs-fd h4,.zs-fd p,.zs-fd-row span{color:inherit!important}
+.zs-fd-row input{color:inherit!important;background:transparent!important}
+.zs-fd-actions button{color:inherit!important}
+.zs-fd-actions button.ok,.zs-fd-actions button.danger{color:#fff!important}
+.zs-fm button{color:inherit!important}
+.zs-fm button.danger{color:#d75c69!important}
