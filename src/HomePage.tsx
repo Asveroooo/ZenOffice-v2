@@ -1,3 +1,4 @@
+import { ZenFileMenu, menuColors, type MenuTarget } from './ZenFileMenu'
 import { Fragment as ZsFrag } from 'react'
 import { useCallback, useEffect, useMemo, useState, type DragEvent } from 'react'
 import { FormaIcon, kindFromCls } from './formaIcons'
@@ -13,7 +14,7 @@ import {
 } from './fs/workspace'
 import { useLocale } from './i18n'
 import { setPendingDoc } from './pendingDoc'
-import { listRecents, type RecentItem } from './recents'
+import { listRecents, removeRecent, type RecentItem } from './recents'
 import { openFileObject, pickLocalFile, startNew, type Ext } from './newDoc'
 import { getProfile, initials } from './profile'
 
@@ -113,6 +114,7 @@ export function HomePage(props: { navigate: (to: string) => void }) {
   const [sortKey, setSortKey] = useState<'date' | 'name' | 'size'>('date')
   const [sortAsc, setSortAsc] = useState(false)
   const [stars, setStars] = useState<string[]>(loadStars)
+  const [rowMenu, setRowMenu] = useState<MenuTarget | null>(null)
   const [nativeFiles, setNativeFiles] = useState<any[]>([])
   const [disk, setDisk] = useState<{ free: number; total: number }>({ free: 0, total: 0 })
   const loadNative = useCallback(() => {
@@ -169,6 +171,41 @@ export function HomePage(props: { navigate: (to: string) => void }) {
     try {
       localStorage.setItem(STAR_KEY, JSON.stringify(next))
     } catch {}
+  }
+
+  function openRowMenu(e: { currentTarget: HTMLElement }, name: string) {
+    const r = e.currentTarget.getBoundingClientRect()
+    const { bg, fg } = menuColors(e.currentTarget)
+    const w = 168
+    const h = 132
+    const x = Math.max(8, Math.min(r.right - w, window.innerWidth - w - 8))
+    const y = r.bottom + 4 + h > window.innerHeight ? Math.max(8, r.top - h - 4) : r.bottom + 4
+    setRowMenu({ name, x, y, bg, fg })
+  }
+
+  function onFileDone(kind: 'rename' | 'delete' | 'copy', name: string, to?: string, size?: number) {
+    const moveStar = (from: string, into?: string) => {
+      setStars((prev) => {
+        if (!prev.includes(from)) return prev
+        const next = prev.filter((n) => n !== from)
+        if (into && !next.includes(into)) next.push(into)
+        try {
+          localStorage.setItem(STAR_KEY, JSON.stringify(next))
+        } catch {}
+        return next
+      })
+    }
+    if (kind === 'delete') {
+      setNativeFiles((fs) => fs.filter((f) => f.name !== name))
+      moveStar(name)
+    } else if (kind === 'rename' && to) {
+      setNativeFiles((fs) => fs.map((f) => (f.name === name ? { ...f, name: to } : f)))
+      moveStar(name, to)
+    } else if (kind === 'copy' && to) {
+      const ext = to.slice(to.lastIndexOf('.') + 1).toLowerCase()
+      setNativeFiles((fs) => [{ name: to, fileType: ext, size: size ?? 0, modified: Date.now() }, ...fs])
+    }
+    if (kind !== 'copy') void removeRecent(name).then(() => listRecents().then(setRecents)).catch(() => {})
   }
 
   function goView(v: View) {
@@ -414,6 +451,7 @@ export function HomePage(props: { navigate: (to: string) => void }) {
                   </button>
                 ))}
               </div>
+              <ZenFileMenu target={rowMenu} names={nativeFiles.map((f) => f.name)} onClose={() => setRowMenu(null)} onDone={onFileDone} />
               <div className="zs-scroll">
 {!listShown.length ? (
                 <div className="zs-empty">
@@ -446,6 +484,21 @@ export function HomePage(props: { navigate: (to: string) => void }) {
                     >
                       {stars.includes(f.name) ? '★' : '☆'}
                     </button>
+                    {'native' in f ? (
+                      <button
+                        type="button"
+                        className="zs-more"
+                        aria-label="More"
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          openRowMenu(e, f.name)
+                        }}
+                      >
+                        ⋯
+                      </button>
+                    ) : (
+                      <span className="zs-more-ph" />
+                    )}
                   </div>
                   </ZsFrag>
                 ))

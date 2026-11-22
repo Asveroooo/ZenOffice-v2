@@ -88,3 +88,18 @@ export async function clearRecents(): Promise<void> {
   }
   window.dispatchEvent(new Event('oo-recents-changed'))
 }
+
+export async function removeRecent(name: string): Promise<void> {
+  try {
+    const db = await openDb()
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction(STORE, 'readwrite')
+      tx.objectStore(STORE).delete(name)
+      tx.oncomplete = () => resolve()
+      tx.onerror = () => reject(tx.error)
+    })
+    db.close()
+  } catch (e) {
+    console.warn('remove recent failed', e)
+  }
+}
