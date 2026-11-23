@@ -41,6 +41,11 @@ function zsTypes(ext: string): { ext: string; label: string }[] | undefined {
   return l ? l.map(([e, label]) => ({ ext: e, label })) : undefined
 }
 
+function pdfNoPages(buf: ArrayBuffer): boolean {
+  const s = new TextDecoder('latin1').decode(new Uint8Array(buf))
+  return /\/Count 0\b/.test(s) && !/\/Type\s*\/Page\b/.test(s)
+}
+
 export function EditorPage(props: Props) {
   const { t, editorLang } = useLocale()
   const tRef = useRef(t)
@@ -88,6 +93,7 @@ export function EditorPage(props: Props) {
     try {
       const d = propsRef.current.doc
       const r = await ed.save(d.fileType)
+      if (d.fileType === 'pdf' && pdfNoPages(r.buffer)) return
       if (recTimer.current === null) return
       if (recBase.current !== null && recHash(r.buffer) === recBase.current) return
       await recPut({
@@ -247,6 +253,10 @@ export function EditorPage(props: Props) {
     onError(id, '')
     try {
       const result = await editor.save(doc.fileType)
+      if (doc.fileType === 'pdf' && pdfNoPages(result.buffer)) {
+        onError(id, 'Simpan dibatalkan: hasil PDF kosong (0 halaman)')
+        return
+      }
       if (nativeFilesOk() && !doc.handle) {
         const known = doc.path || savedPathRef.current
         if (known) {
