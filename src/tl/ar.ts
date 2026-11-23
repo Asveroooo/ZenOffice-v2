@@ -1,5 +1,10 @@
 // TX58
 const P: Record<string, string> = {
+  "recTitle": "استعادة المستندات؟",
+  "recText": "أُغلق التطبيق قبل حفظ هذه المستندات. اختر ما تريد استعادته.",
+  "recRestore": "استعادة",
+  "recDiscard": "تجاهل",
+  "recLater": "لاحقًا",
   "chipAll": "الكل",
   "chipDocs": "المستندات",
   "chipSheets": "الجداول",

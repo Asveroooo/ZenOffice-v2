@@ -5,10 +5,12 @@ import { HomePage } from './HomePage'
 import { NewMenu } from './NewMenu'
 import { ZenSettings, type SettingsSection } from './ZenSettings'
 import { Dialog, type DialogSpec } from './Dialog'
+import { RecoveryDialog } from './RecoveryDialog'
+import { recList, recDel, type RecRec } from './recovery'
 import { EditorPage, type EditorHandle } from './EditorPage'
 import { useLocale } from './i18n'
 import { AddFontButton } from './AddFontButton'
-import { clearPendingDoc, getPendingDoc, type PendingDoc } from './pendingDoc'
+import { clearPendingDoc, getPendingDoc, setPendingDoc, type PendingDoc } from './pendingDoc'
 import { parseEditorQuery } from './route'
 import { applyTheme, getInitialTheme, type Theme } from './theme'
 
@@ -25,6 +27,11 @@ export default function App() {
   const [saving, setSaving] = useState(false)
   const [menu, setMenu] = useState<{ left: number; bottom: number } | null>(null)
   const [dlg, setDlg] = useState<DialogSpec | null>(null)
+  const [recItems, setRecItems] = useState<RecRec[]>([])
+  const [recOpen, setRecOpen] = useState(false)
+  useEffect(() => {
+    recList().then((l) => { if (l.length) { setRecItems(l); setRecOpen(true) } }).catch(() => {})
+  }, [])
   const [settingsAnchor, setSettingsAnchor] = useState<{ left: number; bottom: number } | null>(null)
   const [settingsSec, setSettingsSec] = useState<SettingsSection>('appearance')
   useEffect(() => {
@@ -99,8 +106,33 @@ export default function App() {
       return
     }
     const id = `t${++seq}`
-    setTabs((ts) => [...ts, { id, doc, modified: false, status: '', error: '' }])
+    setTabs((ts) => [...ts, { id, doc, modified: !!doc.recovered, status: '', error: '' }])
     setActive(id)
+  }
+
+  function dropRec(r: RecRec) {
+    const rest = recItems.filter((x) => x.key !== r.key)
+    setRecItems(rest)
+    if (!rest.length) setRecOpen(false)
+  }
+
+  function restoreRec(r: RecRec) {
+    setPendingDoc({
+      title: r.title,
+      fileType: r.fileType,
+      buffer: r.buffer,
+      path: r.path || undefined,
+      nativeName: r.nativeName || undefined,
+      recovered: true,
+      recKey: r.key
+    })
+    navigate('/editor')
+    dropRec(r)
+  }
+
+  function discardRec(r: RecRec) {
+    recDel(r.key).catch(() => {})
+    dropRec(r)
   }
 
   function removeTab(id: string) {
@@ -233,6 +265,7 @@ export default function App() {
       <NewMenu anchor={menu} onClose={() => setMenu(null)} navigate={navigate} />
       <ZenSettings open={!!settingsAnchor} section={settingsSec} onClose={() => setSettingsAnchor(null)} theme={theme} setTheme={setTheme} />
       <Dialog spec={dlg} onDismiss={() => setDlg(null)} />
+      <RecoveryDialog items={recItems} open={recOpen} onClose={() => setRecOpen(false)} onRestore={restoreRec} onDiscard={discardRec} />
       <div className="views">
         <div className={`view${active === 'home' ? ' on' : ''}`}>
           <HomePage navigate={navigate} />

@@ -1,5 +1,10 @@
 // TX62
 const P: Record<string, string> = {
+  "recTitle": "恢复文档？",
+  "recText": "应用在这些文档保存之前已关闭。请选择要恢复的文档。",
+  "recRestore": "恢复",
+  "recDiscard": "丢弃",
+  "recLater": "稍后",
   "chipAll": "全部",
   "chipDocs": "文件",
   "chipSheets": "試算表",

@@ -1,5 +1,10 @@
 // TX57
 const P: Record<string, string> = {
+  "recTitle": "Pulihkan dokumen?",
+  "recText": "Aplikasi tertutup sebelum dokumen ini disimpan. Pilih yang ingin dipulihkan.",
+  "recRestore": "Pulihkan",
+  "recDiscard": "Buang",
+  "recLater": "Nanti",
   "chipAll": "Semua",
   "chipDocs": "Dokumen",
   "chipSheets": "Lembar",

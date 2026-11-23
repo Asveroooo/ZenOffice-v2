@@ -1,5 +1,10 @@
 // TX60
 const P: Record<string, string> = {
+  "recTitle": "Belgeler kurtarılsın mı?",
+  "recText": "Uygulama bu belgeler kaydedilmeden kapandı. Kurtarılacakları seçin.",
+  "recRestore": "Kurtar",
+  "recDiscard": "At",
+  "recLater": "Sonra",
   "chipAll": "Tümü",
   "chipDocs": "Belgeler",
   "chipSheets": "Tablolar",

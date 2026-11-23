@@ -1,5 +1,10 @@
 // TX60
 const P: Record<string, string> = {
+  "recTitle": "Восстановить документы?",
+  "recText": "Приложение закрылось до сохранения этих документов. Выберите, что восстановить.",
+  "recRestore": "Восстановить",
+  "recDiscard": "Удалить",
+  "recLater": "Позже",
   "chipAll": "Все",
   "chipDocs": "Документы",
   "chipSheets": "Таблицы",

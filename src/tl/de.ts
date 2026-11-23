@@ -1,5 +1,10 @@
 // TX59
 const P: Record<string, string> = {
+  "recTitle": "Dokumente wiederherstellen?",
+  "recText": "Die App wurde beendet, bevor diese Dokumente gespeichert wurden. Wähle aus, was wiederhergestellt werden soll.",
+  "recRestore": "Wiederherstellen",
+  "recDiscard": "Verwerfen",
+  "recLater": "Später",
   "chipAll": "Alle",
   "chipDocs": "Dokumente",
   "chipSheets": "Tabellen",

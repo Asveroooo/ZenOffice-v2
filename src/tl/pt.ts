@@ -1,5 +1,10 @@
 // TX59
 const P: Record<string, string> = {
+  "recTitle": "Recuperar documentos?",
+  "recText": "O aplicativo foi fechado antes de estes documentos serem salvos. Escolha quais recuperar.",
+  "recRestore": "Recuperar",
+  "recDiscard": "Descartar",
+  "recLater": "Depois",
   "chipAll": "Tudo",
   "chipDocs": "Documentos",
   "chipSheets": "Planilhas",

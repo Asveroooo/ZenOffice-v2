@@ -1,5 +1,10 @@
 // TX60
 const P: Record<string, string> = {
+  "recTitle": "문서를 복구할까요?",
+  "recText": "이 문서들은 저장되기 전에 앱이 종료되었습니다. 복구할 문서를 선택하세요.",
+  "recRestore": "복구",
+  "recDiscard": "삭제",
+  "recLater": "나중에",
   "chipAll": "전체",
   "chipDocs": "문서",
   "chipSheets": "시트",

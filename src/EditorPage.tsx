@@ -65,7 +65,7 @@ export function EditorPage(props: Props) {
   const savedNameRef = useRef<string | null>(propsRef.current.doc.nativeName ?? null)
   const savedPathRef = useRef<string | null>(null)
 
-  const recKey = useRef('r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6))
+  const recKey = useRef(propsRef.current.doc.recKey || 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6))
   const recMod = useRef(false)
   const recTimer = useRef<number | null>(null)
   const recBusy = useRef(false)
@@ -151,6 +151,7 @@ export function EditorPage(props: Props) {
         window.clearInterval(recTimer.current)
         recTimer.current = null
       }
+      recDel(recKey.current).catch(() => {}) // recDead
     }
   }, [])
   useEffect(() => {

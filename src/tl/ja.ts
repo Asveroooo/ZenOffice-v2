@@ -1,5 +1,10 @@
 // TX60
 const P: Record<string, string> = {
+  "recTitle": "文書を復元しますか？",
+  "recText": "これらの文書は保存される前にアプリが終了しました。復元する文書を選んでください。",
+  "recRestore": "復元",
+  "recDiscard": "破棄",
+  "recLater": "後で",
   "chipAll": "すべて",
   "chipDocs": "ドキュメント",
   "chipSheets": "シート",

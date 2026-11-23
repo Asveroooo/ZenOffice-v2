@@ -1,5 +1,10 @@
 // TX57
 const P: Record<string, string> = {
+  "recTitle": "Recover documents?",
+  "recText": "The app closed before these documents were saved. Choose which to recover.",
+  "recRestore": "Recover",
+  "recDiscard": "Discard",
+  "recLater": "Later",
   "chipAll": "All",
   "chipDocs": "Docs",
   "chipSheets": "Sheets",

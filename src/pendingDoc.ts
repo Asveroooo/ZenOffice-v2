@@ -7,6 +7,8 @@ export type PendingDoc = {
   ephemeral?: boolean
   nativeName?: string
   path?: string
+  recovered?: boolean
+  recKey?: string
 }
 
 let pending: PendingDoc | null = null

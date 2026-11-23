@@ -1,5 +1,10 @@
 // TX58
 const P: Record<string, string> = {
+  "recTitle": "¿Recuperar documentos?",
+  "recText": "La aplicación se cerró antes de guardar estos documentos. Elige cuáles recuperar.",
+  "recRestore": "Recuperar",
+  "recDiscard": "Descartar",
+  "recLater": "Más tarde",
   "chipAll": "Todo",
   "chipDocs": "Documentos",
   "chipSheets": "Hojas",
