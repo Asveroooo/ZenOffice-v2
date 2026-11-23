@@ -271,5 +271,10 @@ const P: Record<string, string> = {
   "citeMedium": "Ortam",
   "citeBookTitle": "Kitap başlığı",
   "citeConfName": "Konferans adı",
+  "citeImport": "İçe aktar",
+  "citeExport": "Dışa aktar",
+  "citeImportDone": "İçe aktarılan kaynaklar: {n}",
+  "citeImportBad": "Bu dosya geçerli bir kaynak listesi değil",
+  "citeExportDone": "Kaynaklar JSON olarak dışa aktarıldı",
 }
 export default P

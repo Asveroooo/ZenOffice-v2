@@ -271,5 +271,10 @@ const P: Record<string, string> = {
   "citeMedium": "الوسيط",
   "citeBookTitle": "عنوان الكتاب",
   "citeConfName": "اسم المؤتمر",
+  "citeImport": "استيراد",
+  "citeExport": "تصدير",
+  "citeImportDone": "المصادر المستوردة: {n}",
+  "citeImportBad": "هذا الملف ليس قائمة مصادر صالحة",
+  "citeExportDone": "تم تصدير المصادر بصيغة JSON",
 }
 export default P

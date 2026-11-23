@@ -271,5 +271,10 @@ const P: Record<string, string> = {
   "citeMedium": "媒介",
   "citeBookTitle": "書名",
   "citeConfName": "會議名稱",
+  "citeImport": "匯入",
+  "citeExport": "匯出",
+  "citeImportDone": "已匯入來源：{n}",
+  "citeImportBad": "此檔案不是有效的來源清單",
+  "citeExportDone": "來源已匯出為 JSON",
 }
 export default P

@@ -271,5 +271,10 @@ const P: Record<string, string> = {
   "citeMedium": "媒体",
   "citeBookTitle": "書名",
   "citeConfName": "会議名",
+  "citeImport": "インポート",
+  "citeExport": "エクスポート",
+  "citeImportDone": "インポートした文献: {n}",
+  "citeImportBad": "このファイルは有効な文献リストではありません",
+  "citeExportDone": "文献を JSON でエクスポートしました",
 }
 export default P

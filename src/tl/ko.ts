@@ -271,5 +271,10 @@ const P: Record<string, string> = {
   "citeMedium": "매체",
   "citeBookTitle": "도서 제목",
   "citeConfName": "학술대회 이름",
+  "citeImport": "가져오기",
+  "citeExport": "내보내기",
+  "citeImportDone": "가져온 원본: {n}",
+  "citeImportBad": "올바른 원본 목록 파일이 아닙니다",
+  "citeExportDone": "원본을 JSON으로 내보냈습니다",
 }
 export default P
