@@ -1359,3 +1359,31 @@ aside.zs-panel{animation-delay:.09s}
 /* ZS42: ikon isi kartu grid lebih besar */
 .zs-scroll.grid .zs-file>.zs-ficon{width:48px;height:48px;border-radius:12px}
 .zs-scroll.grid .zs-file>.zs-ficon svg{width:34px;height:34px}
+
+/* ZS50: pemilih tema dengan pratinjau dan tombol Apply */
+.zpk{display:flex;flex-direction:column;gap:14px}
+.zpk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px}
+.zpk-card{position:relative;display:flex;flex-direction:column;gap:6px;padding:6px;border:1px solid var(--line);border-radius:12px;background:var(--panel,#fff);color:var(--ink);cursor:pointer;text-align:left;animation:zpk-rise .45s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i,0)*45ms);transition:transform .22s cubic-bezier(.2,.8,.2,1),box-shadow .22s ease,border-color .2s ease}
+.zpk-card:hover{transform:translateY(-3px);box-shadow:0 8px 20px rgba(0,0,0,.14)}
+.zpk-card:active{transform:scale(.96)}
+.zpk-card.sel{border-color:var(--accent,#3559d8);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent,#3559d8) 35%,transparent)}
+.zpk-thumb{display:block;position:relative;aspect-ratio:16/10;border-radius:8px;overflow:hidden;background:var(--line)}
+.zpk-thumb img,.zpk-shot img{display:block;width:100%;height:100%;object-fit:cover;object-position:top left}
+.zpk-split{position:absolute;inset:0;display:block}
+.zpk-split img{position:absolute;inset:0}
+.zpk-split img+img{clip-path:inset(0 0 0 50%)}
+.zpk-name{font-size:12px;padding:0 2px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zpk-dot{position:absolute;top:11px;right:11px;width:9px;height:9px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 2px var(--panel,#fff);animation:zpk-pop .4s cubic-bezier(.2,1.4,.4,1)}
+.zpk-view{max-width:560px}
+.zpk-shot{position:relative;aspect-ratio:16/10;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--line);animation:zpk-swap .38s cubic-bezier(.2,.8,.2,1)}
+.zpk-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px}
+.zpk-title{display:flex;align-items:center;gap:8px;min-width:0}
+.zpk-title strong{font-size:14px}
+.zpk-badge{font-style:normal;font-size:11px;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,#22c55e 18%,transparent);color:#22a05a;animation:zpk-pop .4s cubic-bezier(.2,1.4,.4,1)}
+.zpk-apply{transition:transform .15s ease,opacity .2s ease,filter .2s ease}
+.zpk-apply:disabled{opacity:.5;cursor:default}
+.zpk-apply:not(:disabled):active{transform:scale(.95)}
+@keyframes zpk-rise{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes zpk-swap{from{opacity:0;transform:scale(.975) translateY(6px)}to{opacity:1;transform:none}}
+@keyframes zpk-pop{0%{opacity:0;transform:scale(.4)}60%{transform:scale(1.15)}100%{opacity:1;transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.zpk *{animation:none!important;transition:none!important}}

@@ -4,7 +4,8 @@ import { PROFILE_COLORS, getProfile, initials, photoFromFile, setProfile } from 
 import { clearRecents } from './recents'
 import { clearRecentLog } from './recentLog'
 import { clearRecentPaths } from './recentPath'
-import { THEMES, type Theme } from './theme'
+import type { Theme } from './theme'
+import { ThemePicker } from './ThemePicker'
 import { useMountTransition } from './useMountTransition'
 
 export type SettingsSection = 'profile' | 'appearance' | 'files' | 'data'
@@ -185,13 +186,7 @@ export function ZenSettings(props: {
                 <>
                   <div className="zs-field">
                     <label>Interface theme</label>
-                    <div className="zs-chips">
-                      {THEMES.map((x) => (
-                        <button key={x.value} type="button" className={theme === x.value ? 'on' : ''} onClick={() => setTheme(x.value)}>
-                          {x.label}
-                        </button>
-                      ))}
-                    </div>
+                    <ThemePicker theme={theme} setTheme={setTheme} />
                   </div>
                 </>
               )}
