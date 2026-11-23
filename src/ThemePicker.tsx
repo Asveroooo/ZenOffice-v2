@@ -9,8 +9,8 @@ function Shot({ v, thumb }: { v: Theme; thumb?: boolean }) {
   if (v === 'system')
     return (
       <span className="zpk-split">
-        <img src={url('light', t)} alt="" draggable={false} />
-        <img src={url('dark', t)} alt="" draggable={false} />
+        <img src={url('zen-light', t)} alt="" draggable={false} />
+        <img src={url('zen-dark', t)} alt="" draggable={false} />
       </span>
     )
   return <img src={url(v, t)} alt="" draggable={false} />

@@ -41,6 +41,18 @@ export default function App() {
     Object.values(handles.current).forEach((h) => h.setTheme(theme))
   }, [theme])
 
+  useEffect(() => {
+    if (theme !== 'system') return undefined
+    let mq: MediaQueryList
+    try { mq = window.matchMedia('(prefers-color-scheme: dark)') } catch { return undefined }
+    const f = () => {
+      applyTheme(theme)
+      Object.values(handles.current).forEach((h) => h.setTheme(theme))
+    }
+    mq.addEventListener('change', f)
+    return () => mq.removeEventListener('change', f)
+  }, [theme])
+
   const patch = (id: string, p: Partial<Tab>) =>
     setTabs((ts) => ts.map((x) => (x.id === id ? { ...x, ...p } : x)))
 

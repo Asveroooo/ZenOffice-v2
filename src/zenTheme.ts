@@ -48,6 +48,9 @@ function build(v: Record<string, string>, shadow: string): string {
 }
 
 export function applyZen(frame: HTMLIFrameElement | null, theme: Theme) {
+  if (theme === 'system') {
+    try { theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'zen-dark' : 'zen-light' } catch { theme = 'zen-light' }
+  }
   const doc = frame?.contentDocument
   if (!doc || !doc.head) return
   const had = !!doc.getElementById('zen-theme')

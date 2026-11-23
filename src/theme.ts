@@ -52,5 +52,11 @@ export function applyTheme(t: Theme) {
 }
 
 export function editorThemeId(t: Theme) {
+  // ZS52: Same as system mengikuti Zen
+  if (t === 'system') {
+    let dk = false
+    try { dk = window.matchMedia('(prefers-color-scheme: dark)').matches } catch {}
+    t = dk ? 'zen-dark' : 'zen-light'
+  }
   return THEMES.find((x) => x.value === t)?.id ?? 'theme-light'
 }
