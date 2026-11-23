@@ -1,3 +1,4 @@
+import { tr } from './tx'
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { createPortal } from 'react-dom'
 import { NATIVE_DIR, deletePath, hasAllFiles, readNativeFile, renamePath, savePath } from './nativeFiles'
@@ -95,13 +96,13 @@ export function ZenFileMenu(props: {
 
   async function duplicate(name: string) {
     const to = copyName(name, new Set(names.map((n) => n.toLowerCase())))
-    say('Duplicating…')
+    say(tr('duplicating'))
     try {
       const buf = await readNativeFile(name)
-      if (buf.byteLength > MAX_COPY) throw new Error('File is too large to duplicate (max 20 MB)')
+      if (buf.byteLength > MAX_COPY) throw new Error(tr('tooLarge'))
       await savePath(NATIVE_DIR + '/' + to, toB64(buf))
       onDone('copy', name, to, buf.byteLength)
-      say('Duplicated: ' + to)
+      say(tr('duplicated', { n: String(to) }))
     } catch (e) {
       say(await why(e))
     }
@@ -138,11 +139,11 @@ export function ZenFileMenu(props: {
       if (dlg.kind === 'delete') {
         await deletePath(NATIVE_DIR + '/' + dlg.name)
         onDone('delete', dlg.name)
-        say('Deleted')
+        say(tr('deleted'))
       } else {
         const base = text.trim().replace(ILLEGAL, '_')
         if (!base) {
-          setErr('Name cannot be empty')
+          setErr(tr('nameEmpty'))
           setBusy(false)
           return
         }
@@ -154,7 +155,7 @@ export function ZenFileMenu(props: {
         }
         await renamePath(NATIVE_DIR + '/' + dlg.name, to)
         onDone('rename', dlg.name, to)
-        say('Renamed')
+        say(tr('renamed'))
       }
       setDlg(null)
     } catch (e) {
@@ -198,30 +199,30 @@ export function ZenFileMenu(props: {
               {canForget || pathOnly ? (
                 <>
                   <button type="button" style={idx(0)} onClick={() => pick('open')}>
-                    Open
+                    {tr('open')}
                   </button>
                   <button type="button" style={idx(1)} onClick={() => pick('pin')}>
-                    {isStar ? (canForget ? 'Unpin' : 'Remove star') : canForget ? 'Pin' : 'Star'}
+                    {isStar ? (canForget ? tr('unpin') : tr('removeStar')) : canForget ? tr('pin') : tr('star')}
                   </button>
                   <button type="button" style={idx(2)} onClick={() => pick('openCopy')}>
-                    Open a copy
+                    {tr('openCopy')}
                   </button>
                   {canForget && (
                     <button type="button" style={idx(3)} onClick={() => pick('forget')}>
-                      Remove from list
+                      {tr('removeFromList')}
                     </button>
                   )}
                 </>
               ) : (
                 <>
                   <button type="button" style={idx(0)} onClick={() => pick('rename')}>
-                    Rename
+                    {tr('rename')}
                   </button>
                   <button type="button" style={idx(1)} onClick={() => pick('copy')}>
-                    Duplicate
+                    {tr('duplicate')}
                   </button>
                   <button type="button" style={idx(2)} className="danger" onClick={() => pick('delete')}>
-                    Delete
+                    {tr('delete')}
                   </button>
                 </>
               )}
@@ -234,14 +235,14 @@ export function ZenFileMenu(props: {
         createPortal(
           <div className={`zs-fd-bg${dm.visible ? ' in' : ''}`} onMouseDown={(e) => e.target === e.currentTarget && !busy && setDlg(null)}>
             <div className="zs-fd" role="dialog" style={{ background: dg.bg, color: dg.fg }}>
-              <h4>{dg.kind === 'rename' ? 'Rename file' : 'Delete file?'}</h4>
+              <h4>{dg.kind === 'rename' ? tr('renameFile') : tr('deleteFileQ')}</h4>
               {dg.kind === 'rename' ? (
                 <div className="zs-fd-row">
                   <input autoFocus value={text} maxLength={120} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && void submit()} />
                   <span>{splitName(dg.name).ext}</span>
                 </div>
               ) : (
-                <p>“{dg.name}” will be permanently deleted. This can’t be undone.</p>
+                <p>{tr('deleteWarn', { n: String(dg.name) })}</p>
               )}
               {err && (
                 <p className="zs-fd-err" key={err}>
@@ -250,10 +251,10 @@ export function ZenFileMenu(props: {
               )}
               <div className="zs-fd-actions">
                 <button type="button" disabled={busy} onClick={() => setDlg(null)}>
-                  Cancel
+                  {tr('cancel')}
                 </button>
                 <button type="button" className={dg.kind === 'delete' ? 'danger' : 'ok'} disabled={busy} onClick={() => void submit()}>
-                  {busy ? '…' : dg.kind === 'rename' ? 'Rename' : 'Delete'}
+                  {busy ? '…' : dg.kind === 'rename' ? tr('rename') : tr('delete')}
                 </button>
               </div>
             </div>

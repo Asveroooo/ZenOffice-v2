@@ -1,3 +1,4 @@
+import { tr } from './txdata'
 export type Theme =
   | 'system'
   | 'light'
@@ -13,16 +14,16 @@ export type Theme =
 const KEY = 'app-theme'
 
 export const THEMES: { value: Theme; label: string; id: string; dark: boolean }[] = [
-  { value: 'system', label: 'Same as system', id: 'theme-system', dark: false },
-  { value: 'light', label: 'Light', id: 'theme-light', dark: false },
-  { value: 'classic-light', label: 'Classic Light', id: 'theme-classic-light', dark: false },
-  { value: 'dark', label: 'Dark', id: 'theme-dark', dark: true },
-  { value: 'contrast-dark', label: 'Contrast Dark', id: 'theme-contrast-dark', dark: true },
-  { value: 'gray', label: 'Gray', id: 'theme-gray', dark: false },
-  { value: 'modern-light', label: 'Modern Light', id: 'theme-white', dark: false },
-  { value: 'modern-dark', label: 'Modern Dark', id: 'theme-night', dark: true },
-  { value: 'zen-light', label: 'Zen Light', id: 'theme-white', dark: false },
-  { value: 'zen-dark', label: 'Zen Dark', id: 'theme-night', dark: true }
+  { value: 'system', get label() { return tr('th_system') }, id: 'theme-system', dark: false },
+  { value: 'light', get label() { return tr('th_light') }, id: 'theme-light', dark: false },
+  { value: 'classic-light', get label() { return tr('th_classicLight') }, id: 'theme-classic-light', dark: false },
+  { value: 'dark', get label() { return tr('th_dark') }, id: 'theme-dark', dark: true },
+  { value: 'contrast-dark', get label() { return tr('th_contrastDark') }, id: 'theme-contrast-dark', dark: true },
+  { value: 'gray', get label() { return tr('th_gray') }, id: 'theme-gray', dark: false },
+  { value: 'modern-light', get label() { return tr('th_modernLight') }, id: 'theme-white', dark: false },
+  { value: 'modern-dark', get label() { return tr('th_modernDark') }, id: 'theme-night', dark: true },
+  { value: 'zen-light', get label() { return tr('th_zenLight') }, id: 'theme-white', dark: false },
+  { value: 'zen-dark', get label() { return tr('th_zenDark') }, id: 'theme-night', dark: true }
 ]
 
 function isDark(t: Theme): boolean {

@@ -309,10 +309,10 @@ export function HomePage(props: { navigate: (to: string) => void }) {
     void (async () => {
       try {
         const buf = f.zsPath ? await zsReadPath(f.zsPath) : await readNativeFile(f.name)
-        setPendingDoc({ title: 'Copy of ' + f.name, fileType: f.fileType, buffer: buf, ephemeral: true })
+        setPendingDoc({ title: tr('copyOf', { n: String(f.name) }), fileType: f.fileType, buffer: buf, ephemeral: true })
         navigate('/editor?open=' + f.fileType)
       } catch (e) {
-        setError('Failed to open file: ' + ((e as Error)?.message || e))
+        setError(tr('openFileFail') + ((e as Error)?.message || e))
       }
     })()
   }
@@ -335,7 +335,7 @@ export function HomePage(props: { navigate: (to: string) => void }) {
       setPendingDoc({ title: file.name, fileType: file.fileType, buffer, handle: 'buffer' in file ? undefined : file.handle })
       navigate(`/editor?open=${file.fileType}`)
     } catch (e) {
-      setError('Failed to open file: ' + ((e as Error)?.message || e))
+      setError(tr('openFileFail') + ((e as Error)?.message || e))
     }
   }
 
@@ -351,9 +351,9 @@ export function HomePage(props: { navigate: (to: string) => void }) {
       const msg = String((e as Error)?.message || e)
       if (msg.includes('tidak valid')) {
         forgetRecentPath(p)
-        zsToast('File not found: ' + (p.split('/').pop() || p) + ' (removed from Recent)')
+        zsToast(tr('fileNotFound', { n: p.split('/').pop() || p }))
       } else {
-        setError('Failed to open file: ' + msg)
+        setError(tr('openFileFail') + msg)
       }
     }
   }
@@ -365,7 +365,7 @@ export function HomePage(props: { navigate: (to: string) => void }) {
       setPendingDoc({ title: f.name, fileType: f.fileType, buffer, handle: undefined, nativeName: f.name })
       navigate('/editor?open=' + f.fileType)
     } catch (e) {
-      setError('Failed to open file: ' + ((e as Error)?.message || e))
+      setError(tr('openFileFail') + ((e as Error)?.message || e))
     }
   }
 
@@ -373,7 +373,7 @@ export function HomePage(props: { navigate: (to: string) => void }) {
     if (!dir) return
     const perm = await ensurePermission(dir, 'readwrite')
     if (perm !== 'granted') {
-      setError('Storage permission denied. Allow all files access in Settings.')
+      setError(tr('storageDenied'))
       return
     }
     setNeedAuth(false)
@@ -726,16 +726,16 @@ export function HomePage(props: { navigate: (to: string) => void }) {
               <div className="zs-quick">
                 <h3>{tr('quickAccess')}</h3>
                 <button type="button" onClick={() => pickLocalFile(navigate)}>
-                  Open local file <span>→</span>
+                  {tr('openLocalNoDots')} <span>→</span>
                 </button>
                 {needAuth && (
                   <button type="button" onClick={() => void onReauth()}>
-                    Re-authorize folder <span>→</span>
+                    {tr('reauthFolder')} <span>→</span>
                   </button>
                 )}
                 {dir && (
                   <button type="button" onClick={() => void refreshList(dir)}>
-                    Refresh <span>→</span>
+                    {tr('refresh')} <span>→</span>
                   </button>
                 )}
                 {dir && (
@@ -747,7 +747,7 @@ export function HomePage(props: { navigate: (to: string) => void }) {
                       setFiles([])
                     }}
                   >
-                    Clear workspace <span>→</span>
+                    {tr('navClearWorkspace')} <span>→</span>
                   </button>
                 )}
               </div>

@@ -1,110 +1,11 @@
-// TX56
+// TX57
 import { useLocale } from './i18n'
+import { setCur, tr } from './txdata'
 
-const D: Record<string, { en: string; id: string }> = {
-  chipAll: { en: 'All', id: 'Semua' },
-  chipDocs: { en: 'Docs', id: 'Dokumen' },
-  chipSheets: { en: 'Sheets', id: 'Lembar' },
-  chipSlides: { en: 'Slides', id: 'Slide' },
-  chipPdfs: { en: 'PDFs', id: 'PDF' },
-  infoWordT: { en: 'Word Processor', id: 'Pengolah Kata' },
-  infoWordD: { en: 'Documents and text editing', id: 'Dokumen dan penyuntingan teks' },
-  infoCellT: { en: 'Spreadsheet', id: 'Lembar Kerja' },
-  infoCellD: { en: 'Tables, formulas and data', id: 'Tabel, rumus, dan data' },
-  infoSlideT: { en: 'Presentation', id: 'Presentasi' },
-  infoSlideD: { en: 'Slides and visual storytelling', id: 'Slide dan penyampaian visual' },
-  infoPdfT: { en: 'PDF Reader', id: 'Pembaca PDF' },
-  infoPdfD: { en: 'View and manage PDF files', id: 'Lihat dan kelola berkas PDF' },
-  today: { en: 'Today', id: 'Hari ini' },
-  yesterday: { en: 'Yesterday', id: 'Kemarin' },
-  earlier: { en: 'Earlier', id: 'Lebih lama' },
-  pinned: { en: 'Pinned', id: 'Disematkan' },
-  dateLoc: { en: 'en-US', id: 'id-ID' },
-  vHome: { en: 'Home', id: 'Beranda' },
-  vFiles: { en: 'Files', id: 'Berkas' },
-  vStarred: { en: 'Starred', id: 'Berbintang' },
-  panelStarred: { en: 'Starred files', id: 'Berkas berbintang' },
-  panelRecent: { en: 'Recent files', id: 'Berkas terbaru' },
-  workspace: { en: 'WORKSPACE', id: 'RUANG KERJA' },
-  personalWs: { en: 'Personal workspace', id: 'Ruang kerja pribadi' },
-  noFolder: { en: 'No folder selected', id: 'Belum ada folder dipilih' },
-  mainMenu: { en: 'MAIN MENU', id: 'MENU UTAMA' },
-  applications: { en: 'APPLICATIONS', id: 'APLIKASI' },
-  storage: { en: 'Storage', id: 'Penyimpanan' },
-  freeOf: { en: '{a} free of {b}', id: '{a} kosong dari {b}' },
-  nDocs: { en: '{n} documents', id: '{n} dokumen' },
-  profSettings: { en: 'Profile · Settings', id: 'Profil · Pengaturan' },
-  searchPh: { en: 'Search files...', id: 'Cari berkas...' },
-  appsTitle: { en: 'Applications', id: 'Aplikasi' },
-  appsSub: { en: 'Pick a tool to get started', id: 'Pilih alat untuk memulai' },
-  toolsAvail: { en: '4 AVAILABLE TOOLS', id: '4 ALAT TERSEDIA' },
-  tabRecent: { en: 'Recent', id: 'Terbaru' },
-  sort: { en: 'Sort', id: 'Urutkan' },
-  byDate: { en: 'Date', id: 'Tanggal' },
-  byName: { en: 'Name', id: 'Nama' },
-  bySize: { en: 'Size', id: 'Ukuran' },
-  reverse: { en: 'Reverse order', id: 'Balik urutan' },
-  location: { en: 'Location', id: 'Lokasi' },
-  showLoc: { en: 'Show file location', id: 'Tampilkan lokasi berkas' },
-  layout: { en: 'Layout', id: 'Tata letak' },
-  listView: { en: 'List view', id: 'Tampilan daftar' },
-  gridView: { en: 'Grid view', id: 'Tampilan kisi' },
-  noFiles: { en: 'No files yet', id: 'Belum ada berkas' },
-  noFilesHint: { en: 'Files you save will show up here.', id: 'Berkas yang kamu simpan akan muncul di sini.' },
-  star: { en: 'Star', id: 'Beri bintang' },
-  more: { en: 'More', id: 'Lainnya' },
-  wsOverview: { en: 'Workspace overview', id: 'Ringkasan ruang kerja' },
-  totalDocs: { en: 'Total documents', id: 'Total dokumen' },
-  recentActivity: { en: 'Recent activity', id: 'Aktivitas terbaru' },
-  noActivity: { en: 'No activity yet.', id: 'Belum ada aktivitas.' },
-  updated: { en: 'updated', id: 'diperbarui' },
-  quickAccess: { en: 'Quick access', id: 'Akses cepat' },
-  nm_docx: { en: 'Docs', id: 'Dokumen' },
-  nm_xlsx: { en: 'Sheets', id: 'Lembar Kerja' },
-  nm_pptx: { en: 'Slides', id: 'Presentasi' },
-  nm_pdf: { en: 'PDF', id: 'PDF' },
-  newLbl: { en: 'New', id: 'Baru' },
-  officeDoc: { en: 'Office Document', id: 'Dokumen Office' },
-  dflt: { en: 'Default', id: 'Bawaan' },
-  openLocal: { en: 'Open local file…', id: 'Buka berkas lokal…' },
-  settings: { en: 'Settings', id: 'Pengaturan' },
-  ifaceTheme: { en: 'Interface theme', id: 'Tema antarmuka' },
-  refreshIndex: { en: 'Refresh index', id: 'Segarkan indeks' },
-  tapClear: { en: 'Tap again to clear all recent', id: 'Ketuk lagi untuk menghapus semua terbaru' },
-  clearRecent: { en: 'Clear recent', id: 'Hapus terbaru' },
-  active: { en: 'Active', id: 'Aktif' },
-  applied: { en: 'Applied', id: 'Diterapkan' },
-  apply: { en: 'Apply', id: 'Terapkan' },
-  tabProfile: { en: 'Profile', id: 'Profil' },
-  tabAppearance: { en: 'Appearance', id: 'Tampilan' },
-  tabLanguage: { en: 'Language', id: 'Bahasa' },
-  tabData: { en: 'Data', id: 'Data' },
-  nameEmpty: { en: 'Name cannot be empty', id: 'Nama tidak boleh kosong' },
-  savedProfile: { en: 'Saved. Applies to editors you open next.', id: 'Tersimpan. Berlaku untuk editor yang kamu buka berikutnya.' },
-  indexRefreshed: { en: 'Index refreshed', id: 'Indeks disegarkan' },
-  recentCleared: { en: 'Recent list cleared', id: 'Daftar terbaru dihapus' },
-  profNote: { en: 'This name shows in comments, track changes and the editor header.', id: 'Nama ini tampil di komentar, pelacakan perubahan, dan header editor.' },
-  displayName: { en: 'Display name', id: 'Nama tampilan' },
-  photo: { en: 'Photo', id: 'Foto' },
-  choosePhoto: { en: 'Choose photo', id: 'Pilih foto' },
-  remove: { en: 'Remove', id: 'Hapus' },
-  avatarColor: { en: 'Avatar color', id: 'Warna avatar' },
-  saveProfile: { en: 'Save profile', id: 'Simpan profil' },
-  langTitle: { en: 'Interface and editor language', id: 'Bahasa antarmuka dan editor' },
-  langHint: { en: 'The editor uses the new language the next time you open a document.', id: 'Editor memakai bahasa baru saat kamu membuka dokumen berikutnya.' }
-}
-
-let cur = 'en'
-
-export function tr(key: string, vars?: Record<string, string | number>): string {
-  const e = D[key]
-  let s = e ? (cur === 'id' ? e.id : e.en) : key
-  if (vars) for (const k of Object.keys(vars)) s = s.split('{' + k + '}').join(String(vars[k]))
-  return s
-}
+export { tr }
 
 export function useTx() {
   const { locale } = useLocale()
-  cur = locale
+  setCur(locale)
   return tr
 }

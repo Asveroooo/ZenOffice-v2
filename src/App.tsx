@@ -1,3 +1,4 @@
+import { tr } from './tx'
 import { FormaIcon, kindFromName } from './formaIcons'
 import { useEffect, useRef, useState } from 'react'
 import { HomePage } from './HomePage'
@@ -91,9 +92,9 @@ export default function App() {
     if (!doc) return
     if (tabs.length >= MAX_TABS) {
       setDlg({
-        title: 'Tab limit reached',
-        text: `You can have up to ${MAX_TABS} tabs open. Close one first.`,
-        actions: [{ label: 'OK', tone: 'primary', onClick: () => setDlg(null) }]
+        title: tr('tabLimit'),
+        text: tr('tabLimitText', { n: MAX_TABS }),
+        actions: [{ label: tr('ok'), tone: 'primary', onClick: () => setDlg(null) }]
       })
       return
     }
@@ -120,12 +121,12 @@ export default function App() {
       return
     }
     setDlg({
-      title: 'Save changes?',
-      text: `"${tb.doc.title}" has unsaved changes.`,
+      title: tr('saveChangesQ'),
+      text: tr('unsavedText', { n: String(tb.doc.title) }),
       actions: [
-        { label: 'Cancel', tone: 'plain', onClick: () => setDlg(null) },
+        { label: tr('cancel'), tone: 'plain', onClick: () => setDlg(null) },
         {
-          label: 'Discard',
+          label: tr('discard'),
           tone: 'danger',
           onClick: () => {
             setDlg(null)
@@ -133,7 +134,7 @@ export default function App() {
           }
         },
         {
-          label: 'Save',
+          label: tr('save'),
           tone: 'primary',
           onClick: async () => {
             setDlg(null)
@@ -173,7 +174,7 @@ export default function App() {
               setSettingsSec('appearance')
               setSettingsAnchor({ left: r.left, bottom: r.bottom })
             }}
-            aria-label="Settings"
+            aria-label={tr('settings')}
           >
             ☰
           </button>
@@ -181,7 +182,7 @@ export default function App() {
             type="button"
             className={`tab${active === 'home' ? ' on' : ''}`}
             onClick={() => setActive('home')}
-            aria-label="Home"
+            aria-label={tr('vHome')}
           >
             ⌂
           </button>
@@ -216,7 +217,7 @@ export default function App() {
               const r = e.currentTarget.getBoundingClientRect()
               setMenu({ left: r.left, bottom: r.bottom })
             }}
-            aria-label="New"
+            aria-label={tr('newLbl')}
           >
             +
           </button>

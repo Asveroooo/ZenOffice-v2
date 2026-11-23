@@ -1,3 +1,4 @@
+import { lookup } from './txdata'
 import {
   createContext,
   useCallback,
@@ -277,7 +278,7 @@ export function LocaleProvider(props: { children: ReactNode }) {
       locale,
       editorLang: locale,
       setLocale,
-      t: (key) => dict[key] || MESSAGES.en[key] || key
+      t: (key) => lookup(locale, key) || dict[key] || MESSAGES.en[key] || key
     }
   }, [locale, setLocale])
 

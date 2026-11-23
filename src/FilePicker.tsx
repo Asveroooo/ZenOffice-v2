@@ -1,3 +1,4 @@
+import { tr } from './tx'
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type TouchEvent as RTouch } from 'react'
 import { createRoot } from 'react-dom/client'
 import { FormaIcon, kindFromCls } from './formaIcons'
@@ -5,12 +6,12 @@ import { deletePath, hasAllFiles, listDir, makeDir, readPath, renamePath, reques
 import { openFileObject, pickLocalFileSystem } from './newDoc'
 
 const FILTERS: { k: string; label: string; exts: string[] }[] = [
-  { k: 'office', label: 'Office files', exts: ['docx', 'doc', 'odt', 'rtf', 'xlsx', 'xls', 'ods', 'csv', 'pptx', 'ppt', 'odp', 'pdf'] },
-  { k: 'word', label: 'Documents', exts: ['docx', 'doc', 'odt', 'rtf'] },
-  { k: 'cell', label: 'Spreadsheets', exts: ['xlsx', 'xls', 'ods', 'csv'] },
-  { k: 'slide', label: 'Presentations', exts: ['pptx', 'ppt', 'odp'] },
-  { k: 'pdf', label: 'PDF files', exts: ['pdf'] },
-  { k: 'all', label: 'All files', exts: [] }
+  { k: 'office', get label() { return tr('fl_office') }, exts: ['docx', 'doc', 'odt', 'rtf', 'xlsx', 'xls', 'ods', 'csv', 'pptx', 'ppt', 'odp', 'pdf'] },
+  { k: 'word', get label() { return tr('fl_word') }, exts: ['docx', 'doc', 'odt', 'rtf'] },
+  { k: 'cell', get label() { return tr('fl_cell') }, exts: ['xlsx', 'xls', 'ods', 'csv'] },
+  { k: 'slide', get label() { return tr('fl_slide') }, exts: ['pptx', 'ppt', 'odp'] },
+  { k: 'pdf', get label() { return tr('fl_pdf') }, exts: ['pdf'] },
+  { k: 'all', get label() { return tr('fl_all') }, exts: [] }
 ]
 const PLACES = [
   { label: 'Internal storage', path: '' },
@@ -21,6 +22,7 @@ const PLACES = [
   { label: 'DCIM', path: 'DCIM' }
 ]
 
+const PLTR: Record<string, string> = { 'Internal storage': 'plInternal', Downloads: 'plDownloads', Documents: 'plDocuments', Pictures: 'plPictures' }
 type Sort = { key: 'name' | 'size' | 'modified' | 'type'; asc: boolean }
 type Dlg = { kind: 'delete' | 'rename' | 'mkdir'; item?: DirEntry } | null
 type Menu = { x: number; y: number; item: DirEntry | null } | null
@@ -45,7 +47,7 @@ function fmtSize(b: number): string {
 }
 
 function fmtDate(ms: number): string {
-  return new Date(ms).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+  return new Date(ms).toLocaleDateString(tr('dateLoc'), { month: 'short', day: 'numeric', year: 'numeric' })
 }
 
 function FolderIcon(props: { size: number }) {
@@ -208,7 +210,12 @@ function Thumb(props: { path: string; size: number; stamp: number; fallback: Rea
 
 const EMPTY_LIST: DirEntry[] = []
 const SORT_KEYS = ['name', 'size', 'modified', 'type'] as const
-const SORT_LABEL: Record<Sort['key'], string> = { name: 'Name', size: 'Size', modified: 'Modified', type: 'Type' }
+const SORT_LABEL: Record<Sort['key'], string> = {
+  get name() { return tr('byName') },
+  get size() { return tr('bySize') },
+  get modified() { return tr('colModified') },
+  get type() { return tr('colType') }
+}
 const ZMIN = 0.7
 const ZMAX = 2.5
 const PREF_KEY = 'oo-fp-prefs'
@@ -240,15 +247,15 @@ function savePrefs(p: Prefs): void {
 }
 
 function ordLabel(k: Sort['key'], asc: boolean): string {
-  if (k === 'size') return asc ? 'Smallest first' : 'Largest first'
-  if (k === 'modified') return asc ? 'Oldest first' : 'Newest first'
-  return asc ? 'A to Z' : 'Z to A'
+  if (k === 'size') return asc ? tr('ordSmall') : tr('ordLarge')
+  if (k === 'modified') return asc ? tr('ordOld') : tr('ordNew')
+  return asc ? tr('ordAZ') : tr('ordZA')
 }
 
 function typeLabel(it: DirEntry): string {
-  if (it.dir) return 'Folder'
+  if (it.dir) return tr('typeFolder')
   const e = extOf(it.name)
-  return e ? e.toUpperCase() + ' file' : 'File'
+  return e ? tr('typeExtFile', { e: e.toUpperCase() }) : tr('typeFile')
 }
 
 function ScrollRail(props: { el: HTMLElement | null; tick: string }) {
@@ -598,7 +605,7 @@ function Picker(props: { navigate: (to: string) => void; onDone: () => void; opt
   }
   function openDlg(d: NonNullable<Dlg>) {
     setDlg(d)
-    setText(d.kind === 'rename' && d.item ? d.item.name : d.kind === 'mkdir' ? 'New folder' : '')
+    setText(d.kind === 'rename' && d.item ? d.item.name : d.kind === 'mkdir' ? tr('newFolder') : '')
     setDlgShown(false)
     window.setTimeout(() => setDlgShown(true), 20)
   }
@@ -717,7 +724,7 @@ function Picker(props: { navigate: (to: string) => void; onDone: () => void; opt
     const low = n.toLowerCase()
     const hit = raw.find((e) => e.name.toLowerCase() === low)
     if (hit && hit.dir) {
-      show('Nama itu sudah dipakai folder')
+      show(tr('nameIsFolder'))
       return
     }
     if (hit && !force) {
@@ -800,7 +807,7 @@ function openItem(it: DirEntry) {
       if (d.kind === 'delete' && d.item) {
         await deletePath(join(d.item.name))
         setSel('')
-        show('Deleted')
+        show(tr('deleted'))
       } else if (d.kind === 'rename' && d.item) {
         const n = text.trim()
         if (!n) return
@@ -896,10 +903,10 @@ function openItem(it: DirEntry) {
         if (e.target === e.currentTarget) close()
       }}
     >
-      <div className="fp" role="dialog" aria-label="Open local file">
+      <div className="fp" role="dialog" aria-label={opts && opts.save ? tr('saveAs') : tr('openLocalNoDots')}>
         <div className="fp-title">
-          <span>{opts && opts.save ? 'Save as' : 'Open local file'}</span>
-          <button type="button" className="fp-x" onClick={close} aria-label="Close">
+          <span>{opts && opts.save ? tr('saveAs') : tr('openLocalNoDots')}</span>
+          <button type="button" className="fp-x" onClick={close} aria-label={tr('close')}>
             <Ic d="M5 5l14 14M19 5L5 19" />
           </button>
         </div>
@@ -909,24 +916,24 @@ function openItem(it: DirEntry) {
             {PLACES.map((p) => (
               <button key={p.label} type="button" className={path === p.path ? 'on' : ''} onClick={() => go(p.path)}>
                 <PlaceIcon k={p.label} />
-                {p.label}
+                {PLTR[p.label] ? tr(PLTR[p.label]) : p.label}
               </button>
             ))}
           </nav>
 
           <section className="fp-main" style={{ '--fpz': zoom } as any}>
             <div className="fp-bar">
-              <button type="button" className="fp-ib" disabled={hi === 0} onClick={back} aria-label="Back" title="Back (Alt+←)">
+              <button type="button" className="fp-ib" disabled={hi === 0} onClick={back} aria-label={tr('back')} title={tr('backTip')}>
                 <Ic d="M15 5l-7 7 7 7" />
               </button>
-              <button type="button" className="fp-ib" disabled={hi >= hist.length - 1} onClick={fwd} aria-label="Forward" title="Forward (Alt+→)">
+              <button type="button" className="fp-ib" disabled={hi >= hist.length - 1} onClick={fwd} aria-label={tr('forward')} title={tr('forwardTip')}>
                 <Ic d="M9 5l7 7-7 7" />
               </button>
-              <button type="button" className="fp-ib" disabled={!path} onClick={up} aria-label="Up" title="Up (Backspace)">
+              <button type="button" className="fp-ib" disabled={!path} onClick={up} aria-label={tr('up')} title={tr('upTip')}>
                 <Ic d="M12 19V5M5 12l7-7 7 7" />
               </button>
               <div className="fp-crumbs">
-                <button type="button" onClick={() => go('')}>Internal storage</button>
+                <button type="button" onClick={() => go('')}>{tr('plInternal')}</button>
                 {segs.map((s, i) => (
                   <span key={i} className="fp-crumb">
                     <i>›</i>
@@ -936,13 +943,13 @@ function openItem(it: DirEntry) {
               </div>
               <label className="fp-search">
                 <Ic d="M10.5 4a6.5 6.5 0 104.1 11.5L20 21" />
-                <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search" />
+                <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={tr('search')} />
               </label>
-              <button type="button" className="fp-ib" onClick={() => setGrid(!grid)} aria-label="Toggle view" title="List / Grid">
+              <button type="button" className="fp-ib" onClick={() => setGrid(!grid)} aria-label={tr('toggleView')} title={tr('listGrid')}>
                 <Ic d={grid ? 'M4 7h16M4 12h16M4 17h16' : 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z'} />
               </button>
               <div className="fp-sd">
-                <button type="button" className={`fp-ib${sOpen ? ' act' : ''}`} onClick={() => setSOpen(!sOpen)} aria-label="Sort" title={'Sort: ' + SORT_LABEL[sort.key] + ', ' + ordLabel(sort.key, sort.asc)}>
+                <button type="button" className={`fp-ib${sOpen ? ' act' : ''}`} onClick={() => setSOpen(!sOpen)} aria-label={tr('sort')} title={tr('sort') + ': ' + SORT_LABEL[sort.key] + ', ' + ordLabel(sort.key, sort.asc)}>
                   <Ic d="M8 5v14M4 15l4 4 4-4M16 19V5M12 9l4-4 4 4" />
                 </button>
                 <div className={`fp-slist${sOpen ? ' open' : ''}`}>
@@ -962,29 +969,29 @@ function openItem(it: DirEntry) {
                 </div>
               </div>
               
-<button type="button" className="fp-ib" onClick={() => openDlg({ kind: 'mkdir' })} aria-label="New folder" title="New folder">
+<button type="button" className="fp-ib" onClick={() => openDlg({ kind: 'mkdir' })} aria-label={tr('newFolder')} title={tr('newFolder')}>
                 <Ic d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2zM12 11v6M9 14h6" />
               </button>
-              <button type="button" className="fp-ib" onClick={reload} aria-label="Refresh" title="Refresh">
+              <button type="button" className="fp-ib" onClick={reload} aria-label={tr('refresh')} title={tr('refresh')}>
                 <Ic d="M20 11a8 8 0 10-2.3 5.7M20 4v7h-7" />
               </button>
             </div>
 
             {perm === false ? (
               <div className="fp-perm">
-                <b>Akses semua file diperlukan</b>
-                <span>Izinkan aplikasi membaca penyimpanan supaya folder perangkat bisa ditampilkan.</span>
-                <button type="button" className="fp-ok" onClick={() => void requestAllFiles()}>Grant access</button>
+                <b>{tr('permNeedT')}</b>
+                <span>{tr('permNeedD')}</span>
+                <button type="button" className="fp-ok" onClick={() => void requestAllFiles()}>{tr('grantAccess')}</button>
               </div>
             ) : (
               <>
                 {!grid && (
                   <div className="fp-head">
                     <span />
-                    {th('name', 'Name')}
-                    {th('size', 'Size')}
-                    {th('modified', 'Modified')}
-                    {th('type', 'Type')}
+                    {th('name', tr('byName'))}
+                    {th('size', tr('bySize'))}
+                    {th('modified', tr('colModified'))}
+                    {th('type', tr('colType'))}
                   </div>
                 )}
                 <div
@@ -1003,7 +1010,7 @@ function openItem(it: DirEntry) {
                   onTouchCancel={release}
                 >
                   {err && <div className="fp-empty">{err}</div>}
-                  {!err && perm && loaded && !items.length && <div className="fp-empty">{q ? 'Tidak ada hasil' : 'Folder ini kosong'}</div>}
+                  {!err && perm && loaded && !items.length && <div className="fp-empty">{q ? tr('noResults') : tr('folderEmpty')}</div>}
                   {items.map((it, i) => (
                     <div
                       key={it.name}
@@ -1034,7 +1041,7 @@ function openItem(it: DirEntry) {
                 </div>
                 <ScrollRail el={listEl} tick={items.length + ':' + (grid ? 'g' : 'l') + ':' + zoom + ':' + (loaded ? 1 : 0)} />
                 <div className="fp-stat">
-                  <span>{items.length} items</span>
+                  <span>{tr('nItems', { n: items.length })}</span>
                   <span>{free}</span>
                 </div>
               </>
@@ -1054,7 +1061,7 @@ function openItem(it: DirEntry) {
                 void doSave()
               }
             }}
-            placeholder="File name"
+            placeholder={tr('fileName')}
           />
           <div className="fp-fd">
             <button type="button" className={`fp-fsel${fOpen ? ' open' : ''}`} onClick={() => setFOpen(!fOpen)}>
@@ -1082,26 +1089,26 @@ function openItem(it: DirEntry) {
             </div>
           </div>
           <button type="button" className="fp-link" onClick={() => { close(); if (opts && opts.onSystem) opts.onSystem(); else pickLocalFileSystem(navigate) }}>
-            System picker
+            {tr('systemPicker')}
           </button>
           <button type="button" className="fp-ok" disabled={opts && opts.save ? !fname.trim() || busy || perm !== true : !selItem || busy} onClick={() => { if (opts && opts.save) void doSave(); else if (selItem) openItem(selItem) }}>
-            {busy ? (opts && opts.save ? 'Saving…' : 'Opening…') : opts && opts.save ? 'Save' : 'Open'}
+            {busy ? (opts && opts.save ? tr('saving') : tr('opening')) : opts && opts.save ? tr('save') : tr('open')}
           </button>
-          <button type="button" className="fp-cancel" onClick={close}>Cancel</button>
+          <button type="button" className="fp-cancel" onClick={close}>{tr('cancel')}</button>
         </div>
 
         {menu && (
           <div className={`fp-menu${menuOut ? ' out' : ''}`} style={{ left: menu.x, top: menu.y }} onContextMenu={(e) => e.preventDefault()}>
             {menu.item ? (
               <>
-                <button type="button" onClick={() => menuAct('open')}>Open</button>
-                <button type="button" onClick={() => menuAct('rename')}>Rename</button>
-                <button type="button" className="danger" onClick={() => menuAct('delete')}>Delete</button>
+                <button type="button" onClick={() => menuAct('open')}>{tr('open')}</button>
+                <button type="button" onClick={() => menuAct('rename')}>{tr('rename')}</button>
+                <button type="button" className="danger" onClick={() => menuAct('delete')}>{tr('delete')}</button>
               </>
             ) : (
               <>
-                <button type="button" onClick={() => menuAct('mkdir')}>New folder</button>
-                <button type="button" onClick={() => menuAct('refresh')}>Refresh</button>
+                <button type="button" onClick={() => menuAct('mkdir')}>{tr('newFolder')}</button>
+                <button type="button" onClick={() => menuAct('refresh')}>{tr('refresh')}</button>
               </>
             )}
           </div>
@@ -1122,8 +1129,8 @@ function openItem(it: DirEntry) {
               }}
             >
               <div className="fp-title">
-                <span>{dlg.kind === 'delete' ? 'Delete' : dlg.kind === 'rename' ? 'Rename' : 'New folder'}</span>
-                <button type="button" className="fp-x" onClick={closeDlg} aria-label="Close">
+                <span>{dlg.kind === 'delete' ? tr('delete') : dlg.kind === 'rename' ? tr('rename') : tr('newFolder')}</span>
+                <button type="button" className="fp-x" onClick={closeDlg} aria-label={tr('close')}>
                   <Ic d="M5 5l14 14M19 5L5 19" />
                 </button>
               </div>
@@ -1135,7 +1142,7 @@ function openItem(it: DirEntry) {
                       <path d="M12 9v6M12 17.5v.5" stroke="#fff" strokeWidth="2" strokeLinecap="round" />
                     </svg>
                     <span>
-                      Delete “{dlg.item ? dlg.item.name : ''}”{dlg.item && dlg.item.dir ? ' and everything inside it' : ''}? This cannot be undone.
+                      {tr(dlg.item && dlg.item.dir ? 'deleteAskDir' : 'deleteAsk', { n: dlg.item ? dlg.item.name : '' })}
                     </span>
                   </div>
                 ) : (
@@ -1143,8 +1150,8 @@ function openItem(it: DirEntry) {
                 )}
               </div>
               <div className="fp-dfoot">
-                <button type="submit" className="fp-ok">OK</button>
-                <button type="button" className="fp-cancel" onClick={closeDlg}>Cancel</button>
+                <button type="submit" className="fp-ok">{tr('ok')}</button>
+                <button type="button" className="fp-cancel" onClick={closeDlg}>{tr('cancel')}</button>
               </div>
             </form>
           </div>
@@ -1159,8 +1166,8 @@ function openItem(it: DirEntry) {
           >
             <div className="fp-dlg">
               <div className="fp-title">
-                <span>Replace file</span>
-                <button type="button" className="fp-x" onClick={() => setConf(null)} aria-label="Close">
+                <span>{tr('replaceFile')}</span>
+                <button type="button" className="fp-x" onClick={() => setConf(null)} aria-label={tr('close')}>
                   <Ic d="M5 5l14 14M19 5L5 19" />
                 </button>
               </div>
@@ -1170,7 +1177,7 @@ function openItem(it: DirEntry) {
                     <path d="M12 3l10 18H2z" fill="#ffcc00" />
                     <path d="M12 9v6M12 17.5v.5" stroke="#fff" strokeWidth="2" strokeLinecap="round" />
                   </svg>
-                  <span>“{conf}” already exists in this folder. Replace it?</span>
+                  <span>{tr('replaceAsk', { n: String(conf) })}</span>
                 </div>
               </div>
               <div className="fp-dfoot">
@@ -1184,9 +1191,9 @@ function openItem(it: DirEntry) {
                     void doSave(n, true)
                   }}
                 >
-                  Replace
+                  {tr('replace')}
                 </button>
-                <button type="button" className="fp-cancel" onClick={() => setConf(null)}>Cancel</button>
+                <button type="button" className="fp-cancel" onClick={() => setConf(null)}>{tr('cancel')}</button>
               </div>
             </div>
           </div>

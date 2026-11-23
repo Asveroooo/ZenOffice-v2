@@ -1,3 +1,4 @@
+import { tr } from './tx'
 import { getProfile } from './profile'
 import { addRecent } from './recents'
 import { touchRecent } from './recentLog'
@@ -68,10 +69,10 @@ export function EditorPage(props: Props) {
     const onMsg = (e: Event) => {
       const d = { type: e.type, ...((e as CustomEvent).detail || {}) } as { type: string; how?: string; from?: string }
       if (d.type === 'oo-native-save-hooked') {
-        propsRef.current.onStatus(propsRef.current.id, 'Native save linked (' + d.how + ')')
+        propsRef.current.onStatus(propsRef.current.id, tr('nativeLinked', { how: String(d.how || '') }))
         return
       }
-      propsRef.current.onStatus(propsRef.current.id, 'Save requested' + (d.from ? ' (' + d.from + ')' : ''))
+      propsRef.current.onStatus(propsRef.current.id, tr('saveRequested') + (d.from ? ' (' + d.from + ')' : ''))
       if (savingRef.current) return
       savingRef.current = true
       void onSave().finally(() => {
@@ -91,7 +92,7 @@ export function EditorPage(props: Props) {
   async function zsExportTo(dir: string, n: string, fmt: string) {
     const { id } = propsRef.current
     const editor = editorRef.current
-    if (!editor) throw new Error('Editor not ready')
+    if (!editor) throw new Error(tr('editorNotReady'))
     const r = await editor.save(fmt)
     const p = dir ? dir + '/' + n : n
     await zsSavePath(p, bufToB64(r.buffer))
@@ -101,14 +102,14 @@ export function EditorPage(props: Props) {
     } else {
       touchRecentPath(p, r.buffer.byteLength)
     }
-    propsRef.current.onStatus(id, 'Exported to ' + p)
+    propsRef.current.onStatus(id, tr('exportedTo', { p: String(p) }))
   }
 
   function askSaveLocation(buf: ArrayBuffer) {
     const { id, doc, onStatus } = propsRef.current
     if (document.querySelector('.fp[role="dialog"]')) return
     const ext = String(doc.fileType || 'docx').toLowerCase()
-    onStatus(id, 'Choose where to save')
+    onStatus(id, tr('chooseSave'))
     import('./FilePicker')
       .then((m) =>
         m.showFilePicker(() => {}, {
@@ -127,7 +128,7 @@ export function EditorPage(props: Props) {
               let title = n
               if (p.startsWith(NATIVE_DIR + '/') && p.indexOf('/', NATIVE_DIR.length + 1) < 0) {
                 const r = await saveNative(n, buf, true)
-                if (!r) throw new Error('Save failed')
+                if (!r) throw new Error(tr('saveFailedShort'))
                 savedNameRef.current = r.name
                 shown = r.path
                 title = r.name
@@ -139,13 +140,13 @@ export function EditorPage(props: Props) {
                 touchRecentPath(p, buf.byteLength)
               }
               window.dispatchEvent(new CustomEvent('zs-tab-rename', { detail: { id, title } }))
-              propsRef.current.onStatus(id, 'Saved to ' + shown)
+              propsRef.current.onStatus(id, tr('savedTo', { p: String(shown) }))
               propsRef.current.onModified(id, false)
             }
           }
         })
       )
-      .catch(() => propsRef.current.onError(id, 'Could not open the save dialog'))
+      .catch(() => propsRef.current.onError(id, tr('saveDialogFail')))
   }
 
   async function onSave() {
@@ -159,7 +160,7 @@ export function EditorPage(props: Props) {
         const known = doc.path || savedPathRef.current
         if (known) {
           await zsSavePath(known, bufToB64(result.buffer))
-          onStatus(id, 'Saved to ' + known)
+          onStatus(id, tr('savedTo', { p: String(known) }))
           onModified(id, false)
           touchRecentPath(known, result.buffer.byteLength)
           return
@@ -178,9 +179,9 @@ export function EditorPage(props: Props) {
         onStatus(id, `${tRef.current('savedLocal')}${doc.title}`)
       } else if (doc.path) {
         await zsSavePath(doc.path, bufToB64(result.buffer))
-        onStatus(id, 'Saved to ' + doc.path)
+        onStatus(id, tr('savedTo', { p: String(doc.path) }))
       } else if (nativeRes) {
-        onStatus(id, 'Saved to ' + nativeRes.path)
+        onStatus(id, tr('savedTo', { p: String(nativeRes.path) }))
       } else {
         const a = document.createElement('a')
         a.href = URL.createObjectURL(new Blob([result.buffer]))
