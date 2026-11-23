@@ -223,5 +223,9 @@ const P: Record<string, string> = {
   "nameIsFolder": "该名称已被文件夹使用",
   "workspaceCrumb": "工作区",
   "freeSpace": "可用 {a}",
+  "citeInsert": "插入引文",
+  "citeManage": "管理源",
+  "citeStyle": "样式",
+  "citeBib": "参考书目",
 }
 export default P

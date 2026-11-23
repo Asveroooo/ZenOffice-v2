@@ -223,5 +223,9 @@ const P: Record<string, string> = {
   "nameIsFolder": "Nama itu sudah dipakai folder",
   "workspaceCrumb": "Ruang kerja",
   "freeSpace": "{a} kosong",
+  "citeInsert": "Sisipkan Kutipan",
+  "citeManage": "Kelola Sumber",
+  "citeStyle": "Gaya",
+  "citeBib": "Daftar Pustaka",
 }
 export default P

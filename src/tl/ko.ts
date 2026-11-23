@@ -223,5 +223,9 @@ const P: Record<string, string> = {
   "nameIsFolder": "해당 이름은 이미 폴더에서 사용 중입니다",
   "workspaceCrumb": "작업 공간",
   "freeSpace": "{a} 사용 가능",
+  "citeInsert": "인용 삽입",
+  "citeManage": "원본 관리",
+  "citeStyle": "스타일",
+  "citeBib": "참고 문헌",
 }
 export default P

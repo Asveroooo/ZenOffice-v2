@@ -223,5 +223,9 @@ const P: Record<string, string> = {
   "nameIsFolder": "Esse nome já é usado por uma pasta",
   "workspaceCrumb": "Espaço de trabalho",
   "freeSpace": "{a} livres",
+  "citeInsert": "Inserir citação",
+  "citeManage": "Gerenciar fontes",
+  "citeStyle": "Estilo",
+  "citeBib": "Bibliografia",
 }
 export default P

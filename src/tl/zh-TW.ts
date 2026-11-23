@@ -223,5 +223,9 @@ const P: Record<string, string> = {
   "nameIsFolder": "該名稱已被資料夾使用",
   "workspaceCrumb": "工作區",
   "freeSpace": "可用 {a}",
+  "citeInsert": "插入引文",
+  "citeManage": "管理來源",
+  "citeStyle": "樣式",
+  "citeBib": "書目",
 }
 export default P

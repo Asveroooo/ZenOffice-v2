@@ -223,5 +223,9 @@ const P: Record<string, string> = {
   "nameIsFolder": "その名前は既にフォルダーで使われています",
   "workspaceCrumb": "ワークスペース",
   "freeSpace": "空き {a}",
+  "citeInsert": "引用文献の挿入",
+  "citeManage": "文献の管理",
+  "citeStyle": "スタイル",
+  "citeBib": "参考文献",
 }
 export default P

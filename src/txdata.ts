@@ -34,3 +34,6 @@ export function tr(key: string, vars?: Record<string, string | number>): string 
   if (vars) for (const k of Object.keys(vars)) s = s.split('{' + k + '}').join(String(vars[k]))
   return s
 }
+
+// ZS-CITE: dipakai skrip editor (ooc-cite.js) lewat window.parent
+if (typeof window !== 'undefined') (window as any).__ooTr = (key: string, vars?: Record<string, string | number>) => tr(key, vars)
