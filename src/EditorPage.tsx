@@ -6,6 +6,7 @@ import { touchRecentPath, bufToB64 } from './recentPath'
 import { savePath as zsSavePath, nativeFilesOk, NATIVE_DIR } from './nativeFiles'
 import { applyZen } from './zenTheme'
 import { saveNative } from './nativeSave'
+import { recPut, recDel, recStat } from './recovery'
 import { useEffect, useRef } from 'react'
 import { bufferToBlobUrl, createEditor, type OfficeEditor } from 'oo-offline'
 import { useLocale } from './i18n'
@@ -63,6 +64,66 @@ export function EditorPage(props: Props) {
   const savingRef = useRef(false)
   const savedNameRef = useRef<string | null>(propsRef.current.doc.nativeName ?? null)
   const savedPathRef = useRef<string | null>(null)
+
+  const recKey = useRef('r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6))
+  const recMod = useRef(false)
+  const recTimer = useRef<number | null>(null)
+  const recBusy = useRef(false)
+
+  async function recSnap() {
+    const ed = editorRef.current
+    if (!ed || !recMod.current || recBusy.current) return
+    recBusy.current = true
+    try {
+      const d = propsRef.current.doc
+      const r = await ed.save(d.fileType)
+      if (!recMod.current) return
+      await recPut({
+        key: recKey.current,
+        title: d.title,
+        fileType: d.fileType,
+        path: d.path || savedPathRef.current || '',
+        nativeName: savedNameRef.current || d.nativeName || '',
+        buffer: r.buffer,
+        t: Date.now()
+      })
+    } catch (e) {
+      recStat.error = String((e as Error)?.message || e)
+    } finally {
+      recBusy.current = false
+    }
+  }
+
+  function recOnState(m: boolean) {
+    recMod.current = m
+    if (m) {
+      if (recTimer.current === null) {
+        recTimer.current = window.setInterval(() => { void recSnap() }, 30000)
+        window.setTimeout(() => { void recSnap() }, 5000)
+      }
+    } else {
+      if (recTimer.current !== null) {
+        window.clearInterval(recTimer.current)
+        recTimer.current = null
+      }
+      recDel(recKey.current).catch((e) => { recStat.error = String((e as Error)?.message || e) })
+    }
+  }
+
+  useEffect(() => {
+    const onHide = () => { if (document.visibilityState === 'hidden') void recSnap() }
+    const onPageHide = () => { void recSnap() }
+    document.addEventListener('visibilitychange', onHide)
+    window.addEventListener('pagehide', onPageHide)
+    return () => {
+      document.removeEventListener('visibilitychange', onHide)
+      window.removeEventListener('pagehide', onPageHide)
+      if (recTimer.current !== null) {
+        window.clearInterval(recTimer.current)
+        recTimer.current = null
+      }
+    }
+  }, [])
   useEffect(() => {
     const hostEl = mountRef.current
     if (!hostEl) return
@@ -245,7 +306,7 @@ export function EditorPage(props: Props) {
           user: { id: 'local-user', name: getProfile().name, ...(getProfile().photo ? { image: getProfile().photo } : {}) }, // ZS44
           onReady: () => { propsRef.current.onStatus(id, tRef.current('editorReady')); try { applyZen(mountRef.current?.querySelector('iframe') as HTMLIFrameElement | null, propsRef.current.theme) } catch {} },
           onDocumentReady: () => { propsRef.current.onStatus(id, tRef.current('docOpened')); try { applyZen(mountRef.current?.querySelector('iframe') as HTMLIFrameElement | null, propsRef.current.theme) } catch {} },
-          onStateChange: (m) => propsRef.current.onModified(id, m),
+          onStateChange: (m) => { propsRef.current.onModified(id, m); recOnState(m) },
           onError: (err) => propsRef.current.onError(id, err.message),
           onRequestClose: () => propsRef.current.onClose(id)
         })
