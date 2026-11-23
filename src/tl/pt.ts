@@ -276,5 +276,11 @@ const P: Record<string, string> = {
   "citeImportDone": "Fontes importadas: {n}",
   "citeImportBad": "Este arquivo não é uma lista de fontes válida",
   "citeExportDone": "Fontes exportadas como JSON",
+  "citeRefs": "Referências",
+  "citeWorks": "Obras citadas",
+  "citeBibl": "Bibliografia",
+  "citeRefList": "Lista de referências",
+  "citePick": "Selecione uma fonte primeiro",
+  "citeInsFail": "Não foi possível inserir no documento",
 }
 export default P

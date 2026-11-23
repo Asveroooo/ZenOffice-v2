@@ -276,5 +276,11 @@ const P: Record<string, string> = {
   "citeImportDone": "インポートした文献: {n}",
   "citeImportBad": "このファイルは有効な文献リストではありません",
   "citeExportDone": "文献を JSON でエクスポートしました",
+  "citeRefs": "参考文献",
+  "citeWorks": "引用文献",
+  "citeBibl": "文献一覧",
+  "citeRefList": "参考文献リスト",
+  "citePick": "先に文献を選択してください",
+  "citeInsFail": "ドキュメントに挿入できませんでした",
 }
 export default P

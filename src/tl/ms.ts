@@ -276,5 +276,11 @@ const P: Record<string, string> = {
   "citeImportDone": "Sumber diimport: {n}",
   "citeImportBad": "Fail ini bukan senarai sumber yang sah",
   "citeExportDone": "Sumber dieksport sebagai JSON",
+  "citeRefs": "Rujukan",
+  "citeWorks": "Karya yang Dipetik",
+  "citeBibl": "Bibliografi",
+  "citeRefList": "Senarai rujukan",
+  "citePick": "Pilih sumber dahulu",
+  "citeInsFail": "Tidak dapat menyisipkan ke dokumen",
 }
 export default P

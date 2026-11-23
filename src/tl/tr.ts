@@ -276,5 +276,11 @@ const P: Record<string, string> = {
   "citeImportDone": "İçe aktarılan kaynaklar: {n}",
   "citeImportBad": "Bu dosya geçerli bir kaynak listesi değil",
   "citeExportDone": "Kaynaklar JSON olarak dışa aktarıldı",
+  "citeRefs": "Kaynaklar",
+  "citeWorks": "Alıntılanan Eserler",
+  "citeBibl": "Kaynakça",
+  "citeRefList": "Kaynak listesi",
+  "citePick": "Önce bir kaynak seçin",
+  "citeInsFail": "Belgeye eklenemedi",
 }
 export default P

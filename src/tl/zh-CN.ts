@@ -276,5 +276,11 @@ const P: Record<string, string> = {
   "citeImportDone": "已导入来源：{n}",
   "citeImportBad": "此文件不是有效的来源列表",
   "citeExportDone": "来源已导出为 JSON",
+  "citeRefs": "参考文献",
+  "citeWorks": "引用作品",
+  "citeBibl": "参考书目",
+  "citeRefList": "参考文献列表",
+  "citePick": "请先选择来源",
+  "citeInsFail": "无法插入到文档",
 }
 export default P

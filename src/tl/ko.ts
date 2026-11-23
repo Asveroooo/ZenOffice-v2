@@ -276,5 +276,11 @@ const P: Record<string, string> = {
   "citeImportDone": "가져온 원본: {n}",
   "citeImportBad": "올바른 원본 목록 파일이 아닙니다",
   "citeExportDone": "원본을 JSON으로 내보냈습니다",
+  "citeRefs": "참고 문헌",
+  "citeWorks": "인용 문헌",
+  "citeBibl": "참고문헌",
+  "citeRefList": "참고 문헌 목록",
+  "citePick": "먼저 원본을 선택하세요",
+  "citeInsFail": "문서에 삽입할 수 없습니다",
 }
 export default P

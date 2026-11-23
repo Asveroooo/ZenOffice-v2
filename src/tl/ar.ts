@@ -276,5 +276,11 @@ const P: Record<string, string> = {
   "citeImportDone": "المصادر المستوردة: {n}",
   "citeImportBad": "هذا الملف ليس قائمة مصادر صالحة",
   "citeExportDone": "تم تصدير المصادر بصيغة JSON",
+  "citeRefs": "المراجع",
+  "citeWorks": "الأعمال المقتبسة",
+  "citeBibl": "الببليوغرافيا",
+  "citeRefList": "قائمة المراجع",
+  "citePick": "اختر مصدرًا أولاً",
+  "citeInsFail": "تعذر الإدراج في المستند",
 }
 export default P
