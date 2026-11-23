@@ -8,15 +8,26 @@ import {
 } from 'react'
 
 /** 与 web-apps locale 包对齐：zh.json / en.json / zh-tw.json */
-export type AppLocale = 'zh-CN' | 'en' | 'zh-TW'
+export type AppLocale = 'zh-CN' | 'en' | 'zh-TW' | 'id' | 'ms' | 'ar' | 'es' | 'fr' | 'de' | 'pt' | 'ru' | 'ja' | 'ko' | 'tr'
 
 const STORAGE_KEY = 'oo-web-local-lang'
 
 export const LOCALE_OPTIONS: { value: AppLocale; label: string }[] = [
+  { value: 'id', label: 'Bahasa Indonesia' },
+  { value: 'en', label: 'English' },
   { value: 'zh-CN', label: '中文' },
-  { value: 'en', label: 'EN' },
-  { value: 'zh-TW', label: '繁中' }
-]
+  { value: 'zh-TW', label: '繁體中文' },
+  { value: 'ms', label: 'Bahasa Melayu' },
+  { value: 'ar', label: 'العربية' },
+  { value: 'es', label: 'Español' },
+  { value: 'fr', label: 'Français' },
+  { value: 'de', label: 'Deutsch' },
+  { value: 'pt', label: 'Português' },
+  { value: 'ru', label: 'Русский' },
+  { value: 'ja', label: '日本語' },
+  { value: 'ko', label: '한국어' },
+  { value: 'tr', label: 'Türkçe' }
+] // ZS54
 
 type MessageKey =
   | 'brandSub'
@@ -55,7 +66,7 @@ type MessageKey =
   | 'saveFailed'
   | 'langLabel'
 
-const MESSAGES: Record<AppLocale, Record<MessageKey, string>> = {
+const MESSAGES: Record<'zh-CN' | 'en' | 'zh-TW' | 'id', Record<MessageKey, string>> = {
   'zh-CN': {
     brandSub: '本地编辑 · 不连服务器',
     navNew: '新建',
@@ -166,17 +177,67 @@ const MESSAGES: Record<AppLocale, Record<MessageKey, string>> = {
     downloaded: '已下載 ',
     saveFailed: '儲存失敗：',
     langLabel: '語言'
+  },
+  id: {
+    brandSub: 'Edit lokal · tanpa server',
+    navNew: 'Baru',
+    navOpen: 'Buka',
+    navFolder: 'Folder lokal',
+    navReauth: 'Beri izin ulang',
+    navClearWorkspace: 'Bersihkan ruang kerja',
+    typeWord: 'Dokumen',
+    typeCell: 'Lembar kerja',
+    typeSlide: 'Presentasi',
+    typePdf: 'PDF',
+    dropTitle: 'Pilih berkas',
+    dropHint: 'Seret berkas Office ke sini, atau klik untuk menelusuri',
+    sectionNew: 'Buat',
+    sectionRecent: 'Terbaru',
+    refresh: 'Segarkan',
+    recentEmpty: 'Belum ada berkas terbaru',
+    recentEmptyHint: 'Buka folder lokal atau seret berkas, lalu akan muncul di sini',
+    workspacePrefix: 'Ruang kerja: ',
+    workspaceCleared: 'Ruang kerja dibersihkan',
+    permDenied: 'Izin folder ditolak',
+    openFailed: 'Gagal membuka: ',
+    newDocTitle: 'Tanpa judul',
+    docTitle: 'Dokumen',
+    home: '← Beranda',
+    editor: 'Editor',
+    save: 'Simpan',
+    saving: 'Menyimpan…',
+    loadingEditor: 'Memuat editor…',
+    editorReady: 'Editor siap',
+    docOpened: 'Dokumen dibuka',
+    noPendingDoc: 'Tidak ada dokumen untuk dibuka. Buat atau buka berkas dari Beranda.',
+    savedLocal: 'Disimpan ke penyimpanan: ',
+    downloaded: 'Diunduh ',
+    saveFailed: 'Gagal menyimpan: ',
+    langLabel: 'Bahasa'
   }
+}
+
+function guessLocale(): AppLocale {
+  try {
+    const l = (navigator.language || 'en').toLowerCase()
+    if (l.startsWith('zh')) return /tw|hk|hant/.test(l) ? 'zh-TW' : 'zh-CN'
+    const base = l.split('-')[0]
+    const hit = LOCALE_OPTIONS.find((o) => o.value === base)
+    if (hit) return hit.value
+  } catch {
+    /* ignore */
+  }
+  return 'en'
 }
 
 function readStoredLocale(): AppLocale {
   try {
     const v = localStorage.getItem(STORAGE_KEY)
-    if (v === 'zh-CN' || v === 'en' || v === 'zh-TW') return v
+    if (LOCALE_OPTIONS.some((o) => o.value === v)) return v as AppLocale
   } catch {
     /* ignore */
   }
-  return 'zh-CN'
+  return guessLocale()
 }
 
 function applyHtmlLang(locale: AppLocale) {
@@ -211,12 +272,12 @@ export function LocaleProvider(props: { children: ReactNode }) {
   }, [])
 
   const value = useMemo<LocaleContextValue>(() => {
-    const dict = MESSAGES[locale]
+    const dict = (MESSAGES as Partial<Record<AppLocale, Record<MessageKey, string>>>)[locale] || MESSAGES.en
     return {
       locale,
       editorLang: locale,
       setLocale,
-      t: (key) => dict[key] || MESSAGES['zh-CN'][key] || key
+      t: (key) => dict[key] || MESSAGES.en[key] || key
     }
   }, [locale, setLocale])
 

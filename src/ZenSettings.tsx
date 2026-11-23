@@ -6,6 +6,7 @@ import { clearRecentLog } from './recentLog'
 import { clearRecentPaths } from './recentPath'
 import type { Theme } from './theme'
 import { ThemePicker } from './ThemePicker'
+import { LanguagePicker } from './LanguagePicker'
 import { useMountTransition } from './useMountTransition'
 
 export type SettingsSection = 'profile' | 'appearance' | 'files' | 'data'
@@ -187,6 +188,10 @@ export function ZenSettings(props: {
                   <div className="zs-field">
                     <label>Interface theme</label>
                     <ThemePicker theme={theme} setTheme={setTheme} />
+                  </div>
+                  <div className="zs-field">
+                    <label>Language</label>
+                    <LanguagePicker />
                   </div>
                 </>
               )}
