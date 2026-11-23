@@ -9,10 +9,11 @@ import { ThemePicker } from './ThemePicker'
 import { LanguagePicker } from './LanguagePicker'
 import { useMountTransition } from './useMountTransition'
 
-export type SettingsSection = 'profile' | 'appearance' | 'files' | 'data'
+export type SettingsSection = 'profile' | 'appearance' | 'language' | 'files' | 'data'
 const SECS: { k: SettingsSection; label: string }[] = [
   { k: 'profile', label: 'Profile' },
   { k: 'appearance', label: 'Appearance' },
+  { k: 'language', label: 'Language' },
   { k: 'data', label: 'Data' }
 ]
 
@@ -183,15 +184,17 @@ export function ZenSettings(props: {
                   </button>
                 </>
               )}
+              {sec === 'language' && (
+                <div className="zs-field">
+                  <label>Interface and editor language</label>
+                  <LanguagePicker />
+                </div>
+              )}
               {sec === 'appearance' && (
                 <>
                   <div className="zs-field">
                     <label>Interface theme</label>
                     <ThemePicker theme={theme} setTheme={setTheme} />
-                  </div>
-                  <div className="zs-field">
-                    <label>Language</label>
-                    <LanguagePicker />
                   </div>
                 </>
               )}
