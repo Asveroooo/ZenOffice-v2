@@ -1387,3 +1387,9 @@ aside.zs-panel{animation-delay:.09s}
 @keyframes zpk-swap{from{opacity:0;transform:scale(.975) translateY(6px)}to{opacity:1;transform:none}}
 @keyframes zpk-pop{0%{opacity:0;transform:scale(.4)}60%{transform:scale(1.15)}100%{opacity:1;transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){.zpk *{animation:none!important;transition:none!important}}
+
+/* ZS53: dialog Settings lebih besar */
+.zs-modal{width:min(1120px,100%);height:min(780px,100%)}
+@media(min-width:681px){.zs-modal{grid-template-columns:220px minmax(0,1fr)}}
+.zs-modal-scroll{padding:20px 30px 30px}
+.zpk-view{max-width:760px}
