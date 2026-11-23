@@ -1,3 +1,4 @@
+import { tr, useTx } from './tx'
 import { ensureLocCss } from './zsLoc'
 import { NATIVE_DIR as ZS_NDIR } from './nativeFiles'
 import { zsToast } from './zsToast'
@@ -30,25 +31,25 @@ type View = 'recent' | 'starred' | 'files'
 type Item = WorkspaceFile | RecentItem
 
 const CARDS: { ext: Ext; label: string; cls: string }[] = [
-  { ext: 'docx', label: 'Docs', cls: 'word' },
-  { ext: 'xlsx', label: 'Sheets', cls: 'cell' },
-  { ext: 'pptx', label: 'Slides', cls: 'slide' },
+  { ext: 'docx', get label() { return tr('chipDocs') }, cls: 'word' },
+  { ext: 'xlsx', get label() { return tr('chipSheets') }, cls: 'cell' },
+  { ext: 'pptx', get label() { return tr('chipSlides') }, cls: 'slide' },
   { ext: 'pdf', label: 'PDF', cls: 'pdf' }
 ]
 
 const CHIPS: { k: Kind; label: string }[] = [
-  { k: 'all', label: 'All' },
-  { k: 'word', label: 'Docs' },
-  { k: 'cell', label: 'Sheets' },
-  { k: 'slide', label: 'Slides' },
-  { k: 'pdf', label: 'PDFs' }
+  { k: 'all', get label() { return tr('chipAll') } },
+  { k: 'word', get label() { return tr('chipDocs') } },
+  { k: 'cell', get label() { return tr('chipSheets') } },
+  { k: 'slide', get label() { return tr('chipSlides') } },
+  { k: 'pdf', get label() { return tr('chipPdfs') } }
 ]
 
 const INFO: Record<string, { title: string; desc: string }> = {
-  word: { title: 'Word Processor', desc: 'Documents and text editing' },
-  cell: { title: 'Spreadsheet', desc: 'Tables, formulas and data' },
-  slide: { title: 'Presentation', desc: 'Slides and visual storytelling' },
-  pdf: { title: 'PDF Reader', desc: 'View and manage PDF files' }
+  word: { get title() { return tr('infoWordT') }, get desc() { return tr('infoWordD') } },
+  cell: { get title() { return tr('infoCellT') }, get desc() { return tr('infoCellD') } },
+  slide: { get title() { return tr('infoSlideT') }, get desc() { return tr('infoSlideD') } },
+  pdf: { get title() { return tr('infoPdfT') }, get desc() { return tr('infoPdfD') } }
 }
 
 const D_HOME = 'M3 11l9-8 9 8M5 10v10h14V10'
@@ -83,11 +84,11 @@ function formatSize(bytes: number): string {
 function fmtDate(ms: number): string {
   const d = new Date(ms)
   const now = new Date()
-  if (d.toDateString() === now.toDateString()) return 'Today'
+  if (d.toDateString() === now.toDateString()) return tr('today')
   const y = new Date(now)
   y.setDate(now.getDate() - 1)
-  if (d.toDateString() === y.toDateString()) return 'Yesterday'
-  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+  if (d.toDateString() === y.toDateString()) return tr('yesterday')
+  return d.toLocaleDateString(tr('dateLoc'), { month: 'short', day: 'numeric' })
 }
 
 function loadStars(): string[] {
@@ -103,6 +104,7 @@ function loadStars(): string[] {
 export function HomePage(props: { navigate: (to: string) => void }) {
   const { navigate } = props
   const { t } = useLocale()
+  useTx()
   const [profile, setProf] = useState(getProfile)
   useEffect(() => {
     const f = () => setProf(getProfile())
@@ -430,14 +432,14 @@ export function HomePage(props: { navigate: (to: string) => void }) {
       : listSorted
   const groupOn = sortKey === 'date'
   const grp = (f: any) => {
-    if (view === 'recent' && stars.includes(skey(f))) return 'Pinned'
+    if (view === 'recent' && stars.includes(skey(f))) return tr('pinned')
     const d = new Date(f.lastModified)
     const now = new Date()
-    if (d.toDateString() === now.toDateString()) return 'Today'
+    if (d.toDateString() === now.toDateString()) return tr('today')
     const y = new Date(now)
     y.setDate(now.getDate() - 1)
-    if (d.toDateString() === y.toDateString()) return 'Yesterday'
-    return 'Earlier'
+    if (d.toDateString() === y.toDateString()) return tr('yesterday')
+    return tr('earlier')
   }
   const pickSort = (k: 'date' | 'name' | 'size') => {
     if (k === sortKey) setSortAsc(!sortAsc)
@@ -449,8 +451,8 @@ export function HomePage(props: { navigate: (to: string) => void }) {
   const totalSize = merged.reduce((n, f) => n + (Number(f.size) || 0), 0)
   const activity = [...merged].sort((a, b) => b.lastModified - a.lastModified).slice(0, 20)
   const pct = disk.total ? Math.min(100, Math.max(2, (totalSize / disk.total) * 100)) : 0
-  const viewLabel = view === 'starred' ? 'Starred' : view === 'files' ? 'Files' : 'Home'
-  const panelTitle = view === 'starred' ? 'Starred files' : view === 'files' ? 'Files' : 'Recent files'
+  const viewLabel = view === 'starred' ? tr('vStarred') : view === 'files' ? tr('vFiles') : tr('vHome')
+  const panelTitle = view === 'starred' ? tr('panelStarred') : view === 'files' ? tr('vFiles') : tr('panelRecent')
 
   return (
     <div
@@ -471,29 +473,29 @@ export function HomePage(props: { navigate: (to: string) => void }) {
             </b>
           </div>
           <div className="zs-ws">
-            <small>WORKSPACE</small>
-            <strong>Personal workspace</strong>
-            <span>{nativeFilesOk() ? NATIVE_DIR : dir ? dir.name : 'No folder selected'}</span>
+            <small>{tr('workspace')}</small>
+            <strong>{tr('personalWs')}</strong>
+            <span>{nativeFilesOk() ? NATIVE_DIR : dir ? dir.name : tr('noFolder')}</span>
           </div>
           <div>
-            <div className="zs-label">MAIN MENU</div>
+            <div className="zs-label">{tr('mainMenu')}</div>
             <nav className="zs-nav">
               <button type="button" className={view === 'recent' ? 'on' : ''} onClick={() => goView('recent')}>
                 <Ico d={D_HOME} />
-                Home
+                {tr('vHome')}
               </button>
               <button type="button" className={view === 'files' ? 'on' : ''} onClick={() => goView('files')}>
                 <Ico d={D_FILES} />
-                Files
+                {tr('vFiles')}
               </button>
               <button type="button" className={view === 'starred' ? 'on' : ''} onClick={() => goView('starred')}>
                 <Ico d={D_STAR} />
-                Starred
+                {tr('vStarred')}
               </button>
             </nav>
           </div>
           <div>
-            <div className="zs-label">APPLICATIONS</div>
+            <div className="zs-label">{tr('applications')}</div>
             <nav className="zs-nav">
               {CARDS.map((c) => (
                 <button key={c.label} type="button" onClick={() => startNew(c.ext, t('newDocTitle'), navigate)}>
@@ -506,7 +508,7 @@ export function HomePage(props: { navigate: (to: string) => void }) {
           <div className="zs-side-bottom">
             <div className="zs-storage">
               <div className="zs-storage-top">
-                <strong>Storage</strong>
+                <strong>{tr('storage')}</strong>
                 <span>{formatSize(totalSize)}</span>
               </div>
               {disk.total > 0 && (
@@ -514,13 +516,13 @@ export function HomePage(props: { navigate: (to: string) => void }) {
                   <i style={{ width: `${pct}%` }} />
                 </div>
               )}
-              <small>{disk.total ? `${formatSize(disk.free)} free of ${formatSize(disk.total)}` : `${merged.length} documents`}</small>
+              <small>{disk.total ? tr('freeOf', { a: formatSize(disk.free), b: formatSize(disk.total) }) : tr('nDocs', { n: merged.length })}</small>
             </div>
           <button type="button" className="zs-profile" onClick={() => window.dispatchEvent(new CustomEvent('zs-open-settings', { detail: 'profile' }))}>
             <span className="zs-avatar" style={profile.photo ? { backgroundImage: `url(${profile.photo})`, backgroundSize: 'cover', backgroundPosition: 'center' } : { background: profile.color }}>{profile.photo ? null : initials(profile.name)}</span>
             <span className="zs-pname">
               <strong>{profile.name}</strong>
-              <small>Profile · Settings</small>
+              <small>{tr('profSettings')}</small>
             </span>
           </button>
           </div>
@@ -534,7 +536,7 @@ export function HomePage(props: { navigate: (to: string) => void }) {
             <div className="zs-top-actions">
               <label className="zs-search">
                 <span>⌕</span>
-                <input placeholder="Search files..." value={q} onChange={(e) => setQ(e.target.value)} />
+                <input placeholder={tr('searchPh')} value={q} onChange={(e) => setQ(e.target.value)} />
               </label>
             </div>
           </header>
@@ -544,10 +546,10 @@ export function HomePage(props: { navigate: (to: string) => void }) {
 
           <div className="zs-head">
             <div>
-              <h2>Applications</h2>
-              <p>Pick a tool to get started</p>
+              <h2>{tr('appsTitle')}</h2>
+              <p>{tr('appsSub')}</p>
             </div>
-            <span>4 AVAILABLE TOOLS</span>
+            <span>{tr('toolsAvail')}</span>
           </div>
           <section className="zs-tools">
             {CARDS.map((c) => (
@@ -577,25 +579,25 @@ export function HomePage(props: { navigate: (to: string) => void }) {
               </div>
               <div className="zs-viewtabs">
                 <button type="button" className={view === 'recent' ? 'on' : ''} onClick={() => goView('recent')}>
-                  Recent
+                  {tr('tabRecent')}
                 </button>
                 <button type="button" className={view === 'starred' ? 'on' : ''} onClick={() => goView('starred')}>
-                  Starred
+                  {tr('vStarred')}
                 </button>
                 <button type="button" className={view === 'files' ? 'on' : ''} onClick={() => goView('files')}>
-                  Files
+                  {tr('vFiles')}
                 </button>
               </div>
 
               <div className="zs-sortbar">
-                <span>Sort</span>
+                <span>{tr('sort')}</span>
                 {(['date', 'name', 'size'] as const).map((k) => (
                   <button key={k} type="button" className={sortKey === k ? 'on' : ''} onClick={() => pickSort(k)}>
-                    {k === 'date' ? 'Date' : k === 'name' ? 'Name' : 'Size'}
+                    {k === 'date' ? tr('byDate') : k === 'name' ? tr('byName') : tr('bySize')}
                     {sortKey === k ? (sortAsc ? ' ↑' : ' ↓') : ''}
                   </button>
                 ))}
-                <button type="button" className="zs-sortdir" aria-label="Reverse order" title="Reverse order" onClick={() => setSortAsc(!sortAsc)}>
+                <button type="button" className="zs-sortdir" aria-label={tr('reverse')} title={tr('reverse')} onClick={() => setSortAsc(!sortAsc)}>
                   <svg
                     viewBox="0 0 24 24"
                     width="14"
@@ -611,20 +613,20 @@ export function HomePage(props: { navigate: (to: string) => void }) {
                   </svg>
                 </button>
                 <span className="zs-sp" />
-                <div className="zs-layout" role="group" aria-label="Location" style={{ marginRight: 8 }}>
-                  <button type="button" className={showLoc ? 'on' : ''} aria-label="Show file location" aria-pressed={showLoc} title="Show file location" onClick={toggleLoc}>
+                <div className="zs-layout" role="group" aria-label={tr('location')} style={{ marginRight: 8 }}>
+                  <button type="button" className={showLoc ? 'on' : ''} aria-label={tr('showLoc')} aria-pressed={showLoc} title={tr('showLoc')} onClick={toggleLoc}>
                     <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                       <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
                     </svg>
                   </button>
                 </div>
-                <div className="zs-layout" role="group" aria-label="Layout">
-                  <button type="button" className={layout === 'list' ? 'on' : ''} aria-label="List view" onClick={() => pickLayout('list')}>
+                <div className="zs-layout" role="group" aria-label={tr('layout')}>
+                  <button type="button" className={layout === 'list' ? 'on' : ''} aria-label={tr('listView')} onClick={() => pickLayout('list')}>
                     <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
                       <path d="M4 6h16M4 12h16M4 18h16" />
                     </svg>
                   </button>
-                  <button type="button" className={layout === 'grid' ? 'on' : ''} aria-label="Grid view" onClick={() => pickLayout('grid')}>
+                  <button type="button" className={layout === 'grid' ? 'on' : ''} aria-label={tr('gridView')} onClick={() => pickLayout('grid')}>
                     <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
                       <rect x="4" y="4" width="6.5" height="6.5" rx="1.5" />
                       <rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5" />
@@ -638,8 +640,8 @@ export function HomePage(props: { navigate: (to: string) => void }) {
               <div className={`zs-scroll${layout === 'grid' ? ' grid' : ''}`} key={`${view}-${kind}-${sortKey}-${sortAsc}-${layout}`}>
 {!listShown.length ? (
                 <div className="zs-empty">
-                  <b>No files yet</b>
-                  <span>Files you save will show up here.</span>
+                  <b>{tr('noFiles')}</b>
+                  <span>{tr('noFilesHint')}</span>
                 </div>
               ) : (
                 listShown.map((f, i) => (
@@ -660,7 +662,7 @@ export function HomePage(props: { navigate: (to: string) => void }) {
                     <button
                       type="button"
                       className={`zs-star${stars.includes(skey(f)) ? ' on' : ''}`}
-                      aria-label="Star"
+                      aria-label={tr('star')}
                       onClick={(e) => {
                         e.stopPropagation()
                         toggleStar(skey(f))
@@ -672,7 +674,7 @@ export function HomePage(props: { navigate: (to: string) => void }) {
                       <button
                         type="button"
                         className="zs-more"
-                        aria-label="More"
+                        aria-label={tr('more')}
                         onClick={(e) => {
                           e.stopPropagation()
                           openRowMenu(e, f.name)
@@ -692,27 +694,27 @@ export function HomePage(props: { navigate: (to: string) => void }) {
 
             <aside className="zs-panel">
               <div className="zs-panel-head">
-                <h2>Workspace overview</h2>
+                <h2>{tr('wsOverview')}</h2>
               </div>
               <div className="zs-stats">
                 <div className="zs-stat">
-                  <small>Total documents</small>
+                  <small>{tr('totalDocs')}</small>
                   <strong>{merged.length}</strong>
                 </div>
                 <div className="zs-stat">
-                  <small>Starred files</small>
+                  <small>{tr('panelStarred')}</small>
                   <strong>{merged.filter((f) => stars.includes(skey(f))).length + pathItems.filter((f) => stars.includes(f.zsPath)).length}</strong>
                 </div>
               </div>
               <div className="zs-activity">
-                <h3>Recent activity</h3>
+                <h3>{tr('recentActivity')}</h3>
                 <div className="zs-act-list">
-{!activity.length && <p className="zs-none">No activity yet.</p>}
+{!activity.length && <p className="zs-none">{tr('noActivity')}</p>}
                 {activity.map((f) => (
                   <div key={f.name} className="zs-act">
                     <span className={`zs-dot ${kindOf(f.fileType)}`} />
                     <p>
-                      <b>{f.name}</b> updated
+                      <b>{f.name}</b> {tr('updated')}
                       <small>
                         {fmtDate(f.lastModified)} · {INFO[kindOf(f.fileType)].title}
                       </small>
@@ -722,7 +724,7 @@ export function HomePage(props: { navigate: (to: string) => void }) {
 </div>
               </div>
               <div className="zs-quick">
-                <h3>Quick access</h3>
+                <h3>{tr('quickAccess')}</h3>
                 <button type="button" onClick={() => pickLocalFile(navigate)}>
                   Open local file <span>→</span>
                 </button>

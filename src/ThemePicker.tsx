@@ -1,3 +1,4 @@
+import { tr, useTx } from './tx'
 import { useState, type CSSProperties } from 'react'
 import { THEMES, type Theme } from './theme'
 
@@ -21,9 +22,10 @@ export function ThemePicker({ theme, setTheme }: { theme: Theme; setTheme: (t: T
   const [popKey, setPopKey] = useState(0)
   const cur = THEMES.find((x) => x.value === sel) ?? THEMES[0]
   const isActive = sel === theme
+  useTx()
   return (
     <div className="zpk">
-      <div className="zpk-grid" role="listbox" aria-label="Interface theme">
+      <div className="zpk-grid" role="listbox" aria-label={tr('ifaceTheme')}>
         {THEMES.map((x, i) => (
           <button
             key={x.value}
@@ -51,7 +53,7 @@ export function ThemePicker({ theme, setTheme }: { theme: Theme; setTheme: (t: T
             <strong>{cur.label}</strong>
             {isActive && (
               <em key={'a' + popKey} className="zpk-badge">
-                Active
+                {tr('active')}
               </em>
             )}
           </div>
@@ -64,7 +66,7 @@ export function ThemePicker({ theme, setTheme }: { theme: Theme; setTheme: (t: T
               setPopKey((k) => k + 1)
             }}
           >
-            {isActive ? 'Applied' : 'Apply'}
+            {isActive ? tr('applied') : tr('apply')}
           </button>
         </div>
       </div>

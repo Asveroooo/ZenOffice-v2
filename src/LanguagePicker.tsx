@@ -1,6 +1,8 @@
+import { tr, useTx } from './tx'
 import { LOCALE_OPTIONS, useLocale } from './i18n'
 
 export function LanguagePicker() {
+  useTx()
   const { locale, setLocale } = useLocale()
   return (
     <>
@@ -12,7 +14,7 @@ export function LanguagePicker() {
         ))}
       </div>
       <p className="zs-hint" style={{ marginTop: 10 }}>
-        The editor uses the new language the next time you open a document.
+        {tr('langHint')}
       </p>
     </>
   )

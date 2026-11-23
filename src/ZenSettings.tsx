@@ -1,3 +1,4 @@
+import { tr, useTx } from './tx'
 import { useEffect, useState, type CSSProperties } from 'react'
 import { lastSaveDir, rememberSaveDir } from './nativeFiles'
 import { PROFILE_COLORS, getProfile, initials, photoFromFile, setProfile } from './profile'
@@ -11,10 +12,10 @@ import { useMountTransition } from './useMountTransition'
 
 export type SettingsSection = 'profile' | 'appearance' | 'language' | 'files' | 'data'
 const SECS: { k: SettingsSection; label: string }[] = [
-  { k: 'profile', label: 'Profile' },
-  { k: 'appearance', label: 'Appearance' },
-  { k: 'language', label: 'Language' },
-  { k: 'data', label: 'Data' }
+  { k: 'profile', get label() { return tr('tabProfile') } },
+  { k: 'appearance', get label() { return tr('tabAppearance') } },
+  { k: 'language', get label() { return tr('tabLanguage') } },
+  { k: 'data', get label() { return tr('tabData') } }
 ]
 
 export function ZenSettings(props: {
@@ -69,15 +70,17 @@ export function ZenSettings(props: {
     setConfirmClear(false)
   }
 
+  useTx()
+
   function saveProfile() {
     const n = name.trim().slice(0, 40)
     if (!n) {
-      setMsg('Name cannot be empty')
+      setMsg(tr('nameEmpty'))
       return
     }
     setProfile({ name: n, color })
     setName(n)
-    setMsg('Saved. Applies to editors you open next.')
+    setMsg(tr('savedProfile'))
   }
 
   function saveDir() {
@@ -93,7 +96,7 @@ export function ZenSettings(props: {
 
   function refresh() {
     window.dispatchEvent(new Event('oo-recents-changed'))
-    setMsg('Index refreshed')
+    setMsg(tr('indexRefreshed'))
   }
 
   async function clearAll() {
@@ -107,14 +110,14 @@ export function ZenSettings(props: {
       clearRecentPaths()
     } catch {}
     setConfirmClear(false)
-    setMsg('Recent list cleared')
+    setMsg(tr('recentCleared'))
   }
 
   return (
     <div className={`zs-modal-bg${visible ? ' in' : ''}`} onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="zs-modal" role="dialog" aria-label="Settings">
+      <div className="zs-modal" role="dialog" aria-label={tr('settings')}>
         <nav className="zs-modal-nav">
-          <h2>Settings</h2>
+          <h2>{tr('settings')}</h2>
           <div className="zs-modal-tabs">
             <i className="zs-nav-pill" style={{ transform: `translateY(${idx * 40}px)` }} />
             {SECS.map((x, i) => (
@@ -141,21 +144,21 @@ export function ZenSettings(props: {
                     <span className="zs-avatar big" style={photo ? { backgroundImage: `url(${photo})`, backgroundSize: 'cover', backgroundPosition: 'center' } : { background: color }}>
                       {photo ? null : initials(name)}
                     </span>
-                    <p className="zs-hint">This name shows in comments, track changes and the editor header.</p>
+                    <p className="zs-hint">{tr('profNote')}</p>
                   </div>
                   <div className="zs-field">
-                    <label htmlFor="zs-name">Display name</label>
+                    <label htmlFor="zs-name">{tr('displayName')}</label>
                     <input id="zs-name" value={name} maxLength={40} onChange={(e) => setName(e.target.value)} />
                   </div>
                   <div className="zs-field">
-                    <label>Photo</label>
+                    <label>{tr('photo')}</label>
                     <div className="zs-chips">
                       <button type="button" onClick={() => document.getElementById('zs-photo-in')?.click()}>
-                        Choose photo
+                        {tr('choosePhoto')}
                       </button>
                       {photo && (
                         <button type="button" onClick={() => { setPhoto(undefined); setProfile({ photo: undefined }) }}>
-                          Remove
+                          {tr('remove')}
                         </button>
                       )}
                       <input
@@ -172,7 +175,7 @@ export function ZenSettings(props: {
                     </div>
                   </div>
                   <div className="zs-field">
-                    <label>Avatar color</label>
+                    <label>{tr('avatarColor')}</label>
                     <div className="zs-swatches">
                       {PROFILE_COLORS.map((c) => (
                         <button key={c} type="button" className={color === c ? 'on' : ''} style={{ background: c }} aria-label={c} onClick={() => setColor(c)} />
@@ -180,20 +183,20 @@ export function ZenSettings(props: {
                     </div>
                   </div>
                   <button type="button" className="zs-primary" onClick={saveProfile}>
-                    Save profile
+                    {tr('saveProfile')}
                   </button>
                 </>
               )}
               {sec === 'language' && (
                 <div className="zs-field">
-                  <label>Interface and editor language</label>
+                  <label>{tr('langTitle')}</label>
                   <LanguagePicker />
                 </div>
               )}
               {sec === 'appearance' && (
                 <>
                   <div className="zs-field">
-                    <label>Interface theme</label>
+                    <label>{tr('ifaceTheme')}</label>
                     <ThemePicker theme={theme} setTheme={setTheme} />
                   </div>
                 </>
@@ -212,10 +215,10 @@ export function ZenSettings(props: {
               {sec === 'data' && (
                 <div className="zs-chips">
                   <button type="button" onClick={refresh}>
-                    Refresh index
+                    {tr('refreshIndex')}
                   </button>
                   <button type="button" className={`danger${confirmClear ? ' on' : ''}`} onClick={() => void clearAll()}>
-                    {confirmClear ? 'Tap again to clear all recent' : 'Clear recent'}
+                    {confirmClear ? tr('tapClear') : tr('clearRecent')}
                   </button>
                 </div>
               )}

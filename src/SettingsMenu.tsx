@@ -1,3 +1,4 @@
+import { tr, useTx } from './tx'
 import { useEffect, useRef, useState } from 'react'
 import { THEMES, type Theme } from './theme'
 
@@ -18,6 +19,7 @@ export function SettingsMenu(props: {
   const [open, setOpen] = useState<'theme' | 'scale' | null>(null)
   
   const [confirmClear, setConfirmClear] = useState(false)
+  useTx()
 
   useEffect(() => {
     if (!anchor) return
@@ -38,10 +40,10 @@ export function SettingsMenu(props: {
         style={{ left: Math.max(8, a.left - 8), top: a.bottom + 6 }}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="sm-title">Settings</div>
+        <div className="sm-title">{tr('settings')}</div>
 
         <div className="sm-field">
-          <span>Interface theme</span>
+          <span>{tr('ifaceTheme')}</span>
           <button type="button" className={`sm-sel${open === 'theme' ? ' open' : ''}`} onClick={() => setOpen(open === 'theme' ? null : 'theme')}>
             {cur?.label ?? 'Light'}
             <i>▾</i>
@@ -72,7 +74,7 @@ export function SettingsMenu(props: {
               onClose()
             }}
           >
-            Refresh index
+            {tr('refreshIndex')}
           </button>
           <button
             type="button"
@@ -87,7 +89,7 @@ export function SettingsMenu(props: {
               onClose()
             }}
           >
-            {confirmClear ? 'Tap again to clear all recent' : 'Clear recent'}
+            {confirmClear ? tr('tapClear') : tr('clearRecent')}
           </button>
         </div>
       </div>
