@@ -1393,3 +1393,16 @@ aside.zs-panel{animation-delay:.09s}
 @media(min-width:681px){.zs-modal{grid-template-columns:220px minmax(0,1fr)}}
 .zs-modal-scroll{padding:20px 30px 30px}
 .zpk-view{max-width:760px}
+
+/* RTL63 */
+[dir="rtl"] :has(> .tabs){direction:ltr}
+[dir="rtl"] .fp-x{right:auto;left:10px}
+[dir="rtl"] .fp-flist{left:auto;right:0}
+[dir="rtl"] .fp-slist{right:auto;left:0}
+[dir="rtl"] .fp-sa{margin-left:0;margin-right:5px}
+[dir="rtl"] .nm-head span{left:auto;right:18px}
+[dir="rtl"] .zpk-dot{right:auto;left:11px}
+[dir="rtl"] .fp-places button,[dir="rtl"] .fp-th,[dir="rtl"] .fp-flist button,[dir="rtl"] .fp-menu button,[dir="rtl"] .fp-slist button,[dir="rtl"] .zs-tool,[dir="rtl"] .zs-modal-nav button,[dir="rtl"] .zs-fm button,[dir="rtl"] .sm-opt,[dir="rtl"] .sm-act,[dir="rtl"] .hp-card,[dir="rtl"] .hp-file,[dir="rtl"] .of-app{text-align:right}
+[dir="rtl"] .zs-quick button span{display:inline-block;transform:scaleX(-1)}
+[dir="rtl"] .fp-crumb i{display:inline-block;transform:scaleX(-1)}
+[dir="rtl"] .fp-bar > .fp-ib:nth-child(-n+2) svg{transform:scaleX(-1)}

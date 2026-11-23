@@ -531,7 +531,7 @@ export function HomePage(props: { navigate: (to: string) => void }) {
         <main className="zs-main">
           <header className="zs-top">
             <div className="zs-crumb">
-              Workspace <span> / </span> <b>{viewLabel}</b>
+              {tr('workspaceCrumb')} <span> / </span> <b>{viewLabel}</b>
             </div>
             <div className="zs-top-actions">
               <label className="zs-search">

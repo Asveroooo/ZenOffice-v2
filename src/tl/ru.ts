@@ -221,5 +221,7 @@ const P: Record<string, string> = {
   "replaceAsk": "“{n}” уже существует в этой папке. Заменить?",
   "replace": "Заменить",
   "nameIsFolder": "Это имя уже занято папкой",
+  "workspaceCrumb": "Рабочая область",
+  "freeSpace": "свободно {a}",
 }
 export default P

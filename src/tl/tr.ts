@@ -221,5 +221,7 @@ const P: Record<string, string> = {
   "replaceAsk": "“{n}” bu klasörde zaten var. Değiştirilsin mi?",
   "replace": "Değiştir",
   "nameIsFolder": "Bu ad zaten bir klasör tarafından kullanılıyor",
+  "workspaceCrumb": "Çalışma alanı",
+  "freeSpace": "{a} boş",
 }
 export default P

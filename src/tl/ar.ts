@@ -221,5 +221,7 @@ const P: Record<string, string> = {
   "replaceAsk": "“{n}” موجود بالفعل في هذا المجلد. هل تريد استبداله؟",
   "replace": "استبدال",
   "nameIsFolder": "هذا الاسم مستخدم بالفعل لمجلد",
+  "workspaceCrumb": "مساحة العمل",
+  "freeSpace": "{a} متاحة",
 }
 export default P

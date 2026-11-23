@@ -243,6 +243,7 @@ function readStoredLocale(): AppLocale {
 
 function applyHtmlLang(locale: AppLocale) {
   document.documentElement.lang = locale === 'en' ? 'en' : locale
+  document.documentElement.dir = locale === 'ar' ? 'rtl' : 'ltr' // RTL63
 }
 
 type LocaleContextValue = {

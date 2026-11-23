@@ -221,5 +221,7 @@ const P: Record<string, string> = {
   "replaceAsk": "此資料夾中已有「{n}」。要取代嗎？",
   "replace": "取代",
   "nameIsFolder": "該名稱已被資料夾使用",
+  "workspaceCrumb": "工作區",
+  "freeSpace": "可用 {a}",
 }
 export default P

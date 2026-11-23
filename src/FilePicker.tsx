@@ -616,7 +616,7 @@ function Picker(props: { navigate: (to: string) => void; onDone: () => void; opt
 
   const refreshFree = useCallback(() => {
     void storageInfo()
-      .then((s) => setFree(s.total ? fmtSize(s.free) + ' free' : ''))
+      .then((s) => setFree(s.total ? tr('freeSpace', { a: fmtSize(s.free) }) : ''))
       .catch(() => {})
   }, [])
 

@@ -221,5 +221,7 @@ const P: Record<string, string> = {
   "replaceAsk": "“{n}”이(가) 이 폴더에 이미 있습니다. 바꿀까요?",
   "replace": "바꾸기",
   "nameIsFolder": "해당 이름은 이미 폴더에서 사용 중입니다",
+  "workspaceCrumb": "작업 공간",
+  "freeSpace": "{a} 사용 가능",
 }
 export default P

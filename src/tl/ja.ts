@@ -221,5 +221,7 @@ const P: Record<string, string> = {
   "replaceAsk": "“{n}” はこのフォルダーに既にあります。置き換えますか?",
   "replace": "置換",
   "nameIsFolder": "その名前は既にフォルダーで使われています",
+  "workspaceCrumb": "ワークスペース",
+  "freeSpace": "空き {a}",
 }
 export default P

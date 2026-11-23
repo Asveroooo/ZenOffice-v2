@@ -221,5 +221,7 @@ const P: Record<string, string> = {
   "replaceAsk": "“{n}” sudah ada di folder ini. Ganti?",
   "replace": "Ganti",
   "nameIsFolder": "Nama itu sudah dipakai folder",
+  "workspaceCrumb": "Ruang kerja",
+  "freeSpace": "{a} kosong",
 }
 export default P
