@@ -1406,3 +1406,5 @@ aside.zs-panel{animation-delay:.09s}
 [dir="rtl"] .zs-quick button span{display:inline-block;transform:scaleX(-1)}
 [dir="rtl"] .fp-crumb i{display:inline-block;transform:scaleX(-1)}
 [dir="rtl"] .fp-bar > .fp-ib:nth-child(-n+2) svg{transform:scaleX(-1)}
+/* RTL64 */
+[dir="rtl"] .view:not(.ed) > .of{transform-origin:100% 0 !important}
