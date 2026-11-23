@@ -5,7 +5,7 @@ import { createRoot } from 'react-dom/client'
 import App from './App'
 import { LocaleProvider } from './i18n'
 import './styles.css'
-try { localStorage.setItem('oo-web-local-lang', 'en') } catch {}
+// FIX61: bahasa tidak lagi dipaksa ke en saat start
 
 createRoot(document.getElementById('root')!).render(
   <LocaleProvider>
