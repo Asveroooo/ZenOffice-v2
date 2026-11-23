@@ -282,5 +282,8 @@ const P: Record<string, string> = {
   "citeRefList": "Kaynak listesi",
   "citePick": "Önce bir kaynak seçin",
   "citeInsFail": "Belgeye eklenemedi",
+  "citeUpdate": "Alıntıları güncelle",
+  "citeUpdDone": "Güncellendi: {n}",
+  "citeUpdNone": "Güncellenecek alıntı veya kaynakça yok",
 }
 export default P

@@ -282,5 +282,8 @@ const P: Record<string, string> = {
   "citeRefList": "Senarai rujukan",
   "citePick": "Pilih sumber dahulu",
   "citeInsFail": "Tidak dapat menyisipkan ke dokumen",
+  "citeUpdate": "Kemas Kini Petikan",
+  "citeUpdDone": "Dikemas kini: {n}",
+  "citeUpdNone": "Tiada petikan atau bibliografi untuk dikemas kini",
 }
 export default P

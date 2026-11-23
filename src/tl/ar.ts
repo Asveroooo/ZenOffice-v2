@@ -282,5 +282,8 @@ const P: Record<string, string> = {
   "citeRefList": "قائمة المراجع",
   "citePick": "اختر مصدرًا أولاً",
   "citeInsFail": "تعذر الإدراج في المستند",
+  "citeUpdate": "تحديث الاقتباسات",
+  "citeUpdDone": "تم التحديث: {n}",
+  "citeUpdNone": "لا توجد اقتباسات أو قائمة مراجع للتحديث",
 }
 export default P

@@ -282,5 +282,8 @@ const P: Record<string, string> = {
   "citeRefList": "Lista de referências",
   "citePick": "Selecione uma fonte primeiro",
   "citeInsFail": "Não foi possível inserir no documento",
+  "citeUpdate": "Atualizar citações",
+  "citeUpdDone": "Atualizado: {n}",
+  "citeUpdNone": "Nenhuma citação ou bibliografia para atualizar",
 }
 export default P

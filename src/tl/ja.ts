@@ -282,5 +282,8 @@ const P: Record<string, string> = {
   "citeRefList": "参考文献リスト",
   "citePick": "先に文献を選択してください",
   "citeInsFail": "ドキュメントに挿入できませんでした",
+  "citeUpdate": "引用を更新",
+  "citeUpdDone": "更新しました: {n}",
+  "citeUpdNone": "更新する引用または文献一覧がありません",
 }
 export default P

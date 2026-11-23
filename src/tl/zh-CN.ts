@@ -282,5 +282,8 @@ const P: Record<string, string> = {
   "citeRefList": "参考文献列表",
   "citePick": "请先选择来源",
   "citeInsFail": "无法插入到文档",
+  "citeUpdate": "更新引文",
+  "citeUpdDone": "已更新：{n}",
+  "citeUpdNone": "没有可更新的引文或参考文献",
 }
 export default P

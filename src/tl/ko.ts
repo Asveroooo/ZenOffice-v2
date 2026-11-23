@@ -282,5 +282,8 @@ const P: Record<string, string> = {
   "citeRefList": "참고 문헌 목록",
   "citePick": "먼저 원본을 선택하세요",
   "citeInsFail": "문서에 삽입할 수 없습니다",
+  "citeUpdate": "인용 업데이트",
+  "citeUpdDone": "업데이트됨: {n}",
+  "citeUpdNone": "업데이트할 인용이나 참고문헌이 없습니다",
 }
 export default P
