@@ -74,6 +74,10 @@ export function EditorPage(props: Props) {
   function recClear(buf: ArrayBuffer) {
     recBase.current = recHash(buf)
     recMod.current = false
+    if (recTimer.current !== null) {
+      window.clearInterval(recTimer.current)
+      recTimer.current = null
+    }
     recDel(recKey.current).catch((e) => { recStat.error = String((e as Error)?.message || e) })
   }
 
@@ -84,6 +88,7 @@ export function EditorPage(props: Props) {
     try {
       const d = propsRef.current.doc
       const r = await ed.save(d.fileType)
+      if (recTimer.current === null) return
       if (recBase.current !== null && recHash(r.buffer) === recBase.current) return
       await recPut({
         key: recKey.current,
@@ -100,6 +105,27 @@ export function EditorPage(props: Props) {
       recBusy.current = false
     }
   }
+
+  function recArm() {
+    recMod.current = true
+    if (recTimer.current === null) {
+      recTimer.current = window.setInterval(() => { void recSnap() }, 30000)
+      window.setTimeout(() => { void recSnap() }, 5000)
+    }
+  }
+
+  useEffect(() => {
+    const act = () => recArm()
+    const id = window.setInterval(() => {
+      const fr = mountRef.current?.querySelector('iframe') as HTMLIFrameElement | null
+      let d: any = null
+      try { d = fr?.contentDocument } catch {}
+      if (!d || d.__ooRecAct) return
+      d.__ooRecAct = true
+      for (const ev of ['keydown', 'paste', 'cut']) d.addEventListener(ev, act, true)
+    }, 2000)
+    return () => window.clearInterval(id)
+  }, [])
 
   function recOnState(m: boolean) {
     recMod.current = m
