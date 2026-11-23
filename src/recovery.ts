@@ -89,3 +89,14 @@ export async function recList(): Promise<RecRec[]> {
     db.close()
   }
 }
+
+/** Hash cepat (FNV-1a) untuk membandingkan isi dokumen. */
+export function recHash(buf: ArrayBuffer): string {
+  const b = new Uint8Array(buf)
+  let h = 0x811c9dc5
+  for (let i = 0; i < b.length; i++) {
+    h ^= b[i]
+    h = Math.imul(h, 0x01000193)
+  }
+  return (h >>> 0).toString(16) + '-' + b.length
+}

@@ -6,7 +6,7 @@ import { touchRecentPath, bufToB64 } from './recentPath'
 import { savePath as zsSavePath, nativeFilesOk, NATIVE_DIR } from './nativeFiles'
 import { applyZen } from './zenTheme'
 import { saveNative } from './nativeSave'
-import { recPut, recDel, recStat } from './recovery'
+import { recPut, recDel, recStat, recHash } from './recovery'
 import { useEffect, useRef } from 'react'
 import { bufferToBlobUrl, createEditor, type OfficeEditor } from 'oo-offline'
 import { useLocale } from './i18n'
@@ -69,15 +69,22 @@ export function EditorPage(props: Props) {
   const recMod = useRef(false)
   const recTimer = useRef<number | null>(null)
   const recBusy = useRef(false)
+  const recBase = useRef<string | null>(null)
+
+  function recClear(buf: ArrayBuffer) {
+    recBase.current = recHash(buf)
+    recMod.current = false
+    recDel(recKey.current).catch((e) => { recStat.error = String((e as Error)?.message || e) })
+  }
 
   async function recSnap() {
     const ed = editorRef.current
-    if (!ed || !recMod.current || recBusy.current) return
+    if (!ed || recTimer.current === null || recBusy.current) return
     recBusy.current = true
     try {
       const d = propsRef.current.doc
       const r = await ed.save(d.fileType)
-      if (!recMod.current) return
+      if (recBase.current !== null && recHash(r.buffer) === recBase.current) return
       await recPut({
         key: recKey.current,
         title: d.title,
@@ -102,10 +109,6 @@ export function EditorPage(props: Props) {
         window.setTimeout(() => { void recSnap() }, 5000)
       }
     } else {
-      if (recTimer.current !== null) {
-        window.clearInterval(recTimer.current)
-        recTimer.current = null
-      }
       recDel(recKey.current).catch((e) => { recStat.error = String((e as Error)?.message || e) })
     }
   }
@@ -202,7 +205,7 @@ export function EditorPage(props: Props) {
               }
               window.dispatchEvent(new CustomEvent('zs-tab-rename', { detail: { id, title } }))
               propsRef.current.onStatus(id, tr('savedTo', { p: String(shown) }))
-              propsRef.current.onModified(id, false)
+              propsRef.current.onModified(id, false); recClear(buf)
             }
           }
         })
@@ -222,7 +225,7 @@ export function EditorPage(props: Props) {
         if (known) {
           await zsSavePath(known, bufToB64(result.buffer))
           onStatus(id, tr('savedTo', { p: String(known) }))
-          onModified(id, false)
+          onModified(id, false); recClear(result.buffer)
           touchRecentPath(known, result.buffer.byteLength)
           return
         }
@@ -251,7 +254,7 @@ export function EditorPage(props: Props) {
         URL.revokeObjectURL(a.href)
         onStatus(id, `${tRef.current('downloaded')}${doc.title}`)
       }
-      onModified(id, false)
+      onModified(id, false); recClear(result.buffer)
       if (nativeRes) {
         touchRecent(nativeRes.name)
         window.dispatchEvent(new Event('oo-recents-changed'))
