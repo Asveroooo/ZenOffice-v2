@@ -4,7 +4,8 @@ import { Dialog, type DialogSpec } from './Dialog'
 import { Dropdown } from './Dropdown'
 import { useMountTransition } from './useMountTransition'
 import { loadRefs, newId, saveRefs, type RefItem, type RefType } from './refStore'
-import { parseRefs } from './refImport'
+import { parseRefs, type Imported } from './refImport'
+import { fetchDoi, parseDoi } from './refDoi'
 
 type FKey = 'author' | 'title' | 'year' | 'container' | 'publisher' | 'volume' | 'issue' | 'pages' | 'url'
 type Form = { id: string; type: RefType } & Record<FKey, string>
@@ -60,6 +61,11 @@ export function RefPage() {
   const [impMsg, setImpMsg] = useState('')
   const imt = useMountTransition(impOpen, 220)
   const fileRef = useRef<HTMLInputElement>(null)
+  const [idOpen, setIdOpen] = useState(false) // REF10b
+  const [idText, setIdText] = useState('')
+  const [idMsg, setIdMsg] = useState('')
+  const [idRun, setIdRun] = useState(false)
+  const idt = useMountTransition(idOpen, 220)
   const { mounted, visible } = useMountTransition(!!form, 220)
   const last = useRef<Form | null>(form)
   if (form) last.current = form
@@ -170,6 +176,95 @@ export function RefPage() {
     setBusy(false)
   }
 
+  useEffect(() => { // REF10b
+    if (!idOpen) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !busy) setIdOpen(false)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [idOpen, busy])
+
+  function openDoi() {
+    setIdMsg('')
+    setIdText('')
+    setIdOpen(true)
+  }
+
+  async function doDoi() {
+    if (busy) return
+    const seen: Record<string, number> = {}
+    const dois: string[] = []
+    idText.split(/\s+/).forEach((tk) => {
+      const d = parseDoi(tk)
+      const k = d.toLowerCase()
+      if (d && !seen[k]) { seen[k] = 1; dois.push(d) }
+    })
+    if (!dois.length) {
+      setIdMsg(tr('refIdBad'))
+      setShake((n) => n + 1)
+      return
+    }
+    setBusy(true)
+    setIdRun(true)
+    setIdMsg('')
+    const key = (a: { title: string; author: string; year: string }): string =>
+      [a.title, a.author, a.year].join('|').toLowerCase().replace(/\s+/g, ' ').trim()
+    const have: Record<string, number> = {}
+    const urls: Record<string, number> = {}
+    items.forEach((x) => {
+      have[key(x)] = 1
+      if (x.url) urls[x.url.toLowerCase()] = 1
+    })
+    const fresh: RefItem[] = []
+    let dup = 0
+    let miss = 0
+    let net = false
+    const now = Date.now()
+    for (const d of dois) {
+      let x: Imported
+      try {
+        x = await fetchDoi(d)
+      } catch (e: any) {
+        const m = String((e && e.message) || e)
+        if (m === 'notfound' || m === 'format') { miss++; continue }
+        console.warn('REF10b fetch', e)
+        net = true
+        break
+      }
+      if (!x.title && !x.author) { miss++; continue }
+      const k = key(x)
+      const u = x.url.toLowerCase()
+      if (have[k] || (u && urls[u])) { dup++; continue }
+      have[k] = 1
+      if (u) urls[u] = 1
+      fresh.push({ id: newId(), ...x, added: now })
+    }
+    if (fresh.length) {
+      const next = fresh.concat(items)
+      try {
+        await saveRefs(next)
+        setItems(next)
+        const parts = [tr('refImpOk', { n: fresh.length })]
+        if (dup) parts.push(tr('refImpDup', { n: dup }))
+        if (miss) parts.push(tr('refIdMiss', { n: miss }))
+        if (net) parts.push(tr('refIdNet'))
+        setIdOpen(false)
+        setIdText('')
+        setErr('\u2713 ' + parts.join(' \u00b7 '))
+      } catch (e) {
+        console.warn('REF10b save', e)
+        setIdMsg(tr('refSaveFail'))
+        setShake((n) => n + 1)
+      }
+    } else {
+      setIdMsg(net ? tr('refIdNet') : miss ? tr('refIdMiss', { n: miss }) : tr('refImpDup', { n: dup }))
+      setShake((n) => n + 1)
+    }
+    setIdRun(false)
+    setBusy(false)
+  }
+
   function openNew() {
     setFormErr('')
     setForm({ ...EMPTY })
@@ -273,6 +368,9 @@ export function RefPage() {
             <button type="button" className="rf-btn" disabled={loading || loadErr} onClick={openImport}>
               {tr('refImport')}
             </button>
+            <button type="button" className="rf-btn" disabled={loading || loadErr} aria-label={tr('refIdT')} onClick={openDoi}>
+              {tr('refIdBtn')}
+            </button>
             <button type="button" className="rf-btn primary" disabled={loading || loadErr} onClick={openNew}>
               + {tr('citeAdd')}
             </button>
@@ -370,6 +468,39 @@ export function RefPage() {
               </button>
               <button type="button" className="rf-btn primary" disabled={busy} onClick={() => void submit()}>
                 {tr('save')}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+      {idt.mounted && (
+        <div className={`rf-back${idt.visible ? ' in' : ''}`} onClick={() => { if (!busy) setIdOpen(false) }}>
+          <div className="rf-modal" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
+            <h3>{tr('refIdT')}</h3>
+            <div className="rf-body">
+              <div className="rf-fld">
+                <label>{tr('refIdHint')}</label>
+                <textarea
+                  className="rf-ta sm"
+                  value={idText}
+                  placeholder={tr('refIdPh')}
+                  autoComplete="off"
+                  spellCheck={false}
+                  disabled={busy}
+                  onChange={(e) => {
+                    setIdText(e.target.value)
+                    setIdMsg('')
+                  }}
+                />
+              </div>
+            </div>
+            <div className="rf-foot">
+              {idMsg && <span className="rf-ferr" key={shake}>{idMsg}</span>}
+              <button type="button" className="rf-btn" disabled={busy} onClick={() => setIdOpen(false)}>
+                {tr('cancel')}
+              </button>
+              <button type="button" className="rf-btn primary" disabled={busy || !idText.trim()} onClick={() => void doDoi()}>
+                {idRun ? tr('refIdBusy') : tr('citeAdd')}
               </button>
             </div>
           </div>
