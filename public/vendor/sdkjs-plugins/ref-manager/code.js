@@ -169,7 +169,7 @@
   function refresh(note, insBib) {
     scan(function (r) {
       scanFields(function (fl) {
-        var cl = [], n0 = 0;
+        var cl = [], used = {};
         (r || []).forEach(function (x) {
           if (!x || !x.tag) return;
           var c = parseTag(x.tag);
@@ -177,8 +177,15 @@
         });
         fl.forEach(function (x) {
           var p = parseField(x);
-          if (p) cl.push({ kind: "f", i: n0++, fid: p.fid, val: p.val, c: p.c });
+          if (!p) return;
+          var ct = String(x.Content !== undefined ? x.Content : x.content || "").trim(), pos = -1;
+          if (ct) (r || []).forEach(function (y) {
+            if (pos < 0 && y && !y.err && !y.tag && !used[y.i] && String(y.text).indexOf(ct) >= 0) pos = y.i;
+          });
+          if (pos >= 0) used[pos] = 1;
+          cl.push({ kind: "f", i: pos, fid: p.fid, val: p.val, c: p.c });
         });
+        cl.sort(function (a, b) { return (a.i < 0 ? 1e9 : a.i) - (b.i < 0 ? 1e9 : b.i); });
         if (!cl.length) { msg(T("nf")); return; }
         loadAll().then(function (res) {
           var rr = render(cl, res), out = rr.out;
@@ -307,12 +314,15 @@
       schema: "https://github.com/citation-style-language/schema/raw/master/csl-citation.json"
     });
     w.Asc.plugin.callCommand(function () {
-      try { return !!Api.GetDocument().AddFootnote(); } catch (e) { return false; }
+      try { var fn = Api.GetDocument().AddFootnote(); Api.__zrFn = fn; return !!fn; } catch (e) { return false; } // REF5c
     }, false, true, function (ok) {
       if (!ok) { msg(T("fail") + ": footnote"); return; }
       w.Asc.plugin.executeMethod("AddAddinField", [{ FieldId: "f" + cid, Value: val, Content: fmt(d) }], function (r) {
         console.log("REF5a insert", JSON.stringify(r));
-        if (r) refresh(T("ok")); else msg(T("fail") + ": field");
+        if (!r) { msg(T("fail") + ": field"); return; }
+        w.Asc.plugin.callCommand(function () {
+          try { var fn = Api.__zrFn; Api.__zrFn = null; if (!fn) return "nofn"; fn.MoveCursorToNoteReference(false); return "ok"; } catch (e) { return "err:" + e; }
+        }, false, true, function (m) { console.log("REF5c cursor", m); refresh(T("ok")); });
       });
     });
   }
