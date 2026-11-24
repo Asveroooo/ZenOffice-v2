@@ -4,6 +4,9 @@ import { Dialog, type DialogSpec } from './Dialog'
 import { Dropdown } from './Dropdown'
 import { useMountTransition } from './useMountTransition'
 import { loadRefs, newId, saveRefs, type RefItem, type RefType } from './refStore'
+import { ZTYPES } from './refSchema' // REF11-3
+import { zlabel } from './refSchemaL'
+import { useLocale } from './i18n'
 import { parseRefs, type Imported } from './refImport'
 import { fetchDoi, parseDoi } from './refDoi'
 import { fetchIsbn, parseIsbn } from './refIsbn' // REF10e
@@ -11,44 +14,76 @@ import { toCslJson } from './refExport'
 import { nativeFilesOk } from './nativeFiles'
 import { saveNative } from './nativeSave'
 
-type FKey = 'author' | 'title' | 'year' | 'container' | 'publisher' | 'volume' | 'issue' | 'pages' | 'url'
-type Form = { id: string; type: RefType } & Record<FKey, string>
+// REF11-3: formulir mengikuti skema Zotero (refSchema.ts). 5 jenis lama tetap disimpan dengan id lama.
+type CoreKey = 'title' | 'year' | 'container' | 'publisher' | 'volume' | 'issue' | 'pages' | 'url'
+type Form = { id: string; type: RefType; vals: Record<string, string>; cre: Record<string, string> }
+interface FDef { f: string; col: CoreKey | '' }
 
-const ALL: RefType[] = ['book', 'article-journal', 'chapter', 'thesis', 'webpage']
+const LEGACY5 = ['book', 'article-journal', 'chapter', 'thesis', 'webpage']
+const TO_Z: Record<string, string> = { 'article-journal': 'journalArticle', chapter: 'bookSection' }
+const FROM_Z: Record<string, string> = { journalArticle: 'article-journal', bookSection: 'chapter' }
+const CORE: Record<string, CoreKey> = { title: 'title', date: 'year', publicationTitle: 'container', publisher: 'publisher', volume: 'volume', issue: 'issue', pages: 'pages', url: 'url' }
+const MULTI = ['abstractNote', 'extra']
 
-const TYPES: { v: RefType; label: string }[] = [
-  { v: 'book', get label() { return tr('citeBook') } },
-  { v: 'article-journal', get label() { return tr('citeArticle') } },
-  { v: 'chapter', get label() { return tr('refChapter') } },
-  { v: 'thesis', get label() { return tr('refThesis') } },
-  { v: 'webpage', get label() { return tr('citeWebsite') } }
-]
-
-const FIELDS: { k: FKey; types: RefType[]; label: string; ph: string }[] = [
-  { k: 'author', types: ALL, get label() { return tr('citeAuthor') }, get ph() { return tr('citeAuthorHint') } },
-  { k: 'title', types: ALL, get label() { return tr('citeTitle') }, ph: '' },
-  { k: 'year', types: ALL, get label() { return tr('citeYear') }, ph: '' },
-  { k: 'container', types: ['article-journal', 'chapter', 'webpage'], get label() { return tr('citeContainer') }, ph: '' },
-  { k: 'publisher', types: ['book', 'chapter', 'thesis'], get label() { return tr('citePublisher') }, ph: '' },
-  { k: 'volume', types: ['article-journal'], get label() { return tr('citeVolume') }, ph: '' },
-  { k: 'issue', types: ['article-journal'], get label() { return tr('citeIssue') }, ph: '' },
-  { k: 'pages', types: ['article-journal', 'chapter'], get label() { return tr('citePages') }, ph: '' },
-  { k: 'url', types: ['article-journal', 'webpage'], get label() { return tr('citeUrl') }, ph: '' }
-]
-
-const EMPTY: Form = { id: '', type: 'book', author: '', title: '', year: '', container: '', publisher: '', volume: '', issue: '', pages: '', url: '' }
-
-function toForm(x: RefItem): Form {
-  return { id: x.id, type: x.type, author: x.author, title: x.title, year: x.year, container: x.container, publisher: x.publisher, volume: x.volume, issue: x.issue, pages: x.pages, url: x.url }
+function zid(t: string): string {
+  return TO_Z[t] || t
 }
 
-function typeLabel(t: RefType): string {
-  const x = TYPES.find((y) => y.v === t)
-  return x ? x.label : ''
+function yr4(s: string): string {
+  const m = /(\d{4})/.exec(s)
+  return m ? m[1] : ''
+}
+
+function defsOf(t: string): FDef[] {
+  const z = ZTYPES.find((x) => x.id === zid(t))
+  const used: Record<string, number> = {}
+  const out: FDef[] = (z ? z.fields : []).map((e) => {
+    const k = CORE[e.base || e.f]
+    let col: CoreKey | '' = ''
+    if (k && !used[k]) { used[k] = 1; col = k }
+    return { f: e.f, col }
+  })
+  if (!out.some((d) => d.f === 'title')) out.unshift({ f: 'title', col: 'title' })
+  return out
+}
+
+function credsOf(t: string): string[] {
+  const z = ZTYPES.find((x) => x.id === zid(t))
+  return z && z.creators.length ? z.creators : ['author']
+}
+
+function formRows(t: string): { k: string; id: string; cre: boolean }[] {
+  const out: { k: string; id: string; cre: boolean }[] = [{ k: 'f:title', id: 'title', cre: false }]
+  credsOf(t).forEach((c) => out.push({ k: 'c:' + c, id: c, cre: true }))
+  defsOf(t).forEach((d) => { if (d.f !== 'title') out.push({ k: 'f:' + d.f, id: d.f, cre: false }) })
+  return out
+}
+
+function typeOpts(loc: string): { v: string; label: string }[] {
+  return ZTYPES.map((z) => ({ v: FROM_Z[z.id] || z.id, label: zlabel('t', z.id, loc) }))
+    .sort((a, b) => a.label.localeCompare(b.label, loc))
+}
+
+const EMPTY: Form = { id: '', type: 'book', vals: {}, cre: {} }
+
+function toForm(x: RefItem): Form {
+  const fl = x.fields || {}
+  const vals: Record<string, string> = {}
+  defsOf(x.type).forEach((d) => {
+    vals[d.f] = d.col === 'year' ? (fl[d.f] || x.year) : d.col ? x[d.col] : (fl[d.f] || '')
+  })
+  const cre: Record<string, string> = {}
+  credsOf(x.type).forEach((c, i) => { cre[c] = i === 0 ? x.author : (x.creators && x.creators[c]) || '' })
+  return { id: x.id, type: x.type, vals, cre }
+}
+
+function typeLabel(t: RefType, loc: string): string {
+  return zlabel('t', zid(t), loc)
 }
 
 export function RefPage() {
   useTx()
+  const { locale } = useLocale() // REF11-3
   const [items, setItems] = useState<RefItem[]>([])
   const [loading, setLoading] = useState(true)
   const [loadErr, setLoadErr] = useState(false)
@@ -336,30 +371,52 @@ export function RefPage() {
     setForm(toForm(x))
   }
 
-  async function submit() {
+  async function submit() { // REF11-3
     if (!form || busy) return
-    const vis = FIELDS.filter((x) => x.types.indexOf(form.type) >= 0).map((x) => x.k)
-    const pick = (k: FKey): string => (vis.indexOf(k) >= 0 ? form[k].trim() : '')
-    if (!pick('author') || !pick('title')) {
+    const defs = defsOf(form.type)
+    const cs = credsOf(form.type)
+    const cv = (k: string): string => (form.cre[k] || '').trim()
+    if (!(form.vals.title || '').trim() || (LEGACY5.indexOf(form.type) >= 0 && !cv(cs[0]))) {
       setFormErr(tr('refNeed'))
       setShake((n) => n + 1)
       return
     }
+    const old = items.find((x) => x.id === form.id)
+    const keep = !!old && old.type === form.type
+    const col: Record<CoreKey, string> = keep && old
+      ? { title: old.title, year: old.year, container: old.container, publisher: old.publisher, volume: old.volume, issue: old.issue, pages: old.pages, url: old.url }
+      : { title: '', year: '', container: '', publisher: '', volume: '', issue: '', pages: '', url: '' }
+    const fields: Record<string, string> = keep && old && old.fields ? { ...old.fields } : {}
+    const creators: Record<string, string> = keep && old && old.creators ? { ...old.creators } : {}
+    defs.forEach((d) => {
+      const v = (form.vals[d.f] || '').trim()
+      if (d.col) col[d.col] = d.col === 'year' ? yr4(v) : v
+      if (!d.col || d.col === 'year') {
+        if (v) fields[d.f] = v
+        else delete fields[d.f]
+      }
+    })
+    cs.slice(1).forEach((c) => {
+      const v = cv(c)
+      if (v) creators[c] = v
+      else delete creators[c]
+    })
     const base: RefItem = {
       id: form.id || newId(),
       type: form.type,
-      author: pick('author'),
-      title: pick('title'),
-      year: pick('year'),
-      container: pick('container'),
-      publisher: pick('publisher'),
-      volume: pick('volume'),
-      issue: pick('issue'),
-      pages: pick('pages'),
-      url: pick('url'),
+      author: cv(cs[0]),
+      title: col.title,
+      year: col.year,
+      container: col.container,
+      publisher: col.publisher,
+      volume: col.volume,
+      issue: col.issue,
+      pages: col.pages,
+      url: col.url,
+      creators,
+      fields,
       added: Date.now()
     }
-    const old = items.find((x) => x.id === base.id)
     if (old) base.added = old.added
     const next = old ? items.map((x) => (x.id === base.id ? base : x)) : [base, ...items]
     setBusy(true)
@@ -475,7 +532,7 @@ export function RefPage() {
               </div>
               <div className="rf-cr">{x.author.split(';').map((s) => s.trim()).filter(Boolean).join('; ')}</div>
               <div className="rf-yr">{x.year}</div>
-              <span className="rf-chip">{typeLabel(x.type)}</span>
+              <span className="rf-chip">{typeLabel(x.type, locale)}</span>
               <button
                 type="button"
                 className="rf-ib del"
@@ -505,24 +562,24 @@ export function RefPage() {
                 <label>{tr('citeType')}</label>
                 <Dropdown
                   value={f.type}
-                  options={TYPES.map((t) => ({ v: t.v, label: t.label }))}
+                  options={typeOpts(locale)}
                   onChange={(v) => setForm((p) => (p ? { ...p, type: v as RefType } : p))}
                 />
               </div>
-              {FIELDS.filter((x) => x.types.indexOf(f.type) >= 0).map((x, i) => (
-                <div className="rf-fld" key={x.k} style={{ animationDelay: `${(i + 1) * 30}ms` }}>
-                  <label>{x.label}</label>
-                  <input
-                    value={f[x.k]}
-                    placeholder={x.ph}
-                    autoComplete="off"
-                    onChange={(e) => {
-                      const val = e.target.value
-                      setForm((p) => (p ? { ...p, [x.k]: val } : p))
-                    }}
-                  />
-                </div>
-              ))}
+              {formRows(f.type).map((r, i) => {
+                const val = r.cre ? f.cre[r.id] || '' : f.vals[r.id] || ''
+                const set = (v: string) => setForm((q) => (q ? (r.cre ? { ...q, cre: { ...q.cre, [r.id]: v } } : { ...q, vals: { ...q.vals, [r.id]: v } }) : q))
+                return (
+                  <div className="rf-fld" key={r.k} style={{ animationDelay: `${Math.min(i + 1, 12) * 30}ms` }}>
+                    <label>{zlabel(r.cre ? 'c' : 'f', r.id, locale)}</label>
+                    {!r.cre && MULTI.indexOf(r.id) >= 0 ? (
+                      <textarea className="rf-ta sm" value={val} autoComplete="off" onChange={(e) => set(e.target.value)} />
+                    ) : (
+                      <input value={val} placeholder={r.cre ? tr('citeAuthorHint') : ''} autoComplete="off" onChange={(e) => set(e.target.value)} />
+                    )}
+                  </div>
+                )
+              })}
             </div>
             <div className="rf-foot">
               {formErr && <span className="rf-ferr" key={shake}>{formErr}</span>}
