@@ -26,6 +26,22 @@ pre{white-space:pre-wrap;word-break:break-word;font:11px/1.4 monospace;margin:8p
 .lib .li span{display:block;color:var(--mu);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lib .li.on{background:var(--ac);color:#fff}
 .lib .li.on span{color:#fff;opacity:.85}
+/* REF9c */
+.dd{position:relative}
+.dd .lib,.dd .ddp{position:absolute;left:0;right:0;top:100%;margin-top:4px;z-index:50;background:var(--bg,Canvas);color:inherit;border:1px solid var(--bd);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.2);max-height:220px;overflow-y:auto;opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-6px) scale(.98);transform-origin:top center;transition:opacity .16s ease,transform .16s ease,visibility 0s linear .16s}
+.dd.up .lib,.dd.up .ddp{top:auto;bottom:100%;margin-top:0;margin-bottom:4px;transform:translateY(6px) scale(.98);transform-origin:bottom center}
+.dd.open .lib,.dd.open .ddp{opacity:1;visibility:visible;pointer-events:auto;transform:none;transition:opacity .16s ease,transform .16s ease}
+.dd .lib:empty{display:none}
+.dd select.nat{display:none}
+.ddb{display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:9px 34px 9px 10px;text-align:left;font:inherit;color:inherit;background:transparent;border:1px solid var(--bd);border-radius:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;position:relative;cursor:pointer}
+.dd.sel{position:relative}
+.dd.sel::after{content:"";position:absolute;right:14px;top:calc(50% + 3px);width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-70%) rotate(45deg);pointer-events:none;transition:transform .16s ease;opacity:.6}
+.dd.sel.open::after{transform:translateY(-30%) rotate(225deg)}
+.dd.sel .ddp{margin-top:4px}
+.ddp .li{padding:9px 10px;border-bottom:1px solid var(--bd);cursor:pointer}
+.ddp .li:last-child{border-bottom:0}
+.ddp .li:active{background:color-mix(in srgb,var(--ac) 18%,transparent)}
+.ddp .li.on{background:var(--ac);color:#fff}
 </style>
 <script src="plugins.js"></script><script src="citeproc.browser.js"></script><script src="code.js"></script>
 </head>

@@ -206,7 +206,7 @@
             if (typeof out[n] !== "string" || !out[n]) return;
             var sg = segs(out[n]), pl = sg.map(function (s) { return s.t; }).join("");
             if (!pl) return;
-            lines.push((k.i + 1) + ". " + pl);
+            lines.push((lines.length + 1) + ". " + pl);
             if (k.kind === "f") {
               fup.push({ FieldId: k.fid, Value: k.val, Content: pl });
               if (k.i >= 0) fields.push({ text: pl, segs: sg });
@@ -539,7 +539,7 @@
           var x = r[k];
           if (x.err) { lines.push("ERR " + x.err); continue; }
           if (x.tag) n++;
-          lines.push((x.i + 1) + ". " + (x.tag ? "[REF] " : "- ") + String(x.text).slice(0, 90));
+          lines.push((lines.length + 1) + ". " + (x.tag ? "[REF] " : "- ") + String(x.text).slice(0, 90));
         }
         fl.forEach(function (f) {
           var p = parseField(f);
@@ -648,7 +648,78 @@
       add(r, false); n++;
     }
   }
+  function initDD() { // REF9c
+    var q = el("lib_q"), lib = el("lib");
+    var dd0 = document.createElement("div");
+    dd0.className = "dd";
+    q.parentNode.insertBefore(dd0, q);
+    dd0.appendChild(q); dd0.appendChild(lib);
+    function closeAll(except) {
+      var a = document.querySelectorAll(".dd.open");
+      for (var i = 0; i < a.length; i++) if (a[i] !== except) a[i].classList.remove("open");
+    }
+    function openDD(dd, pop) {
+      closeAll(dd);
+      var r = dd.getBoundingClientRect(), hh = Math.min(pop.scrollHeight, 220) + 12;
+      var below = (w.innerHeight || 600) - r.bottom;
+      if (below < hh && r.top > below) dd.classList.add("up"); else dd.classList.remove("up");
+      dd.classList.add("open");
+    }
+    q.addEventListener("focus", function () { openDD(dd0, lib); });
+    q.addEventListener("input", function () { openDD(dd0, lib); });
+    lib.addEventListener("click", function () { dd0.classList.remove("open"); });
+    document.addEventListener("pointerdown", function (e) {
+      var a = document.querySelectorAll(".dd.open");
+      for (var i = 0; i < a.length; i++) if (!a[i].contains(e.target)) a[i].classList.remove("open");
+    });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeAll(null); });
+    function enhance(sel) {
+      if (!sel) return;
+      var wrap = document.createElement("div");
+      wrap.className = "dd sel";
+      sel.parentNode.insertBefore(wrap, sel);
+      wrap.appendChild(sel);
+      sel.classList.add("nat");
+      var btn = document.createElement("button");
+      btn.type = "button"; btn.className = "ddb";
+      var pop = document.createElement("div");
+      pop.className = "ddp";
+      wrap.appendChild(btn); wrap.appendChild(pop);
+      function label() {
+        var o = sel.options[sel.selectedIndex];
+        btn.textContent = o ? o.textContent : "";
+      }
+      function build() {
+        pop.innerHTML = "";
+        for (var i = 0; i < sel.options.length; i++) (function (o) {
+          var r = document.createElement("div");
+          r.className = "li" + (o.value === sel.value ? " on" : "");
+          r.textContent = o.textContent;
+          r.onclick = function () {
+            wrap.classList.remove("open");
+            if (sel.value !== o.value) {
+              sel.value = o.value;
+              label();
+              sel.dispatchEvent(new Event("change"));
+            }
+          };
+          pop.appendChild(r);
+        })(sel.options[i]);
+      }
+      btn.onclick = function () {
+        if (wrap.classList.contains("open")) { wrap.classList.remove("open"); return; }
+        build(); openDD(wrap, pop);
+        var on = pop.querySelector(".on");
+        if (on) pop.scrollTop = on.offsetTop - 40;
+      };
+      new MutationObserver(label).observe(sel, { childList: true, subtree: true });
+      sel.addEventListener("change", label);
+      label();
+    }
+    enhance(el("st")); enhance(el("c"));
+  }
   function initStyles() {
+    initDD();
     el("st_q").oninput = function () { fillStyles(IX, el("st_q").value); };
     el("st").onchange = function () {
       var v = el("st").value;
