@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ChangeEvent } from 'react'
 import { tr, useTx } from './tx'
 import { Dialog, type DialogSpec } from './Dialog'
 import { Dropdown } from './Dropdown'
 import { useMountTransition } from './useMountTransition'
 import { loadRefs, newId, saveRefs, type RefItem, type RefType } from './refStore'
+import { parseRefs } from './refImport'
 
 type FKey = 'author' | 'title' | 'year' | 'container' | 'publisher' | 'volume' | 'issue' | 'pages' | 'url'
 type Form = { id: string; type: RefType } & Record<FKey, string>
@@ -54,6 +55,11 @@ export function RefPage() {
   const [leaving, setLeaving] = useState('')
   const [err, setErr] = useState('')
   const [dlg, setDlg] = useState<DialogSpec | null>(null)
+  const [impOpen, setImpOpen] = useState(false) // REF10a
+  const [impText, setImpText] = useState('')
+  const [impMsg, setImpMsg] = useState('')
+  const imt = useMountTransition(impOpen, 220)
+  const fileRef = useRef<HTMLInputElement>(null)
   const { mounted, visible } = useMountTransition(!!form, 220)
   const last = useRef<Form | null>(form)
   if (form) last.current = form
@@ -91,6 +97,78 @@ export function RefPage() {
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [form, busy])
+
+  useEffect(() => { // REF10a
+    if (!impOpen) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !busy) setImpOpen(false)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [impOpen, busy])
+
+  function openImport() {
+    setImpMsg('')
+    setImpText('')
+    setImpOpen(true)
+  }
+
+  function pickFile(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files && e.target.files[0]
+    e.target.value = ''
+    if (!file) return
+    const r = new FileReader()
+    r.onload = () => {
+      setImpText(String(r.result || ''))
+      setImpMsg('')
+    }
+    r.onerror = () => console.warn('REF10a read', r.error)
+    r.readAsText(file)
+  }
+
+  async function doImport() {
+    if (busy) return
+    const list = parseRefs(impText)
+    if (!list.length) {
+      setImpMsg(tr('refImpNone'))
+      setShake((n) => n + 1)
+      return
+    }
+    const key = (a: { title: string; author: string; year: string }): string =>
+      [a.title, a.author, a.year].join('|').toLowerCase().replace(/\s+/g, ' ').trim()
+    const have: Record<string, number> = {}
+    items.forEach((x) => { have[key(x)] = 1 })
+    const fresh: RefItem[] = []
+    let dup = 0
+    const now = Date.now()
+    for (const x of list) {
+      const k = key(x)
+      if (have[k]) { dup++; continue }
+      have[k] = 1
+      fresh.push({ id: newId(), ...x, added: now })
+    }
+    if (!fresh.length) {
+      setImpMsg(tr('refImpDup', { n: dup }))
+      setShake((n) => n + 1)
+      return
+    }
+    const next = fresh.concat(items)
+    setBusy(true)
+    try {
+      await saveRefs(next)
+      setItems(next)
+      const parts = [tr('refImpOk', { n: fresh.length })]
+      if (dup) parts.push(tr('refImpDup', { n: dup }))
+      setImpOpen(false)
+      setImpText('')
+      setErr('\u2713 ' + parts.join(' \u00b7 '))
+    } catch (e) {
+      console.warn('REF10a save', e)
+      setImpMsg(tr('refSaveFail'))
+      setShake((n) => n + 1)
+    }
+    setBusy(false)
+  }
 
   function openNew() {
     setFormErr('')
@@ -191,9 +269,14 @@ export function RefPage() {
             <h2>{tr('refT')}</h2>
             <small>{tr('refCount', { n: items.length })}</small>
           </div>
-          <button type="button" className="rf-btn primary" disabled={loading || loadErr} onClick={openNew}>
-            + {tr('citeAdd')}
-          </button>
+          <div className="rf-acts">
+            <button type="button" className="rf-btn" disabled={loading || loadErr} onClick={openImport}>
+              {tr('refImport')}
+            </button>
+            <button type="button" className="rf-btn primary" disabled={loading || loadErr} onClick={openNew}>
+              + {tr('citeAdd')}
+            </button>
+          </div>
         </div>
         <div className="rf-search">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -202,7 +285,7 @@ export function RefPage() {
           </svg>
           <input value={q} placeholder={tr('refSearch')} autoComplete="off" onChange={(e) => setQ(e.target.value)} />
         </div>
-        {err && <div className="rf-err" key={err + shake}>{err}</div>}
+        {err && <div className={`rf-err${err.charAt(0) === '\u2713' ? ' ok' : ''}`} key={err + shake}>{err}</div>}
         {loadErr && <div className="rf-err">{tr('refLoadFail')}</div>}
         <div className="rf-list">
           {shown.length > 0 && (
@@ -287,6 +370,44 @@ export function RefPage() {
               </button>
               <button type="button" className="rf-btn primary" disabled={busy} onClick={() => void submit()}>
                 {tr('save')}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+      {imt.mounted && (
+        <div className={`rf-back${imt.visible ? ' in' : ''}`} onClick={() => { if (!busy) setImpOpen(false) }}>
+          <div className="rf-modal" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
+            <h3>{tr('refImpT')}</h3>
+            <div className="rf-body">
+              <div className="rf-fld">
+                <label>{tr('refImpHint')}</label>
+                <button type="button" className="rf-btn" disabled={busy} onClick={() => fileRef.current && fileRef.current.click()}>
+                  {tr('refImpFile')}
+                </button>
+                <input ref={fileRef} type="file" hidden onChange={pickFile} />
+              </div>
+              <div className="rf-fld">
+                <textarea
+                  className="rf-ta"
+                  value={impText}
+                  placeholder={tr('refImpPaste')}
+                  autoComplete="off"
+                  spellCheck={false}
+                  onChange={(e) => {
+                    setImpText(e.target.value)
+                    setImpMsg('')
+                  }}
+                />
+              </div>
+            </div>
+            <div className="rf-foot">
+              {impMsg && <span className="rf-ferr" key={shake}>{impMsg}</span>}
+              <button type="button" className="rf-btn" disabled={busy} onClick={() => setImpOpen(false)}>
+                {tr('cancel')}
+              </button>
+              <button type="button" className="rf-btn primary" disabled={busy || !impText.trim()} onClick={() => void doImport()}>
+                {tr('refImport')}
               </button>
             </div>
           </div>

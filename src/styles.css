@@ -1512,3 +1512,9 @@ aside.zs-panel{animation-delay:.09s}
 .rf-modal{border-radius:10px}
 @media (hover:hover){.rf-row .rf-ib{opacity:0}.rf-row:hover .rf-ib,.rf-row:focus-visible .rf-ib{opacity:1}}
 @media (max-width:640px){.rf-th span:nth-child(4),.rf-chip{display:none}.rf-th span:nth-child(2),.rf-cr{width:34%}}
+
+/* REF10a */
+.rf-acts{display:flex;gap:8px;align-items:center}
+.rf-ta{width:100%;box-sizing:border-box;min-height:140px;max-height:40vh;resize:vertical;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--soft);color:inherit;font:inherit;font-size:.85rem}
+.rf-ta:focus{outline:2px solid var(--accent);outline-offset:-1px}
+.rf-err.ok{color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
