@@ -379,6 +379,16 @@
     }
     return k;
   }
+  function fixBase(cb) { // REF8d
+    w.Asc.plugin.callCommand(function () {
+      try {
+        var d = Api.GetDocument(), g = d.GetRangeBySelect();
+        if (!g) return "norange";
+        g.SetVertAlign("baseline");
+        return "ok";
+      } catch (e) { return "err:" + e; }
+    }, false, true, function (c) { console.log("REF8d", c); cb(); });
+  }
   function convertOne(x, p, wantNote, cb) { // REF8b
     var cid0 = "m" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
     var ct = String(x.Content !== undefined ? x.Content : x.content || "");
@@ -406,7 +416,7 @@
           }, false, true, function (c) {
             console.log("REF8b del", c);
             if (c !== "ok") { cb(0); return; }
-            P.executeMethod("AddAddinField", fld, function (r) { cb(r ? 1 : 0); });
+            P.executeMethod("AddAddinField", fld, function (r) { if (!r) { cb(0); return; } fixBase(function () { cb(1); }); });
           });
         } else {
           P.callCommand(function () {
