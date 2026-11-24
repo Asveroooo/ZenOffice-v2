@@ -1,4 +1,5 @@
 // REFP2
+// REFP3
 (function (w) {
   var STYLE = "csl/chicago-notes-bibliography-16th-edition.csl";
   var S = {
@@ -67,6 +68,25 @@
   function plain(s) {
     return String(s || "").replace(/<[^>]*>/g, "").replace(/&#38;|&amp;/g, "&").replace(/&#60;|&lt;/g, "<").replace(/&#62;|&gt;/g, ">").replace(/&quot;/g, "\"").replace(/&#160;|&nbsp;/g, " ");
   }
+  function unent(s) {
+    return String(s).replace(/&#38;|&amp;/g, "&").replace(/&#60;|&lt;/g, "<").replace(/&#62;|&gt;/g, ">").replace(/&quot;|&#34;/g, "\"").replace(/&#160;|&nbsp;/g, " ").replace(/&#39;|&apos;/g, "\u0027");
+  }
+  function segs(html) {
+    var out = [], st = { i: 0, b: 0, sup: 0, sub: 0 }, re = /<(\/?)([a-zA-Z]+)[^>]*>|([^<]+)/g, m;
+    while ((m = re.exec(html))) {
+      if (m[3] !== undefined) {
+        var tx = unent(m[3]);
+        if (tx) out.push({ t: tx, i: st.i > 0, b: st.b > 0, sup: st.sup > 0, sub: st.sub > 0 });
+        continue;
+      }
+      var tag = m[2].toLowerCase(), d = m[1] ? -1 : 1;
+      if (tag === "i" || tag === "em") st.i = Math.max(0, st.i + d);
+      else if (tag === "b" || tag === "strong") st.b = Math.max(0, st.b + d);
+      else if (tag === "sup") st.sup = Math.max(0, st.sup + d);
+      else if (tag === "sub") st.sub = Math.max(0, st.sub + d);
+    }
+    return out;
+  }
   function render(cl, res) {
     var items = {};
     cl.forEach(function (k) { items[k.c.item.id] = k.c.item; });
@@ -75,7 +95,7 @@
       retrieveItem: function (id) { return items[id]; }
     };
     var eng = new w.CSL.Engine(sys, res.style, cslLang(), true);
-    try { eng.setOutputFormat("text"); } catch (e) {}
+    try { eng.setOutputFormat("html"); } catch (e) {}
     var pre = [], out = [];
     cl.forEach(function (k, n) {
       var ci = { id: k.c.item.id };
@@ -83,7 +103,7 @@
       var cit = { citationID: "c" + n, citationItems: [ci], properties: { noteIndex: k.i + 1 } };
       var r = eng.processCitationCluster(cit, pre.slice(), []);
       var ups = (r && r[1]) || [];
-      for (var u = 0; u < ups.length; u++) out[ups[u][0]] = plain(ups[u][1]);
+      for (var u = 0; u < ups.length; u++) out[ups[u][0]] = String(ups[u][1] || "");
       pre.push([cit.citationID, k.i + 1]);
     });
     return out;
@@ -123,8 +143,8 @@
         var up = [], lines = [];
         cl.forEach(function (k, n) {
           if (typeof out[n] === "string" && out[n]) {
-            up.push({ i: k.i, tag: k.tag, text: out[n] });
-            lines.push((k.i + 1) + ". " + out[n]);
+            var sg = segs(out[n]), pl = sg.map(function (s) { return s.t; }).join(""); if (!pl) return; up.push({ i: k.i, tag: k.tag, text: pl, segs: sg });
+            lines.push((k.i + 1) + ". " + pl);
           }
         });
         el("out").textContent = lines.join("\n");
@@ -139,8 +159,8 @@
                 var cc = ps[u[k].i].GetAllContentControls();
                 for (var j = 0; j < cc.length; j++) {
                   if (cc[j].GetTag() === u[k].tag) {
-                    cc[j].RemoveAllElements();
-                    cc[j].AddText(u[k].text);
+                    cc[j].RemoveAllElements(); var sg = u[k].segs || [], good = sg.length > 0; for (var q = 0; q < sg.length && good; q++) { var rn = Api.CreateRun(); rn.AddText(sg[q].t); if (sg[q].i) rn.SetItalic(true); if (sg[q].b) rn.SetBold(true); if (sg[q].sup) rn.SetVertAlign("superscript"); if (sg[q].sub) rn.SetVertAlign("subscript"); if (cc[j].AddElement(rn, cc[j].GetElementsCount()) === false) good = false; }
+                    if (!good) { cc[j].RemoveAllElements(); cc[j].AddText(u[k].text); out.fb = (out.fb || 0) + 1; }
                     out.n++;
                     break;
                   }
@@ -152,7 +172,7 @@
         }, false, true, function (o) {
           console.log("REFP2 refresh", JSON.stringify(o));
           var s = (note ? note + " | " : "") + (o ? o.n : 0) + " " + T("upd");
-          if (o && o.err && o.err.length) s += " / " + o.err.join(" | ");
+          if (o && o.fb) s += " (plain:" + o.fb + ")"; if (o && o.err && o.err.length) s += " / " + o.err.join(" | ");
           msg(s);
         });
       }).catch(function (e) {
