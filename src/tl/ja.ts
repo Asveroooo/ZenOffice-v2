@@ -323,5 +323,6 @@ const P: Record<string, string> = {
   "refExpEmpty": "エクスポートする項目がありません。",
   "refExpFail": "エクスポートファイルを保存できませんでした。",
   "refIdIsbnBad": "無効な ISBN が {n} 件",
+  "refShowAll": "すべての項目を表示",
 }
 export default P

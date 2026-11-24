@@ -59,6 +59,14 @@ function formRows(t: string): { k: string; id: string; cre: boolean }[] {
   return out
 }
 
+// REF11-3d: mode ringkas = judul, kreator utama, dan kolom inti (tanggal, wadah, penerbit, volume, nomor, halaman, URL)
+function essential(t: string, r: { k: string; id: string; cre: boolean }): boolean {
+  if (r.k === 'f:title') return true
+  if (r.cre) return r.id === credsOf(t)[0]
+  const d = defsOf(t).find((x) => x.f === r.id)
+  return !!d && d.col !== ''
+}
+
 function typeOpts(loc: string): { v: string; label: string }[] {
   return ZTYPES.map((z) => ({ v: FROM_Z[z.id] || z.id, label: zlabel('t', z.id, loc) }))
     .sort((a, b) => a.label.localeCompare(b.label, loc))
@@ -92,6 +100,7 @@ export function RefPage() {
   const [formErr, setFormErr] = useState('')
   const [shake, setShake] = useState(0)
   const [busy, setBusy] = useState(false)
+  const [showAll, setShowAll] = useState(false) // REF11-3d
   const [leaving, setLeaving] = useState('')
   const [err, setErr] = useState('')
   const [dlg, setDlg] = useState<DialogSpec | null>(null)
@@ -555,9 +564,9 @@ export function RefPage() {
 
       {mounted && f && (
         <div className={`rf-back${visible ? ' in' : ''}`} onClick={() => { if (!busy) setForm(null) }}>
-          <div className="rf-modal" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
+          <div className={`rf-modal${showAll ? ' wide' : ''}`} role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
             <h3>{f.id ? tr('citeEdit') : tr('citeAdd')}</h3>
-            <div className="rf-body">
+            <div className={`rf-body${showAll ? ' grid' : ''}`}>
               <div className="rf-fld">
                 <label>{tr('citeType')}</label>
                 <Dropdown
@@ -566,11 +575,15 @@ export function RefPage() {
                   onChange={(v) => setForm((p) => (p ? { ...p, type: v as RefType } : p))}
                 />
               </div>
-              {formRows(f.type).map((r, i) => {
+              <label className="rf-chk">
+                <input type="checkbox" checked={showAll} onChange={(e) => setShowAll(e.target.checked)} />
+                <span>{tr('refShowAll')}</span>
+              </label>
+              {formRows(f.type).filter((r) => showAll || essential(f.type, r)).map((r, i) => {
                 const val = r.cre ? f.cre[r.id] || '' : f.vals[r.id] || ''
                 const set = (v: string) => setForm((q) => (q ? (r.cre ? { ...q, cre: { ...q.cre, [r.id]: v } } : { ...q, vals: { ...q.vals, [r.id]: v } }) : q))
                 return (
-                  <div className="rf-fld" key={r.k} style={{ animationDelay: `${Math.min(i + 1, 12) * 30}ms` }}>
+                  <div className={`rf-fld${r.cre || r.id === 'title' || MULTI.indexOf(r.id) >= 0 ? ' full' : ''}`} key={r.k} style={{ animationDelay: `${Math.min(i + 1, 12) * 30}ms` }}>
                     <label>{zlabel(r.cre ? 'c' : 'f', r.id, locale)}</label>
                     {!r.cre && MULTI.indexOf(r.id) >= 0 ? (
                       <textarea className="rf-ta sm" value={val} autoComplete="off" onChange={(e) => set(e.target.value)} />

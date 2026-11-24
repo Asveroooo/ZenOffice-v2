@@ -323,5 +323,6 @@ const P: Record<string, string> = {
   "refExpEmpty": "No hay nada que exportar.",
   "refExpFail": "No se pudo guardar el archivo de exportación.",
   "refIdIsbnBad": "{n} ISBN no válidos",
+  "refShowAll": "Mostrar todos los campos",
 }
 export default P

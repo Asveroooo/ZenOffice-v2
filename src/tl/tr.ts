@@ -323,5 +323,6 @@ const P: Record<string, string> = {
   "refExpEmpty": "Dışa aktarılacak bir şey yok.",
   "refExpFail": "Dışa aktarma dosyası kaydedilemedi.",
   "refIdIsbnBad": "{n} geçersiz ISBN",
+  "refShowAll": "Tüm alanları göster",
 }
 export default P

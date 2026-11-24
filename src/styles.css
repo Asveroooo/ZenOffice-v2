@@ -1530,3 +1530,12 @@ aside.zs-panel{animation-delay:.09s}
 .rf-modal .rf-fld:has(> input),.rf-modal .rf-fld:has(> select){display:grid;grid-template-columns:108px minmax(0,1fr);align-items:center;column-gap:10px;margin-bottom:5px}
 .rf-modal .rf-fld:has(> input)>label,.rf-modal .rf-fld:has(> select)>label{margin:0;font-size:12px;text-align:end;line-height:1.2}
 .rf-modal .rf-fld>input,.rf-modal .rf-fld>select{height:34px;min-height:0;padding-top:4px;padding-bottom:4px}
+
+/* REF11-3d */
+.rf-modal.wide{width:min(980px,96vw)!important;max-width:96vw!important}
+.rf-body.grid{display:grid;grid-template-columns:1fr 1fr;column-gap:20px;align-content:start}
+.rf-body.grid>.full{grid-column:1/-1}
+.rf-body.grid .rf-ta.sm{min-height:64px}
+.rf-modal .rf-chk{display:flex;align-items:center;gap:8px;margin:2px 0 8px;font-size:13px;cursor:pointer;user-select:none}
+.rf-modal .rf-chk input[type=checkbox]{width:18px;height:18px;min-height:0;padding:0;margin:0;flex:none}
+@media (max-width:700px){.rf-body.grid{grid-template-columns:1fr}}

@@ -323,5 +323,6 @@ const P: Record<string, string> = {
   "refExpEmpty": "내보낼 항목이 없습니다.",
   "refExpFail": "내보내기 파일을 저장할 수 없습니다.",
   "refIdIsbnBad": "잘못된 ISBN {n}개",
+  "refShowAll": "모든 필드 표시",
 }
 export default P

@@ -323,5 +323,6 @@ const P: Record<string, string> = {
   "refExpEmpty": "没有可导出的内容。",
   "refExpFail": "无法保存导出文件。",
   "refIdIsbnBad": "{n} 个 ISBN 无效",
+  "refShowAll": "显示所有字段",
 }
 export default P

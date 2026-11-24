@@ -323,5 +323,6 @@ const P: Record<string, string> = {
   "refExpEmpty": "Tiada apa untuk dieksport.",
   "refExpFail": "Gagal menyimpan fail eksport.",
   "refIdIsbnBad": "{n} ISBN tidak sah",
+  "refShowAll": "Papar semua medan",
 }
 export default P
