@@ -1483,3 +1483,32 @@ aside.zs-panel{animation-delay:.09s}
 /* REF4b4 */
 .rf-btn{padding:6px 13px;border-radius:10px;font-size:13.5px}
 .rf-head h2{font-size:1.25rem}
+
+/* REF7 */
+.rf-page{padding:0;display:flex;flex-direction:column;overflow:hidden;font-size:.92rem}
+.rf-wrap{max-width:none;width:100%;flex:1;display:flex;flex-direction:column;min-height:0}
+.rf-head{margin:0;padding:9px 14px;border-bottom:1px solid var(--line);background:var(--soft)}
+.rf-head h2{font-size:1rem;font-weight:600}
+.rf-btn{border-radius:6px;padding:6px 12px;font-weight:500}
+.rf-search{margin:0;padding:8px 14px;border-bottom:1px solid var(--line)}
+.rf-search svg{inset-inline-start:25px}
+.rf-search input{border-radius:6px;padding:7px 12px;padding-inline-start:34px;background:var(--soft)}
+.rf-err{margin:8px 14px 0}
+.rf-list{gap:0;flex:1;min-height:0;overflow-y:auto}
+.rf-th{display:flex;align-items:center;gap:12px;padding:6px 14px;position:sticky;top:0;z-index:2;background:var(--soft);border-bottom:1px solid var(--line);color:var(--muted);font-size:.78rem;font-weight:600}
+.rf-th span:nth-child(1){flex:1;min-width:0}
+.rf-th span:nth-child(2),.rf-cr{width:28%;flex:none}
+.rf-th span:nth-child(3),.rf-yr{width:48px;flex:none}
+.rf-th span:nth-child(4),.rf-chip{width:96px;flex:none}
+.rf-th i{width:28px;flex:none}
+.rf-row{border:0;border-bottom:1px solid var(--line);border-radius:0;padding:6px 14px;min-height:34px;gap:12px;box-shadow:none;transform:none;background:var(--panel)}
+.rf-row:hover{transform:none;box-shadow:none;border-color:var(--line);background:color-mix(in srgb,var(--accent) 10%,var(--panel))}
+.rf-row:active{transform:none}
+.rf-row:focus-visible{outline:none;background:var(--accent);color:#fff}
+.rf-cr,.rf-yr{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted)}
+.rf-chip{background:none;border:0;padding:0;border-radius:0;color:var(--muted);font-size:.78rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rf-ib{width:28px;height:28px;flex:none;border-radius:6px}
+.rf-empty{padding:28px 14px;text-align:center;color:var(--muted)}
+.rf-modal{border-radius:10px}
+@media (hover:hover){.rf-row .rf-ib{opacity:0}.rf-row:hover .rf-ib,.rf-row:focus-visible .rf-ib{opacity:1}}
+@media (max-width:640px){.rf-th span:nth-child(4),.rf-chip{display:none}.rf-th span:nth-child(2),.rf-cr{width:34%}}

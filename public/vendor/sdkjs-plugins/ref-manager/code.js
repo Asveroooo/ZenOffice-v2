@@ -365,22 +365,31 @@
       });
     });
   }
-  function fillLib() {
-    var s = el("lib"), items = [];
+  function fillLib() { // REF7
+    var box = el("lib"), q = el("lib_q"), items = [];
     try { items = JSON.parse(w.localStorage.getItem("oo-web-local-ref-library") || "{}").items || []; } catch (e) {}
-    s.innerHTML = "";
-    var o0 = document.createElement("option"); o0.value = ""; o0.textContent = items.length ? "-" : "(ZenRef kosong)"; s.appendChild(o0);
-    items.forEach(function (x, n) {
-      var o = document.createElement("option"); o.value = String(n);
-      o.textContent = (x.title || "?") + " - " + (x.author || "");
-      s.appendChild(o);
-    });
-    s.onchange = function () {
-      var x = s.value === "" ? null : items[parseInt(s.value, 10)];
-      SEL = x;
-      if (!x) return;
-      el("a").value = x.author || ""; el("t").value = x.title || ""; el("y").value = x.year || ""; el("p").value = "";
-    };
+    function draw() {
+      var ql = q.value.trim().toLowerCase(), n = 0;
+      box.innerHTML = "";
+      items.forEach(function (x) {
+        var hay = [x.title, x.author, x.year].join(" ").toLowerCase();
+        if (ql && hay.indexOf(ql) < 0) return;
+        if (n++ >= 50) return;
+        var r = document.createElement("div");
+        r.className = "li" + (SEL && SEL.id === x.id ? " on" : "");
+        var a = document.createElement("b"); a.textContent = x.title || "?";
+        var b = document.createElement("span"); b.textContent = [x.author, x.year].filter(Boolean).join(" \u00b7 ");
+        r.appendChild(a); r.appendChild(b);
+        r.onclick = function () {
+          SEL = x;
+          el("a").value = x.author || ""; el("t").value = x.title || ""; el("y").value = x.year || ""; el("p").value = "";
+          draw();
+        };
+        box.appendChild(r);
+      });
+    }
+    q.oninput = draw;
+    draw();
   }
   var IX = null, IXP = null; // REF6
   var DEF_STYLE = "chicago-notes-bibliography";

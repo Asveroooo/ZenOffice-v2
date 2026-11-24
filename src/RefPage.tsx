@@ -205,6 +205,15 @@ export function RefPage() {
         {err && <div className="rf-err" key={err + shake}>{err}</div>}
         {loadErr && <div className="rf-err">{tr('refLoadFail')}</div>}
         <div className="rf-list">
+          {shown.length > 0 && (
+            <div className="rf-th">
+              <span>{tr('citeTitle')}</span>
+              <span>{tr('citeAuthor')}</span>
+              <span>{tr('citeYear')}</span>
+              <span>{tr('citeType')}</span>
+              <i />
+            </div>
+          )}
           {shown.map((x, i) => (
             <div
               key={x.id}
@@ -219,8 +228,9 @@ export function RefPage() {
             >
               <div className="rf-main">
                 <strong>{x.title}</strong>
-                <small>{[x.author.split(';').map((s) => s.trim()).filter(Boolean).join('; '), x.year].filter(Boolean).join(' · ')}</small>
               </div>
+              <div className="rf-cr">{x.author.split(';').map((s) => s.trim()).filter(Boolean).join('; ')}</div>
+              <div className="rf-yr">{x.year}</div>
               <span className="rf-chip">{typeLabel(x.type)}</span>
               <button
                 type="button"

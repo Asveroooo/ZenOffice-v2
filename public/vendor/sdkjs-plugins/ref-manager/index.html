@@ -17,11 +17,20 @@ button{padding:8px 12px;border:1px solid var(--bd);border-radius:8px;background:
 button.p{background:var(--ac);border-color:var(--ac);color:#fff}
 #msg{margin-top:10px;color:var(--mu);min-height:1.4em}
 pre{white-space:pre-wrap;word-break:break-word;font:11px/1.4 monospace;margin:8px 0 0}
+/* REF7 */
+.lib{margin-top:6px;max-height:150px;overflow-y:auto;border:1px solid var(--bd);border-radius:8px}
+.lib:empty{display:none}
+.lib .li{padding:6px 8px;border-bottom:1px solid var(--bd);cursor:pointer}
+.lib .li:last-child{border-bottom:0}
+.lib .li b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lib .li span{display:block;color:var(--mu);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lib .li.on{background:var(--ac);color:#fff}
+.lib .li.on span{color:#fff;opacity:.85}
 </style>
 <script src="plugins.js"></script><script src="citeproc.browser.js"></script><script src="code.js"></script>
 </head>
 <body>
-<label for="lib">ZenRef</label><select id="lib"><option value="">-</option></select>
+<label for="lib_q">ZenRef</label><input id="lib_q" autocomplete="off"><div id="lib" class="lib"></div>
 <label id="l_a" for="a"></label><input id="a" autocomplete="off">
 <label id="l_t" for="t"></label><input id="t" autocomplete="off">
 <label id="l_y" for="y"></label><input id="y" inputmode="numeric" autocomplete="off">
