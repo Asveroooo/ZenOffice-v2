@@ -310,12 +310,21 @@
       });
     });
   }
+  function zkey(s) { // REF5e
+    var C = "23456789ABCDEFGHIJKLMNPQRSTUVWXYZ", h = 5381, k = "";
+    s = String(s);
+    for (var i = 0; i < 8; i++) {
+      for (var j = 0; j < s.length; j++) h = ((h << 5) + h + s.charCodeAt(j) + i) | 0;
+      k += C.charAt((h >>> 0) % C.length);
+    }
+    return k;
+  }
   function insert() { // REF5a
     var d = { a: el("a").value.trim(), t: el("t").value.trim(), y: el("y").value.trim(), p: el("p").value.trim() };
     if (!d.a || !d.t) { msg(T("need")); return; }
     var item = mkItem(d);
     var cid = "r" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-    var ci = { id: item.id || cid, itemData: item };
+    var ci = { id: item.id || cid, uris: ["http://zotero.org/users/local/zenref01/items/" + zkey(item.id || cid)], itemData: item };
     if (d.p) { ci.locator = d.p; ci.label = "page"; }
     var val = "ZOTERO_ITEM CSL_CITATION " + JSON.stringify({
       citationID: cid,
