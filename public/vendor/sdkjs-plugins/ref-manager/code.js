@@ -109,7 +109,7 @@
     try {
       var b = eng.makeBibliography();
       var list = (b && b[1]) || [];
-      return list.map(function (x) { return trimSegs(segs(String(x).replace(/[\r\n]+/g, " "))); }).filter(function (s) { return s.length; });
+      return list.map(function (x) { return trimSegs(segs(String(x).replace(/[\r\n]+/g, " ").replace(/<\/div>\s*<div class="csl-right-inline"/g, '</div> <div class="csl-right-inline"')) /* REF8c */); }).filter(function (s) { return s.length; });
     } catch (e) {
       console.log("REFP3b bib error", e);
       return [];
