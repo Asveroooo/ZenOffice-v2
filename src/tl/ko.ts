@@ -310,5 +310,13 @@ const P: Record<string, string> = {
   "refImpNone": "참고문헌을 찾을 수 없습니다. RIS 또는 BibTeX 형식을 사용하세요.",
   "refImpOk": "{n}개 가져옴",
   "refImpDup": "{n}개 건너뜀(중복)",
+  "refIdBtn": "DOI",
+  "refIdT": "DOI로 추가",
+  "refIdHint": "DOI 또는 doi.org 링크를 한 줄에 하나씩 입력하세요.",
+  "refIdPh": "10.1038/nature12373",
+  "refIdBusy": "가져오는 중…",
+  "refIdBad": "텍스트에서 DOI를 찾을 수 없습니다.",
+  "refIdMiss": "{n}개를 찾을 수 없음",
+  "refIdNet": "Crossref에 연결할 수 없습니다. 연결을 확인하세요.",
 }
 export default P

@@ -310,5 +310,13 @@ const P: Record<string, string> = {
   "refImpNone": "Источники не найдены. Используйте формат RIS или BibTeX.",
   "refImpOk": "Импортировано: {n}",
   "refImpDup": "Пропущено: {n} (дубликаты)",
+  "refIdBtn": "DOI",
+  "refIdT": "Добавить по DOI",
+  "refIdHint": "Введите один или несколько DOI или ссылок doi.org, по одному в строке.",
+  "refIdPh": "10.1038/nature12373",
+  "refIdBusy": "Загрузка…",
+  "refIdBad": "В тексте не найден DOI.",
+  "refIdMiss": "Не найдено: {n}",
+  "refIdNet": "Не удалось связаться с Crossref. Проверьте подключение.",
 }
 export default P

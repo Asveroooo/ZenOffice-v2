@@ -310,5 +310,13 @@ const P: Record<string, string> = {
   "refImpNone": "Aucune référence trouvée. Utilisez le format RIS ou BibTeX.",
   "refImpOk": "{n} importées",
   "refImpDup": "{n} ignorées (doublons)",
+  "refIdBtn": "DOI",
+  "refIdT": "Ajouter par DOI",
+  "refIdHint": "Saisissez un ou plusieurs DOI ou liens doi.org, un par ligne.",
+  "refIdPh": "10.1038/nature12373",
+  "refIdBusy": "Récupération…",
+  "refIdBad": "Aucun DOI trouvé dans le texte.",
+  "refIdMiss": "{n} introuvables",
+  "refIdNet": "Impossible de joindre Crossref. Vérifiez votre connexion.",
 }
 export default P

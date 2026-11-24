@@ -310,5 +310,13 @@ const P: Record<string, string> = {
   "refImpNone": "Kaynak bulunamadı. RIS veya BibTeX biçimini kullanın.",
   "refImpOk": "{n} içe aktarıldı",
   "refImpDup": "{n} atlandı (yinelenen)",
+  "refIdBtn": "DOI",
+  "refIdT": "DOI ile ekle",
+  "refIdHint": "Bir veya daha fazla DOI ya da doi.org bağlantısını her satıra bir tane gelecek şekilde girin.",
+  "refIdPh": "10.1038/nature12373",
+  "refIdBusy": "Getiriliyor…",
+  "refIdBad": "Metinde DOI bulunamadı.",
+  "refIdMiss": "{n} bulunamadı",
+  "refIdNet": "Crossref'e ulaşılamadı. Bağlantınızı kontrol edin.",
 }
 export default P

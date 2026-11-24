@@ -310,5 +310,13 @@ const P: Record<string, string> = {
   "refImpNone": "找不到參考文獻。請使用 RIS 或 BibTeX 格式。",
   "refImpOk": "已匯入 {n} 筆",
   "refImpDup": "略過 {n} 筆（重複）",
+  "refIdBtn": "DOI",
+  "refIdT": "透過 DOI 新增",
+  "refIdHint": "輸入一個或多個 DOI 或 doi.org 連結，每行一個。",
+  "refIdPh": "10.1038/nature12373",
+  "refIdBusy": "正在取得…",
+  "refIdBad": "文字中找不到 DOI。",
+  "refIdMiss": "找不到 {n} 筆",
+  "refIdNet": "無法連線至 Crossref。請檢查網路連線。",
 }
 export default P

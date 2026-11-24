@@ -310,5 +310,13 @@ const P: Record<string, string> = {
   "refImpNone": "Tidak ada referensi ditemukan. Gunakan format RIS atau BibTeX.",
   "refImpOk": "{n} diimpor",
   "refImpDup": "{n} dilewati (duplikat)",
+  "refIdBtn": "DOI",
+  "refIdT": "Tambah lewat DOI",
+  "refIdHint": "Masukkan satu atau beberapa DOI atau tautan doi.org, satu per baris.",
+  "refIdPh": "10.1038/nature12373",
+  "refIdBusy": "Mengambil…",
+  "refIdBad": "Tidak ada DOI di teks.",
+  "refIdMiss": "{n} tidak ditemukan",
+  "refIdNet": "Tidak dapat menghubungi Crossref. Periksa koneksi.",
 }
 export default P
