@@ -6,6 +6,9 @@ import { useMountTransition } from './useMountTransition'
 import { loadRefs, newId, saveRefs, type RefItem, type RefType } from './refStore'
 import { parseRefs, type Imported } from './refImport'
 import { fetchDoi, parseDoi } from './refDoi'
+import { toCslJson } from './refExport'
+import { nativeFilesOk } from './nativeFiles'
+import { saveNative } from './nativeSave'
 
 type FKey = 'author' | 'title' | 'year' | 'container' | 'publisher' | 'volume' | 'issue' | 'pages' | 'url'
 type Form = { id: string; type: RefType } & Record<FKey, string>
@@ -265,6 +268,40 @@ export function RefPage() {
     setBusy(false)
   }
 
+  async function doExport() { // REF10c
+    if (busy) return
+    if (!items.length) {
+      setErr(tr('refExpEmpty'))
+      return
+    }
+    const name = 'zenref-export.json'
+    const text = toCslJson(items)
+    setBusy(true)
+    try {
+      let saved = name
+      if (nativeFilesOk()) {
+        const buf = new TextEncoder().encode(text).buffer as ArrayBuffer
+        const r = await saveNative(name, buf, true)
+        if (!r) throw new Error('save: null')
+        if (r.name) saved = r.name
+      } else {
+        const u = URL.createObjectURL(new Blob([text], { type: 'application/json' }))
+        const a = document.createElement('a')
+        a.href = u
+        a.download = name
+        document.body.appendChild(a)
+        a.click()
+        a.remove()
+        setTimeout(() => URL.revokeObjectURL(u), 1000)
+      }
+      setErr('\u2713 ' + tr('refExpOk', { n: items.length, name: saved }))
+    } catch (e) {
+      console.warn('REF10c export', e)
+      setErr(tr('refExpFail'))
+    }
+    setBusy(false)
+  }
+
   function openNew() {
     setFormErr('')
     setForm({ ...EMPTY })
@@ -370,6 +407,9 @@ export function RefPage() {
             </button>
             <button type="button" className="rf-btn" disabled={loading || loadErr} aria-label={tr('refIdT')} onClick={openDoi}>
               {tr('refIdBtn')}
+            </button>
+            <button type="button" className="rf-btn" disabled={loading || loadErr || busy} onClick={() => void doExport()}>
+              {tr('refExport')}
             </button>
             <button type="button" className="rf-btn primary" disabled={loading || loadErr} onClick={openNew}>
               + {tr('citeAdd')}
