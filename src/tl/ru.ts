@@ -302,5 +302,13 @@ const P: Record<string, string> = {
   "refNeed": "Укажите автора и название",
   "refSaveFail": "Не удалось сохранить библиотеку",
   "refLoadFail": "Не удалось прочитать библиотеку",
+  "refImport": "Импорт",
+  "refImpT": "Импорт источников",
+  "refImpHint": "Выберите файл .ris или .bib либо вставьте текст ниже.",
+  "refImpFile": "Выбрать файл",
+  "refImpPaste": "Вставьте текст RIS или BibTeX",
+  "refImpNone": "Источники не найдены. Используйте формат RIS или BibTeX.",
+  "refImpOk": "Импортировано: {n}",
+  "refImpDup": "Пропущено: {n} (дубликаты)",
 }
 export default P

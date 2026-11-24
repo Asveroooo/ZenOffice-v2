@@ -302,5 +302,13 @@ const P: Record<string, string> = {
   "refNeed": "Isi penulis dan judul",
   "refSaveFail": "Gagal menyimpan pustaka",
   "refLoadFail": "Gagal membaca pustaka",
+  "refImport": "Impor",
+  "refImpT": "Impor referensi",
+  "refImpHint": "Pilih berkas .ris atau .bib, atau tempel teksnya di bawah.",
+  "refImpFile": "Pilih berkas",
+  "refImpPaste": "Tempel teks RIS atau BibTeX",
+  "refImpNone": "Tidak ada referensi ditemukan. Gunakan format RIS atau BibTeX.",
+  "refImpOk": "{n} diimpor",
+  "refImpDup": "{n} dilewati (duplikat)",
 }
 export default P

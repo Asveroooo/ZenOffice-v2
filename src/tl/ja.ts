@@ -302,5 +302,13 @@ const P: Record<string, string> = {
   "refNeed": "著者とタイトルを入力",
   "refSaveFail": "ライブラリを保存できませんでした",
   "refLoadFail": "ライブラリを読み込めませんでした",
+  "refImport": "インポート",
+  "refImpT": "参考文献をインポート",
+  "refImpHint": ".ris または .bib ファイルを選ぶか、下にテキストを貼り付けてください。",
+  "refImpFile": "ファイルを選択",
+  "refImpPaste": "RIS または BibTeX のテキストを貼り付け",
+  "refImpNone": "参考文献が見つかりません。RIS または BibTeX 形式を使ってください。",
+  "refImpOk": "{n} 件をインポートしました",
+  "refImpDup": "{n} 件をスキップ（重複）",
 }
 export default P

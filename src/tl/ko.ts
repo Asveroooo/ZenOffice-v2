@@ -302,5 +302,13 @@ const P: Record<string, string> = {
   "refNeed": "저자와 제목을 입력하세요",
   "refSaveFail": "라이브러리를 저장할 수 없습니다",
   "refLoadFail": "라이브러리를 읽을 수 없습니다",
+  "refImport": "가져오기",
+  "refImpT": "참고문헌 가져오기",
+  "refImpHint": ".ris 또는 .bib 파일을 선택하거나 아래에 텍스트를 붙여넣으세요.",
+  "refImpFile": "파일 선택",
+  "refImpPaste": "RIS 또는 BibTeX 텍스트 붙여넣기",
+  "refImpNone": "참고문헌을 찾을 수 없습니다. RIS 또는 BibTeX 형식을 사용하세요.",
+  "refImpOk": "{n}개 가져옴",
+  "refImpDup": "{n}개 건너뜀(중복)",
 }
 export default P

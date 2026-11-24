@@ -302,5 +302,13 @@ const P: Record<string, string> = {
   "refNeed": "請填寫作者與標題",
   "refSaveFail": "無法儲存文獻庫",
   "refLoadFail": "無法讀取文獻庫",
+  "refImport": "匯入",
+  "refImpT": "匯入參考文獻",
+  "refImpHint": "選擇 .ris 或 .bib 檔案，或在下方貼上文字。",
+  "refImpFile": "選擇檔案",
+  "refImpPaste": "貼上 RIS 或 BibTeX 文字",
+  "refImpNone": "找不到參考文獻。請使用 RIS 或 BibTeX 格式。",
+  "refImpOk": "已匯入 {n} 筆",
+  "refImpDup": "略過 {n} 筆（重複）",
 }
 export default P

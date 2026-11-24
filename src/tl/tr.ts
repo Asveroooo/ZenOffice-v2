@@ -302,5 +302,13 @@ const P: Record<string, string> = {
   "refNeed": "Yazar ve başlığı doldurun",
   "refSaveFail": "Kitaplık kaydedilemedi",
   "refLoadFail": "Kitaplık okunamadı",
+  "refImport": "İçe aktar",
+  "refImpT": "Kaynakları içe aktar",
+  "refImpHint": ".ris veya .bib dosyası seçin ya da metni aşağıya yapıştırın.",
+  "refImpFile": "Dosya seç",
+  "refImpPaste": "RIS veya BibTeX metnini yapıştırın",
+  "refImpNone": "Kaynak bulunamadı. RIS veya BibTeX biçimini kullanın.",
+  "refImpOk": "{n} içe aktarıldı",
+  "refImpDup": "{n} atlandı (yinelenen)",
 }
 export default P

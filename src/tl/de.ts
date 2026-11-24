@@ -302,5 +302,13 @@ const P: Record<string, string> = {
   "refNeed": "Autor und Titel ausfüllen",
   "refSaveFail": "Bibliothek konnte nicht gespeichert werden",
   "refLoadFail": "Bibliothek konnte nicht gelesen werden",
+  "refImport": "Importieren",
+  "refImpT": "Referenzen importieren",
+  "refImpHint": "Wähle eine .ris- oder .bib-Datei oder füge den Text unten ein.",
+  "refImpFile": "Datei wählen",
+  "refImpPaste": "RIS- oder BibTeX-Text einfügen",
+  "refImpNone": "Keine Referenzen gefunden. Verwende das Format RIS oder BibTeX.",
+  "refImpOk": "{n} importiert",
+  "refImpDup": "{n} übersprungen (Duplikate)",
 }
 export default P

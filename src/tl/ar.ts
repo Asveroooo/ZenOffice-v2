@@ -302,5 +302,13 @@ const P: Record<string, string> = {
   "refNeed": "أدخل المؤلف والعنوان",
   "refSaveFail": "تعذر حفظ المكتبة",
   "refLoadFail": "تعذر قراءة المكتبة",
+  "refImport": "استيراد",
+  "refImpT": "استيراد المراجع",
+  "refImpHint": "اختر ملف .ris أو .bib، أو الصق النص أدناه.",
+  "refImpFile": "اختيار ملف",
+  "refImpPaste": "الصق نص RIS أو BibTeX",
+  "refImpNone": "لم يتم العثور على مراجع. استخدم تنسيق RIS أو BibTeX.",
+  "refImpOk": "تم استيراد {n}",
+  "refImpDup": "تم تخطي {n} (مكررة)",
 }
 export default P
