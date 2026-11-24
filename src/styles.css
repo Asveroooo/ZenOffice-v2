@@ -1525,3 +1525,8 @@ aside.zs-panel{animation-delay:.09s}
 
 /* REF10b */
 .rf-ta.sm{min-height:90px}
+
+/* REF11-3b */
+.rf-modal .rf-fld:has(> input),.rf-modal .rf-fld:has(> select){display:grid;grid-template-columns:108px minmax(0,1fr);align-items:center;column-gap:10px;margin-bottom:5px}
+.rf-modal .rf-fld:has(> input)>label,.rf-modal .rf-fld:has(> select)>label{margin:0;font-size:12px;text-align:end;line-height:1.2}
+.rf-modal .rf-fld>input,.rf-modal .rf-fld>select{height:34px;min-height:0;padding-top:4px;padding-bottom:4px}
