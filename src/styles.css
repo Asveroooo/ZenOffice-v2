@@ -1545,3 +1545,12 @@ aside.zs-panel{animation-delay:.09s}
 .rf-top .rf-dd-panel{z-index:9;max-height:min(380px,calc(100vh - 220px));overflow-y:auto}
 .rf-modal .rf-chk{margin:14px 0 12px}
 .rf-body.grid>.rf-chk{grid-column:1/-1}
+
+/* REF11-3f */
+.rf-lrow{display:flex;align-items:center;gap:6px;margin-bottom:5px}
+.rf-lrow label{margin:0!important}
+.rf-exp{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;padding:0;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--muted);cursor:pointer;transition:transform .22s cubic-bezier(.2,.8,.2,1),background .2s}
+.rf-exp:hover{background:var(--soft)}
+.rf-exp.open{transform:rotate(180deg);color:var(--accent)}
+.rf-modal .rf-body .rf-ta.abs{min-height:120px;resize:vertical;transition:min-height .25s cubic-bezier(.2,.8,.2,1)}
+.rf-modal .rf-body .rf-ta.abs.tall{min-height:min(420px,55vh)}

@@ -101,6 +101,7 @@ export function RefPage() {
   const [shake, setShake] = useState(0)
   const [busy, setBusy] = useState(false)
   const [showAll, setShowAll] = useState(false) // REF11-3d
+  const [absOpen, setAbsOpen] = useState(false) // REF11-3f
   const [leaving, setLeaving] = useState('')
   const [err, setErr] = useState('')
   const [dlg, setDlg] = useState<DialogSpec | null>(null)
@@ -586,9 +587,16 @@ export function RefPage() {
                 const set = (v: string) => setForm((q) => (q ? (r.cre ? { ...q, cre: { ...q.cre, [r.id]: v } } : { ...q, vals: { ...q.vals, [r.id]: v } }) : q))
                 return (
                   <div className={`rf-fld${r.cre || r.id === 'title' || MULTI.indexOf(r.id) >= 0 ? ' full' : ''}`} key={r.k} style={{ animationDelay: `${Math.min(i + 1, 12) * 30}ms` }}>
-                    <label>{zlabel(r.cre ? 'c' : 'f', r.id, locale)}</label>
+                    <div className="rf-lrow">
+                      <label>{zlabel(r.cre ? 'c' : 'f', r.id, locale)}</label>
+                      {!r.cre && r.id === 'abstractNote' && (
+                        <button type="button" className={`rf-exp${absOpen ? ' open' : ''}`} aria-expanded={absOpen} aria-label={zlabel('f', 'abstractNote', locale)} onClick={() => setAbsOpen((v) => !v)}>
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+                        </button>
+                      )}
+                    </div>
                     {!r.cre && MULTI.indexOf(r.id) >= 0 ? (
-                      <textarea className="rf-ta sm" value={val} autoComplete="off" onChange={(e) => set(e.target.value)} />
+                      <textarea className={`rf-ta sm${r.id === 'abstractNote' ? (absOpen ? ' abs tall' : ' abs') : ''}`} value={val} autoComplete="off" onChange={(e) => set(e.target.value)} />
                     ) : (
                       <input value={val} placeholder={r.cre ? tr('citeAuthorHint') : ''} autoComplete="off" onChange={(e) => set(e.target.value)} />
                     )}
