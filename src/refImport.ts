@@ -1,5 +1,5 @@
 import type { RefType } from './refStore'
-import { ZTYPES } from './refSchema' // REF11-4b
+import { ZTYPES, ZCSL } from './refSchema' // REF11-4b, REF11-4c
 
 // REF10a: parser RIS dan BibTeX. Murni (tanpa DOM, tanpa penyimpanan).
 export interface Imported {
@@ -368,15 +368,21 @@ export function parseBibTeX(text: string): Imported[] {
   return out
 }
 
-// REF10d: parser CSL JSON (ekspor Zotero atau ZenRef).
-const CSL_TYPE: Record<string, RefType> = {
-  book: 'book', report: 'book', 'article-journal': 'article-journal', 'article-magazine': 'article-journal',
-  'article-newspaper': 'article-journal', article: 'article-journal', chapter: 'chapter', 'paper-conference': 'chapter',
-  thesis: 'thesis', webpage: 'webpage', 'post-weblog': 'webpage'
+// REF11-4c: CSL JSON memakai pemetaan resmi ZCSL (bagian csl dari skema Zotero)
+const LEGACY5 = ['book', 'article-journal', 'chapter', 'thesis', 'webpage']
+
+function toStore(z: string): string {
+  return z === 'journalArticle' ? 'article-journal' : z === 'bookSection' ? 'chapter' : z
 }
 
 function cs(v: any): string {
   return typeof v === 'string' ? clean(v) : typeof v === 'number' ? String(v) : ''
+}
+
+function cslType(v: string): string {
+  const z: string[] = (ZCSL.types as any)[v]
+  const pick = Array.isArray(z) ? z.find((id) => ZTYPES.some((e) => e.id === id)) : ''
+  return pick ? toStore(pick) : 'document'
 }
 
 function cslName(n: any): string {
@@ -389,23 +395,47 @@ function cslName(n: any): string {
   return fam || giv
 }
 
+function cslNames(v: any): string {
+  return Array.isArray(v) ? v.map(cslName).filter(Boolean).join('; ') : ''
+}
+
+function cslDate(d: any): string {
+  if (!d || typeof d !== 'object') return ''
+  const p = d['date-parts']
+  const q: any[] = p && p[0] ? p[0] : []
+  if (q[0]) {
+    const n = (v: any): string => ('0' + String(v)).slice(-2)
+    const y = year4(String(q[0]))
+    if (!y) return ''
+    return q[1] ? y + '-' + n(q[1]) + (q[2] ? '-' + n(q[2]) : '') : y
+  }
+  const r = cs(d.literal) || cs(d.raw)
+  return r ? risDate(r) || year4(r) : ''
+}
+
 function cslYear(x: any): string {
   const keys = ['issued', 'original-date']
   for (const k of keys) {
-    const d = x && x[k]
-    if (!d) continue
-    const p = d['date-parts']
-    if (p && p[0] && p[0][0]) return year4(String(p[0][0]))
-    const r = cs(d.literal) || cs(d.raw)
-    if (r) return year4(r)
+    const y = year4(cslDate(x && x[k]))
+    if (y) return y
   }
   return ''
+}
+
+function smap(v: any): Record<string, string> {
+  const o: Record<string, string> = {}
+  if (v && typeof v === 'object' && !Array.isArray(v)) {
+    Object.keys(v).forEach((k) => { const s = cs(v[k]); if (s) o[k] = s })
+  }
+  return o
 }
 
 // REF10d2: berkas pustaka ZenRef sendiri (kolom datar, penulis berupa teks), bukan CSL.
 function plainItem(x: any): Imported | null {
   const o = blank()
-  o.type = CSL_TYPE[cs(x.type)] || 'book'
+  const ty = cs(x.type)
+  const known = LEGACY5.indexOf(ty) >= 0 || ZTYPES.some((e) => e.id === ty)
+  o.type = known ? toStore(ty) : cslType(ty)
   o.title = cs(x.title)
   o.author = cs(x.author)
   o.year = year4(cs(x.year))
@@ -415,25 +445,86 @@ function plainItem(x: any): Imported | null {
   o.issue = cs(x.issue)
   o.pages = cs(x.pages)
   o.url = cs(x.url)
+  o.creators = smap(x.creators)
+  o.fields = smap(x.fields)
   return useful(o) ? o : null
 }
+
+const CORE_Z: Record<string, string> = { container: 'publicationTitle', publisher: 'publisher', volume: 'volume', issue: 'issue', pages: 'pages' }
+type CoreK = 'container' | 'publisher' | 'volume' | 'issue' | 'pages'
+
+function hasCore(t: string, c: string): boolean {
+  const z = zdef(t)
+  return !!z && z.fields.some((e) => (e.base || e.f) === CORE_Z[c])
+}
+
+const SKIP_V: Record<string, number> = { title: 1, 'container-title': 1, publisher: 1, volume: 1, issue: 1, page: 1, URL: 1 }
 
 function cslItem(x: any): Imported | null {
   if (!x || typeof x !== 'object') return null
   if (typeof x.author === 'string' || typeof x.year === 'string') return plainItem(x)
   const o = blank()
-  o.type = CSL_TYPE[cs(x.type)] || 'book'
+  o.type = cslType(cs(x.type))
+  const t = o.type
+  const k = mkSink(t)
   o.title = cs(x.title)
-  const list: any[] = Array.isArray(x.author) && x.author.length ? x.author : Array.isArray(x.editor) ? x.editor : []
-  o.author = list.map(cslName).filter(Boolean).join('; ')
+
+  const z = zdef(t)
+  const cts: string[] = z && z.creators.length ? z.creators : ['author']
+  const nm = ZCSL.names as Record<string, string>
+  const creators: Record<string, string> = {}
+  const used: Record<string, number> = {}
+  cts.forEach((c, i) => {
+    const key = nm[c]
+    if (!key || used[key]) return
+    const s = cslNames(x[key])
+    if (!s) return
+    used[key] = 1
+    if (i === 0) o.author = s
+    else creators[c] = s
+  })
+  if (!o.author && creators.editor) { o.author = creators.editor; delete creators.editor }
+  const seen: Record<string, number> = {}
+  Object.keys(nm).forEach((c) => {
+    const key = nm[c]
+    if (seen[key] || used[key]) return
+    seen[key] = 1
+    const s = cslNames(x[key])
+    if (s) k.put(key, s)
+  })
+
+  const setCore = (c: CoreK, v: string, name: string): void => {
+    if (!v) return
+    if (hasCore(t, c)) o[c] = v
+    else k.put(name, v)
+  }
+  setCore('container', cs(x['container-title']), 'container-title')
+  setCore('publisher', cs(x.publisher), 'publisher')
+  setCore('volume', cs(x.volume), 'volume')
+  setCore('issue', cs(x.issue), 'issue')
+  setCore('pages', cs(x.page).replace(/\s*-{1,3}\s*/g, '\u2013'), 'page')
+
+  const doi = cs(x.DOI).replace(/^https?:\/\/(?:dx\.)?doi\.org\//i, '')
+  o.url = cs(x.URL) || (doi ? 'https://doi.org/' + doi : '')
   o.year = cslYear(x)
-  const ty = o.type
-  if (ty === 'article-journal' || ty === 'chapter' || ty === 'webpage') o.container = cs(x['container-title'])
-  if (ty === 'book' || ty === 'chapter' || ty === 'thesis') o.publisher = cs(x.publisher)
-  if (ty === 'article-journal') { o.volume = cs(x.volume); o.issue = cs(x.issue) }
-  if (ty === 'article-journal' || ty === 'chapter') o.pages = cs(x.page).replace(/\s*-{1,3}\s*/g, '\u2013')
-  const doi = cs(x.DOI)
-  o.url = cs(x.URL) || (doi ? (/^https?:/i.test(doi) ? doi : 'https://doi.org/' + doi) : '')
+
+  const text = ((ZCSL.fields as any).text || {}) as Record<string, string[]>
+  Object.keys(text).forEach((v) => {
+    if (SKIP_V[v]) return
+    const val = cs(x[v])
+    if (!val) return
+    const cands = Array.isArray(text[v]) ? text[v] : []
+    const f = cands.find((id) => hasField(t, id))
+    k.put(f || v, val)
+  })
+  const dt = ((ZCSL.fields as any).date || {}) as Record<string, string>
+  Object.keys(dt).forEach((v) => {
+    const d = cslDate(x[v])
+    if (d) k.put(dt[v], d)
+  })
+
+  o.creators = creators
+  o.fields = k.done()
   return useful(o) ? o : null
 }
 
