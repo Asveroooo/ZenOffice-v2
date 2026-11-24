@@ -1,21 +1,46 @@
 import type { Imported } from './refImport'
 import type { RefType } from './refStore'
+import { ZTYPES } from './refSchema' // REF11-4a
 
 // REF10b-1: impor lewat DOI (Crossref). Pemetaan murni + satu fungsi fetch.
-const CR_TYPE: Record<string, RefType> = {
+const CR_TYPE: Record<string, string> = {
   'journal-article': 'article-journal',
-  'posted-content': 'article-journal',
-  'proceedings-article': 'chapter',
+  'posted-content': 'preprint',
+  'proceedings-article': 'conferencePaper',
   'book-chapter': 'chapter',
   'book-section': 'chapter',
-  'reference-entry': 'chapter',
+  'book-part': 'chapter',
+  'reference-entry': 'encyclopediaArticle',
   book: 'book',
   monograph: 'book',
   'edited-book': 'book',
   'reference-book': 'book',
   proceedings: 'book',
-  report: 'book',
-  dissertation: 'thesis'
+  report: 'report',
+  'report-component': 'report',
+  dissertation: 'thesis',
+  dataset: 'dataset',
+  standard: 'standard'
+}
+
+// REF11-4a: id lama (article-journal, chapter) -> id skema Zotero, untuk memeriksa kolom yang sah per jenis
+const TO_Z: Record<string, string> = { 'article-journal': 'journalArticle', chapter: 'bookSection' }
+const WITH_CONTAINER = ['article-journal', 'chapter', 'conferencePaper', 'encyclopediaArticle']
+const WITH_VOLUME = ['article-journal', 'chapter', 'conferencePaper']
+
+function zdef(t: string) {
+  const z = TO_Z[t] || t
+  return ZTYPES.find((x) => x.id === z)
+}
+
+function hasField(t: string, f: string): boolean {
+  const z = zdef(t)
+  return !!z && z.fields.some((e) => e.f === f)
+}
+
+function hasCre(t: string, c: string): boolean {
+  const z = zdef(t)
+  return !!z && z.creators.indexOf(c) >= 0
 }
 
 export function parseDoi(input: string): string {
@@ -50,31 +75,77 @@ function yearOf(m: any): string {
   return ''
 }
 
-export function mapCrossref(m: any): Imported {
-  const type: RefType = CR_TYPE[str(m && m.type)] || 'book'
-  const au: string[] = []
-  const list: any[] = (m && Array.isArray(m.author) && m.author.length ? m.author : m && Array.isArray(m.editor) ? m.editor : []) || []
+function crNames(v: any): string[] {
+  const out: string[] = []
+  const list: any[] = Array.isArray(v) ? v : []
   for (const a of list) {
     if (!a) continue
     const fam = plain(str(a.family))
     const giv = plain(str(a.given))
-    if (fam && giv) au.push(fam + ', ' + giv)
-    else if (fam) au.push(fam)
-    else if (a.name) au.push(plain(str(a.name)))
+    if (fam && giv) out.push(fam + ', ' + giv)
+    else if (fam) out.push(fam)
+    else if (a.name) out.push(plain(str(a.name)))
   }
+  return out
+}
+
+function crList(v: any): string {
+  const seen: Record<string, number> = {}
+  const out: string[] = []
+  const list: any[] = Array.isArray(v) ? v : v ? [v] : []
+  for (const x of list) {
+    const s = plain(str(x))
+    if (s && !seen[s]) { seen[s] = 1; out.push(s) }
+  }
+  return out.join(', ')
+}
+
+function crDate(m: any): string {
+  const keys = ['issued', 'published-print', 'published-online', 'published']
+  for (const k of keys) {
+    const p = m && m[k] && m[k]['date-parts']
+    const q: any[] = p && p[0] ? p[0] : []
+    if (q.length > 1 && q[0]) {
+      const mm = ('0' + q[1]).slice(-2)
+      return q.length > 2 ? q[0] + '-' + mm + '-' + ('0' + q[2]).slice(-2) : q[0] + '-' + mm
+    }
+  }
+  return ''
+}
+
+export function mapCrossref(m: any): Imported {
+  const type: RefType = CR_TYPE[str(m && m.type)] || 'document'
+  let author = crNames(m && m.author).join('; ')
+  const creators: Record<string, string> = {}
+  const eds = crNames(m && m.editor)
+  const trs = crNames(m && m.translator)
+  if (!author && eds.length) author = eds.join('; ')
+  else if (eds.length && hasCre(type, 'editor')) creators.editor = eds.join('; ')
+  if (trs.length && hasCre(type, 'translator')) creators.translator = trs.join('; ')
   const doi = str(m && m.DOI)
-  const hasContainer = type === 'article-journal' || type === 'chapter'
+  const fields: Record<string, string> = {}
+  const put = (k: string, v: string): void => { if (v && hasField(type, k)) fields[k] = v }
+  put('DOI', plain(doi))
+  put('ISSN', crList(m && m.ISSN))
+  put('ISBN', crList(m && m.ISBN))
+  put('language', plain(str(m && m.language)))
+  put('abstractNote', plain(str(m && m.abstract)))
+  put('journalAbbreviation', first(m && m['short-container-title']))
+  put('date', crDate(m))
+  const hasContainer = WITH_CONTAINER.indexOf(type) >= 0
   return {
     type,
     title: first(m && m.title),
-    author: au.join('; '),
+    author,
     year: yearOf(m),
     container: hasContainer ? first(m && m['container-title']) : '',
     publisher: type === 'article-journal' ? '' : plain(str(m && m.publisher)),
-    volume: type === 'article-journal' ? plain(str(m && m.volume)) : '',
+    volume: WITH_VOLUME.indexOf(type) >= 0 ? plain(str(m && m.volume)) : '',
     issue: type === 'article-journal' ? plain(str(m && m.issue)) : '',
     pages: hasContainer ? plain(str(m && m.page)).replace(/\s*-{1,3}\s*/g, '\u2013') : '',
-    url: doi ? 'https://doi.org/' + doi : plain(str(m && m.URL))
+    url: doi ? 'https://doi.org/' + doi : plain(str(m && m.URL)),
+    creators,
+    fields
   }
 }
 

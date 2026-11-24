@@ -12,6 +12,8 @@ export interface Imported {
   issue: string
   pages: string
   url: string
+  creators?: Record<string, string> // REF11-4a
+  fields?: Record<string, string>
 }
 
 function blank(): Imported {
