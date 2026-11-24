@@ -263,7 +263,7 @@
                   for (var z = 0; z < all.length; z++) {
                     try { if (all[z].GetTag() === "REFBIB") { tgt = all[z]; break; } } catch (e3) {}
                   }
-                  if (tgt || B.ins) {
+                  if (tgt) {
                     var sdt = tgt || Api.CreateBlockLvlSdt();
                     if (tgt) tgt.RemoveAllElements(); else sdt.SetTag("REFBIB");
                     var mk = function (sg, head) {
@@ -296,6 +296,7 @@
               var s = (note ? note + " | " : "") + (o ? o.n : 0) + " " + T("upd");
               if (o && o.it) s += " (miring:" + o.it + ")";
               if (o && o.bib) s += " | bib: " + o.bib;
+              zbib(!!(o && o.bib === "updated"), fl, rr.bib, insBib, s);
               if (o && o.err && o.err.length) s += " / " + o.err.join(" | ");
               msg(s);
             });
@@ -311,6 +312,62 @@
         });
       });
     });
+  }
+  function zbib(legacy, fl, entries, ins, base) { // REF9
+    if (legacy || !entries || !entries.length) return;
+    var ex = null;
+    (fl || []).forEach(function (x) {
+      var v = String((x && (x.Value !== undefined ? x.Value : x.value)) || "");
+      if (!ex && v.indexOf("ZOTERO_BIBL") === 0) ex = x;
+    });
+    if (!ex && !ins) return;
+    var txt = entries.map(function (sg) { return sg.map(function (s) { return s.t; }).join(""); });
+    var content = txt.join("\n");
+    var val = ex ? String(ex.Value !== undefined ? ex.Value : ex.value) : 'ZOTERO_BIBL {"uncited":[],"omitted":[],"custom":[]} CSL_BIBLIOGRAPHY';
+    var P = w.Asc.plugin;
+    var fmt = function () {
+      w.Asc.scope = { bsegs: entries, btxt: txt };
+      P.callCommand(function () {
+        var o = { n: 0, err: [] };
+        try {
+          var d = Api.GetDocument(), ps = d.GetAllParagraphs(), E = Asc.scope.bsegs, X = Asc.scope.btxt;
+          for (var a = 0; a < E.length; a++) {
+            for (var b = 0; b < ps.length; b++) {
+              try {
+                if (ps[b].GetText().replace(/[\s\r\n]+$/, "") !== X[a]) continue;
+                var whole = ps[b].Search(X[a]);
+                if (whole && whole.length) { whole[0].SetItalic(false); whole[0].SetBold(false); }
+                var pr = ps[b].GetParaPr(); pr.SetIndLeft(720); pr.SetIndFirstLine(-720);
+                for (var s = 0; s < E[a].length; s++) {
+                  var sg = E[a][s];
+                  if (!(sg.i || sg.b)) continue;
+                  var rs = ps[b].Search(sg.t);
+                  if (rs && rs.length) { if (sg.i) rs[0].SetItalic(true); if (sg.b) rs[0].SetBold(true); }
+                }
+                o.n++;
+                break;
+              } catch (e1) { o.err.push(a + ":" + e1); }
+            }
+          }
+        } catch (e) { o.err.push(String(e)); }
+        return o;
+      }, false, true, function (o) {
+        console.log("REF9 fmt", JSON.stringify(o));
+        msg(base + " | bib: field " + (o ? o.n : 0) + "/" + entries.length + (o && o.err && o.err.length ? " / " + o.err.join(" | ") : ""));
+      });
+    };
+    if (ex) {
+      var fired = false;
+      var nx = function () { if (fired) return; fired = true; fmt(); };
+      setTimeout(nx, 4000);
+      try { P.executeMethod("UpdateAddinFields", [[{ FieldId: (ex.FieldId !== undefined ? ex.FieldId : ex.fieldId), Value: val, Content: content }]], nx); } catch (e2) { console.log("REF9 upd", e2); nx(); }
+    } else {
+      P.executeMethod("AddAddinField", [{ FieldId: "bib" + Date.now().toString(36), Value: val, Content: content }], function (r) {
+        console.log("REF9 add", JSON.stringify(r));
+        if (!r) { msg(base + " | bib: field failed"); return; }
+        fmt();
+      });
+    }
   }
   function zkey(s) { // REF5e
     var C = "23456789ABCDEFGHIJKLMNPQRSTUVWXYZ", h = 5381, k = "";
