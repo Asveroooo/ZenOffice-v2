@@ -294,5 +294,13 @@ const P: Record<string, string> = {
   "refD": "文献と引用を管理",
   "refEmpty": "ここに文献ライブラリが表示されます",
   "toolsAvail5": "利用可能なツール 5 件",
+  "refSearch": "文献を検索",
+  "refNoMatch": "一致する文献がありません",
+  "refCount": "文献 {n} 件",
+  "refChapter": "書籍の章",
+  "refThesis": "学位論文",
+  "refNeed": "著者とタイトルを入力",
+  "refSaveFail": "ライブラリを保存できませんでした",
+  "refLoadFail": "ライブラリを読み込めませんでした",
 }
 export default P

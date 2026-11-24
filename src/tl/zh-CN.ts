@@ -294,5 +294,13 @@ const P: Record<string, string> = {
   "refD": "管理参考文献和引用",
   "refEmpty": "你的参考文献库将显示在这里",
   "toolsAvail5": "5 个可用工具",
+  "refSearch": "搜索参考文献",
+  "refNoMatch": "没有匹配的参考文献",
+  "refCount": "{n} 条参考文献",
+  "refChapter": "图书章节",
+  "refThesis": "学位论文",
+  "refNeed": "请填写作者和标题",
+  "refSaveFail": "无法保存文献库",
+  "refLoadFail": "无法读取文献库",
 }
 export default P

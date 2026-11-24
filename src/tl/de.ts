@@ -294,5 +294,13 @@ const P: Record<string, string> = {
   "refD": "Literatur und Zitate verwalten",
   "refEmpty": "Deine Literaturbibliothek erscheint hier",
   "toolsAvail5": "5 VERFÜGBARE TOOLS",
+  "refSearch": "Literatur durchsuchen",
+  "refNoMatch": "Keine passenden Einträge",
+  "refCount": "{n} Einträge",
+  "refChapter": "Buchkapitel",
+  "refThesis": "Abschlussarbeit",
+  "refNeed": "Autor und Titel ausfüllen",
+  "refSaveFail": "Bibliothek konnte nicht gespeichert werden",
+  "refLoadFail": "Bibliothek konnte nicht gelesen werden",
 }
 export default P

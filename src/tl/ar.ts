@@ -294,5 +294,13 @@ const P: Record<string, string> = {
   "refD": "إدارة المراجع والاستشهادات",
   "refEmpty": "ستظهر مكتبة مراجعك هنا",
   "toolsAvail5": "5 أدوات متاحة",
+  "refSearch": "البحث في المراجع",
+  "refNoMatch": "لا توجد مراجع مطابقة",
+  "refCount": "{n} مرجع",
+  "refChapter": "فصل من كتاب",
+  "refThesis": "رسالة جامعية",
+  "refNeed": "أدخل المؤلف والعنوان",
+  "refSaveFail": "تعذر حفظ المكتبة",
+  "refLoadFail": "تعذر قراءة المكتبة",
 }
 export default P

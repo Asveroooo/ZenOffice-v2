@@ -294,5 +294,13 @@ const P: Record<string, string> = {
   "refD": "Kaynakça ve alıntıları yönetin",
   "refEmpty": "Kaynak kitaplığınız burada görünecek",
   "toolsAvail5": "5 KULLANILABİLİR ARAÇ",
+  "refSearch": "Kaynaklarda ara",
+  "refNoMatch": "Eşleşen kaynak yok",
+  "refCount": "{n} kaynak",
+  "refChapter": "Kitap bölümü",
+  "refThesis": "Tez",
+  "refNeed": "Yazar ve başlığı doldurun",
+  "refSaveFail": "Kitaplık kaydedilemedi",
+  "refLoadFail": "Kitaplık okunamadı",
 }
 export default P

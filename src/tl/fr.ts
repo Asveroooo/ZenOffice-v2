@@ -294,5 +294,13 @@ const P: Record<string, string> = {
   "refD": "Gérez références et citations",
   "refEmpty": "Votre bibliothèque de références apparaîtra ici",
   "toolsAvail5": "5 OUTILS DISPONIBLES",
+  "refSearch": "Rechercher des références",
+  "refNoMatch": "Aucune référence correspondante",
+  "refCount": "{n} références",
+  "refChapter": "Chapitre de livre",
+  "refThesis": "Thèse",
+  "refNeed": "Renseignez l'auteur et le titre",
+  "refSaveFail": "Impossible d'enregistrer la bibliothèque",
+  "refLoadFail": "Impossible de lire la bibliothèque",
 }
 export default P

@@ -294,5 +294,13 @@ const P: Record<string, string> = {
   "refD": "참고문헌과 인용 관리",
   "refEmpty": "여기에 참고문헌 라이브러리가 표시됩니다",
   "toolsAvail5": "사용 가능한 도구 5개",
+  "refSearch": "참고문헌 검색",
+  "refNoMatch": "일치하는 참고문헌이 없습니다",
+  "refCount": "참고문헌 {n}개",
+  "refChapter": "도서 장",
+  "refThesis": "학위논문",
+  "refNeed": "저자와 제목을 입력하세요",
+  "refSaveFail": "라이브러리를 저장할 수 없습니다",
+  "refLoadFail": "라이브러리를 읽을 수 없습니다",
 }
 export default P

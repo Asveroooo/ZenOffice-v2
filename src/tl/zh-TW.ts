@@ -294,5 +294,13 @@ const P: Record<string, string> = {
   "refD": "管理參考文獻與引用",
   "refEmpty": "你的參考文獻庫將顯示在這裡",
   "toolsAvail5": "5 個可用工具",
+  "refSearch": "搜尋參考文獻",
+  "refNoMatch": "沒有符合的參考文獻",
+  "refCount": "{n} 筆參考文獻",
+  "refChapter": "書籍章節",
+  "refThesis": "學位論文",
+  "refNeed": "請填寫作者與標題",
+  "refSaveFail": "無法儲存文獻庫",
+  "refLoadFail": "無法讀取文獻庫",
 }
 export default P

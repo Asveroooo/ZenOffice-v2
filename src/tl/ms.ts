@@ -294,5 +294,13 @@ const P: Record<string, string> = {
   "refD": "Urus rujukan dan sitasi",
   "refEmpty": "Pustaka rujukan anda akan dipaparkan di sini",
   "toolsAvail5": "5 ALAT TERSEDIA",
+  "refSearch": "Cari rujukan",
+  "refNoMatch": "Tiada rujukan yang sepadan",
+  "refCount": "{n} rujukan",
+  "refChapter": "Bab buku",
+  "refThesis": "Tesis",
+  "refNeed": "Isi pengarang dan tajuk",
+  "refSaveFail": "Gagal menyimpan pustaka",
+  "refLoadFail": "Gagal membaca pustaka",
 }
 export default P
