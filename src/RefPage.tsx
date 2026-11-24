@@ -566,7 +566,7 @@ export function RefPage() {
         <div className={`rf-back${visible ? ' in' : ''}`} onClick={() => { if (!busy) setForm(null) }}>
           <div className={`rf-modal${showAll ? ' wide' : ''}`} role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
             <h3>{f.id ? tr('citeEdit') : tr('citeAdd')}</h3>
-            <div className={`rf-body${showAll ? ' grid' : ''}`}>
+            <div className="rf-top">
               <div className="rf-fld">
                 <label>{tr('citeType')}</label>
                 <Dropdown
@@ -575,6 +575,8 @@ export function RefPage() {
                   onChange={(v) => setForm((p) => (p ? { ...p, type: v as RefType } : p))}
                 />
               </div>
+            </div>
+            <div className={`rf-body${showAll ? ' grid' : ''}`}>
               <label className="rf-chk">
                 <input type="checkbox" checked={showAll} onChange={(e) => setShowAll(e.target.checked)} />
                 <span>{tr('refShowAll')}</span>

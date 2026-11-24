@@ -1539,3 +1539,9 @@ aside.zs-panel{animation-delay:.09s}
 .rf-modal .rf-chk{display:flex;align-items:center;gap:8px;margin:2px 0 8px;font-size:13px;cursor:pointer;user-select:none}
 .rf-modal .rf-chk input[type=checkbox]{width:18px;height:18px;min-height:0;padding:0;margin:0;flex:none}
 @media (max-width:700px){.rf-body.grid{grid-template-columns:1fr}}
+
+/* REF11-3e */
+.rf-top{position:relative;z-index:8;padding:0 18px;overflow:visible;flex:none}
+.rf-top .rf-dd-panel{z-index:9;max-height:min(380px,calc(100vh - 220px));overflow-y:auto}
+.rf-modal .rf-chk{margin:14px 0 12px}
+.rf-body.grid>.rf-chk{grid-column:1/-1}
