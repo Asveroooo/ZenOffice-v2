@@ -6,6 +6,7 @@ import { useMountTransition } from './useMountTransition'
 import { loadRefs, newId, saveRefs, type RefItem, type RefType } from './refStore'
 import { parseRefs, type Imported } from './refImport'
 import { fetchDoi, parseDoi } from './refDoi'
+import { fetchIsbn, parseIsbn } from './refIsbn' // REF10e
 import { toCslJson } from './refExport'
 import { nativeFilesOk } from './nativeFiles'
 import { saveNative } from './nativeSave'
@@ -197,14 +198,30 @@ export function RefPage() {
   async function doDoi() {
     if (busy) return
     const seen: Record<string, number> = {}
-    const dois: string[] = []
-    idText.split(/\s+/).forEach((tk) => {
-      const d = parseDoi(tk)
-      const k = d.toLowerCase()
-      if (d && !seen[k]) { seen[k] = 1; dois.push(d) }
+    const ids: { isbn: boolean; v: string }[] = []
+    let badIsbn = 0
+    idText.split(/\n+/).forEach((ln) => {
+      let hit = false
+      ln.split(/\s+/).forEach((tk) => {
+        const d = parseDoi(tk)
+        if (!d) return
+        hit = true
+        const k = 'd' + d.toLowerCase()
+        if (!seen[k]) { seen[k] = 1; ids.push({ isbn: false, v: d }) }
+      })
+      if (hit) return
+      const b = parseIsbn(ln)
+      if (b) {
+        const k = 'i' + b
+        if (!seen[k]) { seen[k] = 1; ids.push({ isbn: true, v: b }) }
+        return
+      }
+      const m = /^\s*(?:isbn(?:-?1[03])?\s*[:=]?\s*)?([0-9][0-9\- ]*[0-9Xx])\s*$/i.exec(ln)
+      const n = m ? m[1].replace(/[\- ]/g, '').length : 0
+      if (n === 10 || n === 13) badIsbn++
     })
-    if (!dois.length) {
-      setIdMsg(tr('refIdBad'))
+    if (!ids.length) {
+      setIdMsg(badIsbn ? tr('refIdIsbnBad', { n: badIsbn }) : tr('refIdBad'))
       setShake((n) => n + 1)
       return
     }
@@ -224,10 +241,10 @@ export function RefPage() {
     let miss = 0
     let net = false
     const now = Date.now()
-    for (const d of dois) {
+    for (const id of ids) {
       let x: Imported
       try {
-        x = await fetchDoi(d)
+        x = await (id.isbn ? fetchIsbn(id.v) : fetchDoi(id.v))
       } catch (e: any) {
         const m = String((e && e.message) || e)
         if (m === 'notfound' || m === 'format') { miss++; continue }
@@ -251,6 +268,7 @@ export function RefPage() {
         const parts = [tr('refImpOk', { n: fresh.length })]
         if (dup) parts.push(tr('refImpDup', { n: dup }))
         if (miss) parts.push(tr('refIdMiss', { n: miss }))
+        if (badIsbn) parts.push(tr('refIdIsbnBad', { n: badIsbn }))
         if (net) parts.push(tr('refIdNet'))
         setIdOpen(false)
         setIdText('')
@@ -261,7 +279,12 @@ export function RefPage() {
         setShake((n) => n + 1)
       }
     } else {
-      setIdMsg(net ? tr('refIdNet') : miss ? tr('refIdMiss', { n: miss }) : tr('refImpDup', { n: dup }))
+      const bits: string[] = []
+      if (net) bits.push(tr('refIdNet'))
+      if (miss) bits.push(tr('refIdMiss', { n: miss }))
+      if (dup) bits.push(tr('refImpDup', { n: dup }))
+      if (badIsbn) bits.push(tr('refIdIsbnBad', { n: badIsbn }))
+      setIdMsg(bits.join(' \u00b7 ') || tr('refIdBad'))
       setShake((n) => n + 1)
     }
     setIdRun(false)
