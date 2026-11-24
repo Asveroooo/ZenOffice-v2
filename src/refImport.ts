@@ -220,8 +220,70 @@ export function parseBibTeX(text: string): Imported[] {
   return out
 }
 
+// REF10d: parser CSL JSON (ekspor Zotero atau ZenRef).
+const CSL_TYPE: Record<string, RefType> = {
+  book: 'book', report: 'book', 'article-journal': 'article-journal', 'article-magazine': 'article-journal',
+  'article-newspaper': 'article-journal', article: 'article-journal', chapter: 'chapter', 'paper-conference': 'chapter',
+  thesis: 'thesis', webpage: 'webpage', 'post-weblog': 'webpage'
+}
+
+function cs(v: any): string {
+  return typeof v === 'string' ? clean(v) : typeof v === 'number' ? String(v) : ''
+}
+
+function cslName(n: any): string {
+  if (!n || typeof n !== 'object') return ''
+  const lit = cs(n.literal) || cs(n.name)
+  if (lit && !n.family) return lit
+  const fam = [cs(n['non-dropping-particle']), cs(n.family)].filter(Boolean).join(' ')
+  const giv = [cs(n.given), cs(n['dropping-particle'])].filter(Boolean).join(' ')
+  if (fam && giv) return fam + ', ' + giv
+  return fam || giv
+}
+
+function cslYear(x: any): string {
+  const keys = ['issued', 'original-date']
+  for (const k of keys) {
+    const d = x && x[k]
+    if (!d) continue
+    const p = d['date-parts']
+    if (p && p[0] && p[0][0]) return year4(String(p[0][0]))
+    const r = cs(d.literal) || cs(d.raw)
+    if (r) return year4(r)
+  }
+  return ''
+}
+
+function cslItem(x: any): Imported | null {
+  if (!x || typeof x !== 'object') return null
+  const o = blank()
+  o.type = CSL_TYPE[cs(x.type)] || 'book'
+  o.title = cs(x.title)
+  const list: any[] = Array.isArray(x.author) && x.author.length ? x.author : Array.isArray(x.editor) ? x.editor : []
+  o.author = list.map(cslName).filter(Boolean).join('; ')
+  o.year = cslYear(x)
+  const ty = o.type
+  if (ty === 'article-journal' || ty === 'chapter' || ty === 'webpage') o.container = cs(x['container-title'])
+  if (ty === 'book' || ty === 'chapter' || ty === 'thesis') o.publisher = cs(x.publisher)
+  if (ty === 'article-journal') { o.volume = cs(x.volume); o.issue = cs(x.issue) }
+  if (ty === 'article-journal' || ty === 'chapter') o.pages = cs(x.page).replace(/\s*-{1,3}\s*/g, '\u2013')
+  const doi = cs(x.DOI)
+  o.url = cs(x.URL) || (doi ? (/^https?:/i.test(doi) ? doi : 'https://doi.org/' + doi) : '')
+  return useful(o) ? o : null
+}
+
+export function parseCslJson(text: string): Imported[] {
+  let d: any
+  try { d = JSON.parse(text) } catch (e) { return [] }
+  const arr: any[] = Array.isArray(d) ? d : d && Array.isArray(d.items) ? d.items : d && typeof d === 'object' ? [d] : []
+  const out: Imported[] = []
+  for (const x of arr) { const o = cslItem(x); if (o) out.push(o) }
+  return out
+}
+
 export function parseRefs(text: string): Imported[] {
   const t = text.replace(/^\uFEFF/, '')
+  if (/^\s*[\[{]/.test(t)) { const j = parseCslJson(t); if (j.length) return j }
   if (/^\s*TY\s\s?-/m.test(t)) return parseRIS(t)
   if (/@\s*[A-Za-z]+\s*[({]/.test(t)) return parseBibTeX(t)
   return []
