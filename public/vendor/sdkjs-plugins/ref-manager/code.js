@@ -233,35 +233,27 @@
       });
     });
   }
-  function insert() {
+  function insert() { // REF5a
     var d = { a: el("a").value.trim(), t: el("t").value.trim(), y: el("y").value.trim(), p: el("p").value.trim() };
     if (!d.a || !d.t) { msg(T("need")); return; }
-    var c = { item: mkItem(d), loc: d.p };
-    w.Asc.scope = { tag: "REF2:" + JSON.stringify(c), text: fmt(d) };
+    var item = mkItem(d);
+    var cid = "r" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    var ci = { id: item.id || cid, itemData: item };
+    if (d.p) { ci.locator = d.p; ci.label = "page"; }
+    var val = "ZOTERO_ITEM CSL_CITATION " + JSON.stringify({
+      citationID: cid,
+      properties: { noteIndex: 0 },
+      citationItems: [ci],
+      schema: "https://github.com/citation-style-language/schema/raw/master/csl-citation.json"
+    });
     w.Asc.plugin.callCommand(function () {
-      var out = { ok: false, steps: [] };
-      try {
-        var fn = Api.GetDocument().AddFootnote();
-        out.steps.push("footnote:" + !!fn);
-        if (!fn) return out;
-        var p = fn.GetElement(0);
-        out.steps.push("para:" + !!p);
-        if (!p) return out;
-        p.AddText(" ");
-        out.steps.push("space");
-        var sdt = p.AddInlineLvlSdt();
-        out.steps.push("sdt:" + !!sdt);
-        sdt.SetTag(Asc.scope.tag);
-        sdt.AddText(Asc.scope.text);
-        out.steps.push("filled");
-        try { fn.MoveCursorToNoteReference(false); out.steps.push("cursor"); } catch (e1) { out.steps.push("cursor-err:" + e1); }
-        out.ok = true;
-      } catch (e) { out.steps.push("err:" + e); }
-      return out;
-    }, false, true, function (r) {
-      console.log("REFP2 insert", JSON.stringify(r));
-      if (r && r.ok) refresh(T("ok"));
-      else msg(T("fail") + ": " + (r && r.steps ? r.steps.join(" > ") : "?"));
+      try { return !!Api.GetDocument().AddFootnote(); } catch (e) { return false; }
+    }, false, true, function (ok) {
+      if (!ok) { msg(T("fail") + ": footnote"); return; }
+      w.Asc.plugin.executeMethod("AddAddinField", [{ FieldId: "f" + cid, Value: val, Content: fmt(d) }], function (r) {
+        console.log("REF5a insert", JSON.stringify(r));
+        if (r) refresh(T("ok")); else msg(T("fail") + ": field");
+      });
     });
   }
   function onScan() {
