@@ -1,7 +1,10 @@
 import { nativeFilesOk, readNativeFile } from './nativeFiles'
 import { saveNative } from './nativeSave'
+import { ZTYPES } from './refSchema' // REF11-1
 
-export type RefType = 'book' | 'article-journal' | 'chapter' | 'thesis' | 'webpage'
+// REF11-1: 5 jenis lama tetap sah; semua jenis Zotero (id skema) ikut diterima. Pemetaan lama ke Zotero dirapikan di REF11-3.
+export type LegacyType = 'book' | 'article-journal' | 'chapter' | 'thesis' | 'webpage'
+export type RefType = LegacyType | (string & {})
 
 export interface RefItem {
   id: string
@@ -15,14 +18,27 @@ export interface RefItem {
   issue: string
   pages: string
   url: string
+  creators?: Record<string, string> // REF11-1: tipe kreator Zotero selain penulis utama -> "Nama, X; Nama, Y"
+  fields?: Record<string, string> // REF11-1: kolom Zotero tambahan (ISBN, ISSN, dst), kunci = nama kolom Zotero
   added: number
 }
 
 const FILE = 'zenref-library.json'
 const LS = 'oo-web-local-ref-library'
-const TYPES = ['book', 'article-journal', 'chapter', 'thesis', 'webpage']
+const TYPES: string[] = ['book', 'article-journal', 'chapter', 'thesis', 'webpage'].concat(ZTYPES.map((z) => z.id))
 
 const S = (v: any): string => (typeof v === 'string' ? v : v == null ? '' : String(v))
+
+function SM(v: any): Record<string, string> { // REF11-1
+  const o: Record<string, string> = {}
+  if (v && typeof v === 'object' && !Array.isArray(v)) {
+    Object.keys(v).forEach((k) => {
+      const s = S(v[k])
+      if (s) o[k] = s
+    })
+  }
+  return o
+}
 
 function norm(x: any): RefItem {
   return {
@@ -37,6 +53,8 @@ function norm(x: any): RefItem {
     issue: S(x.issue),
     pages: S(x.pages),
     url: S(x.url),
+    creators: SM(x.creators),
+    fields: SM(x.fields),
     added: Number(x.added) || 0
   }
 }
