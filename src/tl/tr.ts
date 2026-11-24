@@ -318,5 +318,9 @@ const P: Record<string, string> = {
   "refIdBad": "Metinde DOI bulunamadı.",
   "refIdMiss": "{n} bulunamadı",
   "refIdNet": "Crossref'e ulaşılamadı. Bağlantınızı kontrol edin.",
+  "refExport": "Dışa aktar",
+  "refExpOk": "{n} öğe {name} dosyasına aktarıldı",
+  "refExpEmpty": "Dışa aktarılacak bir şey yok.",
+  "refExpFail": "Dışa aktarma dosyası kaydedilemedi.",
 }
 export default P

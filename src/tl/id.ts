@@ -318,5 +318,9 @@ const P: Record<string, string> = {
   "refIdBad": "Tidak ada DOI di teks.",
   "refIdMiss": "{n} tidak ditemukan",
   "refIdNet": "Tidak dapat menghubungi Crossref. Periksa koneksi.",
+  "refExport": "Ekspor",
+  "refExpOk": "{n} diekspor ke {name}",
+  "refExpEmpty": "Tidak ada yang bisa diekspor.",
+  "refExpFail": "Gagal menyimpan berkas ekspor.",
 }
 export default P

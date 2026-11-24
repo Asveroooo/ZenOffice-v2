@@ -318,5 +318,9 @@ const P: Record<string, string> = {
   "refIdBad": "Aucun DOI trouvé dans le texte.",
   "refIdMiss": "{n} introuvables",
   "refIdNet": "Impossible de joindre Crossref. Vérifiez votre connexion.",
+  "refExport": "Exporter",
+  "refExpOk": "{n} exportées vers {name}",
+  "refExpEmpty": "Rien à exporter.",
+  "refExpFail": "Impossible d'enregistrer le fichier d'export.",
 }
 export default P
