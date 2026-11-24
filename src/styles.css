@@ -1518,3 +1518,7 @@ aside.zs-panel{animation-delay:.09s}
 .rf-ta{width:100%;box-sizing:border-box;min-height:140px;max-height:40vh;resize:vertical;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--soft);color:inherit;font:inherit;font-size:.85rem}
 .rf-ta:focus{outline:2px solid var(--accent);outline-offset:-1px}
 .rf-err.ok{color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
+
+/* REF10a-4 */
+.rf-btn{line-height:1.25}
+[dir="rtl"] .rf-btn{font-size:.9em;padding-block:5px}
