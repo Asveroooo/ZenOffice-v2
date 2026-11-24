@@ -330,12 +330,13 @@
       P.callCommand(function () {
         var o = { n: 0, err: [] };
         try {
-          var d = Api.GetDocument(), ps = d.GetAllParagraphs(), E = Asc.scope.bsegs, X = Asc.scope.btxt;
+          var d = Api.GetDocument(), ps = d.GetAllParagraphs(), E = Asc.scope.bsegs, X = Asc.scope.btxt, RS = {};
+          o.dbg = []; for (var q0 = 0; q0 < ps.length && q0 < 6; q0++) { try { o.dbg.push(ps[q0].GetText().slice(0, 60)); } catch (e0) {} }
           for (var a = 0; a < E.length; a++) {
             for (var b = 0; b < ps.length; b++) {
               try {
-                if (ps[b].GetText().replace(/[\s\r\n]+$/, "") !== X[a]) continue;
-                var whole = ps[b].Search(X[a]);
+                if (ps[b].GetText().indexOf(X[a]) < 0) continue; /* REF9b */
+                var whole = RS[b] ? null : ps[b].Search(X[a]); RS[b] = 1;
                 if (whole && whole.length) { whole[0].SetItalic(false); whole[0].SetBold(false); }
                 var pr = ps[b].GetParaPr(); pr.SetIndLeft(720); pr.SetIndFirstLine(-720);
                 for (var s = 0; s < E[a].length; s++) {
