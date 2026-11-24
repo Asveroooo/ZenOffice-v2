@@ -10,6 +10,7 @@
   var L = "en";
   var BIBT = { "en-US": "Bibliography", "id-ID": "Daftar Pustaka" };
   function T(k) { return (S[L] && S[L][k]) || S.en[k] || k; }
+  var SEL = null; // REF4c2
   function el(i) { return document.getElementById(i); }
   function msg(m) { el("msg").textContent = m || ""; }
   var cache = {};
@@ -45,6 +46,15 @@
   function mkItem(d) {
     var key = [d.a, d.t, d.y].join("|").toLowerCase();
     var it = { id: "r" + hash(key), type: "book", title: d.t, author: authors(d.a) };
+    if (SEL && SEL.title === d.t && SEL.author === d.a && String(SEL.year || "") === (d.y || "")) {
+      if (SEL.type) it.type = SEL.type;
+      if (SEL.container) it["container-title"] = SEL.container;
+      if (SEL.publisher) it.publisher = SEL.publisher;
+      if (SEL.volume) it.volume = SEL.volume;
+      if (SEL.issue) it.issue = SEL.issue;
+      if (SEL.pages) it.page = SEL.pages;
+      if (SEL.url) it.URL = SEL.url;
+    }
     if (/^[0-9]{4}$/.test(d.y || "")) it.issued = { "date-parts": [[parseInt(d.y, 10)]] };
     return it;
   }
@@ -346,6 +356,23 @@
       });
     });
   }
+  function fillLib() {
+    var s = el("lib"), items = [];
+    try { items = JSON.parse(w.localStorage.getItem("oo-web-local-ref-library") || "{}").items || []; } catch (e) {}
+    s.innerHTML = "";
+    var o0 = document.createElement("option"); o0.value = ""; o0.textContent = items.length ? "-" : "(ZenRef kosong)"; s.appendChild(o0);
+    items.forEach(function (x, n) {
+      var o = document.createElement("option"); o.value = String(n);
+      o.textContent = (x.title || "?") + " - " + (x.author || "");
+      s.appendChild(o);
+    });
+    s.onchange = function () {
+      var x = s.value === "" ? null : items[parseInt(s.value, 10)];
+      SEL = x;
+      if (!x) return;
+      el("a").value = x.author || ""; el("t").value = x.title || ""; el("y").value = x.year || ""; el("p").value = "";
+    };
+  }
   function texts() {
     ["a", "t", "y", "p", "c"].forEach(function (k) { el("l_" + k).textContent = T(k); });
     el("ins").textContent = T("ins");
@@ -360,6 +387,7 @@
     if (w.Asc.plugin.theme) theme(w.Asc.plugin.theme);
     texts();
     el("c").value = cslLang();
+    fillLib();
     el("c").onchange = function () {
       try { w.localStorage.setItem("ref-lang", el("c").value); } catch (e) {}
       refresh("");
