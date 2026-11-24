@@ -254,8 +254,25 @@ function cslYear(x: any): string {
   return ''
 }
 
+// REF10d2: berkas pustaka ZenRef sendiri (kolom datar, penulis berupa teks), bukan CSL.
+function plainItem(x: any): Imported | null {
+  const o = blank()
+  o.type = CSL_TYPE[cs(x.type)] || 'book'
+  o.title = cs(x.title)
+  o.author = cs(x.author)
+  o.year = year4(cs(x.year))
+  o.container = cs(x.container)
+  o.publisher = cs(x.publisher)
+  o.volume = cs(x.volume)
+  o.issue = cs(x.issue)
+  o.pages = cs(x.pages)
+  o.url = cs(x.url)
+  return useful(o) ? o : null
+}
+
 function cslItem(x: any): Imported | null {
   if (!x || typeof x !== 'object') return null
+  if (typeof x.author === 'string' || typeof x.year === 'string') return plainItem(x)
   const o = blank()
   o.type = CSL_TYPE[cs(x.type)] || 'book'
   o.title = cs(x.title)
