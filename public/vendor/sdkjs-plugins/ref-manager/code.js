@@ -1,12 +1,14 @@
 // REFP2
 // REFP3
+// REFP3b
 (function (w) {
   var STYLE = "csl/chicago-notes-bibliography-16th-edition.csl";
   var S = {
-    en: { a: "Author (Family, Given; separate several with ;)", t: "Title", y: "Year", p: "Page", c: "Citation language", ins: "Insert footnote citation", scan: "Scan", ref: "Refresh text", ok: "Citation inserted", fail: "Failed", need: "Fill author and title", nf: "No citations found", upd: "updated", found: "citation(s) found", noc: "citeproc not loaded" },
-    id: { a: "Penulis (Keluarga, Nama; pisahkan beberapa dengan ;)", t: "Judul", y: "Tahun", p: "Halaman", c: "Bahasa sitasi", ins: "Sisipkan sitasi catatan kaki", scan: "Pindai", ref: "Segarkan teks", ok: "Sitasi disisipkan", fail: "Gagal", need: "Isi penulis dan judul", nf: "Tidak ada sitasi", upd: "diperbarui", found: "sitasi ditemukan", noc: "citeproc belum termuat" }
+    en: { a: "Author (Family, Given; separate several with ;)", t: "Title", y: "Year", p: "Page", c: "Citation language", ins: "Insert footnote citation", scan: "Scan", ref: "Refresh text", bib: "Bibliography", ok: "Citation inserted", fail: "Failed", need: "Fill author and title", nf: "No citations found", upd: "updated", found: "citation(s) found", noc: "citeproc not loaded" },
+    id: { a: "Penulis (Keluarga, Nama; pisahkan beberapa dengan ;)", t: "Judul", y: "Tahun", p: "Halaman", c: "Bahasa sitasi", ins: "Sisipkan sitasi catatan kaki", scan: "Pindai", ref: "Segarkan teks", bib: "Daftar pustaka", ok: "Sitasi disisipkan", fail: "Gagal", need: "Isi penulis dan judul", nf: "Tidak ada sitasi", upd: "diperbarui", found: "sitasi ditemukan", noc: "citeproc belum termuat" }
   };
   var L = "en";
+  var BIBT = { "en-US": "Bibliography", "id-ID": "Daftar Pustaka" };
   function T(k) { return (S[L] && S[L][k]) || S.en[k] || k; }
   function el(i) { return document.getElementById(i); }
   function msg(m) { el("msg").textContent = m || ""; }
@@ -87,6 +89,22 @@
     }
     return out;
   }
+  function trimSegs(sg) {
+    if (!sg.length) return sg;
+    sg[0].t = sg[0].t.replace(/^\s+/, "");
+    sg[sg.length - 1].t = sg[sg.length - 1].t.replace(/\s+$/, "");
+    return sg.filter(function (s) { return s.t; });
+  }
+  function bibEntries(eng) {
+    try {
+      var b = eng.makeBibliography();
+      var list = (b && b[1]) || [];
+      return list.map(function (x) { return trimSegs(segs(String(x).replace(/[\r\n]+/g, " "))); }).filter(function (s) { return s.length; });
+    } catch (e) {
+      console.log("REFP3b bib error", e);
+      return [];
+    }
+  }
   function render(cl, res) {
     var items = {};
     cl.forEach(function (k) { items[k.c.item.id] = k.c.item; });
@@ -106,7 +124,7 @@
       for (var u = 0; u < ups.length; u++) out[ups[u][0]] = String(ups[u][1] || "");
       pre.push([cit.citationID, k.i + 1]);
     });
-    return out;
+    return { out: out, bib: bibEntries(eng) };
   }
   function scan(cb) {
     w.Asc.plugin.callCommand(function () {
@@ -129,7 +147,7 @@
       return res;
     }, false, false, cb);
   }
-  function refresh(note) {
+  function refresh(note, insBib) {
     scan(function (r) {
       var cl = [];
       (r || []).forEach(function (x) {
@@ -139,7 +157,7 @@
       });
       if (!cl.length) { msg(T("nf")); return; }
       loadAll().then(function (res) {
-        var out = render(cl, res);
+        var rr = render(cl, res), out = rr.out;
         var up = [], lines = [];
         cl.forEach(function (k, n) {
           if (typeof out[n] === "string" && out[n]) {
@@ -148,7 +166,7 @@
           }
         });
         el("out").textContent = lines.join("\n");
-        w.Asc.scope = { updates: up };
+        w.Asc.scope = { updates: up, bib: { title: BIBT[cslLang()], entries: rr.bib, ins: !!insBib } };
         w.Asc.plugin.callCommand(function () {
           var out = { n: 0, err: [] };
           try {
@@ -168,11 +186,45 @@
               } catch (e1) { out.err.push(u[k].i + ":" + e1); }
             }
           } catch (e) { out.err.push(String(e)); }
+          try {
+            var B = Asc.scope.bib;
+            if (B && B.entries && B.entries.length) {
+              var doc = Api.GetDocument(), all = doc.GetAllContentControls(), tgt = null;
+              for (var z = 0; z < all.length; z++) {
+                try { if (all[z].GetTag() === "REFBIB") { tgt = all[z]; break; } } catch (e3) {}
+              }
+              if (tgt || B.ins) {
+                var sdt = tgt || Api.CreateBlockLvlSdt();
+                if (tgt) tgt.RemoveAllElements(); else sdt.SetTag("REFBIB");
+                var mk = function (sg, head) {
+                  var p = Api.CreateParagraph();
+                  for (var q = 0; q < sg.length; q++) {
+                    var rn = Api.CreateRun();
+                    rn.AddText(sg[q].t);
+                    if (sg[q].i) rn.SetItalic(true);
+                    if (head || sg[q].b) rn.SetBold(true);
+                    if (sg[q].sup) rn.SetVertAlign("superscript");
+                    if (sg[q].sub) rn.SetVertAlign("subscript");
+                    p.AddElement(rn);
+                  }
+                  if (!head) { var pr = p.GetParaPr(); pr.SetIndLeft(720); pr.SetIndFirstLine(-720); }
+                  return p;
+                };
+                var idx = 0;
+                if (sdt.AddElement(mk([{ t: B.title }], true), idx++) === false) out.err.push("bib-head");
+                for (var e2 = 0; e2 < B.entries.length; e2++) {
+                  if (sdt.AddElement(mk(B.entries[e2], false), idx++) === false) out.err.push("bib-add:" + e2);
+                }
+                if (!tgt) { if (doc.InsertContent([sdt], false) === false) out.err.push("bib-insert"); }
+                out.bib = tgt ? "updated" : "inserted";
+              }
+            }
+          } catch (e4) { out.err.push("bib:" + e4); }
           return out;
         }, false, true, function (o) {
           console.log("REFP2 refresh", JSON.stringify(o));
           var s = (note ? note + " | " : "") + (o ? o.n : 0) + " " + T("upd");
-          if (o && o.fb) s += " (plain:" + o.fb + ")"; if (o && o.err && o.err.length) s += " / " + o.err.join(" | ");
+          if (o && o.bib) s += " | bib: " + o.bib; if (o && o.fb) s += " (plain:" + o.fb + ")"; if (o && o.err && o.err.length) s += " / " + o.err.join(" | ");
           msg(s);
         });
       }).catch(function (e) {
@@ -231,6 +283,7 @@
     el("ins").textContent = T("ins");
     el("scan").textContent = T("scan");
     el("ref").textContent = T("ref");
+    el("bib").textContent = T("bib");
   }
   function theme(t) { document.documentElement.classList.toggle("dk", !!(t && t.type === "dark")); }
   w.Asc.plugin.onThemeChanged = theme;
@@ -246,6 +299,7 @@
     el("ins").onclick = insert;
     el("scan").onclick = onScan;
     el("ref").onclick = function () { refresh(""); };
+    el("bib").onclick = function () { refresh("", true); };
     if (typeof w.CSL === "undefined") msg(T("noc"));
     console.log("REFP2 init", L, typeof w.Asc.plugin.callCommand, typeof w.CSL);
   };
