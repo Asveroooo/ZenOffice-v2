@@ -2,6 +2,7 @@ import { tr } from './tx'
 import { FormaIcon, kindFromName } from './formaIcons'
 import { useEffect, useRef, useState } from 'react'
 import { HomePage } from './HomePage'
+import { RefPage } from './RefPage'
 import { NewMenu } from './NewMenu'
 import { ZenSettings, type SettingsSection } from './ZenSettings'
 import { Dialog, type DialogSpec } from './Dialog'
@@ -23,6 +24,7 @@ export default function App() {
   const { t } = useLocale()
   const [tabs, setTabs] = useState<Tab[]>([])
   const [active, setActive] = useState('home')
+  const [refOpen, setRefOpen] = useState(false)
   const [theme, setTheme] = useState<Theme>(getInitialTheme)
   const [saving, setSaving] = useState(false)
   const [menu, setMenu] = useState<{ left: number; bottom: number } | null>(null)
@@ -80,6 +82,11 @@ export default function App() {
   }, [])
 
   const navigate = (to: string) => {
+    if (to === '/ref') {
+      setRefOpen(true)
+      setActive('ref')
+      return
+    }
     if (!to.startsWith('/editor')) {
       setActive('home')
       return
@@ -242,6 +249,23 @@ export default function App() {
               </button>
             </div>
           ))}
+          {refOpen && (
+            <div className={`tab${active === 'ref' ? ' on' : ''}`} onClick={() => setActive('ref')}>
+              <FormaIcon kind="ref" size={16} style={{ flex: 'none', marginRight: 6 }} />
+              <span className="name">{tr('refT')}</span>
+              <button
+                type="button"
+                className="x"
+                onClick={(e) => {
+                  e.stopPropagation()
+                  setRefOpen(false)
+                  if (active === 'ref') setActive('home')
+                }}
+              >
+                ✕
+              </button>
+            </div>
+          )}
           <button
             type="button"
             className="tab"
@@ -270,6 +294,7 @@ export default function App() {
         <div className={`view${active === 'home' ? ' on' : ''}`}>
           <HomePage navigate={navigate} />
         </div>
+        <div className={`view${active === 'ref' ? ' on' : ''}`}>{refOpen && <RefPage />}</div>
         {tabs.map((tb) => (
           <div key={tb.id} className={`view ed${active === tb.id ? ' on' : ''}`}>
             <EditorPage

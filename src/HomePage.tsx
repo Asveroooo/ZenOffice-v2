@@ -503,6 +503,10 @@ export function HomePage(props: { navigate: (to: string) => void }) {
                   {INFO[c.cls].title}
                 </button>
               ))}
+                <button type="button" onClick={() => navigate('/ref')}>
+                  <FormaIcon kind="ref" size={20} />
+                  {tr('refT')}
+                </button>
             </nav>
           </div>
           <div className="zs-side-bottom">
@@ -549,7 +553,7 @@ export function HomePage(props: { navigate: (to: string) => void }) {
               <h2>{tr('appsTitle')}</h2>
               <p>{tr('appsSub')}</p>
             </div>
-            <span>{tr('toolsAvail')}</span>
+            <span>{tr('toolsAvail5')}</span>
           </div>
           <section className="zs-tools">
             {CARDS.map((c) => (
@@ -561,6 +565,13 @@ export function HomePage(props: { navigate: (to: string) => void }) {
                 <small>{INFO[c.cls].desc}</small>
               </button>
             ))}
+            <button type="button" className="zs-tool" onClick={() => navigate('/ref')}>
+              <span className="zs-tile ref">
+                <FormaIcon kind="ref" size={26} />
+              </span>
+              <strong>{tr('refT')}</strong>
+              <small>{tr('refD')}</small>
+            </button>
           </section>
 
           <div className="zs-lower">
