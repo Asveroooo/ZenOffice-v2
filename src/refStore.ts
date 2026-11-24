@@ -47,6 +47,14 @@ function parse(text: string): RefItem[] {
   return d.items.filter((x: any) => x && typeof x.id === 'string' && x.id).map(norm)
 }
 
+function mirror(text: string): void {
+  try {
+    window.localStorage.setItem(LS, text)
+  } catch (e) {
+    console.warn('REF4c mirror', e)
+  }
+}
+
 export function newId(): string {
   return 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6)
 }
@@ -61,10 +69,16 @@ export async function loadRefs(): Promise<RefItem[]> {
     buf = await readNativeFile(FILE)
   } catch (e: any) {
     const m = String((e && e.message) || e)
-    if (m.indexOf('tidak ditemukan') >= 0) return []
+    if (m.indexOf('tidak ditemukan') >= 0) {
+      mirror(JSON.stringify({ v: 1, items: [] }))
+      return []
+    }
     throw e
   }
-  return parse(new TextDecoder().decode(buf))
+  const text = new TextDecoder().decode(buf)
+  const items = parse(text)
+  mirror(text)
+  return items
 }
 
 let chain: Promise<unknown> = Promise.resolve()
@@ -79,6 +93,7 @@ export function saveRefs(items: RefItem[]): Promise<void> {
     const buf = new TextEncoder().encode(text).buffer as ArrayBuffer
     const r = await saveNative(FILE, buf, true)
     if (!r || r.name !== FILE) throw new Error('save: ' + (r ? r.name : 'null'))
+    mirror(text)
   }
   const p = chain.then(run, run)
   chain = p.catch(() => undefined)
