@@ -441,6 +441,31 @@
       });
     });
   }
+  function fixAll(cb) { // REF8e
+    scanFields(function (fl) {
+      var ids = [], k = 0;
+      for (var i = 0; i < fl.length; i++) { var q = parseField(fl[i]); if (q && q.fid) ids.push(q.fid); }
+      var nx = function () {
+        if (k >= ids.length) { cb(); return; }
+        var id = ids[k++];
+        w.Asc.plugin.executeMethod("SelectAddinField", [id], function (s) {
+          if (!s) { nx(); return; }
+          w.Asc.plugin.callCommand(function () {
+            try {
+              var d = Api.GetDocument();
+              if (d.GetCurrentFootEndnote()) return "note";
+              var g = d.GetRangeBySelect();
+              if (!g) return "norange";
+              var n = String(g.GetText()).length;
+              g.SetVertAlign("baseline");
+              return "ok:" + n;
+            } catch (e) { return "err:" + e; }
+          }, false, true, function (c) { console.log("REF8e", id, c); setTimeout(nx, 100); });
+        });
+      };
+      nx();
+    });
+  }
   function convertAll(cb) { // REF8b
     loadIndex().then(function (ix) {
       var e = ix && ix.m[styleId()];
@@ -457,7 +482,7 @@
             if (!k || done[k]) continue;
             x = fl[i]; p = q; id = k; break;
           }
-          if (!p) { cb(ok, bad); return; }
+          if (!p) { if (wantNote) { cb(ok, bad); } else { fixAll(function () { cb(ok, bad); }); } return; }
           done[id] = 1;
           convertOne(x, p, wantNote, function (r) {
             if (r === 1) ok++; else if (r === 0) bad++;
