@@ -290,5 +290,9 @@ const P: Record<string, string> = {
   "citeUpdate": "Atualizar citações",
   "citeUpdDone": "Atualizado: {n}",
   "citeUpdNone": "Nenhuma citação ou bibliografia para atualizar",
+  "refT": "ZenRef",
+  "refD": "Gerencie referências e citações",
+  "refEmpty": "Sua biblioteca de referências aparecerá aqui",
+  "toolsAvail5": "5 FERRAMENTAS DISPONÍVEIS",
 }
 export default P

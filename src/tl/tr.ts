@@ -290,5 +290,9 @@ const P: Record<string, string> = {
   "citeUpdate": "Alıntıları güncelle",
   "citeUpdDone": "Güncellendi: {n}",
   "citeUpdNone": "Güncellenecek alıntı veya kaynakça yok",
+  "refT": "ZenRef",
+  "refD": "Kaynakça ve alıntıları yönetin",
+  "refEmpty": "Kaynak kitaplığınız burada görünecek",
+  "toolsAvail5": "5 KULLANILABİLİR ARAÇ",
 }
 export default P

@@ -290,5 +290,9 @@ const P: Record<string, string> = {
   "citeUpdate": "引用を更新",
   "citeUpdDone": "更新しました: {n}",
   "citeUpdNone": "更新する引用または文献一覧がありません",
+  "refT": "ZenRef",
+  "refD": "文献と引用を管理",
+  "refEmpty": "ここに文献ライブラリが表示されます",
+  "toolsAvail5": "利用可能なツール 5 件",
 }
 export default P

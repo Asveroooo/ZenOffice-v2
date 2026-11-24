@@ -290,5 +290,9 @@ const P: Record<string, string> = {
   "citeUpdate": "Kemas Kini Petikan",
   "citeUpdDone": "Dikemas kini: {n}",
   "citeUpdNone": "Tiada petikan atau bibliografi untuk dikemas kini",
+  "refT": "ZenRef",
+  "refD": "Urus rujukan dan sitasi",
+  "refEmpty": "Pustaka rujukan anda akan dipaparkan di sini",
+  "toolsAvail5": "5 ALAT TERSEDIA",
 }
 export default P

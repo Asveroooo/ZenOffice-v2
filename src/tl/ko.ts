@@ -290,5 +290,9 @@ const P: Record<string, string> = {
   "citeUpdate": "인용 업데이트",
   "citeUpdDone": "업데이트됨: {n}",
   "citeUpdNone": "업데이트할 인용이나 참고문헌이 없습니다",
+  "refT": "ZenRef",
+  "refD": "참고문헌과 인용 관리",
+  "refEmpty": "여기에 참고문헌 라이브러리가 표시됩니다",
+  "toolsAvail5": "사용 가능한 도구 5개",
 }
 export default P

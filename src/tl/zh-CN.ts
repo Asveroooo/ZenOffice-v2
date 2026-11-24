@@ -290,5 +290,9 @@ const P: Record<string, string> = {
   "citeUpdate": "更新引文",
   "citeUpdDone": "已更新：{n}",
   "citeUpdNone": "没有可更新的引文或参考文献",
+  "refT": "ZenRef",
+  "refD": "管理参考文献和引用",
+  "refEmpty": "你的参考文献库将显示在这里",
+  "toolsAvail5": "5 个可用工具",
 }
 export default P

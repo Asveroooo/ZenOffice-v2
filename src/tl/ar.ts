@@ -290,5 +290,9 @@ const P: Record<string, string> = {
   "citeUpdate": "تحديث الاقتباسات",
   "citeUpdDone": "تم التحديث: {n}",
   "citeUpdNone": "لا توجد اقتباسات أو قائمة مراجع للتحديث",
+  "refT": "ZenRef",
+  "refD": "إدارة المراجع والاستشهادات",
+  "refEmpty": "ستظهر مكتبة مراجعك هنا",
+  "toolsAvail5": "5 أدوات متاحة",
 }
 export default P
