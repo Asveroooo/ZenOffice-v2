@@ -21,7 +21,7 @@
       return r.text();
     }).then(function (t) { cache[u] = t; return t; });
   }
-  function loadAll() {
+  function loadAllOld() {
     return Promise.all([getText(STYLE), getText("csl/locales-en-US.xml"), getText("csl/locales-id-ID.xml")]).then(function (a) {
       return { style: a[0], loc: { "en-US": a[1], "id-ID": a[2] } };
     });
@@ -29,7 +29,7 @@
   function cslLang() {
     var v = "en-US";
     try { v = w.localStorage.getItem("ref-lang") || "en-US"; } catch (e) {}
-    return v === "id-ID" ? "id-ID" : "en-US";
+    return /^[a-z]{2,3}(-[A-Z]{2})?$/.test(v) ? v : "en-US";
   }
   function hash(s) {
     var h = 5381;
@@ -211,7 +211,7 @@
             } else legacy.push({ i: k.i, tag: k.tag, text: pl });
           });
           el("out").textContent = lines.join("\n");
-          w.Asc.scope = { updates: legacy, fields: fields, bib: { title: BIBT[cslLang()], entries: rr.bib, ins: !!insBib } };
+          w.Asc.scope = { updates: legacy, fields: fields, bib: { title: BIBT[cslLang()] || "Bibliography", entries: rr.bib, ins: !!insBib } };
           var go = function () {
             w.Asc.plugin.callCommand(function () {
               var out = { n: 0, it: 0, err: [] };
@@ -382,6 +382,89 @@
       el("a").value = x.author || ""; el("t").value = x.title || ""; el("y").value = x.year || ""; el("p").value = "";
     };
   }
+  var IX = null, IXP = null; // REF6
+  var DEF_STYLE = "chicago-notes-bibliography";
+  var POP = ["chicago-notes-bibliography", "chicago-author-date", "apa", "modern-language-association", "harvard-cite-them-right", "ieee", "vancouver", "american-medical-association", "turabian-9th-edition", "nature", "elsevier-harvard"];
+  function styleId() {
+    var v = DEF_STYLE;
+    try { v = w.localStorage.getItem("ref-style") || DEF_STYLE; } catch (e) {}
+    return v;
+  }
+  function loadIndex() {
+    if (IXP) return IXP;
+    IXP = getText("csl/index.json").then(function (t) {
+      var d = JSON.parse(t), m = {};
+      d.s.forEach(function (r) { m[r[0]] = r; });
+      IX = { s: d.s, l: d.l, m: m };
+      return IX;
+    }).catch(function (e) { console.log("REF6 index", e); IXP = null; return null; });
+    return IXP;
+  }
+  function styleFile(ix) {
+    var id = styleId(), e = ix && ix.m[id];
+    return e ? (e[2] || id) : DEF_STYLE;
+  }
+  function loadAll() {
+    return loadIndex().then(function (ix) {
+      var lang = cslLang(), sf = styleFile(ix);
+      return Promise.all([
+        getText("csl/styles/" + sf + ".csl"),
+        getText("csl/locales/locales-en-US.xml"),
+        lang === "en-US" ? "" : getText("csl/locales/locales-" + lang + ".xml").catch(function () { return ""; })
+      ]).then(function (a) {
+        var loc = { "en-US": a[1] };
+        if (a[2]) loc[lang] = a[2];
+        return { style: a[0], loc: loc };
+      });
+    });
+  }
+  function fillLocales(ix) {
+    var s = el("c");
+    if (!ix || !ix.l || !ix.l.length) return;
+    var dn = null;
+    try { dn = new Intl.DisplayNames([L || "en"], { type: "language" }); } catch (e) {}
+    s.innerHTML = "";
+    ix.l.forEach(function (c) {
+      var o = document.createElement("option"), nm = "";
+      try { nm = dn ? dn.of(c) : ""; } catch (e2) {}
+      o.value = c;
+      o.textContent = nm && nm !== c ? nm + " (" + c + ")" : c;
+      s.appendChild(o);
+    });
+    s.value = cslLang();
+  }
+  function fillStyles(ix, q) {
+    var s = el("st");
+    if (!ix) return;
+    var ql = String(q || "").trim().toLowerCase(), cur = styleId(), n = 0;
+    s.innerHTML = "";
+    var add = function (r, sel) {
+      var o = document.createElement("option");
+      o.value = r[0]; o.textContent = r[1];
+      if (sel) o.selected = true;
+      s.appendChild(o);
+    };
+    var ce = ix.m[cur] || ix.m[DEF_STYLE];
+    if (ce) add(ce, true);
+    var list = ql ? ix.s : POP.map(function (k) { return ix.m[k]; }).filter(Boolean);
+    for (var i = 0; i < list.length && n < 60; i++) {
+      var r = list[i];
+      if (ce && r[0] === ce[0]) continue;
+      if (ql && r[1].toLowerCase().indexOf(ql) < 0 && r[0].indexOf(ql) < 0) continue;
+      add(r, false); n++;
+    }
+  }
+  function initStyles() {
+    el("st_q").oninput = function () { fillStyles(IX, el("st_q").value); };
+    el("st").onchange = function () {
+      var v = el("st").value;
+      if (!v || v === styleId()) return;
+      try { w.localStorage.setItem("ref-style", v); } catch (e) {}
+      fillStyles(IX, el("st_q").value);
+      refresh("");
+    };
+    loadIndex().then(function (ix) { fillLocales(ix); fillStyles(ix, ""); });
+  }
   function texts() {
     ["a", "t", "y", "p", "c"].forEach(function (k) { el("l_" + k).textContent = T(k); });
     el("ins").textContent = T("ins");
@@ -397,6 +480,7 @@
     texts();
     el("c").value = cslLang();
     fillLib();
+    initStyles();
     el("c").onchange = function () {
       try { w.localStorage.setItem("ref-lang", el("c").value); } catch (e) {}
       refresh("");
