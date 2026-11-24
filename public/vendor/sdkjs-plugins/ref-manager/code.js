@@ -207,7 +207,7 @@
             lines.push((k.i + 1) + ". " + pl);
             if (k.kind === "f") {
               fup.push({ FieldId: k.fid, Value: k.val, Content: pl });
-              fields.push({ text: pl, segs: sg });
+              if (k.i >= 0) fields.push({ text: pl, segs: sg });
             } else legacy.push({ i: k.i, tag: k.tag, text: pl });
           });
           el("out").textContent = lines.join("\n");
@@ -319,7 +319,7 @@
     }
     return k;
   }
-  function insert() { // REF5a
+  function insert() { // REF8
     var d = { a: el("a").value.trim(), t: el("t").value.trim(), y: el("y").value.trim(), p: el("p").value.trim() };
     if (!d.a || !d.t) { msg(T("need")); return; }
     var item = mkItem(d);
@@ -332,16 +332,27 @@
       citationItems: [ci],
       schema: "https://github.com/citation-style-language/schema/raw/master/csl-citation.json"
     });
-    w.Asc.plugin.callCommand(function () {
-      try { var fn = Api.GetDocument().AddFootnote(); Api.__zrFn = fn; return !!fn; } catch (e) { return false; } // REF5c
-    }, false, true, function (ok) {
-      if (!ok) { msg(T("fail") + ": footnote"); return; }
-      w.Asc.plugin.executeMethod("AddAddinField", [{ FieldId: "f" + cid, Value: val, Content: fmt(d) }], function (r) {
-        console.log("REF5a insert", JSON.stringify(r));
-        if (!r) { msg(T("fail") + ": field"); return; }
-        w.Asc.plugin.callCommand(function () {
-          try { var fn = Api.__zrFn; Api.__zrFn = null; if (!fn) return "nofn"; fn.MoveCursorToNoteReference(false); return "ok"; } catch (e) { return "err:" + e; }
-        }, false, true, function (m) { console.log("REF5c cursor", m); refresh(T("ok")); });
+    var fld = [{ FieldId: "f" + cid, Value: val, Content: fmt(d) }];
+    loadIndex().then(function (ix) {
+      var e = ix && ix.m[styleId()];
+      if (e && e[3] === "i") {
+        w.Asc.plugin.executeMethod("AddAddinField", fld, function (r) {
+          console.log("REF8 inline", JSON.stringify(r));
+          if (r) refresh(T("ok")); else msg(T("fail") + ": field");
+        });
+        return;
+      }
+      w.Asc.plugin.callCommand(function () {
+        try { var fn = Api.GetDocument().AddFootnote(); Api.__zrFn = fn; return !!fn; } catch (e1) { return false; }
+      }, false, true, function (ok) {
+        if (!ok) { msg(T("fail") + ": footnote"); return; }
+        w.Asc.plugin.executeMethod("AddAddinField", fld, function (r) {
+          console.log("REF8 note", JSON.stringify(r));
+          if (!r) { msg(T("fail") + ": field"); return; }
+          w.Asc.plugin.callCommand(function () {
+            try { var fn = Api.__zrFn; Api.__zrFn = null; if (!fn) return "nofn"; fn.MoveCursorToNoteReference(false); return "ok"; } catch (e2) { return "err:" + e2; }
+          }, false, true, function (c) { console.log("REF8 cursor", c); refresh(T("ok")); });
+        });
       });
     });
   }
