@@ -1,4 +1,5 @@
 import type { RefType } from './refStore'
+import { ZTYPES } from './refSchema' // REF11-4b
 
 // REF10a: parser RIS dan BibTeX. Murni (tanpa DOM, tanpa penyimpanan).
 export interface Imported {
@@ -33,10 +34,62 @@ function useful(x: Imported): boolean {
   return !!(x.title || x.author)
 }
 
-const RIS_TYPE: Record<string, RefType> = {
-  BOOK: 'book', EBOOK: 'book', EDBOOK: 'book', JOUR: 'article-journal', JFULL: 'article-journal',
-  MGZN: 'article-journal', NEWS: 'article-journal', CHAP: 'chapter', ECHAP: 'chapter', CONF: 'chapter',
-  CPAPER: 'chapter', THES: 'thesis', ELEC: 'webpage', WEB: 'webpage', BLOG: 'webpage', ICOMM: 'webpage'
+// REF11-4b: pemeriksaan jenis dan kolom menurut skema Zotero
+const TO_Z: Record<string, string> = { 'article-journal': 'journalArticle', chapter: 'bookSection' }
+
+function zdef(t: string) {
+  const z = TO_Z[t] || t
+  return ZTYPES.find((e) => e.id === z)
+}
+
+function hasField(t: string, f: string): boolean {
+  const z = zdef(t)
+  return !!z && z.fields.some((e) => e.f === f)
+}
+
+function hasCre(t: string, c: string): boolean {
+  const z = zdef(t)
+  return !!z && z.creators.indexOf(c) >= 0
+}
+
+// kolom yang tidak ada di jenis itu tidak dibuang: masuk ke Extra sebagai "kolom: nilai"
+function mkSink(t: string) {
+  const f: Record<string, string> = {}
+  const ex: string[] = []
+  return {
+    put(k: string, v: string): void {
+      if (!v) return
+      if (hasField(t, k)) f[k] = v
+      else ex.push(k + ': ' + v)
+    },
+    done(): Record<string, string> {
+      if (ex.length && hasField(t, 'extra')) f.extra = (f.extra ? f.extra + '\n' : '') + ex.join('\n')
+      return f
+    }
+  }
+}
+
+const RIS_TYPE: Record<string, string> = {
+  BOOK: 'book', EBOOK: 'book', EDBOOK: 'book', CLSWK: 'book', JOUR: 'article-journal', JFULL: 'article-journal',
+  EJOUR: 'article-journal', MGZN: 'magazineArticle', NEWS: 'newspaperArticle', CHAP: 'chapter', ECHAP: 'chapter',
+  CONF: 'conferencePaper', CPAPER: 'conferencePaper', THES: 'thesis', ELEC: 'webpage', WEB: 'webpage',
+  BLOG: 'blogPost', ICOMM: 'email', RPRT: 'report', DATA: 'dataset', AGGR: 'dataset', STAND: 'standard',
+  PAT: 'patent', MAP: 'map', VIDEO: 'videoRecording', SOUND: 'audioRecording', MPCT: 'film', ADVS: 'film',
+  ART: 'artwork', BILL: 'bill', CASE: 'case', COMP: 'computerProgram', ENCYC: 'encyclopediaArticle',
+  DICT: 'dictionaryEntry', UNPB: 'manuscript', PCOMM: 'letter', SLIDE: 'presentation', STAT: 'statute',
+  HEAR: 'hearing', GEN: 'document', ANCIENT: 'document', CTLG: 'document', INPR: 'article-journal'
+}
+
+const RIS_F: Record<string, string> = {
+  LA: 'language', J2: 'journalAbbreviation', CY: 'place', ET: 'edition', T3: 'series',
+  DP: 'libraryCatalog', ST: 'shortTitle', Y2: 'accessDate'
+}
+
+function risDate(v: string): string {
+  const m = /^(\d{4})(?:[\/-](\d{1,2}))?(?:[\/-](\d{1,2}))?/.exec(v)
+  if (!m) return ''
+  const p = (s: string): string => ('0' + s).slice(-2)
+  return m[1] + (m[2] ? '-' + p(m[2]) : '') + (m[2] && m[3] ? '-' + p(m[3]) : '')
 }
 
 export function parseRIS(text: string): Imported[] {
@@ -46,23 +99,56 @@ export function parseRIS(text: string): Imported[] {
   let sp = ''
   let ep = ''
   let doi = ''
-  let authors: string[] = []
+  let sn = ''
+  let abs = ''
   let c1 = ''
   let c2 = ''
+  let au: string[] = []
+  let ed: string[] = []
+  let trl: string[] = []
+  let ex: Record<string, string> = {}
   const finish = (): void => {
     if (!cur) return
-    cur.author = authors.join('; ')
-    if (!cur.pages && (sp || ep)) cur.pages = sp && ep ? sp + '\u2013' + ep : sp || ep
-    if (!cur.url && doi) cur.url = /^https?:/i.test(doi) ? doi : 'https://doi.org/' + doi
-    if (!cur.container) cur.container = c1 || c2
-    if (useful(cur)) out.push(cur)
+    const x: Imported = cur
+    const t = x.type
+    const k = mkSink(t)
+    const creators: Record<string, string> = {}
+    x.author = au.join('; ')
+    if (ed.length) {
+      if (!x.author) x.author = ed.join('; ')
+      else if (hasCre(t, 'editor')) creators.editor = ed.join('; ')
+      else k.put('editor', ed.join('; '))
+    }
+    if (trl.length) {
+      if (hasCre(t, 'translator')) creators.translator = trl.join('; ')
+      else k.put('translator', trl.join('; '))
+    }
+    if (!x.pages && (sp || ep)) x.pages = sp && ep ? sp + '\u2013' + ep : sp || ep
+    const d = /^https?:/i.test(doi) ? doi.replace(/^https?:\/\/(?:dx\.)?doi\.org\//i, '') : doi
+    const isDoi = /^10\./.test(d)
+    if (!x.url && doi) x.url = isDoi ? 'https://doi.org/' + d : doi
+    if (!x.container) x.container = c1 || c2
+    if (isDoi) k.put('DOI', d)
+    k.put('abstractNote', abs)
+    if (sn) {
+      const dg = sn.replace(/[^0-9Xx]/g, '').length
+      const key = (dg === 10 || dg === 13) && hasField(t, 'ISBN') ? 'ISBN' : hasField(t, 'ISSN') ? 'ISSN' : 'ISBN'
+      k.put(key, sn)
+    }
+    Object.keys(ex).forEach((key) => k.put(key, ex[key]))
+    x.creators = creators
+    x.fields = k.done()
+    if (useful(x)) out.push(x)
     cur = null
   }
   const lines = text.replace(/\r\n?/g, '\n').replace(/^\uFEFF/, '').split('\n')
   for (const raw of lines) {
     const m = /^([A-Z][A-Z0-9])  ?- ?(.*)$/.exec(raw)
     if (!m) {
-      if (cur && tag === 'TI' && raw.trim()) cur.title = clean(cur.title + ' ' + raw)
+      if (cur && raw.trim()) {
+        if (tag === 'TI') cur.title = clean(cur.title + ' ' + raw)
+        else if (tag === 'AB' || tag === 'N2') abs = clean(abs + ' ' + raw)
+      }
       continue
     }
     const k = m[1]
@@ -71,17 +157,22 @@ export function parseRIS(text: string): Imported[] {
     if (k === 'TY') {
       finish()
       cur = blank()
-      cur.type = RIS_TYPE[v.toUpperCase()] || 'book'
-      sp = ep = doi = c1 = c2 = ''
-      authors = []
+      cur.type = RIS_TYPE[v.toUpperCase()] || 'document'
+      sp = ep = doi = sn = abs = c1 = c2 = ''
+      au = []
+      ed = []
+      trl = []
+      ex = {}
       continue
     }
     if (k === 'ER') { finish(); continue }
     if (!cur) continue
-    if (k === 'AU' || k === 'A1') { if (v) authors.push(v) }
+    if (k === 'AU' || k === 'A1') { if (v) au.push(v) }
+    else if (k === 'ED' || k === 'A2') { if (v) ed.push(v) }
+    else if (k === 'TA') { if (v) trl.push(v) }
     else if (k === 'TI' || k === 'T1') { if (!cur.title) cur.title = v }
     else if (k === 'PY' || k === 'Y1') { if (!cur.year) cur.year = year4(v) }
-    else if (k === 'DA') { if (!cur.year) cur.year = year4(v) }
+    else if (k === 'DA') { if (!cur.year) cur.year = year4(v); const dd = risDate(v); if (dd && !ex.date) ex.date = dd }
     else if (k === 'JO' || k === 'JF' || k === 'JA') { if (!c1) c1 = v }
     else if (k === 'T2' || k === 'BT') { if (!c2) c2 = v }
     else if (k === 'PB') cur.publisher = v
@@ -91,16 +182,23 @@ export function parseRIS(text: string): Imported[] {
     else if (k === 'EP') ep = v
     else if (k === 'UR' || k === 'L1') { if (!cur.url) cur.url = v }
     else if (k === 'DO') doi = v
+    else if (k === 'SN') { if (!sn) sn = v }
+    else if (k === 'AB' || k === 'N2') { if (!abs) abs = v }
+    else if (RIS_F[k]) { if (!ex[RIS_F[k]]) ex[RIS_F[k]] = v }
   }
   finish()
   return out
 }
 
-const BIB_TYPE: Record<string, RefType> = {
-  book: 'book', booklet: 'book', proceedings: 'book', manual: 'book', techreport: 'book', article: 'article-journal',
-  incollection: 'chapter', inbook: 'chapter', inproceedings: 'chapter', conference: 'chapter',
-  phdthesis: 'thesis', mastersthesis: 'thesis', thesis: 'thesis', misc: 'webpage', online: 'webpage', electronic: 'webpage', www: 'webpage'
+const BIB_TYPE: Record<string, string> = {
+  article: 'article-journal', book: 'book', booklet: 'book', proceedings: 'book', manual: 'book',
+  inbook: 'chapter', incollection: 'chapter', inproceedings: 'conferencePaper', conference: 'conferencePaper',
+  techreport: 'report', report: 'report', phdthesis: 'thesis', mastersthesis: 'thesis', thesis: 'thesis',
+  unpublished: 'manuscript', patent: 'patent', dataset: 'dataset', software: 'computerProgram', standard: 'standard',
+  misc: 'document', online: 'webpage', electronic: 'webpage', www: 'webpage'
 }
+
+const MON = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec']
 
 const ACCENT: Record<string, string> = { "'": '\u0301', '`': '\u0300', '^': '\u0302', '"': '\u0308', '~': '\u0303', c: '\u0327' }
 
@@ -201,22 +299,70 @@ function readEntries(text: string): Entry[] {
   return out
 }
 
+function bibDate(f: Record<string, string>): string {
+  const d = tex(f.date || '')
+  if (d.length > 4) return d
+  const y = year4(tex(f.year || d))
+  const ms = tex(f.month || '').toLowerCase().slice(0, 3)
+  const i = MON.indexOf(ms)
+  const n = i >= 0 ? i + 1 : /^\d{1,2}$/.test(ms) ? Number(ms) : 0
+  return y && n >= 1 && n <= 12 ? y + '-' + ('0' + n).slice(-2) : ''
+}
+
 export function parseBibTeX(text: string): Imported[] {
   const out: Imported[] = []
   for (const e of readEntries(text)) {
     const f = e.fields
     const x = blank()
-    x.type = BIB_TYPE[e.type] || 'book'
+    x.type = BIB_TYPE[e.type] || 'document'
+    const t = x.type
+    const k = mkSink(t)
+    const au = bibAuthors(f.author || '')
+    const ed = bibAuthors(f.editor || '')
+    const trn = bibAuthors(f.translator || '')
+    const creators: Record<string, string> = {}
     x.title = tex(f.title || '')
-    x.author = bibAuthors(f.author || f.editor || '')
+    x.author = au || ed
+    if (au && ed) {
+      if (hasCre(t, 'editor')) creators.editor = ed
+      else k.put('editor', ed)
+    }
+    if (trn) {
+      if (hasCre(t, 'translator')) creators.translator = trn
+      else k.put('translator', trn)
+    }
     x.year = year4(tex(f.year || f.date || ''))
     x.container = tex(f.journal || f.journaltitle || f.booktitle || '')
-    x.publisher = tex(f.publisher || f.school || f.institution || '')
+    x.publisher = tex(f.publisher || f.school || f.institution || f.organization || '')
     x.volume = tex(f.volume || '')
-    x.issue = tex(f.number || f.issue || '')
+    const num = tex(f.number || f.issue || '')
+    if (num) {
+      if (t === 'article-journal' || t === 'magazineArticle' || hasField(t, 'issue')) x.issue = num
+      else if (hasField(t, 'reportNumber')) k.put('reportNumber', num)
+      else k.put('number', num)
+    }
     x.pages = tex(f.pages || '').replace(/\s*-{1,3}\s*/g, '\u2013')
     x.url = tex(f.url || '')
-    if (!x.url && f.doi) { const d = tex(f.doi); x.url = /^https?:/i.test(d) ? d : 'https://doi.org/' + d }
+    const doi = f.doi ? tex(f.doi).replace(/^https?:\/\/(?:dx\.)?doi\.org\//i, '') : ''
+    if (!x.url && doi) x.url = 'https://doi.org/' + doi
+    k.put('DOI', doi)
+    k.put('ISBN', tex(f.isbn || ''))
+    k.put('ISSN', tex(f.issn || ''))
+    k.put('abstractNote', tex(f.abstract || ''))
+    k.put('language', tex(f.language || f.langid || ''))
+    k.put('place', tex(f.address || f.location || ''))
+    k.put('edition', tex(f.edition || ''))
+    k.put('series', tex(f.series || ''))
+    k.put('shortTitle', tex(f.shorttitle || ''))
+    k.put('accessDate', tex(f.urldate || ''))
+    k.put('journalAbbreviation', tex(f.shortjournal || ''))
+    k.put('date', bibDate(f))
+    if (e.type === 'phdthesis') k.put('thesisType', 'PhD thesis')
+    else if (e.type === 'mastersthesis') k.put('thesisType', "Master's thesis")
+    else if (f.type) k.put(hasField(t, 'thesisType') ? 'thesisType' : hasField(t, 'reportType') ? 'reportType' : 'type', tex(f.type))
+    k.put('extra', tex(f.note || ''))
+    x.creators = creators
+    x.fields = k.done()
     if (useful(x)) out.push(x)
   }
   return out
