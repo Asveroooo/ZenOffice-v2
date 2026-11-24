@@ -8,6 +8,8 @@
     id: { a: "Penulis (Keluarga, Nama; pisahkan beberapa dengan ;)", t: "Judul", y: "Tahun", p: "Halaman", c: "Bahasa sitasi", ins: "Sisipkan sitasi catatan kaki", scan: "Pindai", ref: "Segarkan teks", bib: "Daftar pustaka", ok: "Sitasi disisipkan", fail: "Gagal", need: "Isi penulis dan judul", nf: "Tidak ada sitasi", upd: "diperbarui", found: "sitasi ditemukan", noc: "citeproc belum termuat" }
   };
   var L = "en";
+  S.en.mv = "{n} moved"; S.en.mvf = "{n} not moved"; // REF8b
+  S.id.mv = "{n} dipindah"; S.id.mvf = "{n} gagal dipindah";
   var BIBT = { "en-US": "Bibliography", "id-ID": "Daftar Pustaka" };
   function T(k) { return (S[L] && S[L][k]) || S.en[k] || k; }
   var SEL = null; // REF4c2
@@ -319,6 +321,85 @@
     }
     return k;
   }
+  function convertOne(x, p, wantNote, cb) { // REF8b
+    var cid0 = "m" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+    var ct = String(x.Content !== undefined ? x.Content : x.content || "");
+    var fld = [{ FieldId: "f" + cid0, Value: p.val, Content: ct }];
+    var P = w.Asc.plugin;
+    P.executeMethod("SelectAddinField", [p.fid], function (s) {
+      if (!s) { cb(0); return; }
+      P.callCommand(function () {
+        try { return Api.GetDocument().GetCurrentFootEndnote() ? "n" : "b"; } catch (e) { return "err:" + e; }
+      }, false, true, function (where) {
+        console.log("REF8b where", where);
+        if (where !== "n" && where !== "b") { cb(0); return; }
+        if ((where === "n") === wantNote) { cb(2); return; }
+        if (where === "n") {
+          P.callCommand(function () {
+            try {
+              var d = Api.GetDocument(), c = d.GetCurrentFootEndnote();
+              if (!c) return "nocur";
+              if (!c.SelectNoteReference()) return "nosel";
+              var g = d.GetRangeBySelect();
+              if (!g) return "norange";
+              g.Delete();
+              return "ok";
+            } catch (e) { return "err:" + e; }
+          }, false, true, function (c) {
+            console.log("REF8b del", c);
+            if (c !== "ok") { cb(0); return; }
+            P.executeMethod("AddAddinField", fld, function (r) { cb(r ? 1 : 0); });
+          });
+        } else {
+          P.callCommand(function () {
+            try {
+              var d = Api.GetDocument(), g = d.GetRangeBySelect();
+              if (!g) return "norange";
+              g.Delete();
+              var fn = d.AddFootnote(); Api.__zrFn = fn;
+              return fn ? "ok" : "nofn";
+            } catch (e) { return "err:" + e; }
+          }, false, true, function (c) {
+            console.log("REF8b body", c);
+            if (c !== "ok") { cb(0); return; }
+            P.executeMethod("AddAddinField", fld, function (r) {
+              if (!r) { cb(0); return; }
+              P.callCommand(function () {
+                try { var fn = Api.__zrFn; Api.__zrFn = null; if (fn) fn.MoveCursorToNoteReference(false); return "ok"; } catch (e2) { return "err:" + e2; }
+              }, false, true, function () { cb(1); });
+            });
+          });
+        }
+      });
+    });
+  }
+  function convertAll(cb) { // REF8b
+    loadIndex().then(function (ix) {
+      var e = ix && ix.m[styleId()];
+      if (!e) { cb(0, 0); return; }
+      var wantNote = e[3] !== "i", done = {}, ok = 0, bad = 0;
+      var step = function () {
+        scanFields(function (fl) {
+          var x = null, p = null, id = "";
+          for (var i = 0; i < fl.length; i++) {
+            var q = parseField(fl[i]);
+            if (!q) continue;
+            var m = /"citationID":"([^"]+)"/.exec(q.val);
+            var k = m ? m[1] : "";
+            if (!k || done[k]) continue;
+            x = fl[i]; p = q; id = k; break;
+          }
+          if (!p) { cb(ok, bad); return; }
+          done[id] = 1;
+          convertOne(x, p, wantNote, function (r) {
+            if (r === 1) ok++; else if (r === 0) bad++;
+            setTimeout(step, 200);
+          });
+        });
+      };
+      step();
+    });
+  }
   function insert() { // REF8
     var d = { a: el("a").value.trim(), t: el("t").value.trim(), y: el("y").value.trim(), p: el("p").value.trim() };
     if (!d.a || !d.t) { msg(T("need")); return; }
@@ -481,7 +562,12 @@
       if (!v || v === styleId()) return;
       try { w.localStorage.setItem("ref-style", v); } catch (e) {}
       fillStyles(IX, el("st_q").value);
-      refresh("");
+      convertAll(function (ok, bad) {
+        var n = "";
+        if (ok) n = T("mv").replace("{n}", ok);
+        if (bad) n += (n ? " | " : "") + T("mvf").replace("{n}", bad);
+        refresh(n);
+      });
     };
     loadIndex().then(function (ix) { fillLocales(ix); fillStyles(ix, ""); });
   }
