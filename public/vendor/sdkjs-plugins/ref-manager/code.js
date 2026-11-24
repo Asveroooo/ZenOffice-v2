@@ -126,7 +126,7 @@
     });
     return { out: out, bib: bibEntries(eng) };
   }
-  function scan(cb) {
+  function scan(cb) { // REF5b
     w.Asc.plugin.callCommand(function () {
       var res = [];
       try {
@@ -147,89 +147,149 @@
       return res;
     }, false, false, cb);
   }
+  function scanFields(cb) {
+    var done = false;
+    var fin = function (r) { if (done) return; done = true; cb(Array.isArray(r) ? r : []); };
+    setTimeout(function () { fin([]); }, 4000);
+    try { w.Asc.plugin.executeMethod("GetAllAddinFields", [], fin); } catch (e) { fin([]); }
+  }
+  function parseField(f) {
+    try {
+      var v = String((f && (f.Value !== undefined ? f.Value : f.value)) || "");
+      var p = v.indexOf("CSL_CITATION");
+      if (p < 0) return null;
+      var cit = JSON.parse(v.slice(p + 12).trim());
+      var ci = cit && cit.citationItems && cit.citationItems[0];
+      if (!ci || !ci.itemData) return null;
+      var it = ci.itemData;
+      if (!it.id) it.id = ci.id;
+      return { c: { item: it, loc: ci.locator || "" }, fid: (f.FieldId !== undefined ? f.FieldId : f.fieldId), val: v };
+    } catch (e) { return null; }
+  }
   function refresh(note, insBib) {
     scan(function (r) {
-      var cl = [];
-      (r || []).forEach(function (x) {
-        if (!x || !x.tag) return;
-        var c = parseTag(x.tag);
-        if (c) cl.push({ i: x.i, tag: x.tag, c: c });
-      });
-      if (!cl.length) { msg(T("nf")); return; }
-      loadAll().then(function (res) {
-        var rr = render(cl, res), out = rr.out;
-        var up = [], lines = [];
-        cl.forEach(function (k, n) {
-          if (typeof out[n] === "string" && out[n]) {
-            var sg = segs(out[n]), pl = sg.map(function (s) { return s.t; }).join(""); if (!pl) return; up.push({ i: k.i, tag: k.tag, text: pl, segs: sg });
+      scanFields(function (fl) {
+        var cl = [], n0 = 0;
+        (r || []).forEach(function (x) {
+          if (!x || !x.tag) return;
+          var c = parseTag(x.tag);
+          if (c) cl.push({ kind: "cc", i: x.i, tag: x.tag, c: c });
+        });
+        fl.forEach(function (x) {
+          var p = parseField(x);
+          if (p) cl.push({ kind: "f", i: n0++, fid: p.fid, val: p.val, c: p.c });
+        });
+        if (!cl.length) { msg(T("nf")); return; }
+        loadAll().then(function (res) {
+          var rr = render(cl, res), out = rr.out;
+          var legacy = [], fields = [], fup = [], lines = [];
+          cl.forEach(function (k, n) {
+            if (typeof out[n] !== "string" || !out[n]) return;
+            var sg = segs(out[n]), pl = sg.map(function (s) { return s.t; }).join("");
+            if (!pl) return;
             lines.push((k.i + 1) + ". " + pl);
-          }
-        });
-        el("out").textContent = lines.join("\n");
-        w.Asc.scope = { updates: up, bib: { title: BIBT[cslLang()], entries: rr.bib, ins: !!insBib } };
-        w.Asc.plugin.callCommand(function () {
-          var out = { n: 0, err: [] };
-          try {
-            var ps = Api.GetDocument().GetFootnotesFirstParagraphs();
-            var u = Asc.scope.updates;
-            for (var k = 0; k < u.length; k++) {
+            if (k.kind === "f") {
+              fup.push({ FieldId: k.fid, Value: k.val, Content: pl });
+              fields.push({ text: pl, segs: sg });
+            } else legacy.push({ i: k.i, tag: k.tag, text: pl });
+          });
+          el("out").textContent = lines.join("\n");
+          w.Asc.scope = { updates: legacy, fields: fields, bib: { title: BIBT[cslLang()], entries: rr.bib, ins: !!insBib } };
+          var go = function () {
+            w.Asc.plugin.callCommand(function () {
+              var out = { n: 0, it: 0, err: [] };
               try {
-                var cc = ps[u[k].i].GetAllContentControls();
-                for (var j = 0; j < cc.length; j++) {
-                  if (cc[j].GetTag() === u[k].tag) {
-                    cc[j].RemoveAllElements(); var sg = u[k].segs || [], good = sg.length > 0; for (var q = 0; q < sg.length && good; q++) { var rn = Api.CreateRun(); rn.AddText(sg[q].t); if (sg[q].i) rn.SetItalic(true); if (sg[q].b) rn.SetBold(true); if (sg[q].sup) rn.SetVertAlign("superscript"); if (sg[q].sub) rn.SetVertAlign("subscript"); if (cc[j].AddElement(rn, cc[j].GetElementsCount()) === false) good = false; }
-                    if (!good) { cc[j].RemoveAllElements(); cc[j].AddText(u[k].text); out.fb = (out.fb || 0) + 1; }
-                    out.n++;
-                    break;
+                var doc0 = Api.GetDocument();
+                var ps = doc0.GetFootnotesFirstParagraphs();
+                var u = Asc.scope.updates;
+                for (var k = 0; k < u.length; k++) {
+                  try {
+                    var cc = ps[u[k].i].GetAllContentControls();
+                    for (var j = 0; j < cc.length; j++) {
+                      if (cc[j].GetTag() === u[k].tag) {
+                        cc[j].RemoveAllElements();
+                        cc[j].AddText(u[k].text);
+                        out.n++;
+                        break;
+                      }
+                    }
+                  } catch (e1) { out.err.push(u[k].i + ":" + e1); }
+                }
+                var F = Asc.scope.fields;
+                for (var a = 0; a < F.length; a++) {
+                  out.n++;
+                  for (var b = 0; b < ps.length; b++) {
+                    try {
+                      if (ps[b].GetText().indexOf(F[a].text) < 0) continue;
+                      var whole = ps[b].Search(F[a].text);
+                      if (whole && whole.length) { whole[0].SetItalic(false); whole[0].SetBold(false); }
+                      for (var s = 0; s < F[a].segs.length; s++) {
+                        var sg = F[a].segs[s];
+                        if (!(sg.i || sg.b)) continue;
+                        var rs = ps[b].Search(sg.t);
+                        if (rs && rs.length) {
+                          if (sg.i) rs[0].SetItalic(true);
+                          if (sg.b) rs[0].SetBold(true);
+                          out.it++;
+                        }
+                      }
+                    } catch (e5) { out.err.push("it:" + e5); }
                   }
                 }
-              } catch (e1) { out.err.push(u[k].i + ":" + e1); }
-            }
-          } catch (e) { out.err.push(String(e)); }
-          try {
-            var B = Asc.scope.bib;
-            if (B && B.entries && B.entries.length) {
-              var doc = Api.GetDocument(), all = doc.GetAllContentControls(), tgt = null;
-              for (var z = 0; z < all.length; z++) {
-                try { if (all[z].GetTag() === "REFBIB") { tgt = all[z]; break; } } catch (e3) {}
-              }
-              if (tgt || B.ins) {
-                var sdt = tgt || Api.CreateBlockLvlSdt();
-                if (tgt) tgt.RemoveAllElements(); else sdt.SetTag("REFBIB");
-                var mk = function (sg, head) {
-                  var p = Api.CreateParagraph();
-                  for (var q = 0; q < sg.length; q++) {
-                    var rn = Api.CreateRun();
-                    rn.AddText(sg[q].t);
-                    if (sg[q].i) rn.SetItalic(true);
-                    if (head || sg[q].b) rn.SetBold(true);
-                    if (sg[q].sup) rn.SetVertAlign("superscript");
-                    if (sg[q].sub) rn.SetVertAlign("subscript");
-                    p.AddElement(rn);
+              } catch (e) { out.err.push(String(e)); }
+              try {
+                var B = Asc.scope.bib;
+                if (B && B.entries && B.entries.length) {
+                  var doc = Api.GetDocument(), all = doc.GetAllContentControls(), tgt = null;
+                  for (var z = 0; z < all.length; z++) {
+                    try { if (all[z].GetTag() === "REFBIB") { tgt = all[z]; break; } } catch (e3) {}
                   }
-                  if (!head) { var pr = p.GetParaPr(); pr.SetIndLeft(720); pr.SetIndFirstLine(-720); }
-                  return p;
-                };
-                var idx = 0;
-                if (sdt.AddElement(mk([{ t: B.title }], true), idx++) === false) out.err.push("bib-head");
-                for (var e2 = 0; e2 < B.entries.length; e2++) {
-                  if (sdt.AddElement(mk(B.entries[e2], false), idx++) === false) out.err.push("bib-add:" + e2);
+                  if (tgt || B.ins) {
+                    var sdt = tgt || Api.CreateBlockLvlSdt();
+                    if (tgt) tgt.RemoveAllElements(); else sdt.SetTag("REFBIB");
+                    var mk = function (sg, head) {
+                      var p = Api.CreateParagraph();
+                      for (var q = 0; q < sg.length; q++) {
+                        var rn = Api.CreateRun();
+                        rn.AddText(sg[q].t);
+                        if (sg[q].i) rn.SetItalic(true);
+                        if (head || sg[q].b) rn.SetBold(true);
+                        if (sg[q].sup) rn.SetVertAlign("superscript");
+                        if (sg[q].sub) rn.SetVertAlign("subscript");
+                        p.AddElement(rn);
+                      }
+                      if (!head) { var pr = p.GetParaPr(); pr.SetIndLeft(720); pr.SetIndFirstLine(-720); }
+                      return p;
+                    };
+                    var idx = 0;
+                    if (sdt.AddElement(mk([{ t: B.title }], true), idx++) === false) out.err.push("bib-head");
+                    for (var e2 = 0; e2 < B.entries.length; e2++) {
+                      if (sdt.AddElement(mk(B.entries[e2], false), idx++) === false) out.err.push("bib-add:" + e2);
+                    }
+                    if (!tgt) { if (doc.InsertContent([sdt], false) === false) out.err.push("bib-insert"); }
+                    out.bib = tgt ? "updated" : "inserted";
+                  }
                 }
-                if (!tgt) { if (doc.InsertContent([sdt], false) === false) out.err.push("bib-insert"); }
-                out.bib = tgt ? "updated" : "inserted";
-              }
-            }
-          } catch (e4) { out.err.push("bib:" + e4); }
-          return out;
-        }, false, true, function (o) {
-          console.log("REFP2 refresh", JSON.stringify(o));
-          var s = (note ? note + " | " : "") + (o ? o.n : 0) + " " + T("upd");
-          if (o && o.bib) s += " | bib: " + o.bib; if (o && o.fb) s += " (plain:" + o.fb + ")"; if (o && o.err && o.err.length) s += " / " + o.err.join(" | ");
-          msg(s);
+              } catch (e4) { out.err.push("bib:" + e4); }
+              return out;
+            }, false, true, function (o) {
+              console.log("REF5b refresh", JSON.stringify(o));
+              var s = (note ? note + " | " : "") + (o ? o.n : 0) + " " + T("upd");
+              if (o && o.it) s += " (miring:" + o.it + ")";
+              if (o && o.bib) s += " | bib: " + o.bib;
+              if (o && o.err && o.err.length) s += " / " + o.err.join(" | ");
+              msg(s);
+            });
+          };
+          if (!fup.length) { go(); return; }
+          var fired = false;
+          var next = function () { if (fired) return; fired = true; go(); };
+          setTimeout(next, 4000);
+          try { w.Asc.plugin.executeMethod("UpdateAddinFields", [fup], next); } catch (e) { console.log("REF5b upd", e); next(); }
+        }).catch(function (e) {
+          msg("Error: " + (e && e.message ? e.message : e));
+          console.log("REF5b error", e && e.stack ? e.stack : e);
         });
-      }).catch(function (e) {
-        msg("Error: " + (e && e.message ? e.message : e));
-        console.log("REFP2 error", e && e.stack ? e.stack : e);
       });
     });
   }
@@ -256,18 +316,24 @@
       });
     });
   }
-  function onScan() {
+  function onScan() { // REF5b
     scan(function (r) {
-      r = r || [];
-      var n = 0, lines = [];
-      for (var k = 0; k < r.length; k++) {
-        var x = r[k];
-        if (x.err) { lines.push("ERR " + x.err); continue; }
-        if (x.tag) n++;
-        lines.push((x.i + 1) + ". " + (x.tag ? "[REF] " : "- ") + String(x.text).slice(0, 90));
-      }
-      el("out").textContent = lines.join("\n");
-      msg(n ? n + " " + T("found") : T("nf"));
+      scanFields(function (fl) {
+        r = r || [];
+        var n = 0, lines = [];
+        for (var k = 0; k < r.length; k++) {
+          var x = r[k];
+          if (x.err) { lines.push("ERR " + x.err); continue; }
+          if (x.tag) n++;
+          lines.push((x.i + 1) + ". " + (x.tag ? "[REF] " : "- ") + String(x.text).slice(0, 90));
+        }
+        fl.forEach(function (f) {
+          var p = parseField(f);
+          if (p) { n++; lines.push("[FIELD] " + String(f.Content !== undefined ? f.Content : f.content || "").slice(0, 90)); }
+        });
+        el("out").textContent = lines.join("\n");
+        msg(n ? n + " " + T("found") : T("nf"));
+      });
     });
   }
   function texts() {
