@@ -317,7 +317,7 @@ const P: Record<string, string> = {
   "refIdBusy": "Wird abgerufen…",
   "refIdBad": "Kein DOI und keine ISBN im Text gefunden.",
   "refIdMiss": "{n} nicht gefunden",
-  "refIdNet": "Crossref ist nicht erreichbar. Prüfe deine Verbindung.",
+  "refIdNet": "Server nicht erreichbar. Prüfe deine Verbindung.",
   "refExport": "Exportieren",
   "refExpOk": "{n} nach {name} exportiert",
   "refExpEmpty": "Nichts zu exportieren.",

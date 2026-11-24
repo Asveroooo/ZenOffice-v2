@@ -317,7 +317,7 @@ const P: Record<string, string> = {
   "refIdBusy": "가져오는 중…",
   "refIdBad": "텍스트에서 DOI 또는 ISBN을 찾을 수 없습니다.",
   "refIdMiss": "{n}개를 찾을 수 없음",
-  "refIdNet": "Crossref에 연결할 수 없습니다. 연결을 확인하세요.",
+  "refIdNet": "서버에 연결할 수 없습니다. 연결을 확인하세요.",
   "refExport": "내보내기",
   "refExpOk": "{n}개를 {name}(으)로 내보냄",
   "refExpEmpty": "내보낼 항목이 없습니다.",
