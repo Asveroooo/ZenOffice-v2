@@ -53,3 +53,9 @@ export function withValue(x: RefItem, d: FDef, raw: string): RefItem {
   }
   return next
 }
+
+// ZUI-8: kebalikan zid(): id skema Zotero ke id lama yang dipakai RefPage (journalArticle -> article-journal, bookSection -> chapter).
+const FROM_Z: Record<string, string> = { journalArticle: 'article-journal', bookSection: 'chapter' }
+export function fromZ(id: string): string {
+  return FROM_Z[id] || id
+}

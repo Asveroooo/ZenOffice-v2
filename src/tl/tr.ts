@@ -327,5 +327,9 @@ const P: Record<string, string> = {
   "zrItemType": "Öğe Türü",
   "zrDateAdded": "Eklenme Tarihi",
   "zrModified": "Değiştirilme Tarihi",
+  "zrLastName": "Soyadı",
+  "zrFirstName": "Ad",
+  "zrAddCreator": "Yazar ekle",
+  "zrRemoveCreator": "Yazarı kaldır",
 }
 export default P

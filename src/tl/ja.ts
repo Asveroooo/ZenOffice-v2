@@ -327,5 +327,9 @@ const P: Record<string, string> = {
   "zrItemType": "アイテムタイプ",
   "zrDateAdded": "追加日",
   "zrModified": "更新日",
+  "zrLastName": "姓",
+  "zrFirstName": "名",
+  "zrAddCreator": "作成者を追加",
+  "zrRemoveCreator": "作成者を削除",
 }
 export default P

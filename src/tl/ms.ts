@@ -327,5 +327,9 @@ const P: Record<string, string> = {
   "zrItemType": "Jenis Item",
   "zrDateAdded": "Tarikh Ditambah",
   "zrModified": "Diubah suai",
+  "zrLastName": "Belakang",
+  "zrFirstName": "Depan",
+  "zrAddCreator": "Tambah pencipta",
+  "zrRemoveCreator": "Buang pencipta",
 }
 export default P

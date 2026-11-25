@@ -2,12 +2,13 @@ import { useRef, useState, type FocusEvent as RFocusEvent, type KeyboardEvent as
 import { tr, useTx } from './tx'
 import { useLocale } from './i18n'
 import { zlabel } from './refSchemaL'
-import { credsOf, defsOf, MULTI, valueOf, withValue, zid } from './zrFields'
+import { ZTYPES } from './refSchema'
+import { Dropdown } from './Dropdown'
+import { credsOf, defsOf, fromZ, MULTI, valueOf, withValue, zid } from './zrFields'
 import type { RefItem } from './refStore'
 
 // ZUI-5: panel Info. Ketuk satu kolom untuk mengedit. Enter atau keluar dari kolom menyimpan, Esc membatalkan, Tab pindah kolom.
 // Penulis dan Item Type masih hanya baca (patch berikutnya).
-type Row = { label: string; val: string }
 
 function people(s: string): string[] {
   return s.split(';').map((p) => p.trim()).filter(Boolean)
@@ -17,7 +18,8 @@ export function ZrInfo(props: { item: RefItem; onChange: (x: RefItem) => void; f
   useTx()
   const { locale } = useLocale()
   const x = props.item
-  const tid = zid(x.type)
+  const tcur = fromZ(zid(x.type))
+  const topts = ZTYPES.map((z) => ({ v: fromZ(z.id), label: zlabel('t', z.id, locale) })).sort((a, b) => a.label.localeCompare(b.label, locale))
   const defs = defsOf(x.type)
   const [edit, setEdit] = useState('')
   const [draft, setDraft] = useState('')
@@ -25,6 +27,38 @@ export function ZrInfo(props: { item: RefItem; onChange: (x: RefItem) => void; f
 
   // ZUI-7: baris penulis. Satu orang ditulis "Belakang, Depan"; beberapa orang dipisah ";".
   const crs = credsOf(x.type)
+
+  // ZUI-8: ganti jenis item. Semua data tetap tersimpan; kolom yang tidak ada di jenis baru hanya tidak tampil.
+  function chType(v: string) {
+    if (v === tcur) return
+    stop()
+    cstop()
+    props.onChange({ ...x, type: v, modified: Date.now() })
+  }
+
+  function putMany(m: Record<string, string[]>) {
+    const next: RefItem = { ...x, modified: Date.now() }
+    const cr: Record<string, string> = { ...(x.creators || {}) }
+    Object.keys(m).forEach((k) => {
+      const v = m[k].join('; ')
+      if (crs.indexOf(k) === 0) next.author = v
+      else if (v) cr[k] = v
+      else delete cr[k]
+    })
+    next.creators = cr
+    props.onChange(next)
+  }
+
+  function cmove(c: string, i: number, c2: string) {
+    if (c2 === c) return
+    cstop()
+    const a = people(srcOf(c))
+    const n = a.splice(i, 1)[0]
+    if (!n) return
+    const b = people(srcOf(c2))
+    b.push(n)
+    putMany({ [c]: a, [c2]: b })
+  }
   type CEdit = { c: string; i: number; ins: boolean }
   const [ce, setCe] = useState<CEdit | null>(null)
   const [cl, setCl] = useState('')
@@ -109,6 +143,7 @@ export function ZrInfo(props: { item: RefItem; onChange: (x: RefItem) => void; f
 
   function crView(c: string) {
     const lab = zlabel('c', c, locale)
+    const cro = crs.map((k) => ({ v: k, label: zlabel('c', k, locale) }))
     const list = people(srcOf(c))
     const rows = list.map((n, i) => ({ n, i, ins: false }))
     if (ce && ce.c === c && ce.ins) rows.splice(ce.i, 0, { n: '', i: ce.i, ins: true })
@@ -117,7 +152,7 @@ export function ZrInfo(props: { item: RefItem; onChange: (x: RefItem) => void; f
       const on = !!ce && ce.c === c && ce.i === r.i && ce.ins === r.ins
       return (
         <div className="zr-fr" key={c + ':' + r.i + (r.ins ? 'n' : '')}>
-          <dt>{lab}</dt>
+          <dt>{crs.length > 1 && !r.ins ? <Dropdown value={c} options={cro} onChange={(v) => cmove(c, r.i, v)} /> : lab}</dt>
           <dd>
             {on ? (
               <div
@@ -126,9 +161,9 @@ export function ZrInfo(props: { item: RefItem; onChange: (x: RefItem) => void; f
                   if (!ev.currentTarget.contains(ev.relatedTarget as Node | null)) ccommit()
                 }}
               >
-                <input className="zr-in" dir="auto" value={cl} autoFocus autoComplete="off" enterKeyHint="next" aria-label={lab} onChange={(ev) => setCl(ev.target.value)} onKeyDown={ckey} onFocus={cfoc} />
+                <input className="zr-in" dir="auto" value={cl} autoFocus autoComplete="off" enterKeyHint="next" aria-label={tr('zrLastName')} placeholder={tr('zrLastName')} onChange={(ev) => setCl(ev.target.value)} onKeyDown={ckey} onFocus={cfoc} />
                 <span className="zr-cs" aria-hidden="true">,</span>
-                <input className="zr-in" dir="auto" value={cf} autoComplete="off" enterKeyHint="done" aria-label={lab} onChange={(ev) => setCf(ev.target.value)} onKeyDown={ckey} onFocus={cfoc} />
+                <input className="zr-in" dir="auto" value={cf} autoComplete="off" enterKeyHint="done" aria-label={tr('zrFirstName')} placeholder={tr('zrFirstName')} onChange={(ev) => setCf(ev.target.value)} onKeyDown={ckey} onFocus={cfoc} />
               </div>
             ) : (
               <div className="zr-cr">
@@ -137,8 +172,8 @@ export function ZrInfo(props: { item: RefItem; onChange: (x: RefItem) => void; f
                 </button>
                 {!r.ins && (
                   <>
-                    <button type="button" className="zr-ca" onClick={() => cremove(c, r.i)}>−</button>
-                    <button type="button" className="zr-ca" onClick={() => cbegin(c, r.i + 1, true)}>+</button>
+                    <button type="button" className="zr-ca" aria-label={tr('zrRemoveCreator')} onClick={() => cremove(c, r.i)}>−</button>
+                    <button type="button" className="zr-ca" aria-label={tr('zrAddCreator')} onClick={() => cbegin(c, r.i + 1, true)}>+</button>
                   </>
                 )}
               </div>
@@ -225,19 +260,18 @@ export function ZrInfo(props: { item: RefItem; onChange: (x: RefItem) => void; f
     )
   }
 
-  const info: Row[] = [{ label: tr('zrItemType'), val: zlabel('t', tid, locale) }]
 
   return (
     <div className="zr-info">
       <h3 className="zr-title" dir="auto">{x.title}</h3>
       {props.fail && <div className="zr-fail" role="alert">{tr('refSaveFail')}</div>}
       <dl className="zr-fields">
-        {info.map((r, i) => (
-          <div className="zr-fr" key={'s' + i}>
-            <dt>{r.label}</dt>
-            <dd dir="auto">{r.val}</dd>
-          </div>
-        ))}
+        <div className="zr-fr">
+          <dt>{tr('zrItemType')}</dt>
+          <dd>
+            <Dropdown value={tcur} options={topts} onChange={chType} />
+          </dd>
+        </div>
         {crs.map((c) => crView(c))}
         {rowDefs.map((d) => (
           <div className="zr-fr" key={d.f}>

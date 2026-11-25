@@ -327,5 +327,9 @@ const P: Record<string, string> = {
   "zrItemType": "항목 유형",
   "zrDateAdded": "추가한 날짜",
   "zrModified": "수정한 날짜",
+  "zrLastName": "성",
+  "zrFirstName": "이름",
+  "zrAddCreator": "작성자 추가",
+  "zrRemoveCreator": "작성자 삭제",
 }
 export default P

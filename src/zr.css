@@ -79,3 +79,11 @@
 .zr-cn{display:flex;align-items:center;gap:4px}
 .zr-cn .zr-in{flex:1;min-width:0;width:auto}
 .zr-cs{flex:none;color:var(--zr-mut)}
+/* ZUI-8 */.zr-fr .rf-dd-btn{padding:3px 6px;min-height:26px;border:1px solid transparent;border-radius:4px;background:transparent;color:inherit;font:inherit;box-shadow:none}
+.zr-fr .rf-dd-btn.open{border-color:var(--zr-sel);box-shadow:none}
+.zr-fr .rf-dd-panel{padding:4px;border:1px solid var(--zr-line);border-radius:6px;background:var(--zr-bar);max-height:min(360px,60vh);overflow-y:auto;z-index:20}
+.zr-fr .rf-dd-opt{padding:6px 8px;border-radius:4px;color:var(--zr-ink);font:inherit}
+.zr-fr .rf-dd-opt:hover{background:var(--zr-btn)}
+.zr-fr .rf-dd-opt.on{background:var(--zr-sel);color:#fff;font-weight:inherit}
+.zr-fr dt .rf-dd-btn{justify-content:flex-end;padding:3px 4px;color:var(--zr-mut)}
+.zr-fr dt .rf-dd-panel{inset-inline-start:0;inset-inline-end:auto;min-width:200px;text-align:start}

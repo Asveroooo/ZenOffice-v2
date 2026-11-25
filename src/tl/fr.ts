@@ -327,5 +327,9 @@ const P: Record<string, string> = {
   "zrItemType": "Type de document",
   "zrDateAdded": "Date d'ajout",
   "zrModified": "Modifié",
+  "zrLastName": "Nom",
+  "zrFirstName": "Prénom",
+  "zrAddCreator": "Ajouter un créateur",
+  "zrRemoveCreator": "Supprimer le créateur",
 }
 export default P
