@@ -9,7 +9,7 @@
   };
   var L = "en";
   S.en.mv = "{n} moved"; S.en.mvf = "{n} not moved"; // REF8b
-  S.id.mv = "{n} dipindah"; S.id.mvf = "{n} gagal dipindah";
+  S.id.mv = "{n} dipindah"; S.id.mvf = "{n} gagal dipindah"; S.en.res = "Results"; S.id.res = "Hasil"; S.en.nores = "No results yet"; S.id.nores = "Belum ada hasil"; /* REF11-7e */
   var BIBT = { "en-US": "Bibliography", "id-ID": "Daftar Pustaka" };
   function T(k) { return (S[L] && S[L][k]) || S.en[k] || k; }
   var SEL = null; // REF4c2
@@ -889,7 +889,7 @@
     el("ins").textContent = T("ins");
     el("scan").textContent = T("scan");
     el("ref").textContent = T("ref");
-    el("bib").textContent = T("bib");
+    el("bib").textContent = T("bib"); el("res").textContent = T("res");
   }
   function theme(t) { // REF11-7c: nilai tema asli editor jadi variabel CSS
     var r = document.documentElement;
@@ -903,7 +903,7 @@
   }
   w.Asc.plugin.onThemeChanged = theme;
   function zpop() { // REF11-7b: status dan daftar hasil jadi popup di kanan panel
-    var m = el("msg"), o = el("out"), pop = null, bound = [], failed = false;
+    var m = el("msg"), o = el("out"), pop = null, bound = [], failed = false, last = { m: "", o: "" }, closedAt = 0;
     var th = function (k, d) { try { var t = w.Asc.plugin.theme; return (t && t[k]) || d; } catch (e) { return d; } };
     var unbind = function () {
       bound.forEach(function (b) { try { b[0].removeEventListener("pointerdown", b[1], true); } catch (e) {} });
@@ -921,7 +921,7 @@
     var render = function () {
       if (failed) return;
       var tm = m.textContent, to = o.textContent;
-      if (!tm && !to) { close(false); return; }
+      if (!tm && !to) { close(false); return; } last = { m: tm, o: to };
       try {
         var fe = w.frameElement;
         if (!fe) throw new Error("frameElement kosong");
@@ -930,7 +930,7 @@
           pop = pd.createElement("div");
           pop.setAttribute("data-zenref-pop", "1");
           pd.body.appendChild(pop);
-          var shut = function () { close(true); };
+          var shut = function () { closedAt = Date.now(); close(true); };
           var x = w;
           for (var n = 0; n < 8; n++) {
             try { x.document.addEventListener("pointerdown", shut, true); bound.push([x.document, shut]); } catch (e1) {}
@@ -969,6 +969,12 @@
     m.style.display = "none"; o.style.display = "none";
     var mo = new MutationObserver(render), cfg = { childList: true, characterData: true, subtree: true };
     mo.observe(m, cfg); mo.observe(o, cfg);
+    zpop.show = function () { // REF11-7e: tombol Hasil menampilkan atau menutup popup
+      if (failed) return;
+      if (Date.now() - closedAt < 600) return;
+      if (!last.m && !last.o) last = { m: T("nores"), o: "" };
+      m.textContent = last.m; o.textContent = last.o;
+    };
   }
   w.Asc.plugin.init = function () {
     try { zpop(); } catch (e0) { console.log("REF11-7b", e0); }
@@ -985,7 +991,7 @@
     el("ins").onclick = insert;
     el("scan").onclick = onScan;
     el("ref").onclick = function () { refresh(""); };
-    el("bib").onclick = function () { refresh("", true); };
+    el("bib").onclick = function () { refresh("", true); }; el("res").onclick = function () { if (zpop.show) zpop.show(); };
     if (typeof w.CSL === "undefined") msg(T("noc"));
     console.log("REFP2 init", L, typeof w.Asc.plugin.callCommand, typeof w.CSL);
   };
