@@ -25,3 +25,30 @@
 [dir="rtl"] .zr-scrim > .zr-left{transform:translateX(100%)}
 .zr-scrim.on > .zr-left,[dir="rtl"] .zr-scrim.on > .zr-left{transform:none}
 .zr-try{position:absolute;bottom:14px;inset-inline-end:14px;z-index:3;min-height:40px;padding:8px 16px;border:1px solid var(--line);border-radius:20px;background:var(--panel);color:var(--ink);font:inherit;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+/* ZUI-3: tabel item */
+.zr{--zr-zebra:#f5f5f5;--zr-ico:#6b6b6b}
+[data-theme="dark"] .zr{--zr-zebra:#292929;--zr-ico:#a0a0a0}
+.zr-table{flex:1;min-height:0;display:flex;flex-direction:column;container-type:inline-size}
+.zr-head,.zr-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,28%);align-items:center}
+.zr-head{flex:none;border-bottom:1px solid var(--zr-line);overflow-y:hidden;scrollbar-gutter:stable}
+.zr-list{scrollbar-gutter:stable}
+.zr-th{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0;height:36px;padding-inline:12px;border:0;background:transparent;color:inherit;font:inherit;text-align:start}
+.zr-th + .zr-th{border-inline-start:1px solid var(--zr-line)}
+.zr-row{width:100%;min-height:40px;padding:0;border:0;background:transparent;color:inherit;font:inherit;text-align:start}
+.zr-row:nth-child(even){background:var(--zr-zebra)}
+.zr-row.sel{background:var(--zr-sel);color:#fff}
+.zr-c{min-width:0;padding-inline:12px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.zr-c.title{display:flex;align-items:center;gap:8px}
+.zr-c.title > span{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.zr-ti{flex:none;color:var(--zr-ico)}
+.zr-ti.book{color:var(--zr-sel)}
+.zr-row.sel .zr-ti{color:#fff}
+.zr-note{padding:24px;color:var(--zr-mut);text-align:center}
+.zr-title{margin:0;padding:12px;border-bottom:1px solid var(--zr-line);font-size:15px;overflow-wrap:anywhere}
+.zr-list{animation:zr-in .25s ease}
+.zr-title{animation:zr-in .2s ease}
+.zr-row,.zr-th{transition:background-color .15s ease,color .15s ease}
+.zr-th:active{background:var(--zr-tab)}
+@keyframes zr-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.zr-list,.zr-title{animation:none}}
+@container (max-width:480px){.zr-head,.zr-row{grid-template-columns:minmax(0,1fr) minmax(0,38%)}}

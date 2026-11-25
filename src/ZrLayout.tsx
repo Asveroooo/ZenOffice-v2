@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, type PointerEvent as RPointerEvent } from 'react'
 import { tr, useTx } from './tx'
+import { loadRefs, type RefItem } from './refStore'
+import { ZrItems } from './ZrItems'
 
 // ZUI-2: kerangka tiga panel. Isi panel menyusul di ZUI-3 sampai ZUI-5.
 type Mode = 'wide' | 'mid' | 'narrow'
@@ -34,6 +36,27 @@ export function ZrLayout(props: { onLegacy: () => void }) {
   const [sizes, setSizes] = useState<Sizes>(readSizes)
   const [drawer, setDrawer] = useState(false)
   const drag = useRef<{ side: Side; x: number; w: number } | null>(null)
+  const [items, setItems] = useState<RefItem[]>([])
+  const [state, setState] = useState<'load' | 'ok' | 'err'>('load')
+  const [sel, setSel] = useState('')
+  const cur = items.find((x) => x.id === sel)
+
+  useEffect(() => {
+    let on = true
+    loadRefs()
+      .then((r) => {
+        if (!on) return
+        setItems(r)
+        setState('ok')
+      })
+      .catch((e) => {
+        console.warn('ZUI-3 load', e)
+        if (on) setState('err')
+      })
+    return () => {
+      on = false
+    }
+  }, [])
 
   useEffect(() => {
     const el = root.current
@@ -120,13 +143,13 @@ export function ZrLayout(props: { onLegacy: () => void }) {
               </button>
             )}
           </div>
-          <div className="zr-list" />
+          <ZrItems items={items} state={state} sel={sel} onSel={setSel} />
         </main>
         {mode !== 'narrow' && (
           <>
             {splitter('right')}
             <section className="zr-right" style={{ width: sizes.right }}>
-              <div className="zr-empty">{tr('nItems', { n: 0 })}</div>
+              {cur ? <h3 key={cur.id} className="zr-title" dir="auto">{cur.title}</h3> : <div className="zr-empty">{tr('nItems', { n: items.length })}</div>}
             </section>
           </>
         )}
