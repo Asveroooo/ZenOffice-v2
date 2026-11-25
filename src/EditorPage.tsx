@@ -14,6 +14,8 @@ import { prepareCustomFonts } from './customFonts'
 import { writeFileBuffer } from './fs/workspace'
 import type { PendingDoc } from './pendingDoc'
 import { editorThemeId, type Theme } from './theme'
+import { createPdfEditor } from './pdfEditor'
+import { mountPdfView } from './pdfView'
 
 const BASE_URL = new URL(import.meta.env.BASE_URL || './', window.location.href).href
 
@@ -44,6 +46,16 @@ function zsTypes(ext: string): { ext: string; label: string }[] | undefined {
 function pdfNoPages(buf: ArrayBuffer): boolean {
   const s = new TextDecoder('latin1').decode(new Uint8Array(buf))
   return /\/Count 0\b/.test(s) && !/\/Type\s*\/Page\b/.test(s)
+}
+
+async function openNativePdf(host: HTMLElement, buf: ArrayBuffer, title: string): Promise<OfficeEditor> {
+  const ed = await createPdfEditor({ buffer: buf, title })
+  const view = await mountPdfView(host, buf)
+  return {
+    save: (f) => ed.save(f),
+    destroy() { view.destroy(); ed.destroy() },
+    getDocEditor: () => null
+  }
 }
 
 export function EditorPage(props: Props) {
@@ -332,7 +344,10 @@ export function EditorPage(props: Props) {
           } catch {}
         }
         await prepareCustomFonts().catch(() => {})
-        const editor = await createEditor({
+        let nativeOn = false
+        try { nativeOn = localStorage.getItem('oo-web-local-pdfnative') === '1' } catch {}
+        const useNative = nativeOn && doc.fileType === 'pdf' && !!doc.buffer && doc.buffer.byteLength > 0
+        const editor: OfficeEditor = useNative ? await openNativePdf(mount, doc.buffer as ArrayBuffer, doc.title) : await createEditor({
           container: mount,
           baseUrl: BASE_URL,
           document: {
@@ -355,6 +370,7 @@ export function EditorPage(props: Props) {
           return
         }
         editorRef.current = editor
+        if (useNative) propsRef.current.onStatus(id, tRef.current('docOpened'))
       } catch (e) {
         if (!cancelled) propsRef.current.onError(id, String((e as Error)?.message || e))
       }
