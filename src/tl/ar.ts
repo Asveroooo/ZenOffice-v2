@@ -378,5 +378,6 @@ const P: Record<string, string> = {
   "zrClearSearch": "مسح البحث",
   "zrFilterColl": "تصفية المجموعات",
   "zrNoCollMatch": "لا توجد مجموعات مطابقة",
+  "zrColYear": "السنة",
 }
 export default P

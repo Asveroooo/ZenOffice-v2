@@ -6,7 +6,7 @@ import type { RefItem } from './refStore'
 import { makePress } from './zrPress'
 
 // ZUI-3: tabel item (hanya baca). Virtualisasi baris menyusul.
-type Col = 'title' | 'creator'
+type Col = 'title' | 'creator' | 'year'
 type Sort = { col: Col; asc: boolean }
 
 const KEY = 'oo-web-local-zr-sort'
@@ -15,7 +15,7 @@ const ZID: Record<string, string> = { 'article-journal': 'journalArticle', chapt
 function readSort(): Sort {
   try {
     const d = JSON.parse(window.localStorage.getItem(KEY) || '{}')
-    return { col: d.col === 'creator' ? 'creator' : 'title', asc: d.asc !== false }
+    return { col: d.col === 'creator' || d.col === 'year' ? d.col : 'title', asc: d.asc !== false }
   } catch {
     return { col: 'title', asc: true }
   }
@@ -28,6 +28,13 @@ function creatorText(author: string, loc: string): string {
   if (names.length > 2) return names[0] + ' et al.'
   const LF = (Intl as any).ListFormat
   return LF ? new LF(loc, { type: 'conjunction' }).format(names) : names.join(' & ')
+}
+
+// ZUI-15: tahun dari field Date (diutamakan) atau year; hanya empat angka pertama.
+function yearOf(x: RefItem): string {
+  const d = (x.fields && x.fields.date) || x.year || ''
+  const m = /\d{4}/.exec(d)
+  return m ? m[0] : ''
 }
 
 function TypeIcon(props: { type: string; label: string }) {
@@ -55,10 +62,10 @@ export function ZrItems(props: { items: RefItem[]; state: 'load' | 'ok' | 'err';
     }
   }
 
-  const rows = props.items.map((x) => ({ x, creator: creatorText(x.author, locale) }))
+  const rows = props.items.map((x) => ({ x, creator: creatorText(x.author, locale), year: yearOf(x) }))
   rows.sort((a, b) => {
-    const p = sort.col === 'title' ? a.x.title : a.creator
-    const q = sort.col === 'title' ? b.x.title : b.creator
+    const p = sort.col === 'title' ? a.x.title : sort.col === 'year' ? a.year : a.creator
+    const q = sort.col === 'title' ? b.x.title : sort.col === 'year' ? b.year : b.creator
     return p.localeCompare(q, locale) * (sort.asc ? 1 : -1)
   })
 
@@ -78,9 +85,10 @@ export function ZrItems(props: { items: RefItem[]; state: 'load' | 'ok' | 'err';
       <div className="zr-head">
         {head('title', tr('citeTitle'))}
         {head('creator', tr('citeAuthor'))}
+        {head('year', tr('zrColYear'))}
       </div>
       <div className="zr-list">
-        {rows.map(({ x, creator }) => (
+        {rows.map(({ x, creator, year }) => (
           <button
             type="button"
             key={x.id}
@@ -102,6 +110,7 @@ export function ZrItems(props: { items: RefItem[]; state: 'load' | 'ok' | 'err';
               <span dir="auto">{x.title}</span>
             </span>
             <span className="zr-c creator" dir="auto">{creator}</span>
+            <span className="zr-c year">{year}</span>
           </button>
         ))}
         {props.state === 'err' && <div className="zr-note">{tr('refLoadFail')}</div>}

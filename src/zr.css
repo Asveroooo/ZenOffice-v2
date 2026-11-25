@@ -200,3 +200,6 @@
 .zr-fi::placeholder{color:var(--zr-mut);opacity:1}
 .zr-icon.on{background:var(--zr-tab)}
 .zr-ct .zr-node{animation:zr-fade .16s ease both}
+/* ZUI-15 */.zr-head,.zr-row{grid-template-columns:minmax(0,1fr) minmax(0,26%) 64px}
+@container (max-width:480px){.zr-head,.zr-row{grid-template-columns:minmax(0,1fr) minmax(0,32%) 52px}}
+.zr-c.year{font-variant-numeric:tabular-nums}

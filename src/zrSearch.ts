@@ -30,7 +30,7 @@ function vals(o?: Record<string, string>): string[] {
 export function matches(x: RefItem, q: string, mode: SMode): boolean {
   const terms = q.toLowerCase().split(/\s+/).filter(Boolean)
   if (!terms.length) return true
-  let parts: string[] = [x.title, x.author, x.year].concat(vals(x.creators))
+  let parts: string[] = [x.title, x.author, x.year].concat(vals(x.creators), x.fields && x.fields.date ? [x.fields.date] : [])
   if (mode !== 'tcy') parts = parts.concat([x.container, x.publisher, x.volume, x.issue, x.pages, x.url], vals(x.fields))
   const hay = parts.join('\n').replace(/[;,]/g, ' ').toLowerCase()
   return terms.every((t) => hay.indexOf(t) >= 0)

@@ -378,5 +378,6 @@ const P: Record<string, string> = {
   "zrClearSearch": "Kosongkan carian",
   "zrFilterColl": "Tapis Koleksi",
   "zrNoCollMatch": "Tiada koleksi sepadan",
+  "zrColYear": "Tahun",
 }
 export default P

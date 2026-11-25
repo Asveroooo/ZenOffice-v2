@@ -378,5 +378,6 @@ const P: Record<string, string> = {
   "zrClearSearch": "清除搜索",
   "zrFilterColl": "筛选分类",
   "zrNoCollMatch": "没有匹配的分类",
+  "zrColYear": "年份",
 }
 export default P

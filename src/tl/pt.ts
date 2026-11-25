@@ -378,5 +378,6 @@ const P: Record<string, string> = {
   "zrClearSearch": "Limpar pesquisa",
   "zrFilterColl": "Filtrar coleções",
   "zrNoCollMatch": "Nenhuma coleção correspondente",
+  "zrColYear": "Ano",
 }
 export default P
