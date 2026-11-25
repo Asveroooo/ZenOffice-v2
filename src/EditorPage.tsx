@@ -81,6 +81,8 @@ export function EditorPage(props: Props) {
   const savingRef = useRef(false)
   const savedNameRef = useRef<string | null>(propsRef.current.doc.nativeName ?? null)
   const savedPathRef = useRef<string | null>(null)
+  const pickedRef = useRef(false)
+  const nativePdfRef = useRef(false)
 
   const recKey = useRef(propsRef.current.doc.recKey || 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6))
   const recMod = useRef(false)
@@ -239,6 +241,7 @@ export function EditorPage(props: Props) {
                 const r = await saveNative(n, buf, true)
                 if (!r) throw new Error(tr('saveFailedShort'))
                 savedNameRef.current = r.name
+                savedPathRef.current = null
                 shown = r.path
                 title = r.name
                 touchRecent(r.name)
@@ -248,6 +251,7 @@ export function EditorPage(props: Props) {
                 savedPathRef.current = p
                 touchRecentPath(p, buf.byteLength)
               }
+              pickedRef.current = true
               window.dispatchEvent(new CustomEvent('zs-tab-rename', { detail: { id, title } }))
               propsRef.current.onStatus(id, tr('savedTo', { p: String(shown) }))
               propsRef.current.onModified(id, false); recClear(buf)
@@ -260,13 +264,18 @@ export function EditorPage(props: Props) {
 
   async function onSave() {
     const editor = editorRef.current
-    const { id, doc, onStatus, onModified, onError } = propsRef.current
+    const { id, doc: asal, onStatus, onModified, onError } = propsRef.current
+    const doc = pickedRef.current ? { ...asal, path: undefined, handle: undefined } : asal
     if (!editor) return
     onError(id, '')
     try {
       const result = await editor.save(doc.fileType)
       if (doc.fileType === 'pdf' && pdfNoPages(result.buffer)) {
         onError(id, 'Simpan dibatalkan: hasil PDF kosong (0 halaman)')
+        return
+      }
+      if (nativePdfRef.current && !pickedRef.current && nativeFilesOk()) {
+        askSaveLocation(result.buffer)
         return
       }
       if (nativeFilesOk() && !doc.handle) {
@@ -347,6 +356,7 @@ export function EditorPage(props: Props) {
         let nativeOn = false
         try { nativeOn = localStorage.getItem('oo-web-local-pdfnative') === '1' } catch {}
         const useNative = nativeOn && doc.fileType === 'pdf' && !!doc.buffer && doc.buffer.byteLength > 0
+        nativePdfRef.current = useNative
         const editor: OfficeEditor = useNative ? await openNativePdf(mount, doc.buffer as ArrayBuffer, doc.title, onSave) : await createEditor({
           container: mount,
           baseUrl: BASE_URL,
