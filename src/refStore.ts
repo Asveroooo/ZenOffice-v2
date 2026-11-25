@@ -21,6 +21,7 @@ export interface RefItem {
   creators?: Record<string, string> // REF11-1: tipe kreator Zotero selain penulis utama -> "Nama, X; Nama, Y"
   fields?: Record<string, string> // REF11-1: kolom Zotero tambahan (ISBN, ISSN, dst), kunci = nama kolom Zotero
   added: number
+  modified?: number // ZUI-6e: waktu edit terakhir lewat UI baru, hanya ada kalau pernah diedit
 }
 
 const FILE = 'zenref-library.json'
@@ -41,7 +42,7 @@ function SM(v: any): Record<string, string> { // REF11-1
 }
 
 function norm(x: any): RefItem {
-  return {
+  const out: RefItem = {
     id: S(x.id),
     type: (TYPES.indexOf(x.type) >= 0 ? x.type : 'book') as RefType,
     title: S(x.title),
@@ -57,6 +58,9 @@ function norm(x: any): RefItem {
     fields: SM(x.fields),
     added: Number(x.added) || 0
   }
+  const mt = Number(x.modified)
+  if (mt > 0) out.modified = mt
+  return out
 }
 
 function parse(text: string): RefItem[] {

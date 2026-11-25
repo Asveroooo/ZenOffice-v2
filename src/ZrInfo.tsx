@@ -48,7 +48,7 @@ export function ZrInfo(props: { item: RefItem; onChange: (x: RefItem) => void; f
     const nv = v.trim()
     if (nv === valueOf(x, d).trim()) return
     if (f === 'title' && !nv) return
-    props.onChange(withValue(x, d, v))
+    props.onChange({ ...withValue(x, d, v), modified: Date.now() })
   }
 
   function key(e: RKeyEvent, f: string) {
@@ -127,6 +127,12 @@ export function ZrInfo(props: { item: RefItem; onChange: (x: RefItem) => void; f
           <div className="zr-fr">
             <dt>{tr('zrDateAdded')}</dt>
             <dd dir="auto">{new Date(x.added).toLocaleString(tr('dateLoc'))}</dd>
+          </div>
+        )}
+        {(x.modified || 0) > 0 && (
+          <div className="zr-fr">
+            <dt>{tr('zrModified')}</dt>
+            <dd dir="auto">{new Date(x.modified as number).toLocaleString(tr('dateLoc'))}</dd>
           </div>
         )}
       </dl>
