@@ -378,6 +378,15 @@ const P: Record<string, string> = {
   "zrClearSearch": "Borrar búsqueda",
   "zrFilterColl": "Filtrar colecciones",
   "zrNoCollMatch": "Ninguna colección coincide",
+  "zrNoTags": "No hay etiquetas para mostrar",
+  "zrFilterTags": "Filtrar etiquetas",
+  "zrTagsSelN": "{n} etiquetas seleccionadas",
+  "zrDeselAll": "Deseleccionar todo",
+  "zrShowAuto": "Mostrar automáticas",
+  "zrDispAllTags": "Mostrar todas las etiquetas de esta biblioteca",
+  "zrDelAutoTags": "Eliminar etiquetas automáticas de esta biblioteca…",
+  "zrDelAutoAsk": "¿Eliminar {n} etiquetas automáticas de todos los ítems de esta biblioteca? No se puede deshacer.",
+  "zrTagMenu": "Opciones de etiquetas",
   "zrColYear": "Año",
 }
 export default P

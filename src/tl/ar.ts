@@ -378,6 +378,15 @@ const P: Record<string, string> = {
   "zrClearSearch": "مسح البحث",
   "zrFilterColl": "تصفية المجموعات",
   "zrNoCollMatch": "لا توجد مجموعات مطابقة",
+  "zrNoTags": "لا توجد وسوم للعرض",
+  "zrFilterTags": "تصفية الوسوم",
+  "zrTagsSelN": "تم تحديد {n} وسوم",
+  "zrDeselAll": "إلغاء تحديد الكل",
+  "zrShowAuto": "عرض الوسوم التلقائية",
+  "zrDispAllTags": "عرض كل الوسوم في هذه المكتبة",
+  "zrDelAutoTags": "حذف الوسوم التلقائية في هذه المكتبة…",
+  "zrDelAutoAsk": "هل تريد حذف {n} وسمًا تلقائيًا من كل العناصر في هذه المكتبة؟ لا يمكن التراجع عن هذا الإجراء.",
+  "zrTagMenu": "خيارات الوسوم",
   "zrColYear": "السنة",
 }
 export default P

@@ -203,3 +203,24 @@
 /* ZUI-15 */.zr-head,.zr-row{grid-template-columns:minmax(0,1fr) minmax(0,26%) 64px}
 @container (max-width:480px){.zr-head,.zr-row{grid-template-columns:minmax(0,1fr) minmax(0,32%) 52px}}
 .zr-c.year{font-variant-numeric:tabular-nums}
+
+/* ZUI-17: panel tag */
+.zr-tg{flex:none;height:30%;min-height:132px;max-height:46%;display:flex;flex-direction:column;position:relative;border-top:1px solid var(--zr-line);background:var(--zr-side)}
+.zr-tg-list{flex:1;min-height:0;overflow:auto;display:flex;flex-wrap:wrap;align-content:flex-start;gap:4px;padding:8px}
+.zr-tg-none{margin:auto;padding:8px;text-align:center}
+.zr-tag{display:inline-flex;align-items:center;min-height:30px;max-width:100%;padding:2px 10px;border:0;border-radius:6px;background:transparent;color:inherit;font:inherit;transition:background-color .15s ease}
+.zr-tag > span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.zr-tag:active{background:var(--zr-btn)}
+.zr-tag.sel{background:var(--zr-tab)}
+.zr-tg-bar{flex:none;position:relative;display:flex;align-items:center;gap:6px;padding:6px 8px;border-top:1px solid var(--zr-line)}
+.zr-tg-bar .zr-fi{flex:1;min-width:0;width:auto}
+.zr-tg-fb{flex:none;display:flex;align-items:center;gap:3px;min-width:44px;height:34px;padding:0 8px;border:0;border-radius:6px;background:transparent;color:inherit;font:inherit;transition:background-color .15s ease}
+.zr-tg-fb.on,.zr-tg-fb:active{background:var(--zr-btn)}
+.zr-tg-menu{position:absolute;inset-inline:8px;bottom:calc(100% + 4px);z-index:30;padding:4px;border:1px solid var(--zr-line);border-radius:6px;background:var(--zr-bar);box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.zr-tg-mi{display:flex;align-items:center;gap:6px;width:100%;min-height:38px;padding:4px 8px;border:0;border-radius:4px;background:transparent;color:inherit;font:inherit;text-align:start}
+.zr-tg-mi:active{background:var(--zr-btn)}
+.zr-tg-mi:disabled{color:var(--zr-mut)}
+.zr-tg-ck{flex:none;display:inline-flex;width:16px}
+.zr-tg-hd{padding:6px 8px;color:var(--zr-mut)}
+.zr-tg-sep{height:1px;margin:4px 0;background:var(--zr-line)}
+@media (prefers-reduced-motion:reduce){.zr-tag,.zr-tg-fb{transition:none}}

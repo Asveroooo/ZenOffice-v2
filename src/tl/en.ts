@@ -378,6 +378,15 @@ const P: Record<string, string> = {
   "zrClearSearch": "Clear search",
   "zrFilterColl": "Filter Collections",
   "zrNoCollMatch": "No matching collections",
+  "zrNoTags": "No tags to display",
+  "zrFilterTags": "Filter Tags",
+  "zrTagsSelN": "{n} tags selected",
+  "zrDeselAll": "Deselect All",
+  "zrShowAuto": "Show Automatic",
+  "zrDispAllTags": "Display All Tags in This Library",
+  "zrDelAutoTags": "Delete Automatic Tags in This Library…",
+  "zrDelAutoAsk": "Delete {n} automatic tags from all items in this library? This cannot be undone.",
+  "zrTagMenu": "Tag options",
   "zrColYear": "Year",
 }
 export default P

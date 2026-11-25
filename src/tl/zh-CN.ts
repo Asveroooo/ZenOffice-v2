@@ -378,6 +378,15 @@ const P: Record<string, string> = {
   "zrClearSearch": "清除搜索",
   "zrFilterColl": "筛选分类",
   "zrNoCollMatch": "没有匹配的分类",
+  "zrNoTags": "没有可显示的标签",
+  "zrFilterTags": "筛选标签",
+  "zrTagsSelN": "已选择 {n} 个标签",
+  "zrDeselAll": "取消全选",
+  "zrShowAuto": "显示自动标签",
+  "zrDispAllTags": "显示此文库中的所有标签",
+  "zrDelAutoTags": "删除此文库中的自动标签…",
+  "zrDelAutoAsk": "从此文库的所有条目中删除 {n} 个自动标签？此操作无法撤销。",
+  "zrTagMenu": "标签选项",
   "zrColYear": "年份",
 }
 export default P

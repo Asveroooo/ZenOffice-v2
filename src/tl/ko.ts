@@ -378,6 +378,15 @@ const P: Record<string, string> = {
   "zrClearSearch": "검색 지우기",
   "zrFilterColl": "컬렉션 필터",
   "zrNoCollMatch": "일치하는 컬렉션이 없습니다",
+  "zrNoTags": "표시할 태그 없음",
+  "zrFilterTags": "태그 필터",
+  "zrTagsSelN": "태그 {n}개 선택됨",
+  "zrDeselAll": "모두 선택 해제",
+  "zrShowAuto": "자동 태그 표시",
+  "zrDispAllTags": "이 라이브러리의 모든 태그 표시",
+  "zrDelAutoTags": "이 라이브러리의 자동 태그 삭제…",
+  "zrDelAutoAsk": "이 라이브러리의 모든 항목에서 자동 태그 {n}개를 삭제할까요? 이 작업은 되돌릴 수 없습니다.",
+  "zrTagMenu": "태그 옵션",
   "zrColYear": "연도",
 }
 export default P

@@ -378,6 +378,15 @@ const P: Record<string, string> = {
   "zrClearSearch": "Очистить поиск",
   "zrFilterColl": "Фильтр коллекций",
   "zrNoCollMatch": "Нет подходящих коллекций",
+  "zrNoTags": "Нет меток для отображения",
+  "zrFilterTags": "Фильтр меток",
+  "zrTagsSelN": "Выбрано меток: {n}",
+  "zrDeselAll": "Снять выделение",
+  "zrShowAuto": "Показывать автоматические",
+  "zrDispAllTags": "Показать все метки в этой библиотеке",
+  "zrDelAutoTags": "Удалить автоматические метки в этой библиотеке…",
+  "zrDelAutoAsk": "Удалить автоматические метки ({n}) из всех записей этой библиотеки? Это действие нельзя отменить.",
+  "zrTagMenu": "Параметры меток",
   "zrColYear": "Год",
 }
 export default P

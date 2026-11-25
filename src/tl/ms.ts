@@ -378,6 +378,15 @@ const P: Record<string, string> = {
   "zrClearSearch": "Kosongkan carian",
   "zrFilterColl": "Tapis Koleksi",
   "zrNoCollMatch": "Tiada koleksi sepadan",
+  "zrNoTags": "Tiada teg untuk dipaparkan",
+  "zrFilterTags": "Tapis Teg",
+  "zrTagsSelN": "{n} teg dipilih",
+  "zrDeselAll": "Nyahpilih Semua",
+  "zrShowAuto": "Papar Automatik",
+  "zrDispAllTags": "Papar Semua Teg dalam Pustaka Ini",
+  "zrDelAutoTags": "Padam Teg Automatik dalam Pustaka Ini…",
+  "zrDelAutoAsk": "Padam {n} teg automatik daripada semua item dalam pustaka ini? Tindakan ini tidak boleh dibuat asal.",
+  "zrTagMenu": "Pilihan teg",
   "zrColYear": "Tahun",
 }
 export default P

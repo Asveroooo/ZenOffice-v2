@@ -11,6 +11,7 @@ import { ZTYPES } from './refSchema'
 import { fromZ } from './zrFields'
 import { useLocale } from './i18n'
 import { matches, readMode, saveMode, type SMode } from './zrSearch'
+import { ZrTags, tagPool, readFlag, saveFlag } from './ZrTags'
 import { ZrDialog, type ZrDlg } from './ZrDialog'
 import { ZrItems } from './ZrItems'
 import { ZrInfo } from './ZrInfo'
@@ -117,7 +118,39 @@ export function ZrLayout(props: { onLegacy: () => void }) {
   const [q, setQ] = useState('')
   const [smode, setSmode] = useState<SMode>(readMode)
   const base = view === 'trash' ? trashItems : items.filter((x) => inView(view, x, meta))
-  const shown = q.trim() ? base.filter((x) => matches(x, q, smode)) : base
+  // ZUI-17: panel tag. Tag terpilih menyaring daftar; pencarian ikut membaca tag.
+  const [tagSel, setTagSel] = useState<string[]>([])
+  const [tagAuto, setTagAuto] = useState<boolean>(() => readFlag('auto', true))
+  const [tagAll, setTagAll] = useState<boolean>(() => readFlag('all', false))
+  const tagList = tagPool(tagAll ? items : base, meta, tagAuto)
+  const tagEff = tagSel.filter((t) => tagList.some((g) => g.t === t))
+  const tagsOf = (x: RefItem): string[] => itemMeta(meta, x.id).tags.map((g) => g.t)
+  const tagged = tagEff.length
+    ? base.filter((x) => {
+        const ts = tagsOf(x)
+        return tagEff.every((t) => ts.indexOf(t) >= 0)
+      })
+    : base
+  const shown = q.trim() ? tagged.filter((x) => matches(x, q, smode, tagsOf(x))) : tagged
+  const tagAutoN = tagPool(items, meta, true).filter((g) => g.auto).length
+  function tagCommit(next: Meta) {
+    if (!metaOk.current) return
+    const prev = metaRef.current
+    setMeta(next)
+    saveMeta(next).catch(() => {
+      setMeta(prev)
+      setFailM(true)
+    })
+  }
+  function tagDelAuto() {
+    if (!tagAutoN || !window.confirm(tr('zrDelAutoAsk').replace('{n}', String(tagAutoN)))) return
+    const m = metaRef.current
+    const nx: Meta['items'] = {}
+    Object.keys(m.items).forEach((id) => {
+      nx[id] = { ...m.items[id], tags: m.items[id].tags.filter((g) => !g.auto) }
+    })
+    tagCommit({ ...m, items: nx })
+  }
   const smLabel = smode === 'tcy' ? tr('zrSearchTcy') : smode === 'all' ? tr('zrSearchAll') : tr('zrSearchEvery')
   const cur = shown.find((x) => x.id === sel)
 
@@ -680,7 +713,24 @@ export function ZrLayout(props: { onLegacy: () => void }) {
           }}
         />
       </div>
-      <div className="zr-tags" />
+      <ZrTags
+        tags={tagList}
+        sel={tagEff}
+        onToggle={(t) => setTagSel(tagEff.indexOf(t) >= 0 ? tagEff.filter((x) => x !== t) : tagEff.concat([t]))}
+        onClear={() => setTagSel([])}
+        auto={tagAuto}
+        onAuto={(v) => {
+          setTagAuto(v)
+          saveFlag('auto', v)
+        }}
+        all={tagAll}
+        onAll={(v) => {
+          setTagAll(v)
+          saveFlag('all', v)
+        }}
+        autoCount={tagAutoN}
+        onDelAuto={tagDelAuto}
+      />
     </>
   )
 

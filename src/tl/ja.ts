@@ -378,6 +378,15 @@ const P: Record<string, string> = {
   "zrClearSearch": "検索をクリア",
   "zrFilterColl": "コレクションを絞り込む",
   "zrNoCollMatch": "一致するコレクションがありません",
+  "zrNoTags": "表示するタグがありません",
+  "zrFilterTags": "タグを絞り込む",
+  "zrTagsSelN": "{n} 個のタグを選択中",
+  "zrDeselAll": "すべての選択を解除",
+  "zrShowAuto": "自動タグを表示",
+  "zrDispAllTags": "このライブラリのすべてのタグを表示",
+  "zrDelAutoTags": "このライブラリの自動タグを削除…",
+  "zrDelAutoAsk": "このライブラリのすべてのアイテムから自動タグ {n} 件を削除しますか？この操作は元に戻せません。",
+  "zrTagMenu": "タグのオプション",
   "zrColYear": "年",
 }
 export default P

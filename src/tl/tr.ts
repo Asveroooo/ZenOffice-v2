@@ -378,6 +378,15 @@ const P: Record<string, string> = {
   "zrClearSearch": "Aramayı temizle",
   "zrFilterColl": "Koleksiyonları Süz",
   "zrNoCollMatch": "Eşleşen koleksiyon yok",
+  "zrNoTags": "Gösterilecek etiket yok",
+  "zrFilterTags": "Etiketleri Filtrele",
+  "zrTagsSelN": "{n} etiket seçildi",
+  "zrDeselAll": "Tüm Seçimleri Kaldır",
+  "zrShowAuto": "Otomatik Etiketleri Göster",
+  "zrDispAllTags": "Bu Kütüphanedeki Tüm Etiketleri Göster",
+  "zrDelAutoTags": "Bu Kütüphanedeki Otomatik Etiketleri Sil…",
+  "zrDelAutoAsk": "Bu kütüphanedeki tüm kayıtlardan {n} otomatik etiket silinsin mi? Bu işlem geri alınamaz.",
+  "zrTagMenu": "Etiket seçenekleri",
   "zrColYear": "Yıl",
 }
 export default P

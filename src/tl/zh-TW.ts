@@ -378,6 +378,15 @@ const P: Record<string, string> = {
   "zrClearSearch": "清除搜尋",
   "zrFilterColl": "篩選分類",
   "zrNoCollMatch": "沒有符合的分類",
+  "zrNoTags": "沒有可顯示的標籤",
+  "zrFilterTags": "篩選標籤",
+  "zrTagsSelN": "已選取 {n} 個標籤",
+  "zrDeselAll": "取消全選",
+  "zrShowAuto": "顯示自動標籤",
+  "zrDispAllTags": "顯示此文庫中的所有標籤",
+  "zrDelAutoTags": "刪除此文庫中的自動標籤…",
+  "zrDelAutoAsk": "要從此文庫的所有項目中刪除 {n} 個自動標籤嗎？此操作無法復原。",
+  "zrTagMenu": "標籤選項",
   "zrColYear": "年份",
 }
 export default P
