@@ -376,7 +376,7 @@
       });
     });
   }
-  function zbib(legacy, fl, entries, ins, base) { // REF9
+  function zbib(legacy, fl, entries, ins, base) { // REF11-6b: field ZOTERO_BIBL satu paragraf per entri (PasteHtml di dalam field, cara plugin Zotero resmi 1.1.0)
     if (legacy || !entries || !entries.length) return;
     var ex = null;
     (fl || []).forEach(function (x) {
@@ -384,76 +384,113 @@
       if (!ex && v.indexOf("ZOTERO_BIBL") === 0) ex = x;
     });
     if (!ex && !ins) return;
-    var txt = entries.map(function (sg) { return sg.map(function (s) { return s.t; }).join(""); });
-    var content = txt.join("\n");
-    var val = ex ? String(ex.Value !== undefined ? ex.Value : ex.value) : 'ZOTERO_BIBL {"uncited":[],"omitted":[],"custom":[]} CSL_BIBLIOGRAPHY';
+    if (zbib.busy) { msg(base + " | bib: masih diproses"); return; }
+    zbib.busy = true;
     var P = w.Asc.plugin;
-    var fmt = function () {
-      w.Asc.scope = { bsegs: entries, btxt: txt };
-      P.callCommand(function () {
-        var o = { n: 0, err: [] };
-        try {
-          var d = Api.GetDocument(), ps = d.GetAllParagraphs(), E = Asc.scope.bsegs, X = Asc.scope.btxt, RS = {};
-          o.dbg = []; for (var q0 = 0; q0 < ps.length && q0 < 6; q0++) { try { o.dbg.push(ps[q0].GetText().slice(0, 60)); } catch (e0) {} }
-          var TX = {}, NI = {}, HG = {}; /* REF11-5d */
-          var txt = function (b) {
-            if (TX[b] === undefined) { try { TX[b] = ps[b].GetText(); } catch (e0) { TX[b] = ""; } }
-            return TX[b];
-          };
-          var cnt = function (b) {
-            if (NI[b] === undefined) {
-              var c0 = 0, t0 = txt(b);
-              for (var k0 = 0; k0 < X.length; k0++) if (X[k0] && t0.indexOf(X[k0]) >= 0) c0++;
-              NI[b] = c0;
-            }
-            return NI[b];
-          };
-          for (var a = 0; a < E.length; a++) {
-            for (var b = 0; b < ps.length; b++) {
-              try {
-                var TT = txt(b), pos = TT.indexOf(X[a]);
-                if (!X[a] || pos < 0) continue;
-                var whole = ps[b].Search(X[a], true);
-                if (whole && whole.length) { whole[0].SetItalic(false); whole[0].SetBold(false); }
-                if (!HG[b]) {
-                  HG[b] = 1;
-                  var pr = ps[b].GetParaPr();
-                  if (cnt(b) > 1) { pr.SetIndLeft(0); pr.SetIndFirstLine(0); } else { pr.SetIndLeft(720); pr.SetIndFirstLine(-720); }
-                }
-                var off = 0;
-                for (var s = 0; s < E[a].length; s++) {
-                  var sg = E[a][s], at = pos + off;
-                  off += sg.t.length;
-                  if (!(sg.i || sg.b) || !sg.t) continue;
-                  var kth = 0, from = 0, p2;
-                  while ((p2 = TT.indexOf(sg.t, from)) >= 0 && p2 < at) { kth++; from = p2 + sg.t.length; }
-                  var rs = ps[b].Search(sg.t, true);
-                  if (rs && rs.length > kth) { if (sg.i) rs[kth].SetItalic(true); if (sg.b) rs[kth].SetBold(true); }
-                }
-                o.n++;
-                break;
-              } catch (e1) { o.err.push(a + ":" + e1); }
-            }
-          }
-        } catch (e) { o.err.push(String(e)); }
-        return o;
-      }, false, true, function (o) {
-        console.log("REF9 fmt", JSON.stringify(o));
-        msg(base + " | bib: field " + (o ? o.n : 0) + "/" + entries.length + (o && o.err && o.err.length ? " / " + o.err.join(" | ") : ""));
+    var val = ex ? String(ex.Value !== undefined ? ex.Value : ex.value) : 'ZOTERO_BIBL {"uncited":[],"omitted":[],"custom":[]} CSL_BIBLIOGRAPHY';
+    var wrap = function (start, ms) {
+      return new Promise(function (res) {
+        var done = false;
+        var fin = function (v) { if (!done) { done = true; clearTimeout(t); res(v); } };
+        var t = setTimeout(function () { fin({ timeout: true }); }, ms || 6000);
+        try { start(function (r) { fin({ r: r }); }); } catch (e) { fin({ err: String(e) }); }
       });
     };
-    if (ex) {
-      var fired = false;
-      var nx = function () { if (fired) return; fired = true; fmt(); };
-      setTimeout(nx, 4000);
-      try { P.executeMethod("UpdateAddinFields", [[{ FieldId: (ex.FieldId !== undefined ? ex.FieldId : ex.fieldId), Value: val, Content: content }]], nx); } catch (e2) { console.log("REF9 upd", e2); nx(); }
-    } else {
-      P.executeMethod("AddAddinField", [{ FieldId: "bib" + Date.now().toString(36), Value: val, Content: content }], function (r) {
-        console.log("REF9 add", JSON.stringify(r));
-        if (!r) { msg(base + " | bib: field failed"); return; }
-        fmt();
+    var X = function (name, args, ms) { return wrap(function (cb) { P.executeMethod(name, args || [], cb); }, ms); };
+    var C = function (fn, ms) { return wrap(function (cb) { P.callCommand(fn, false, true, cb); }, ms); };
+    var sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+    var J = function (v) { try { return JSON.stringify(v); } catch (e) { return String(v); } };
+    var esc = function (s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); };
+    var html = entries.map(function (sg) {
+      return "<p>" + sg.map(function (s) {
+        var t = esc(s.t);
+        if (s.sup) t = "<sup>" + t + "</sup>";
+        if (s.sub) t = "<sub>" + t + "</sub>";
+        if (s.b) t = "<b>" + t + "</b>";
+        if (s.i) t = "<i>" + t + "</i>";
+        return t;
+      }).join("") + "</p>";
+    }).join("");
+    var fail = function (t) { console.log("REF11-6b gagal", t); msg(base + " | bib: " + t); };
+    var run = async function () {
+      var r, cur;
+      if (ex) {
+        var fid0 = String(ex.FieldId !== undefined ? ex.FieldId : ex.fieldId);
+        await X("SelectAddinField", [fid0]);
+        cur = await X("GetCurrentAddinField");
+        var cid = cur && cur.r ? (cur.r.FieldId !== undefined ? cur.r.FieldId : cur.r.fieldId) : null;
+        if (cid !== null && cid !== undefined && String(cid) !== fid0) { fail("batal: bibliografi lama tidak terpilih, tidak ada yang dihapus"); return; }
+        r = await C(function () {
+          try { var g = Api.GetDocument().GetRangeBySelect(); return g ? String(g.GetText()).length : 0; } catch (e) { return -1; }
+        });
+        if (!(r.r > 0)) { fail("batal: seleksi bibliografi lama kosong, tidak ada yang dihapus"); return; }
+        await X("RemoveSelectedContent");
+      } else {
+        w.Asc.scope = { title: BIBT[cslLang()] || "Bibliography" };
+        r = await C(function () {
+          try {
+            var d = Api.GetDocument();
+            if (d.GetCurrentFootEndnote()) return { err: "kursor di catatan kaki, pindahkan ke badan dokumen" };
+            var p = d.GetCurrentParagraph();
+            if (!p) return { err: "tidak ada paragraf di kursor" };
+            if (p.GetText() !== "") {
+              var np = p.InsertParagraph("", "after", true);
+              if (!np) return { err: "gagal membuat paragraf" };
+              p = np;
+            }
+            var rn = Api.CreateRun();
+            rn.AddText(Asc.scope.title);
+            rn.SetBold(true);
+            p.AddElement(rn);
+            try { p.SetJc("center"); } catch (e1) { p.GetParaPr().SetJc("center"); }
+            var n2 = p.InsertParagraph("", "after", true);
+            if (!n2) return { err: "gagal membuat paragraf isi" };
+            n2.GetRange().MoveCursorToPos(0);
+            return { ok: 1 };
+          } catch (e) { return { err: String(e) }; }
+        });
+        if (!r.r || r.r.err) { fail("batal: " + (r.r && r.r.err ? r.r.err : J(r))); return; }
+        r = await C(function () {
+          try { var q = Api.GetDocument().GetCurrentParagraph(); return !!q && q.GetText() === ""; } catch (e) { return false; }
+        });
+        if (r.r !== true) { fail("batal: kursor tidak di paragraf kosong"); return; }
+      }
+      var a = await X("AddAddinField", [{ FieldId: "bib" + Date.now().toString(36), Value: val, Content: " " }]);
+      if (a.timeout || a.err || !a.r) { fail("field gagal dibuat"); return; }
+      var s2 = await C(function () {
+        try { Api.GetDocument().MoveCursorLeft(1, true); return "ok"; } catch (e) { return "err:" + e; }
       });
-    }
+      if (s2.r !== "ok") { fail("seleksi gagal: " + J(s2)); return; }
+      var p2 = await X("PasteHtml", [html, { MergeLast: true }], 20000);
+      if (p2.timeout || p2.err) { fail("PasteHtml " + (p2.timeout ? "timeout" : p2.err) + " (Ctrl+Z untuk membatalkan)"); return; }
+      var f = null;
+      for (var i = 0; i < 6 && !f; i++) {
+        var g = await X("GetCurrentAddinField");
+        f = g.r || null;
+        if (!f) await sleep(150);
+      }
+      if (!f) { fail("field tidak ditemukan setelah paste (Ctrl+Z untuk membatalkan)"); return; }
+      var fid = String(f.FieldId !== undefined ? f.FieldId : f.fieldId);
+      await X("SelectAddinField", [fid]);
+      var q = await C(function () {
+        var o = { n: 0, empty: 0 };
+        try {
+          var g = Api.GetDocument().GetRangeBySelect();
+          if (!g) return { nr: 1 };
+          var ps = g.GetAllParagraphs();
+          for (var i = 0; i < ps.length; i++) {
+            if (String(ps[i].GetText()).trim() === "") { o.empty++; continue; }
+            ps[i].SetIndLeft(720); ps[i].SetIndFirstLine(-720); o.n++;
+          }
+        } catch (e) { o.err = String(e); }
+        return o;
+      });
+      var o = q.r || {};
+      console.log("REF11-6b fmt", J(o));
+      await X("MoveCursorOutsideField", [fid, false], 1500);
+      msg(base + " | bib: field " + (o.n || 0) + "/" + entries.length + (o.empty ? " (kosong " + o.empty + ")" : "") + (o.err ? " / " + o.err : ""));
+    };
+    run().catch(function (e) { fail(String(e)); }).then(function () { zbib.busy = false; });
   }
   function zkey(s) { // REF5e
     var C = "23456789ABCDEFGHIJKLMNPQRSTUVWXYZ", h = 5381, k = "";
