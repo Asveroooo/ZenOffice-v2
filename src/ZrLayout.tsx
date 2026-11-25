@@ -82,6 +82,24 @@ export function ZrLayout(props: { onLegacy: () => void }) {
   const shown = view === 'trash' ? trashItems : items.filter((x) => inView(view, x, meta))
   const cur = shown.find((x) => x.id === sel)
 
+  // ZUI-10: animasi ganti tampilan (daftar tengah) dan ganti item (panel kanan). Dilewati saat pertama muncul.
+  const animOn = useRef(false)
+  useEffect(() => {
+    if (!animOn.current) return
+    const l = document.querySelector('.zr .zr-mid .zr-list') as HTMLElement | null
+    const s = document.documentElement.dir === 'rtl' ? -1 : 1
+    if (l && l.animate) l.animate([{ opacity: 0, transform: 'translateX(' + 18 * s + 'px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2,.9,.25,1)' })
+  }, [view])
+  useEffect(() => {
+    if (!animOn.current) return
+    const r = document.querySelector('.zr .zr-right') as HTMLElement | null
+    const k = r ? (r.firstElementChild as HTMLElement | null) : null
+    if (k && k.animate) k.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.2,.9,.25,1)' })
+  }, [sel])
+  useEffect(() => {
+    animOn.current = true
+  }, [])
+
   function pick(id: string) {
     setSel(id)
     if (view === 'trash') return

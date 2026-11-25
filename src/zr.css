@@ -116,3 +116,36 @@
 .zr-select{display:block;width:100%;min-height:32px;padding:3px 6px;border:1px solid var(--zr-line);border-radius:4px;background:var(--zr-btn);color:var(--zr-ink);font:inherit}
 .zr-da{display:flex;justify-content:flex-end;gap:8px}
 .zr-pri{background:var(--zr-sel);color:#fff}
+/* ZUI-10 */@keyframes zr-fade{from{opacity:0}to{opacity:1}}
+@keyframes zr-fadeout{from{opacity:1}to{opacity:0}}
+@keyframes zr-card-in{from{opacity:0;transform:translateY(22px) scale(.93)}to{opacity:1;transform:none}}
+@keyframes zr-card-out{from{opacity:1;transform:none}to{opacity:0;transform:translateY(14px) scale(.95)}}
+@keyframes zr-pop-in{from{opacity:0;transform:translateY(-8px) scale(.92)}to{opacity:1;transform:none}}
+@keyframes zr-pop-out{from{opacity:1;transform:none}to{opacity:0;transform:translateY(-6px) scale(.94)}}
+@keyframes zr-node-in{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:none}}
+@keyframes zr-node-in-r{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:none}}
+@keyframes zr-sheet-in{from{opacity:0;transform:translateX(32px)}to{opacity:1;transform:none}}
+@keyframes zr-sheet-in-r{from{opacity:0;transform:translateX(-32px)}to{opacity:1;transform:none}}
+.zr-dlg{animation:zr-fade .2s ease-out both}
+.zr-dlg.out{animation:zr-fadeout .17s ease-in both}
+.zr-dlg .zr-card{animation:zr-card-in .28s cubic-bezier(.2,.9,.25,1) both}
+.zr-dlg.out .zr-card{animation:zr-card-out .17s ease-in both}
+.zr-pop{transform-origin:top right;animation:zr-pop-in .18s cubic-bezier(.2,.9,.25,1) both}
+.zr-pop.start,[dir="rtl"] .zr-pop{transform-origin:top left}
+[dir="rtl"] .zr-pop.start{transform-origin:top right}
+.zr-pop.out{animation:zr-pop-out .13s ease-in both}
+.zr-sel{position:relative}
+.zr-sb{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:start;min-height:38px}
+.zr-sb > span{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.zr-sc{flex:none;transition:transform .22s ease}
+.zr-sc.up{transform:rotate(180deg)}
+.zr-pop.zr-lb{top:calc(100% + 4px);inset-inline-start:0;inset-inline-end:0;min-width:0;max-height:40vh;transform-origin:top center}
+.zr-mi.on{background:var(--zr-btn)}
+.zr-node{animation:zr-node-in .22s ease-out both;transition:background-color .2s ease}
+[dir="rtl"] .zr-node{animation-name:zr-node-in-r}
+.zr-row{transition:background-color .2s ease,color .2s ease}
+.zr-mi,.zr-icon,.zr-btn,.zr-th{transition:background-color .15s ease,transform .12s ease}
+.zr-btn:active,.zr-icon:active{transform:scale(.95)}
+.zr-sheet{animation:zr-sheet-in .24s cubic-bezier(.2,.9,.25,1) both}
+[dir="rtl"] .zr-sheet{animation-name:zr-sheet-in-r}
+.zr-fail{animation:zr-fade .2s ease-out both}

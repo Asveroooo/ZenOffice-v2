@@ -1,21 +1,41 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 
 // ZUI-9: menu popup kecil (tombol ikon + daftar). Dipakai untuk aksi koleksi dan aksi item.
+// ZUI-10: animasi masuk dan keluar.
 export type ZrMenuItem = { key: string; label: string; onPick: () => void; danger?: boolean; on?: boolean; off?: boolean }
 
 export function ZrMenu(props: { icon: ReactNode; label: string; items: ZrMenuItem[]; align?: 'start' | 'end' }) {
   const [open, setOpen] = useState(false)
+  const [out, setOut] = useState(false)
   const box = useRef<HTMLDivElement>(null)
+  const tm = useRef(0)
+
+  function show() {
+    window.clearTimeout(tm.current)
+    setOut(false)
+    setOpen(true)
+  }
+
+  function hide() {
+    window.clearTimeout(tm.current)
+    setOut(true)
+    tm.current = window.setTimeout(() => {
+      setOpen(false)
+      setOut(false)
+    }, 130)
+  }
+
+  useEffect(() => () => window.clearTimeout(tm.current), [])
 
   useEffect(() => {
     if (!open) return
     const down = (e: PointerEvent) => {
-      if (box.current && !box.current.contains(e.target as Node)) setOpen(false)
+      if (box.current && !box.current.contains(e.target as Node)) hide()
     }
     const key = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.stopPropagation()
-        setOpen(false)
+        hide()
       }
     }
     document.addEventListener('pointerdown', down)
@@ -26,13 +46,15 @@ export function ZrMenu(props: { icon: ReactNode; label: string; items: ZrMenuIte
     }
   }, [open])
 
+  const live = open && !out
+
   return (
     <div className="zr-menu" ref={box}>
-      <button type="button" className="zr-icon" aria-label={props.label} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)}>
+      <button type="button" className="zr-icon" aria-label={props.label} aria-haspopup="menu" aria-expanded={live} onClick={() => (live ? hide() : show())}>
         {props.icon}
       </button>
       {open && (
-        <div className={`zr-pop${props.align === 'start' ? ' start' : ''}`} role="menu">
+        <div className={`zr-pop${props.align === 'start' ? ' start' : ''}${out ? ' out' : ''}`} role="menu">
           {props.items.map((it) => (
             <button
               key={it.key}
@@ -41,7 +63,7 @@ export function ZrMenu(props: { icon: ReactNode; label: string; items: ZrMenuIte
               className={`zr-mi${it.danger ? ' danger' : ''}`}
               disabled={it.off}
               onClick={() => {
-                setOpen(false)
+                hide()
                 it.onPick()
               }}
             >

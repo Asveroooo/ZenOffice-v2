@@ -1,7 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { tr, useTx } from './tx'
+import { ZrSelect } from './ZrSelect'
 
 // ZUI-9: dialog nama (New Collection, Rename) dan dialog konfirmasi.
+// ZUI-10: animasi masuk dan keluar, dropdown buatan sendiri.
 export type ZrDlg =
   | { kind: 'name'; title: string; ok: string; name: string; parents?: { v: string; label: string }[]; parent?: string; onOk: (name: string, parent: string) => void }
   | { kind: 'ask'; title: string; msg: string; ok: string; onOk: () => void }
@@ -11,8 +13,19 @@ export function ZrDialog(props: { d: ZrDlg; onClose: () => void }) {
   const d = props.d
   const [name, setName] = useState(d.kind === 'name' ? d.name : '')
   const [parent, setParent] = useState(d.kind === 'name' ? d.parent || '' : '')
+  const [out, setOut] = useState(false)
+  const tm = useRef(0)
+
+  useEffect(() => () => window.clearTimeout(tm.current), [])
+
+  function close() {
+    if (out) return
+    setOut(true)
+    tm.current = window.setTimeout(props.onClose, 170)
+  }
 
   function ok() {
+    if (out) return
     if (d.kind === 'name') {
       const n = name.trim()
       if (!n) return
@@ -20,11 +33,11 @@ export function ZrDialog(props: { d: ZrDlg; onClose: () => void }) {
     } else {
       d.onOk()
     }
-    props.onClose()
+    close()
   }
 
   return (
-    <div className="zr-dlg" role="dialog" aria-modal="true" aria-label={d.title} onClick={props.onClose}>
+    <div className={`zr-dlg${out ? ' out' : ''}`} role="dialog" aria-modal="true" aria-label={d.title} onClick={close}>
       <div className="zr-card" onClick={(e) => e.stopPropagation()}>
         <h3 className="zr-dt" dir="auto">{d.title}</h3>
         {d.kind === 'ask' ? (
@@ -48,25 +61,21 @@ export function ZrDialog(props: { d: ZrDlg; onClose: () => void }) {
                     ok()
                   } else if (e.key === 'Escape') {
                     e.preventDefault()
-                    props.onClose()
+                    close()
                   }
                 }}
               />
             </label>
             {d.parents && (
-              <label className="zr-dl">
+              <div className="zr-dl">
                 {tr('zrCreateIn')}
-                <select className="zr-select" value={parent} onChange={(e) => setParent(e.target.value)}>
-                  {d.parents.map((p) => (
-                    <option key={p.v} value={p.v}>{p.label}</option>
-                  ))}
-                </select>
-              </label>
+                <ZrSelect value={parent} options={d.parents} onChange={setParent} label={tr('zrCreateIn')} />
+              </div>
             )}
           </>
         )}
         <div className="zr-da">
-          <button type="button" className="zr-btn" onClick={props.onClose}>{tr('zrCancel')}</button>
+          <button type="button" className="zr-btn" onClick={close}>{tr('zrCancel')}</button>
           <button type="button" className="zr-btn zr-pri" onClick={ok}>{d.ok}</button>
         </div>
       </div>
