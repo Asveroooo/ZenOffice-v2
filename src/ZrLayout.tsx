@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type PointerEvent as RPointerEvent } from 'react'
 import { tr, useTx } from './tx'
-import { loadRefs, type RefItem } from './refStore'
+import { loadRefs, saveRefs, type RefItem } from './refStore'
 import { ZrItems } from './ZrItems'
 import { ZrInfo } from './ZrInfo'
 
@@ -46,6 +46,29 @@ export function ZrLayout(props: { onLegacy: () => void }) {
   function pick(id: string) {
     setSel(id)
     if (mode === 'narrow') setSheet(true)
+  }
+
+  const itemsRef = useRef(items)
+  itemsRef.current = items
+  const [fail, setFail] = useState(false)
+
+  useEffect(() => {
+    if (!fail) return
+    const tm = setTimeout(() => setFail(false), 4500)
+    return () => clearTimeout(tm)
+  }, [fail])
+
+  function change(next: RefItem) {
+    const prev = itemsRef.current
+    const list = prev.map((x) => (x.id === next.id ? next : x))
+    itemsRef.current = list
+    setItems(list)
+    saveRefs(list).catch((e) => {
+      console.warn('ZUI-5 save', e)
+      itemsRef.current = prev
+      setItems(prev)
+      setFail(true)
+    })
   }
 
   useEffect(() => {
@@ -150,7 +173,7 @@ export function ZrLayout(props: { onLegacy: () => void }) {
                 </svg>
               </button>
             </div>
-            <ZrInfo key={cur.id} item={cur} />
+            <ZrInfo key={cur.id} item={cur} onChange={change} fail={fail} />
           </main>
         ) : (
         <main className="zr-mid">
@@ -170,7 +193,7 @@ export function ZrLayout(props: { onLegacy: () => void }) {
           <>
             {splitter('right')}
             <section className="zr-right" style={{ width: sizes.right }}>
-              {cur ? <ZrInfo key={cur.id} item={cur} /> : <div className="zr-empty">{tr('nItems', { n: items.length })}</div>}
+              {cur ? <ZrInfo key={cur.id} item={cur} onChange={change} fail={fail} /> : <div className="zr-empty">{tr('nItems', { n: items.length })}</div>}
             </section>
           </>
         )}

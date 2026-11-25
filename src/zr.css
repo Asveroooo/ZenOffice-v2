@@ -65,3 +65,10 @@
 .zr-abs p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}
 :root[dir="rtl"] .zr-back svg{transform:scaleX(-1)}
 @media (prefers-reduced-motion:reduce){.zr-info{animation:none}}
+/* ZUI-5: edit langsung di panel Info */
+.zr-val{display:block;width:100%;min-height:26px;margin:0;padding:3px 6px;border:1px solid transparent;border-radius:4px;background:transparent;color:inherit;font:inherit;text-align:start;overflow-wrap:anywhere;white-space:pre-wrap}
+.zr-in{display:block;width:100%;box-sizing:border-box;min-height:26px;margin:0;padding:3px 6px;border:1px solid var(--zr-sel);border-radius:4px;background:rgba(127,127,127,.16);color:inherit;font:inherit;outline:none;resize:vertical}
+.zr-fr dt{padding-block:4px}
+.zr-fr dd{padding-block:0}
+.zr-abs .zr-val,.zr-abs .zr-in{min-height:48px}
+.zr-fail{margin:8px 12px 0;padding:8px 10px;border-radius:4px;background:rgba(220,60,60,.2)}
