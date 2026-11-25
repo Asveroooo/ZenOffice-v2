@@ -64,6 +64,14 @@ button.p:active{background:var(--highlight-accent-button-pressed,#293f59);border
 .lib .li:not(.on):hover,.ddp .li:not(.on):hover{background:var(--highlight-button-hover,#eef0f3)}
 .lib .li.on,.ddp .li.on{color:var(--text-inverse,#fff)}
 </style>
+<style>
+/* REF11-7d: animasi dropdown dan panah mengikuti editor (tertutup: opacity 0, scale .8, origin 0 0, transisi .2s ease; hasil ukur Eruda) */
+.dd .lib,.dd .ddp{transform:scale(.8);transform-origin:0 0;transition:opacity .2s ease,transform .2s ease,visibility 0s linear .2s}
+.dd.up .lib,.dd.up .ddp{transform:scale(.8);transform-origin:0 100%}
+.dd.open .lib,.dd.open .ddp{transform:none;transition:opacity .2s ease,transform .2s ease}
+.dd.sel::after{content:"";right:5px;top:50%;width:6px;height:4px;margin-top:-2px;border:0;background:currentColor;opacity:.6;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 6 4'%3E%3Cpath d='M.6.9L3 3.1 5.4.9' fill='none' stroke='%23000' stroke-width='1.2'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 6 4'%3E%3Cpath d='M.6.9L3 3.1 5.4.9' fill='none' stroke='%23000' stroke-width='1.2'/%3E%3C/svg%3E") center/contain no-repeat;transform:none;transition:transform .2s ease}
+.dd.sel.open::after{transform:rotate(180deg)}
+</style>
 </head>
 <body>
 <label for="lib_q">ZenRef</label><input id="lib_q" autocomplete="off"><div id="lib" class="lib"></div>
