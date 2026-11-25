@@ -1,6 +1,10 @@
 import { useEffect, useRef, useState, type PointerEvent as RPointerEvent } from 'react'
 import { tr, useTx } from './tx'
-import { loadRefs, saveRefs, type RefItem } from './refStore'
+import { loadRefs, saveRefs, newId, type RefItem } from './refStore'
+import { loadMeta, saveMeta, emptyMeta, gcMeta, autoPurge, itemMeta, setItemMeta, trashItem, restoreItem, purgeTrash, type Meta } from './refMeta'
+import { ZrCollections, walk } from './ZrCollections'
+import { ZrMenu, type ZrMenuItem } from './ZrMenu'
+import { ZrDialog, type ZrDlg } from './ZrDialog'
 import { ZrItems } from './ZrItems'
 import { ZrInfo } from './ZrInfo'
 
@@ -12,6 +16,30 @@ type Sizes = Record<Side, number>
 const KEY = 'oo-web-local-zr-sizes'
 const LIMIT: Record<Side, [number, number]> = { left: [160, 360], right: [260, 520] }
 const DEF: Sizes = { left: 220, right: 340 }
+
+// ZUI-9: apakah item masuk tampilan (My Library, Recently Read, Unfiled Items, atau satu koleksi)
+function inView(v: string, x: RefItem, m: Meta): boolean {
+  const im = itemMeta(m, x.id)
+  if (v === 'recent') return im.lastRead > 0
+  if (v === 'unfiled') return im.colls.length === 0
+  if (v.indexOf('c:') === 0) return im.colls.indexOf(v.slice(2)) >= 0
+  return true
+}
+
+const DOTS = (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <circle cx="5" cy="12" r="1.8" />
+    <circle cx="12" cy="12" r="1.8" />
+    <circle cx="19" cy="12" r="1.8" />
+  </svg>
+)
+
+const NEWC = (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+    <path d="M12 10v4M10 12h4" />
+  </svg>
+)
 
 function clamp(side: Side, v: number): number {
   return Math.min(LIMIT[side][1], Math.max(LIMIT[side][0], v))
@@ -40,12 +68,26 @@ export function ZrLayout(props: { onLegacy: () => void }) {
   const [items, setItems] = useState<RefItem[]>([])
   const [state, setState] = useState<'load' | 'ok' | 'err'>('load')
   const [sel, setSel] = useState('')
-  const cur = items.find((x) => x.id === sel)
   const [sheet, setSheet] = useState(false)
+
+  // ZUI-9: koleksi, sampah, dan data tambahan (zenref-meta.json)
+  const [meta, setMeta] = useState<Meta>(emptyMeta)
+  const metaRef = useRef(meta)
+  metaRef.current = meta
+  const metaOk = useRef(false)
+  const [view, setView] = useState('lib')
+  const [dlg, setDlg] = useState<ZrDlg | null>(null)
+  const [failM, setFailM] = useState(false)
+  const trashItems = meta.trash.map((e) => e.item)
+  const shown = view === 'trash' ? trashItems : items.filter((x) => inView(view, x, meta))
+  const cur = shown.find((x) => x.id === sel)
 
   function pick(id: string) {
     setSel(id)
+    if (view === 'trash') return
     if (mode === 'narrow') setSheet(true)
+    const m = metaRef.current
+    if (metaOk.current && Date.now() - itemMeta(m, id).lastRead > 30000) putMeta(setItemMeta(m, id, { lastRead: Date.now() }))
   }
 
   const itemsRef = useRef(items)
@@ -57,6 +99,12 @@ export function ZrLayout(props: { onLegacy: () => void }) {
     const tm = setTimeout(() => setFail(false), 4500)
     return () => clearTimeout(tm)
   }, [fail])
+
+  useEffect(() => {
+    if (!failM) return
+    const tm = setTimeout(() => setFailM(false), 4500)
+    return () => clearTimeout(tm)
+  }, [failM])
 
   function change(next: RefItem) {
     const prev = itemsRef.current
@@ -78,6 +126,20 @@ export function ZrLayout(props: { onLegacy: () => void }) {
         if (!on) return
         setItems(r)
         setState('ok')
+        loadMeta()
+          .then((m) => {
+            if (!on) return
+            const ids = new Set(r.map((x) => x.id))
+            // item yang ada di pustaka sekaligus di sampah (sisa penyimpanan yang terputus): pustaka menang
+            const clean: Meta = { ...m, trash: m.trash.filter((e) => !ids.has(e.item.id)) }
+            const nm = autoPurge(gcMeta(clean, ids), Date.now())
+            metaRef.current = nm
+            setMeta(nm)
+            metaOk.current = true
+          })
+          .catch((e) => {
+            console.warn('ZUI-9 meta', e)
+          })
       })
       .catch((e) => {
         console.warn('ZUI-3 load', e)
@@ -141,10 +203,237 @@ export function ZrLayout(props: { onLegacy: () => void }) {
     />
   )
 
+  function putMeta(next: Meta) {
+    if (!metaOk.current) {
+      setFailM(true)
+      return
+    }
+    const prev = metaRef.current
+    metaRef.current = next
+    setMeta(next)
+    saveMeta(next).catch((e) => {
+      console.warn('ZUI-9 meta', e)
+      metaRef.current = prev
+      setMeta(prev)
+      setFailM(true)
+    })
+  }
+
+  function goView(v: string) {
+    setView(v)
+    setSel('')
+    setSheet(false)
+    setDrawer(false)
+  }
+
+  function newColl(parent: string) {
+    setDlg({
+      kind: 'name',
+      title: tr('zrNewColl'),
+      ok: tr('zrCreateColl'),
+      name: tr('zrUntitled'),
+      parents: [{ v: '', label: tr('zrMyLibrary') }].concat(
+        walk(metaRef.current.collections, null).map((n) => ({ v: n.c.id, label: '\u00a0\u00a0'.repeat(n.depth) + n.c.name }))
+      ),
+      parent,
+      onOk: (name, p) => {
+        const col = { id: newId(), name, parent: p, deleted: 0 }
+        const m = metaRef.current
+        putMeta({ ...m, collections: [...m.collections, col] })
+        goView('c:' + col.id)
+      }
+    })
+  }
+
+  function renameColl(id: string) {
+    const col = metaRef.current.collections.find((x) => x.id === id)
+    if (!col) return
+    setDlg({
+      kind: 'name',
+      title: tr('zrRename'),
+      ok: tr('zrOk'),
+      name: col.name,
+      onOk: (name) => {
+        const m = metaRef.current
+        putMeta({ ...m, collections: m.collections.map((x) => (x.id === id ? { ...x, name } : x)) })
+      }
+    })
+  }
+
+  function delColl(id: string) {
+    const col = metaRef.current.collections.find((x) => x.id === id)
+    if (!col) return
+    setDlg({
+      kind: 'ask',
+      title: tr('zrDeleteColl'),
+      msg: tr('zrDelCollQ', { n: col.name }),
+      ok: tr('zrDelete'),
+      onOk: () => {
+        const m = metaRef.current
+        const gone = new Set<string>([id])
+        let grew = true
+        while (grew) {
+          grew = false
+          m.collections.forEach((x) => {
+            if (!gone.has(x.id) && gone.has(x.parent)) {
+              gone.add(x.id)
+              grew = true
+            }
+          })
+        }
+        const kept = { ...m, collections: m.collections.filter((x) => !gone.has(x.id)) }
+        putMeta(gcMeta(kept, new Set(itemsRef.current.map((x) => x.id))))
+        if (view.indexOf('c:') === 0 && gone.has(view.slice(2))) goView('lib')
+      }
+    })
+  }
+
+  function toggleColl(id: string, cid: string) {
+    const m = metaRef.current
+    const im = itemMeta(m, id)
+    const colls = im.colls.indexOf(cid) >= 0 ? im.colls.filter((x) => x !== cid) : [...im.colls, cid]
+    putMeta(setItemMeta(m, id, { colls }))
+  }
+
+  // Ke sampah: tulis meta dulu (item aman di sampah), baru buang dari pustaka.
+  function toTrash(id: string) {
+    const it = itemsRef.current.find((x) => x.id === id)
+    if (!it) return
+    if (!metaOk.current) {
+      setFailM(true)
+      return
+    }
+    const prevM = metaRef.current
+    const prevI = itemsRef.current
+    const nm = trashItem(prevM, it, Date.now())
+    const ni = prevI.filter((x) => x.id !== id)
+    metaRef.current = nm
+    setMeta(nm)
+    itemsRef.current = ni
+    setItems(ni)
+    setSel('')
+    setSheet(false)
+    saveMeta(nm)
+      .then(() => saveRefs(ni))
+      .catch((e) => {
+        console.warn('ZUI-9 trash', e)
+        metaRef.current = prevM
+        setMeta(prevM)
+        itemsRef.current = prevI
+        setItems(prevI)
+        setFailM(true)
+        saveMeta(prevM).catch(() => undefined)
+      })
+  }
+
+  // Pulihkan: tulis pustaka dulu, baru keluarkan dari sampah.
+  function fromTrash(id: string) {
+    if (!metaOk.current) {
+      setFailM(true)
+      return
+    }
+    const prevM = metaRef.current
+    const prevI = itemsRef.current
+    const r = restoreItem(prevM, id)
+    const back = r.item
+    if (!back) return
+    const ni = [back, ...prevI]
+    metaRef.current = r.meta
+    setMeta(r.meta)
+    itemsRef.current = ni
+    setItems(ni)
+    setSel('')
+    saveRefs(ni)
+      .then(() => saveMeta(r.meta))
+      .catch((e) => {
+        console.warn('ZUI-9 restore', e)
+        metaRef.current = prevM
+        setMeta(prevM)
+        itemsRef.current = prevI
+        setItems(prevI)
+        setFailM(true)
+        saveRefs(prevI).catch(() => undefined)
+      })
+  }
+
+  function purge(id: string) {
+    setDlg({
+      kind: 'ask',
+      title: tr('zrDelPerm'),
+      msg: tr('zrDelPermQ'),
+      ok: tr('zrDelete'),
+      onOk: () => {
+        putMeta(purgeTrash(metaRef.current, [id]))
+        setSel('')
+      }
+    })
+  }
+
+  function emptyTrash() {
+    const n = metaRef.current.trash.length
+    if (!n) return
+    setDlg({
+      kind: 'ask',
+      title: tr('zrEmptyTrash'),
+      msg: tr('zrEmptyTrashQ', { n }),
+      ok: tr('zrDelete'),
+      onOk: () => {
+        putMeta(purgeTrash(metaRef.current))
+        setSel('')
+      }
+    })
+  }
+
+  function itemItems(id: string): ZrMenuItem[] {
+    const im = itemMeta(meta, id)
+    const rows = walk(meta.collections, null)
+    const out: ZrMenuItem[] = [{ key: 'h', label: tr('zrAddToColl'), off: true, onPick: () => undefined }]
+    if (!rows.length) out.push({ key: 'n', label: tr('zrNoColl'), off: true, onPick: () => undefined })
+    rows.forEach((n) =>
+      out.push({ key: 'c' + n.c.id, label: '\u00a0\u00a0'.repeat(n.depth) + n.c.name, on: im.colls.indexOf(n.c.id) >= 0, onPick: () => toggleColl(id, n.c.id) })
+    )
+    out.push({ key: 't', label: tr('zrToTrash'), danger: true, onPick: () => toTrash(id) })
+    return out
+  }
+
+  const selColl = meta.collections.find((x) => 'c:' + x.id === view)
+
+  const itemMenu =
+    view === 'trash' ? (
+      <ZrMenu
+        icon={DOTS}
+        label={tr('zrItemActions')}
+        items={[
+          { key: 'rs', label: tr('zrRestore'), off: !cur, onPick: () => (cur ? fromTrash(cur.id) : undefined) },
+          { key: 'dp', label: tr('zrDelPerm'), off: !cur, danger: true, onPick: () => (cur ? purge(cur.id) : undefined) },
+          { key: 'et', label: tr('zrEmptyTrash'), off: meta.trash.length === 0, danger: true, onPick: emptyTrash }
+        ]}
+      />
+    ) : cur ? (
+      <ZrMenu icon={DOTS} label={tr('zrItemActions')} items={itemItems(cur.id)} />
+    ) : null
+
   const left = (
     <>
-      <div className="zr-bar" />
-      <div className="zr-tree" />
+      <div className="zr-bar">
+        <button type="button" className="zr-icon" aria-label={tr('zrNewColl')} onClick={() => newColl(selColl ? selColl.id : '')}>
+          {NEWC}
+        </button>
+        {selColl && (
+          <ZrMenu
+            icon={DOTS}
+            label={tr('zrCollActions')}
+            align="start"
+            items={[
+              { key: 'r', label: tr('zrRename'), onPick: () => renameColl(selColl.id) },
+              { key: 'd', label: tr('zrDeleteColl'), danger: true, onPick: () => delColl(selColl.id) }
+            ]}
+          />
+        )}
+      </div>
+      <div className="zr-tree">
+        <ZrCollections view={view} onView={goView} cols={meta.collections} />
+      </div>
       <div className="zr-tags" />
     </>
   )
@@ -157,6 +446,7 @@ export function ZrLayout(props: { onLegacy: () => void }) {
           {tr('layout')}
         </button>
       </div>
+      {failM && <div className="zr-fail" role="alert">{tr('refSaveFail')}</div>}
       <div className="zr-body">
         {mode === 'wide' && (
           <>
@@ -185,15 +475,21 @@ export function ZrLayout(props: { onLegacy: () => void }) {
                 </svg>
               </button>
             )}
+            <span className="zr-grow" />
+            {itemMenu}
           </div>
-          <ZrItems items={items} state={state} sel={sel} onSel={pick} />
+          <ZrItems items={shown} state={state} sel={sel} onSel={pick} />
         </main>
         )}
         {mode !== 'narrow' && (
           <>
             {splitter('right')}
             <section className="zr-right" style={{ width: sizes.right }}>
-              {cur ? <ZrInfo key={cur.id} item={cur} onChange={change} fail={fail} /> : <div className="zr-empty">{tr('nItems', { n: items.length })}</div>}
+              {cur ? (
+                view === 'trash' ? <h3 className="zr-title" dir="auto">{cur.title}</h3> : <ZrInfo key={cur.id} item={cur} onChange={change} fail={fail} />
+              ) : (
+                <div className="zr-empty">{tr('nItems', { n: shown.length })}</div>
+              )}
             </section>
           </>
         )}
@@ -203,6 +499,7 @@ export function ZrLayout(props: { onLegacy: () => void }) {
           </div>
         )}
       </div>
+      {dlg && <ZrDialog key={dlg.title} d={dlg} onClose={() => setDlg(null)} />}
     </div>
   )
 }
