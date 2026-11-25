@@ -44,6 +44,26 @@ pre{white-space:pre-wrap;word-break:break-word;font:11px/1.4 monospace;margin:8p
 .ddp .li.on{background:var(--ac);color:#fff}
 </style>
 <script src="plugins.js"></script><script src="citeproc.browser.js"></script><script src="refmap.js"></script><script src="code.js"></script>
+<style>
+/* REF11-7c: gaya mengikuti panel ONLYOFFICE (ukuran dari hasil ukur Eruda, warna dari tema plugin) */
+:root,html.dk{--zr-font:"Segoe UI",Arial,Helvetica,"Helvetica Neue",sans-serif;--bg:var(--background-normal,#fff);--fg:var(--text-normal,#1f2328);--mu:var(--text-secondary,#6b7280);--bd:var(--border-regular-control,#d5d8dd);--ac:var(--background-accent-button,#1f70e5)}
+body{font:12px/1.4 var(--zr-font)}
+label{color:var(--fg);font-size:12px}
+input,select{height:24px;padding:1px 3px;border:var(--zr-bw,1px) solid var(--bd);border-radius:4px;background:var(--bg);color:var(--fg);font:12px var(--zr-font)}
+input:focus,select:focus{outline:0;box-shadow:0 0 0 1px #4a87e7}
+button{height:24px;padding-top:1px;padding-bottom:1px;border:var(--zr-bw,1px) solid var(--bd);border-radius:4px;background:var(--bg);color:var(--fg);font:12px var(--zr-font)}
+button:hover{background:var(--highlight-button-hover,#eef0f3)}
+button:active{background:var(--highlight-button-pressed,#e1e5ea)}
+button.p{background:var(--ac);border-color:var(--ac);color:var(--text-inverse,#fff)}
+button.p:hover{background:var(--highlight-accent-button-hover,#375478);border-color:var(--highlight-accent-button-hover,#375478)}
+button.p:active{background:var(--highlight-accent-button-pressed,#293f59);border-color:var(--highlight-accent-button-pressed,#293f59)}
+.ddb{height:24px;padding:1px 16px 1px 3px;border:var(--zr-bw,1px) solid var(--bd);border-radius:4px;background:var(--bg);font:12px var(--zr-font)}
+.dd.sel::after{right:5px}
+.dd .lib,.dd .ddp{padding:5px 0;border:var(--zr-bw,1px) solid var(--bd);border-radius:12px;box-shadow:rgba(0,0,0,.176) 0 6px 12px 0;font:12px var(--zr-font)}
+.lib .li,.ddp .li{padding:5px 20px;border-bottom:0;line-height:16px}
+.lib .li:not(.on):hover,.ddp .li:not(.on):hover{background:var(--highlight-button-hover,#eef0f3)}
+.lib .li.on,.ddp .li.on{color:var(--text-inverse,#fff)}
+</style>
 </head>
 <body>
 <label for="lib_q">ZenRef</label><input id="lib_q" autocomplete="off"><div id="lib" class="lib"></div>

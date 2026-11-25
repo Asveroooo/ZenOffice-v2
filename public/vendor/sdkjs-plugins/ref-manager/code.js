@@ -891,7 +891,16 @@
     el("ref").textContent = T("ref");
     el("bib").textContent = T("bib");
   }
-  function theme(t) { document.documentElement.classList.toggle("dk", !!(t && t.type === "dark")); }
+  function theme(t) { // REF11-7c: nilai tema asli editor jadi variabel CSS
+    var r = document.documentElement;
+    r.classList.toggle("dk", !!(t && (t.type || t.Type) === "dark"));
+    try {
+      r.style.setProperty("--zr-bw", (1 / (w.devicePixelRatio || 1)) + "px");
+      if (t) for (var k in t) {
+        if (Object.prototype.hasOwnProperty.call(t, k) && /^(background|text|border|highlight|icon)-[a-z-]+$/.test(k)) r.style.setProperty("--" + k, String(t[k]));
+      }
+    } catch (e) { console.log("REF11-7c", e); }
+  }
   w.Asc.plugin.onThemeChanged = theme;
   function zpop() { // REF11-7b: status dan daftar hasil jadi popup di kanan panel
     var m = el("msg"), o = el("out"), pop = null, bound = [], failed = false;
