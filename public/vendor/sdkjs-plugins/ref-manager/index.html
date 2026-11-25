@@ -55,7 +55,36 @@ pre{white-space:pre-wrap;word-break:break-word;font:11px/1.4 monospace;margin:8p
 <label id="l_c" for="c"></label><select id="c"><option value="en-US">English (en-US)</option><option value="id-ID">Indonesia (id-ID)</option></select>
 <div class="row"><button type="button" class="p" id="ins"></button></div>
 <div class="row"><button type="button" id="scan"></button><button type="button" id="ref"></button><button type="button" id="bib"></button></div>
+<div class="row"><button type="button" id="tsep">Tes pemisah (sementara)</button></div>
 <div id="msg"></div>
 <pre id="out"></pre>
+<script>
+/* REF11-5c: tes sementara pemisah isi field, hapus setelah selesai */
+(function () {
+  var BIB = "ZOTERO_BIBL {\"uncited\":[],\"omitted\":[],\"custom\":[]} CSL_BIBLIOGRAPHY";
+  var T = [
+    { k: "A", s: "\n", v: "TESPEMISAH" },
+    { k: "B", s: "\r\n", v: "TESPEMISAH" },
+    { k: "C", s: "\r", v: "TESPEMISAH" },
+    { k: "D", s: "\u2029", v: "TESPEMISAH" },
+    { k: "E", s: "\n", v: BIB },
+    { k: "F", s: "\r\n", v: BIB }
+  ];
+  document.getElementById("tsep").onclick = function () {
+    var m = document.getElementById("msg"), n = 0, P = window.Asc.plugin;
+    var step = function () {
+      if (n >= T.length) { m.textContent = "Tes selesai. Aktifkan tombol paragraf lalu kirim foto."; return; }
+      var t = T[n++];
+      m.textContent = "Tes " + t.k + "...";
+      P.executeMethod("AddAddinField", [{ FieldId: "tsep" + Date.now().toString(36) + t.k, Value: t.v, Content: "TES-" + t.k + " satu" + t.s + "dua" + t.s + "tiga" }], function () {
+        P.callCommand(function () {
+          try { Api.GetDocument().InsertContent([Api.CreateParagraph()], false); } catch (e) {}
+        }, false, true, function () { setTimeout(step, 400); });
+      });
+    };
+    step();
+  };
+})();
+</script>
 </body>
 </html>
