@@ -1,4 +1,5 @@
 import type { Imported } from './refImport'
+import { ZTYPES } from './refSchema' // REF11-4e
 
 // REF10e-1: impor lewat ISBN (Open Library). Pemetaan murni + satu fungsi fetch.
 function ck10(d: string): boolean {
@@ -37,7 +38,27 @@ function flip(n: string): string {
   return w[w.length - 1] + ', ' + w.slice(0, -1).join(' ')
 }
 
-export function mapOpenLibrary(m: any): Imported {
+const MON = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec']
+
+// REF11-4e: tanggal lengkap hanya kalau terbaca utuh; kalau hanya tahun, dikembalikan string kosong
+function olDate(s: string): string {
+  const p = (n: string | number): string => ('0' + n).slice(-2)
+  let m = /^(\d{4})-(\d{1,2})(?:-(\d{1,2}))?$/.exec(s)
+  if (m) return m[1] + '-' + p(m[2]) + (m[3] ? '-' + p(m[3]) : '')
+  m = /^([A-Za-z]{3})[A-Za-z]*\.?\s+(?:(\d{1,2}),?\s+)?(\d{4})$/.exec(s)
+  if (m) {
+    const i = MON.indexOf(m[1].toLowerCase())
+    if (i >= 0) return m[3] + '-' + p(i + 1) + (m[2] ? '-' + p(m[2]) : '')
+  }
+  return ''
+}
+
+function bookHas(f: string): boolean {
+  const z = ZTYPES.find((e) => e.id === 'book')
+  return !!z && z.fields.some((e) => e.f === f)
+}
+
+export function mapOpenLibrary(m: any, isbn?: string): Imported {
   const title = str(m && m.title)
   const sub = str(m && m.subtitle)
   const au: string[] = []
@@ -47,7 +68,15 @@ export function mapOpenLibrary(m: any): Imported {
     if (n) au.push(n)
   }
   const pubs: any[] = m && Array.isArray(m.publishers) ? m.publishers : []
-  const ym = /(\d{4})/.exec(str(m && m.publish_date))
+  const places: any[] = m && Array.isArray(m.publish_places) ? m.publish_places : []
+  const pd = str(m && m.publish_date)
+  const ym = /(\d{4})/.exec(pd)
+  const fields: Record<string, string> = {}
+  const put = (k: string, v: string): void => { if (v && bookHas(k)) fields[k] = v }
+  put('ISBN', isbn || '')
+  put('place', str(places[0] && places[0].name))
+  put('numPages', m && m.number_of_pages ? String(m.number_of_pages).replace(/\D/g, '') : '')
+  put('date', olDate(pd))
   return {
     type: 'book',
     title: title && sub ? title + ': ' + sub : title,
@@ -58,7 +87,9 @@ export function mapOpenLibrary(m: any): Imported {
     volume: '',
     issue: '',
     pages: '',
-    url: ''
+    url: '',
+    creators: {},
+    fields
   }
 }
 
@@ -72,7 +103,7 @@ export async function fetchIsbn(isbn: string): Promise<Imported> {
     const j = await r.json()
     const rec = j && j[key]
     if (!rec) throw new Error('notfound')
-    return mapOpenLibrary(rec)
+    return mapOpenLibrary(rec, isbn)
   } finally {
     clearTimeout(tm)
   }
