@@ -324,5 +324,8 @@ const P: Record<string, string> = {
   "refExpFail": "Dışa aktarma dosyası kaydedilemedi.",
   "refIdIsbnBad": "{n} geçersiz ISBN",
   "refShowAll": "Tüm alanları göster",
+  "zrItemType": "Öğe Türü",
+  "zrDateAdded": "Eklenme Tarihi",
+  "zrModified": "Değiştirilme Tarihi",
 }
 export default P

@@ -324,5 +324,8 @@ const P: Record<string, string> = {
   "refExpFail": "Gagal menyimpan berkas ekspor.",
   "refIdIsbnBad": "{n} ISBN tidak valid",
   "refShowAll": "Tampilkan semua kolom",
+  "zrItemType": "Jenis Item",
+  "zrDateAdded": "Tanggal Ditambahkan",
+  "zrModified": "Diubah",
 }
 export default P

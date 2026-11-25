@@ -324,5 +324,8 @@ const P: Record<string, string> = {
   "refExpFail": "無法儲存匯出檔案。",
   "refIdIsbnBad": "{n} 個 ISBN 無效",
   "refShowAll": "顯示所有欄位",
+  "zrItemType": "項目類型",
+  "zrDateAdded": "新增日期",
+  "zrModified": "修改日期",
 }
 export default P

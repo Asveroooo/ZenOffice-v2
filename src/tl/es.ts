@@ -324,5 +324,8 @@ const P: Record<string, string> = {
   "refExpFail": "No se pudo guardar el archivo de exportación.",
   "refIdIsbnBad": "{n} ISBN no válidos",
   "refShowAll": "Mostrar todos los campos",
+  "zrItemType": "Tipo de elemento",
+  "zrDateAdded": "Fecha de adición",
+  "zrModified": "Modificado",
 }
 export default P

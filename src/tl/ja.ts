@@ -324,5 +324,8 @@ const P: Record<string, string> = {
   "refExpFail": "エクスポートファイルを保存できませんでした。",
   "refIdIsbnBad": "無効な ISBN が {n} 件",
   "refShowAll": "すべての項目を表示",
+  "zrItemType": "アイテムタイプ",
+  "zrDateAdded": "追加日",
+  "zrModified": "更新日",
 }
 export default P

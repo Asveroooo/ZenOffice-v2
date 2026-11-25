@@ -324,5 +324,8 @@ const P: Record<string, string> = {
   "refExpFail": "تعذّر حفظ ملف التصدير.",
   "refIdIsbnBad": "{n} ISBN غير صالح",
   "refShowAll": "إظهار كل الحقول",
+  "zrItemType": "نوع العنصر",
+  "zrDateAdded": "تاريخ الإضافة",
+  "zrModified": "تاريخ التعديل",
 }
 export default P
