@@ -4,8 +4,8 @@
 (function (w) {
   var STYLE = "csl/chicago-notes-bibliography-16th-edition.csl";
   var S = {
-    en: { a: "Author (Family, Given; separate several with ;)", t: "Title", y: "Year", p: "Page", c: "Citation language", ins: "Insert footnote citation", scan: "Scan", ref: "Refresh text", bib: "Bibliography", ok: "Citation inserted", fail: "Failed", need: "Fill author and title", nf: "No citations found", upd: "updated", found: "citation(s) found", noc: "citeproc not loaded" },
-    id: { a: "Penulis (Keluarga, Nama; pisahkan beberapa dengan ;)", t: "Judul", y: "Tahun", p: "Halaman", c: "Bahasa sitasi", ins: "Sisipkan sitasi catatan kaki", scan: "Pindai", ref: "Segarkan teks", bib: "Daftar pustaka", ok: "Sitasi disisipkan", fail: "Gagal", need: "Isi penulis dan judul", nf: "Tidak ada sitasi", upd: "diperbarui", found: "sitasi ditemukan", noc: "citeproc belum termuat" }
+    en: { a: "Author (Family, Given; separate several with ;)", t: "Title", y: "Year", p: "Page", c: "Citation language", ins: "Insert citation", scan: "Scan", ref: "Refresh text", bib: "Bibliography", ok: "Citation inserted", fail: "Failed", need: "Fill author and title", nf: "No citations found", upd: "updated", found: "citation(s) found", noc: "citeproc not loaded" },
+    id: { a: "Penulis (Keluarga, Nama; pisahkan beberapa dengan ;)", t: "Judul", y: "Tahun", p: "Halaman", c: "Bahasa sitasi", ins: "Sisipkan sitasi", scan: "Pindai", ref: "Segarkan teks", bib: "Daftar pustaka", ok: "Sitasi disisipkan", fail: "Gagal", need: "Isi penulis dan judul", nf: "Tidak ada sitasi", upd: "diperbarui", found: "sitasi ditemukan", noc: "citeproc belum termuat" }
   };
   var L = "en";
   S.en.mv = "{n} moved"; S.en.mvf = "{n} not moved"; // REF8b
