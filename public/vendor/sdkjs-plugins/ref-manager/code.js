@@ -482,17 +482,17 @@
             if (String(ps[i].GetText()).trim() === "") { o.empty++; continue; }
             ps[i].SetIndLeft(720); ps[i].SetIndFirstLine(-720); o.n++;
           }
-          try { /* REF11-6e: font entri ikut dokumen */
-            g.SetFontFamily(null); g.SetFontSize(null);
-            var d0 = Api.GetDocument(), df = null, dsz = null, nm = null;
-            try { var dt = d0.GetDefaultStyle("paragraph").GetTextPr(); df = dt.GetFontFamily(); dsz = dt.GetFontSize(); } catch (e4) {}
-            try { nm = ps[0].GetFontNames(); } catch (e5) {}
-            if (nm) o.fn = nm.join("/");
-            if (df && nm && !(nm.length === 1 && nm[0] === df)) {
-              g.SetFontFamily(df);
-              if (dsz) g.SetFontSize(dsz);
-              o.fb = df;
+          try { /* REF11-6f: font entri ikut dokumen */
+            var d0 = Api.GetDocument(), df = null, src = "";
+            var tries = [
+              ["normal", function () { return d0.GetStyle("Normal").GetTextPr().GetFontFamily(); }],
+              ["default", function () { return d0.GetDefaultStyle("paragraph").GetTextPr().GetFontFamily(); }],
+              ["tpr", function () { return d0.GetDefaultTextPr().GetFontFamily(); }]
+            ];
+            for (var t0 = 0; t0 < tries.length && !df; t0++) {
+              try { var v0 = tries[t0][1](); if (v0 && typeof v0 === "string") { df = v0; src = tries[t0][0]; } } catch (e4) { o.fx = (o.fx || "") + tries[t0][0] + ":err "; }
             }
+            if (df) { g.SetFontFamily(df); o.fb = src + "=" + df; } else { o.fb = "tidak terbaca"; }
           } catch (e6) { o.fe = String(e6); }
         } catch (e) { o.err = String(e); }
         return o;
@@ -500,7 +500,7 @@
       var o = q.r || {};
       console.log("REF11-6b fmt", J(o));
       await X("MoveCursorOutsideField", [fid, false], 1500);
-      msg(base + " | bib: field " + (o.n || 0) + "/" + entries.length + (o.empty ? " (kosong " + o.empty + ")" : "") + (o.fn ? " | font: " + o.fn + (o.fb ? " (diset " + o.fb + ")" : "") : "") + (o.err ? " / " + o.err : "") + (o.fe ? " / " + o.fe : ""));
+      msg(base + " | bib: field " + (o.n || 0) + "/" + entries.length + (o.empty ? " (kosong " + o.empty + ")" : "") + " | font: " + (o.fb || "-") + (o.fx ? " " + o.fx : "") + (o.err ? " / " + o.err : "") + (o.fe ? " / " + o.fe : ""));
     };
     run().catch(function (e) { fail(String(e)); }).then(function () { zbib.busy = false; });
   }
