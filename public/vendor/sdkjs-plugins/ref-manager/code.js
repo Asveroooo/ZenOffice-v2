@@ -472,6 +472,7 @@
       if (!f) { fail("field tidak ditemukan setelah paste (Ctrl+Z untuk membatalkan)"); return; }
       var fid = String(f.FieldId !== undefined ? f.FieldId : f.fieldId);
       await X("SelectAddinField", [fid]);
+      w.Asc.scope = { title: BIBT[cslLang()] || "Bibliography" }; /* REF11-6g */
       var q = await C(function () {
         var o = { n: 0, empty: 0 };
         try {
@@ -484,7 +485,21 @@
           }
           try { /* REF11-6f: font entri ikut dokumen */
             var d0 = Api.GetDocument(), df = null, src = "";
+            var prevP = function () { /* REF11-6g: paragraf badan terakhir sebelum judul */
+              var all = d0.GetAllParagraphs(), T0 = Asc.scope.title, k0, j0;
+              for (k0 = 0; k0 < all.length; k0++) {
+                if (String(all[k0].GetText()).trim() === T0) {
+                  for (j0 = k0 - 1; j0 >= 0; j0--) {
+                    if (String(all[j0].GetText()).trim() !== "") return all[j0];
+                  }
+                  return null;
+                }
+              }
+              return null;
+            };
             var tries = [
+              ["badan-range", function () { var p0 = prevP(); return p0 && p0.GetRange().GetTextPr().GetFontFamily(); }],
+              ["badan-para", function () { var p1 = prevP(); return p1 && p1.GetTextPr().GetFontFamily(); }],
               ["normal", function () { return d0.GetStyle("Normal").GetTextPr().GetFontFamily(); }],
               ["default", function () { return d0.GetDefaultStyle("paragraph").GetTextPr().GetFontFamily(); }],
               ["tpr", function () { return d0.GetDefaultTextPr().GetFontFamily(); }]
