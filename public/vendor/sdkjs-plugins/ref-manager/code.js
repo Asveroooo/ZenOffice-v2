@@ -433,7 +433,7 @@
             if (d.GetCurrentFootEndnote()) return { err: "kursor di catatan kaki, pindahkan ke badan dokumen" };
             var p = d.GetCurrentParagraph();
             if (!p) return { err: "tidak ada paragraf di kursor" };
-            if (p.GetText() !== "") {
+            if (String(p.GetText()).trim() !== "") { /* REF11-6d */
               var np = p.InsertParagraph("", "after", true);
               if (!np) return { err: "gagal membuat paragraf" };
               p = np;
@@ -451,7 +451,7 @@
         });
         if (!r.r || r.r.err) { fail("batal: " + (r.r && r.r.err ? r.r.err : J(r))); return; }
         r = await C(function () {
-          try { var q = Api.GetDocument().GetCurrentParagraph(); return !!q && q.GetText() === ""; } catch (e) { return false; }
+          try { var q = Api.GetDocument().GetCurrentParagraph(); return !!q && String(q.GetText()).trim() === ""; } catch (e) { return false; }
         });
         if (r.r !== true) { fail("batal: kursor tidak di paragraf kosong"); return; }
       }
