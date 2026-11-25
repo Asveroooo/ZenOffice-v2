@@ -371,5 +371,10 @@ const P: Record<string, string> = {
   "zrNewSub": "Yeni Alt Koleksiyon…",
   "zrReport": "Rapor",
   "zrNewItem": "Yeni Öğe",
+  "zrSearchTcy": "Başlık, Yaratıcı, Yıl",
+  "zrSearchAll": "Tüm Alanlar ve Etiketler",
+  "zrSearchEvery": "Her Şey",
+  "zrSearchMode": "Arama modu",
+  "zrClearSearch": "Aramayı temizle",
 }
 export default P

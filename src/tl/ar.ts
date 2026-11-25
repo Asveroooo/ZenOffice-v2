@@ -371,5 +371,10 @@ const P: Record<string, string> = {
   "zrNewSub": "مجموعة فرعية جديدة…",
   "zrReport": "تقرير",
   "zrNewItem": "عنصر جديد",
+  "zrSearchTcy": "العنوان، المنشئ، السنة",
+  "zrSearchAll": "جميع الحقول والوسوم",
+  "zrSearchEvery": "كل شيء",
+  "zrSearchMode": "وضع البحث",
+  "zrClearSearch": "مسح البحث",
 }
 export default P

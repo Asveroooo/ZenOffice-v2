@@ -371,5 +371,10 @@ const P: Record<string, string> = {
   "zrNewSub": "Subkoleksi Baru…",
   "zrReport": "Laporan",
   "zrNewItem": "Item Baru",
+  "zrSearchTcy": "Judul, Kreator, Tahun",
+  "zrSearchAll": "Semua Kolom & Tag",
+  "zrSearchEvery": "Semuanya",
+  "zrSearchMode": "Mode pencarian",
+  "zrClearSearch": "Hapus pencarian",
 }
 export default P

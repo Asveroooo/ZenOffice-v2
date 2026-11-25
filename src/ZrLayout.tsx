@@ -10,6 +10,7 @@ import { zlabel } from './refSchemaL'
 import { ZTYPES } from './refSchema'
 import { fromZ } from './zrFields'
 import { useLocale } from './i18n'
+import { matches, readMode, saveMode, type SMode } from './zrSearch'
 import { ZrDialog, type ZrDlg } from './ZrDialog'
 import { ZrItems } from './ZrItems'
 import { ZrInfo } from './ZrInfo'
@@ -31,6 +32,19 @@ function inView(v: string, x: RefItem, m: Meta): boolean {
   if (v.indexOf('c:') === 0) return im.colls.indexOf(v.slice(2)) >= 0
   return true
 }
+
+const MAG = (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <circle cx="10.5" cy="10.5" r="6" />
+    <path d="M15 15l5 5" />
+  </svg>
+)
+
+const CHV = (
+  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M6 9l6 6 6-6" />
+  </svg>
+)
 
 const NEWI = (
   <svg width="26" height="20" viewBox="0 0 30 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -95,7 +109,12 @@ export function ZrLayout(props: { onLegacy: () => void }) {
   const [ctx, setCtx] = useState<{ k: string; id: string; x: number; y: number } | null>(null)
   const [rep, setRep] = useState<RefItem | null>(null)
   const trashItems = meta.trash.map((e) => e.item)
-  const shown = view === 'trash' ? trashItems : items.filter((x) => inView(view, x, meta))
+  // ZUI-13: kotak cari
+  const [q, setQ] = useState('')
+  const [smode, setSmode] = useState<SMode>(readMode)
+  const base = view === 'trash' ? trashItems : items.filter((x) => inView(view, x, meta))
+  const shown = q.trim() ? base.filter((x) => matches(x, q, smode)) : base
+  const smLabel = smode === 'tcy' ? tr('zrSearchTcy') : smode === 'all' ? tr('zrSearchAll') : tr('zrSearchEvery')
   const cur = shown.find((x) => x.id === sel)
 
   // ZUI-10: animasi ganti tampilan (daftar tengah) dan ganti item (panel kanan). Dilewati saat pertama muncul.
@@ -255,6 +274,7 @@ export function ZrLayout(props: { onLegacy: () => void }) {
 
   function goView(v: string) {
     setView(v)
+    setQ('')
     setSel('')
     setSheet(false)
     setDrawer(false)
@@ -418,6 +438,11 @@ export function ZrLayout(props: { onLegacy: () => void }) {
     })
   }
 
+  function pickMode(m: SMode) {
+    setSmode(m)
+    saveMode(m)
+  }
+
   // ZUI-12: New Item. Item kosong ber-jenis dibuat di koleksi yang sedang dibuka, lalu dipilih.
   function newItemOf(zt: string) {
     const prev = itemsRef.current
@@ -426,6 +451,7 @@ export function ZrLayout(props: { onLegacy: () => void }) {
     itemsRef.current = ni
     setItems(ni)
     const cid = view.indexOf('c:') === 0 ? view.slice(2) : ''
+    setQ('')
     if (view === 'trash' || view === 'recent' || (cid && !metaOk.current)) goView('lib')
     setSel(it.id)
     if (mode === 'narrow') setSheet(true)
@@ -485,6 +511,12 @@ export function ZrLayout(props: { onLegacy: () => void }) {
   function ctxList(): CtxItem[] {
     if (!ctx) return []
     const id = ctx.id
+    if (ctx.k === 'smode')
+      return [
+        { key: 'sm1', label: tr('zrSearchTcy'), on: smode === 'tcy', onPick: () => pickMode('tcy') },
+        { key: 'sm2', label: tr('zrSearchAll'), on: smode === 'all', onPick: () => pickMode('all') },
+        { key: 'sm3', label: tr('zrSearchEvery'), on: smode === 'every', onPick: () => pickMode('every') }
+      ]
     if (ctx.k === 'newitem') {
       const fav = ['book', 'bookSection', 'document', 'journalArticle', 'newspaperArticle']
       const mk = (t: string): CtxItem => ({ key: 'n' + t, label: zlabel('t', t, locale), ico: t === 'book' || t === 'bookSection' ? 'book' : 'file', onPick: () => newItemOf(t) })
@@ -663,7 +695,42 @@ export function ZrLayout(props: { onLegacy: () => void }) {
             >
               {NEWI}
             </button>
-            <span className="zr-grow" />
+            <div className="zr-sbox">
+              <button
+                type="button"
+                className="zr-sm"
+                aria-label={tr('zrSearchMode')}
+                aria-haspopup="menu"
+                onClick={(e) => {
+                  const r = e.currentTarget.getBoundingClientRect()
+                  ctxOpen('smode', '', document.documentElement.dir === 'rtl' ? r.right - 240 : r.left, r.bottom)
+                }}
+              >
+                {MAG}
+                {CHV}
+              </button>
+              <input
+                className="zr-si"
+                dir="auto"
+                value={q}
+                placeholder={smLabel}
+                aria-label={smLabel}
+                autoComplete="off"
+                enterKeyHint="search"
+                inputMode="search"
+                onChange={(e) => setQ(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Escape') setQ('')
+                }}
+              />
+              {q && (
+                <button type="button" className="zr-sx" aria-label={tr('zrClearSearch')} onClick={() => setQ('')}>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+                    <path d="M6 6l12 12M18 6L6 18" />
+                  </svg>
+                </button>
+              )}
+            </div>
             {itemMenu}
           </div>
           <ZrItems items={shown} state={state} sel={sel} onSel={pick} onCtx={(id, px, py) => ctxOpen(view === 'trash' ? 'trash' : 'item', id, px, py)} />
@@ -688,7 +755,7 @@ export function ZrLayout(props: { onLegacy: () => void }) {
         )}
       </div>
       {dlg && <ZrDialog key={dlg.title} d={dlg} onClose={() => setDlg(null)} />}
-      {ctx && <ZrCtx key={ctx.k + ctx.id + ctx.x + ctx.y} x={ctx.x} y={ctx.y} items={ctxList()} label={ctx.k === 'newitem' ? tr('zrNewItem') : ctx.k === 'item' || ctx.k === 'trash' ? tr('zrItemActions') : tr('zrCollActions')} scroll={ctx.k === 'newitem'} inline={mode === 'narrow'} onClose={() => setCtx(null)} />}
+      {ctx && <ZrCtx key={ctx.k + ctx.id + ctx.x + ctx.y} x={ctx.x} y={ctx.y} items={ctxList()} label={ctx.k === 'smode' ? tr('zrSearchMode') : ctx.k === 'newitem' ? tr('zrNewItem') : ctx.k === 'item' || ctx.k === 'trash' ? tr('zrItemActions') : tr('zrCollActions')} scroll={ctx.k === 'newitem'} inline={mode === 'narrow'} onClose={() => setCtx(null)} />}
       {rep && <ZrReport item={rep} onClose={() => setRep(null)} />}
     </div>
   )

@@ -371,5 +371,10 @@ const P: Record<string, string> = {
   "zrNewSub": "Neue Untersammlung…",
   "zrReport": "Bericht",
   "zrNewItem": "Neuer Eintrag",
+  "zrSearchTcy": "Titel, Urheber, Jahr",
+  "zrSearchAll": "Alle Felder & Tags",
+  "zrSearchEvery": "Alles",
+  "zrSearchMode": "Suchmodus",
+  "zrClearSearch": "Suche löschen",
 }
 export default P

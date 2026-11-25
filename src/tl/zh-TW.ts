@@ -371,5 +371,10 @@ const P: Record<string, string> = {
   "zrNewSub": "新增子分類…",
   "zrReport": "報告",
   "zrNewItem": "新增項目",
+  "zrSearchTcy": "標題、創建者、年份",
+  "zrSearchAll": "所有欄位與標籤",
+  "zrSearchEvery": "全部內容",
+  "zrSearchMode": "搜尋模式",
+  "zrClearSearch": "清除搜尋",
 }
 export default P

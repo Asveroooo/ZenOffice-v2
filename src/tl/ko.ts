@@ -371,5 +371,10 @@ const P: Record<string, string> = {
   "zrNewSub": "새 하위 컬렉션…",
   "zrReport": "보고서",
   "zrNewItem": "새 항목",
+  "zrSearchTcy": "제목, 제작자, 연도",
+  "zrSearchAll": "모든 필드 및 태그",
+  "zrSearchEvery": "모두",
+  "zrSearchMode": "검색 모드",
+  "zrClearSearch": "검색 지우기",
 }
 export default P
