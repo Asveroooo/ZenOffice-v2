@@ -1,4 +1,5 @@
 import * as pdfjs from 'pdfjs-dist'
+import { tr } from './tx'
 import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
 
 pdfjs.GlobalWorkerOptions.workerSrc = workerUrl
@@ -14,7 +15,7 @@ const ZMAX = STEPS[STEPS.length - 1]
 const MAX_PX = 4096
 const EASE = 'transform 220ms cubic-bezier(.2,.8,.2,1)'
 
-export async function mountPdfView(host: HTMLElement, buffer: ArrayBuffer): Promise<PdfView> {
+export async function mountPdfView(host: HTMLElement, buffer: ArrayBuffer, onSave?: () => Promise<void>): Promise<PdfView> {
   const task = pdfjs.getDocument({ data: new Uint8Array(buffer.slice(0)) })
   const pdf = await task.promise
   const dpr0 = Math.min(window.devicePixelRatio || 1, 2)
@@ -54,6 +55,31 @@ export async function mountPdfView(host: HTMLElement, buffer: ArrayBuffer): Prom
   const pageLbl = document.createElement('span')
   pageLbl.style.cssText = 'min-width:56px;text-align:center'
   bar.appendChild(pageLbl)
+
+  if (onSave) {
+    const sep2 = sep.cloneNode() as HTMLSpanElement
+    bar.appendChild(sep2)
+    const bSave = mkBtn('', 40)
+    bSave.className = 'pdfv-save'
+    bSave.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v5h8V3M7 21v-7h10v7"/></svg>'
+    bSave.style.display = 'flex'
+    bSave.style.alignItems = 'center'
+    bSave.style.justifyContent = 'center'
+    bSave.setAttribute('aria-label', tr('save'))
+    bSave.animate([{ opacity: 0, transform: 'scale(.4)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 260, easing: 'cubic-bezier(.2,.8,.2,1)' })
+    bSave.onclick = async () => {
+      if (bSave.disabled) return
+      bSave.disabled = true
+      bSave.animate([{ transform: 'scale(1)' }, { transform: 'scale(.82)' }, { transform: 'scale(1)' }], { duration: 200, easing: 'ease-out' })
+      const pulse = bSave.animate([{ opacity: 1 }, { opacity: 0.35 }, { opacity: 1 }], { duration: 700, iterations: Infinity })
+      try {
+        await onSave()
+      } finally {
+        pulse.cancel()
+        bSave.disabled = false
+      }
+    }
+  }
 
   const first = await pdf.getPage(1)
   const fv = first.getViewport({ scale: 1 })

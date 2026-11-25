@@ -48,9 +48,9 @@ function pdfNoPages(buf: ArrayBuffer): boolean {
   return /\/Count 0\b/.test(s) && !/\/Type\s*\/Page\b/.test(s)
 }
 
-async function openNativePdf(host: HTMLElement, buf: ArrayBuffer, title: string): Promise<OfficeEditor> {
+async function openNativePdf(host: HTMLElement, buf: ArrayBuffer, title: string, onSave: () => Promise<void>): Promise<OfficeEditor> {
   const ed = await createPdfEditor({ buffer: buf, title })
-  const view = await mountPdfView(host, buf)
+  const view = await mountPdfView(host, buf, onSave)
   return {
     save: (f) => ed.save(f),
     destroy() { view.destroy(); ed.destroy() },
@@ -347,7 +347,7 @@ export function EditorPage(props: Props) {
         let nativeOn = false
         try { nativeOn = localStorage.getItem('oo-web-local-pdfnative') === '1' } catch {}
         const useNative = nativeOn && doc.fileType === 'pdf' && !!doc.buffer && doc.buffer.byteLength > 0
-        const editor: OfficeEditor = useNative ? await openNativePdf(mount, doc.buffer as ArrayBuffer, doc.title) : await createEditor({
+        const editor: OfficeEditor = useNative ? await openNativePdf(mount, doc.buffer as ArrayBuffer, doc.title, onSave) : await createEditor({
           container: mount,
           baseUrl: BASE_URL,
           document: {
