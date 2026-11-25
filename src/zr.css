@@ -73,3 +73,9 @@
 .zr-abs .zr-val,.zr-abs .zr-in{min-height:48px}
 .zr-fail{margin:8px 12px 0;padding:8px 10px;border-radius:4px;background:rgba(220,60,60,.2)}
 /* ZUI-6c */.zr-fr dd:not(:has(.zr-val,.zr-in)){padding:4px 7px}
+/* ZUI-7 */.zr-cr{display:flex;align-items:center;gap:4px}
+.zr-cr .zr-val{flex:1;min-width:0;width:auto}
+.zr-ca{flex:none;width:32px;height:32px;margin:0;padding:0;border:1px solid var(--zr-line);border-radius:4px;background:var(--zr-btn);color:var(--zr-ink);font:inherit;line-height:1;cursor:pointer}
+.zr-cn{display:flex;align-items:center;gap:4px}
+.zr-cn .zr-in{flex:1;min-width:0;width:auto}
+.zr-cs{flex:none;color:var(--zr-mut)}

@@ -23,6 +23,132 @@ export function ZrInfo(props: { item: RefItem; onChange: (x: RefItem) => void; f
   const [draft, setDraft] = useState('')
   const live = useRef('')
 
+  // ZUI-7: baris penulis. Satu orang ditulis "Belakang, Depan"; beberapa orang dipisah ";".
+  const crs = credsOf(x.type)
+  type CEdit = { c: string; i: number; ins: boolean }
+  const [ce, setCe] = useState<CEdit | null>(null)
+  const [cl, setCl] = useState('')
+  const [cf, setCf] = useState('')
+  const cref = useRef<CEdit | null>(null)
+
+  function srcOf(c: string): string {
+    return crs.indexOf(c) === 0 ? x.author : (x.creators && x.creators[c]) || ''
+  }
+
+  function putPeople(c: string, list: string[]) {
+    const v = list.join('; ')
+    const next: RefItem = { ...x, modified: Date.now() }
+    if (crs.indexOf(c) === 0) {
+      next.author = v
+    } else {
+      const cr: Record<string, string> = { ...(x.creators || {}) }
+      if (v) cr[c] = v
+      else delete cr[c]
+      next.creators = cr
+    }
+    props.onChange(next)
+  }
+
+  function cbegin(c: string, i: number, ins: boolean) {
+    const n = ins ? '' : people(srcOf(c))[i] || ''
+    const k = n.indexOf(',')
+    setCl(k < 0 ? n.trim() : n.slice(0, k).trim())
+    setCf(k < 0 ? '' : n.slice(k + 1).trim())
+    const e: CEdit = { c, i, ins }
+    cref.current = e
+    setCe(e)
+  }
+
+  function cstop() {
+    cref.current = null
+    setCe(null)
+  }
+
+  function ccommit() {
+    const e = cref.current
+    if (!e) return
+    cstop()
+    const a = cl.trim()
+    const b = cf.trim()
+    const nv = a && b ? a + ', ' + b : a || b
+    const list = people(srcOf(e.c))
+    if (e.ins) {
+      if (!nv) return
+      list.splice(e.i, 0, nv)
+    } else if (!nv) {
+      list.splice(e.i, 1)
+    } else if (list[e.i] === nv) {
+      return
+    } else {
+      list[e.i] = nv
+    }
+    putPeople(e.c, list)
+  }
+
+  function cremove(c: string, i: number) {
+    cstop()
+    const list = people(srcOf(c))
+    list.splice(i, 1)
+    putPeople(c, list)
+  }
+
+  function ckey(e: RKeyEvent) {
+    if (e.key === 'Escape') {
+      e.preventDefault()
+      cstop()
+    } else if (e.key === 'Enter') {
+      e.preventDefault()
+      ccommit()
+    }
+  }
+
+  function cfoc(e: RFocusEvent<HTMLInputElement>) {
+    const el = e.currentTarget
+    if (el.scrollIntoView) el.scrollIntoView({ block: 'nearest' })
+  }
+
+  function crView(c: string) {
+    const lab = zlabel('c', c, locale)
+    const list = people(srcOf(c))
+    const rows = list.map((n, i) => ({ n, i, ins: false }))
+    if (ce && ce.c === c && ce.ins) rows.splice(ce.i, 0, { n: '', i: ce.i, ins: true })
+    else if (!list.length && crs.indexOf(c) === 0) rows.push({ n: '', i: 0, ins: true })
+    return rows.map((r) => {
+      const on = !!ce && ce.c === c && ce.i === r.i && ce.ins === r.ins
+      return (
+        <div className="zr-fr" key={c + ':' + r.i + (r.ins ? 'n' : '')}>
+          <dt>{lab}</dt>
+          <dd>
+            {on ? (
+              <div
+                className="zr-cn"
+                onBlur={(ev) => {
+                  if (!ev.currentTarget.contains(ev.relatedTarget as Node | null)) ccommit()
+                }}
+              >
+                <input className="zr-in" dir="auto" value={cl} autoFocus autoComplete="off" enterKeyHint="next" aria-label={lab} onChange={(ev) => setCl(ev.target.value)} onKeyDown={ckey} onFocus={cfoc} />
+                <span className="zr-cs" aria-hidden="true">,</span>
+                <input className="zr-in" dir="auto" value={cf} autoComplete="off" enterKeyHint="done" aria-label={lab} onChange={(ev) => setCf(ev.target.value)} onKeyDown={ckey} onFocus={cfoc} />
+              </div>
+            ) : (
+              <div className="zr-cr">
+                <button type="button" className="zr-val" dir="auto" onClick={() => cbegin(c, r.i, r.ins)}>
+                  {r.n || '\u00a0'}
+                </button>
+                {!r.ins && (
+                  <>
+                    <button type="button" className="zr-ca" onClick={() => cremove(c, r.i)}>−</button>
+                    <button type="button" className="zr-ca" onClick={() => cbegin(c, r.i + 1, true)}>+</button>
+                  </>
+                )}
+              </div>
+            )}
+          </dd>
+        </div>
+      )
+    })
+  }
+
   const rowDefs = defs.filter((d) => d.f !== 'abstractNote')
   const absDef = defs.find((d) => d.f === 'abstractNote')
   const order = rowDefs.map((d) => d.f).concat(absDef ? ['abstractNote'] : [])
@@ -100,11 +226,6 @@ export function ZrInfo(props: { item: RefItem; onChange: (x: RefItem) => void; f
   }
 
   const info: Row[] = [{ label: tr('zrItemType'), val: zlabel('t', tid, locale) }]
-  const cs = credsOf(x.type)
-  cs.forEach((c, i) => {
-    const src = i === 0 ? x.author : (x.creators && x.creators[c]) || ''
-    people(src).forEach((n) => info.push({ label: zlabel('c', c, locale), val: n }))
-  })
 
   return (
     <div className="zr-info">
@@ -117,6 +238,7 @@ export function ZrInfo(props: { item: RefItem; onChange: (x: RefItem) => void; f
             <dd dir="auto">{r.val}</dd>
           </div>
         ))}
+        {crs.map((c) => crView(c))}
         {rowDefs.map((d) => (
           <div className="zr-fr" key={d.f}>
             <dt>{zlabel('f', d.f, locale)}</dt>
