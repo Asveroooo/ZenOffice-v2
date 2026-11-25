@@ -123,6 +123,12 @@ export function ZrInfo(props: { item: RefItem; onChange: (x: RefItem) => void; f
             <dd>{cell(d.f)}</dd>
           </div>
         ))}
+        {x.added > 0 && (
+          <div className="zr-fr">
+            <dt>{tr('zrDateAdded')}</dt>
+            <dd dir="auto">{new Date(x.added).toLocaleString(tr('dateLoc'))}</dd>
+          </div>
+        )}
       </dl>
       {absDef && (
         <section className="zr-abs">
