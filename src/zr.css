@@ -1,6 +1,6 @@
 /* ZUI-2. Warna gelap diukur dari foto Zotero; warna terang turunan, belum dicocokkan. */
 .zr{--zr-base:#ffffff;--zr-side:#f2f2f2;--zr-bar:#f9f9f9;--zr-tab:#e0e0e0;--zr-btn:#e6e6e6;--zr-line:#d9d9d9;--zr-ink:#1f1f1f;--zr-mut:#6b6b6b;--zr-sel:#4072e5;
-  display:flex;flex-direction:column;height:100%;background:var(--zr-base);color:var(--zr-ink);font:14px/1.4 "Segoe UI",Roboto,system-ui,sans-serif}
+  display:flex;flex-direction:column;height:100%;background:var(--zr-base);color:var(--zr-ink);/* ZUI-16 */font:13px/1.4 "Segoe UI",Roboto,system-ui,sans-serif}
 [data-theme="dark"] .zr{--zr-base:#1e1e1e;--zr-side:#303030;--zr-bar:#272727;--zr-tab:#404040;--zr-btn:#3c3c3c;--zr-line:#3f3f3f;--zr-ink:#e4e4e4;--zr-mut:#a0a0a0}
 .zr *{box-sizing:border-box}
 .zr-tabs{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 8px;background:var(--zr-bar);border-bottom:1px solid var(--zr-line)}
@@ -109,7 +109,7 @@
 .zr-ck{flex:none;width:16px;color:var(--zr-sel)}
 .zr-dlg{position:absolute;inset:0;z-index:40;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.45)}
 .zr-card{width:min(420px,100%);padding:16px;border:1px solid var(--zr-line);border-radius:8px;background:var(--zr-side);box-shadow:0 12px 36px rgba(0,0,0,.4)}
-.zr-dt{margin:0 0 12px;font-size:15px}
+.zr-dt{margin:0 0 12px;font-size:14px}
 .zr-dm{margin:0 0 12px;line-height:1.5}
 .zr-dl{display:block;margin-bottom:12px;color:var(--zr-mut)}
 .zr-dl .zr-in,.zr-dl .zr-select{margin-top:4px}
