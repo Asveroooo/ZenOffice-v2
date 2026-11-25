@@ -376,5 +376,7 @@ const P: Record<string, string> = {
   "zrSearchEvery": "全部内容",
   "zrSearchMode": "搜索模式",
   "zrClearSearch": "清除搜索",
+  "zrFilterColl": "筛选分类",
+  "zrNoCollMatch": "没有匹配的分类",
 }
 export default P

@@ -42,11 +42,32 @@ function Ico(props: { k: string }) {
   )
 }
 
-export function ZrCollections(props: { view: string; onView: (v: string) => void; cols: Collection[]; onCtx?: (v: string, x: number, y: number) => void }) {
+export function ZrCollections(props: { view: string; onView: (v: string) => void; cols: Collection[]; filter?: string; onCtx?: (v: string, x: number, y: number) => void }) {
   useTx()
   const press = useRef(makePress()).current
   const [open, setOpen] = useState<Record<string, boolean>>({})
-  const rows = walk(props.cols, open)
+  // ZUI-14: Filter Collections. Pohon dibuka semua saat menyaring; koleksi cocok tampil beserta induknya.
+  const f = (props.filter || '').trim().toLowerCase()
+  const rows0 = walk(props.cols, f ? null : open)
+  let rows = rows0
+  if (f) {
+    const byId: Record<string, Collection> = {}
+    props.cols.forEach((c) => {
+      byId[c.id] = c
+    })
+    const keep = new Set<string>()
+    rows0.forEach((r) => {
+      if (r.c.name.toLowerCase().indexOf(f) < 0) return
+      let c: Collection | undefined = r.c
+      let n = 0
+      while (c && !keep.has(c.id) && n++ < 14) {
+        keep.add(c.id)
+        c = c.parent ? byId[c.parent] : undefined
+      }
+    })
+    rows = rows0.filter((r) => keep.has(r.c.id))
+  }
+  const showV = (label: string): boolean => !f || label.toLowerCase().indexOf(f) >= 0
 
   function row(key: string, v: string, label: string, k: string, depth: number, hasKids: boolean, id?: string) {
     const on = props.view === v
@@ -55,9 +76,9 @@ export function ZrCollections(props: { view: string; onView: (v: string) => void
         {hasKids && id ? (
           <button
             type="button"
-            className={`zr-chev${open[id] === false ? '' : ' open'}`}
+            className={`zr-chev${!f && open[id] === false ? '' : ' open'}`}
             aria-label={label}
-            aria-expanded={open[id] !== false}
+            aria-expanded={!!f || open[id] !== false}
             onClick={() => setOpen({ ...open, [id]: open[id] === false })}
           >
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -94,9 +115,10 @@ export function ZrCollections(props: { view: string; onView: (v: string) => void
     <div className="zr-ct" role="tree">
       {row('lib', 'lib', tr('zrMyLibrary'), 'lib', 0, false)}
       {rows.map((r) => row('c' + r.c.id, 'c:' + r.c.id, r.c.name, 'coll', r.depth + 1, r.hasKids, r.c.id))}
-      {row('recent', 'recent', tr('zrRecentlyRead'), 'recent', 1, false)}
-      {row('unfiled', 'unfiled', tr('zrUnfiled'), 'unfiled', 1, false)}
-      {row('trash', 'trash', tr('zrTrash'), 'trash', 1, false)}
+      {showV(tr('zrRecentlyRead')) && row('recent', 'recent', tr('zrRecentlyRead'), 'recent', 1, false)}
+      {showV(tr('zrUnfiled')) && row('unfiled', 'unfiled', tr('zrUnfiled'), 'unfiled', 1, false)}
+      {showV(tr('zrTrash')) && row('trash', 'trash', tr('zrTrash'), 'trash', 1, false)}
+      {f && !rows.length && !showV(tr('zrRecentlyRead')) && !showV(tr('zrUnfiled')) && !showV(tr('zrTrash')) && <div className="zr-note">{tr('zrNoCollMatch')}</div>}
     </div>
   )
 }

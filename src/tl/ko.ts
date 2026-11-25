@@ -376,5 +376,7 @@ const P: Record<string, string> = {
   "zrSearchEvery": "모두",
   "zrSearchMode": "검색 모드",
   "zrClearSearch": "검색 지우기",
+  "zrFilterColl": "컬렉션 필터",
+  "zrNoCollMatch": "일치하는 컬렉션이 없습니다",
 }
 export default P

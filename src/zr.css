@@ -191,3 +191,12 @@
 .zr-si::placeholder{color:var(--zr-mut);opacity:1}
 .zr-sx{flex:none;display:grid;place-items:center;width:26px;height:26px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--zr-mut);animation:zr-zoom .16s cubic-bezier(.2,.9,.25,1) both;transition:background-color .15s ease}
 .zr-sx:active{background:var(--zr-tab)}
+/* ZUI-14 */@keyframes zr-fc-in{from{opacity:0;max-height:0;padding-block:0}to{opacity:1;max-height:52px}}
+@keyframes zr-fc-out{from{opacity:1;max-height:52px}to{opacity:0;max-height:0;padding-block:0}}
+.zr-fc{overflow:hidden;padding:6px 8px;animation:zr-fc-in .2s ease both}
+.zr-fc.out{animation:zr-fc-out .2s ease both;pointer-events:none}
+.zr-fi{width:100%;box-sizing:border-box;height:34px;padding:0 10px;border:1px solid transparent;border-radius:6px;background:var(--zr-btn);color:inherit;font:inherit;outline:0;transition:border-color .18s ease,box-shadow .18s ease}
+.zr-fi:focus{border-color:var(--zr-sel);box-shadow:0 0 0 2px rgba(64,114,229,.28)}
+.zr-fi::placeholder{color:var(--zr-mut);opacity:1}
+.zr-icon.on{background:var(--zr-tab)}
+.zr-ct .zr-node{animation:zr-fade .16s ease both}

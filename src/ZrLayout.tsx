@@ -109,6 +109,10 @@ export function ZrLayout(props: { onLegacy: () => void }) {
   const [ctx, setCtx] = useState<{ k: string; id: string; x: number; y: number } | null>(null)
   const [rep, setRep] = useState<RefItem | null>(null)
   const trashItems = meta.trash.map((e) => e.item)
+  // ZUI-14: Filter Collections
+  const [fc, setFc] = useState<'' | 'in' | 'out'>('')
+  const [fq, setFq] = useState('')
+  const fcRef = useRef<HTMLInputElement>(null)
   // ZUI-13: kotak cari
   const [q, setQ] = useState('')
   const [smode, setSmode] = useState<SMode>(readMode)
@@ -611,11 +615,27 @@ export function ZrLayout(props: { onLegacy: () => void }) {
       </button>
     ) : null
 
+  function toggleFc() {
+    if (fc === 'in') {
+      setFc('out')
+      setFq('')
+      window.setTimeout(() => setFc((s) => (s === 'out' ? '' : s)), 200)
+    } else {
+      setFc('in')
+      window.setTimeout(() => {
+        if (fcRef.current) fcRef.current.focus()
+      }, 40)
+    }
+  }
+
   const left = (
     <>
       <div className="zr-bar">
         <button type="button" className="zr-icon" aria-label={tr('zrNewColl')} onClick={() => newColl(selColl ? selColl.id : '')}>
           {NEWC}
+        </button>
+        <button type="button" className={`zr-icon${fc === 'in' ? ' on' : ''}`} aria-label={tr('zrFilterColl')} aria-pressed={fc === 'in'} onClick={toggleFc}>
+          {MAG}
         </button>
         {selColl && (
           <ZrMenu
@@ -629,11 +649,30 @@ export function ZrLayout(props: { onLegacy: () => void }) {
           />
         )}
       </div>
+      {fc && (
+        <div className={`zr-fc${fc === 'out' ? ' out' : ''}`}>
+          <input
+            ref={fcRef}
+            className="zr-fi"
+            dir="auto"
+            value={fq}
+            placeholder={tr('zrFilterColl')}
+            aria-label={tr('zrFilterColl')}
+            autoComplete="off"
+            enterKeyHint="search"
+            onChange={(e) => setFq(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Escape') toggleFc()
+            }}
+          />
+        </div>
+      )}
       <div className="zr-tree">
         <ZrCollections
           view={view}
           onView={goView}
           cols={meta.collections}
+          filter={fq}
           onCtx={(v, px, py) => {
             if (v === 'lib') ctxOpen('lib', '', px, py)
             else if (v === 'trash') ctxOpen('trashnode', '', px, py)

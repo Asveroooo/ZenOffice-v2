@@ -376,5 +376,7 @@ const P: Record<string, string> = {
   "zrSearchEvery": "كل شيء",
   "zrSearchMode": "وضع البحث",
   "zrClearSearch": "مسح البحث",
+  "zrFilterColl": "تصفية المجموعات",
+  "zrNoCollMatch": "لا توجد مجموعات مطابقة",
 }
 export default P
