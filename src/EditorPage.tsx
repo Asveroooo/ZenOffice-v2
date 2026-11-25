@@ -50,7 +50,7 @@ function pdfNoPages(buf: ArrayBuffer): boolean {
 
 async function openNativePdf(host: HTMLElement, buf: ArrayBuffer, title: string, onSave: () => Promise<void>): Promise<OfficeEditor> {
   const ed = await createPdfEditor({ buffer: buf, title })
-  const view = await mountPdfView(host, buf, onSave)
+  const view = await mountPdfView(host, buf, onSave, title)
   return {
     save: (f) => ed.save(f),
     destroy() { view.destroy(); ed.destroy() },
