@@ -12,6 +12,7 @@ const STEPS = [0.5, 0.75, 1, 1.25, 1.5, 2, 3]
 const ZMIN = STEPS[0]
 const ZMAX = STEPS[STEPS.length - 1]
 const MAX_PX = 4096
+const EASE = 'transform 220ms cubic-bezier(.2,.8,.2,1)'
 
 export async function mountPdfView(host: HTMLElement, buffer: ArrayBuffer): Promise<PdfView> {
   const task = pdfjs.getDocument({ data: new Uint8Array(buffer.slice(0)) })
@@ -62,6 +63,7 @@ export async function mountPdfView(host: HTMLElement, buffer: ArrayBuffer): Prom
   let done = new Set<number>()
   let slots: HTMLDivElement[] = []
   let io: IntersectionObserver | null = null
+  const canvases = new Map<number, HTMLCanvasElement>()
 
   const render = async (slot: HTMLDivElement, g: number) => {
     const n = Number(slot.dataset.n)
@@ -82,10 +84,12 @@ export async function mountPdfView(host: HTMLElement, buffer: ArrayBuffer): Prom
       const h = Math.floor(vp.height / dpr)
       canvas.style.width = w + 'px'
       canvas.style.height = h + 'px'
+      await page.render({ canvas, viewport: vp }).promise
+      if (dead || g !== gen) return
       slot.style.width = w + 'px'
       slot.style.height = h + 'px'
-      slot.appendChild(canvas)
-      await page.render({ canvas, viewport: vp }).promise
+      slot.replaceChildren(canvas)
+      canvases.set(n, canvas)
     } catch (e) {
       if (g === gen) done.delete(n)
       console.error('[pdfView] gagal render halaman', n, e)
@@ -111,6 +115,12 @@ export async function mountPdfView(host: HTMLElement, buffer: ArrayBuffer): Prom
       const slot = document.createElement('div')
       slot.dataset.n = String(n)
       slot.style.cssText = `flex:none;width:${width}px;height:${h}px;margin:0 auto 12px;background:#fff`
+      const old = canvases.get(n)
+      if (old) {
+        old.style.width = '100%'
+        old.style.height = '100%'
+        slot.appendChild(old)
+      }
       inner.appendChild(slot)
       slots.push(slot)
       io.observe(slot)
@@ -134,11 +144,14 @@ export async function mountPdfView(host: HTMLElement, buffer: ArrayBuffer): Prom
     const ratio = wrap.scrollHeight ? wrap.scrollTop / wrap.scrollHeight : 0
     const sl = wrap.scrollLeft
     const st = wrap.scrollTop
+    const x0 = slots[0] ? slots[0].offsetLeft : 0
+    const y0 = inner.offsetTop
     zoom = z
     build()
     if (f) {
-      wrap.scrollLeft = (sl + f.x) * r - f.x
-      wrap.scrollTop = (st + f.y) * r - f.y
+      const x1 = slots[0] ? slots[0].offsetLeft : 0
+      wrap.scrollLeft = (sl + f.x - x0) * r + x1 - f.x
+      wrap.scrollTop = (st + f.y - y0) * r + y0 - f.y
     } else {
       wrap.scrollTop = ratio * wrap.scrollHeight
     }
@@ -155,43 +168,137 @@ export async function mountPdfView(host: HTMLElement, buffer: ArrayBuffer): Prom
   }
   wrap.addEventListener('scroll', onScroll, { passive: true })
 
-  let pin: { d0: number; s: number; fx: number; fy: number } | null = null
-  const dist = (t: TouchList) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY)
-  const onTouchStart = (e: TouchEvent) => {
-    if (e.touches.length !== 2 || pin) return
-    const r = wrap.getBoundingClientRect()
-    const fx = (e.touches[0].clientX + e.touches[1].clientX) / 2 - r.left
-    const fy = (e.touches[0].clientY + e.touches[1].clientY) / 2 - r.top
-    const d0 = dist(e.touches)
-    if (d0 < 10) return
-    pin = { d0, s: 1, fx, fy }
-    inner.style.transition = 'none'
-    inner.style.willChange = 'transform'
+  const clamp = (z: number) => Math.min(Math.max(z, ZMIN), ZMAX)
+  const setOrigin = (fx: number, fy: number) => {
     inner.style.transformOrigin = `${wrap.scrollLeft + fx - inner.offsetLeft}px ${wrap.scrollTop + fy - inner.offsetTop}px`
-    wrap.style.overflow = 'hidden'
   }
-  const onTouchMove = (e: TouchEvent) => {
-    if (!pin || e.touches.length < 2) return
-    if (e.cancelable) e.preventDefault()
-    const s = Math.min(Math.max(dist(e.touches) / pin.d0, ZMIN / zoom), ZMAX / zoom)
-    pin.s = s
-    inner.style.transform = `scale(${s})`
-  }
-  const onTouchEnd = (e: TouchEvent) => {
-    if (!pin || e.touches.length >= 2) return
-    const p = pin
-    pin = null
+  const clearFx = () => {
+    inner.style.transition = ''
     inner.style.transform = ''
     inner.style.transformOrigin = ''
     inner.style.willChange = ''
     wrap.style.overflow = 'auto'
-    const nz = Math.min(Math.max(zoom * p.s, ZMIN), ZMAX)
+  }
+
+  let pin: { d0: number; s: number; fx: number; fy: number } | null = null
+  let pinRaf = 0
+  let multi = false
+  let moved = false
+  let t0 = 0
+  let sx = 0
+  let sy = 0
+  let lastT = 0
+  let lastX = 0
+  let lastY = 0
+  let anim = false
+  let animTimer: ReturnType<typeof setTimeout> | 0 = 0
+
+  const dist = (t: TouchList) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY)
+
+  const finishPinch = () => {
+    const p = pin
+    pin = null
+    if (pinRaf) { cancelAnimationFrame(pinRaf); pinRaf = 0 }
+    clearFx()
+    if (!p) return
+    const nz = clamp(zoom * p.s)
     if (Math.abs(nz - zoom) > 0.02) setZoom(nz, { x: p.fx, y: p.fy })
+    else bPct.textContent = Math.round(zoom * 100) + '%'
+  }
+
+  const doubleTap = (cx: number, cy: number) => {
+    const r = wrap.getBoundingClientRect()
+    const fx = cx - r.left
+    const fy = cy - r.top
+    const nz = zoom < 1.4 ? 2 : 1
+    anim = true
+    wrap.style.overflow = 'hidden'
+    inner.style.willChange = 'transform'
+    inner.style.transition = 'none'
+    setOrigin(fx, fy)
+    void inner.offsetWidth
+    inner.style.transition = EASE
+    inner.style.transform = `scale(${nz / zoom})`
+    bPct.textContent = Math.round(nz * 100) + '%'
+    animTimer = setTimeout(() => {
+      animTimer = 0
+      if (dead) return
+      clearFx()
+      anim = false
+      setZoom(nz, { x: fx, y: fy })
+    }, 240)
+  }
+
+  const onTouchStart = (e: TouchEvent) => {
+    if (anim) return
+    if (e.touches.length === 1) {
+      t0 = Date.now()
+      sx = e.touches[0].clientX
+      sy = e.touches[0].clientY
+      moved = false
+    } else if (e.touches.length >= 2) {
+      multi = true
+      lastT = 0
+      if (e.touches.length === 2 && !pin) {
+        const d0 = dist(e.touches)
+        if (d0 >= 10) {
+          pin = { d0, s: 1, fx: wrap.clientWidth / 2, fy: 0 }
+          inner.style.transition = 'none'
+          inner.style.willChange = 'transform'
+          setOrigin(pin.fx, pin.fy)
+          wrap.style.overflow = 'hidden'
+        }
+      }
+    }
+  }
+  const onTouchMove = (e: TouchEvent) => {
+    if (pin && e.touches.length >= 2) {
+      if (e.cancelable) e.preventDefault()
+      pin.s = Math.min(Math.max(dist(e.touches) / pin.d0, ZMIN / zoom), ZMAX / zoom)
+      if (!pinRaf) {
+        pinRaf = requestAnimationFrame(() => {
+          pinRaf = 0
+          const p = pin
+          if (!p) return
+          inner.style.transform = `scale(${p.s})`
+          bPct.textContent = Math.round(zoom * p.s * 100) + '%'
+        })
+      }
+      return
+    }
+    if (e.touches.length === 1 && Math.hypot(e.touches[0].clientX - sx, e.touches[0].clientY - sy) > 10) moved = true
+  }
+  const onTouchEnd = (e: TouchEvent) => {
+    if (pin) {
+      if (e.touches.length >= 2) return
+      finishPinch()
+      if (e.touches.length === 0) multi = false
+      return
+    }
+    if (e.touches.length > 0) return
+    const t = e.changedTouches[0]
+    const now = Date.now()
+    if (!multi && !moved && !anim && t && now - t0 < 250) {
+      if (now - lastT < 300 && Math.hypot(t.clientX - lastX, t.clientY - lastY) < 40) {
+        lastT = 0
+        doubleTap(t.clientX, t.clientY)
+      } else {
+        lastT = now
+        lastX = t.clientX
+        lastY = t.clientY
+      }
+    }
+    multi = false
+  }
+  const onTouchCancel = () => {
+    if (pin) finishPinch()
+    multi = false
+    lastT = 0
   }
   wrap.addEventListener('touchstart', onTouchStart, { passive: true })
   wrap.addEventListener('touchmove', onTouchMove, { passive: false })
   wrap.addEventListener('touchend', onTouchEnd, { passive: true })
-  wrap.addEventListener('touchcancel', onTouchEnd, { passive: true })
+  wrap.addEventListener('touchcancel', onTouchCancel, { passive: true })
 
   build()
   updPage()
@@ -206,8 +313,11 @@ export async function mountPdfView(host: HTMLElement, buffer: ArrayBuffer): Prom
       wrap.removeEventListener('touchstart', onTouchStart)
       wrap.removeEventListener('touchmove', onTouchMove)
       wrap.removeEventListener('touchend', onTouchEnd)
-      wrap.removeEventListener('touchcancel', onTouchEnd)
+      wrap.removeEventListener('touchcancel', onTouchCancel)
       if (raf) cancelAnimationFrame(raf)
+      if (pinRaf) cancelAnimationFrame(pinRaf)
+      if (animTimer) clearTimeout(animTimer)
+      canvases.clear()
       root.remove()
       void task.destroy()
     }
