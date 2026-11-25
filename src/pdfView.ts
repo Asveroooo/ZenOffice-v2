@@ -80,14 +80,12 @@ export async function mountPdfView(host: HTMLElement, buffer: ArrayBuffer): Prom
       const canvas = document.createElement('canvas')
       canvas.width = Math.floor(vp.width)
       canvas.height = Math.floor(vp.height)
-      const w = Math.floor(vp.width / dpr)
-      const h = Math.floor(vp.height / dpr)
-      canvas.style.width = w + 'px'
-      canvas.style.height = h + 'px'
+      canvas.style.width = '100%'
+      canvas.style.height = '100%'
+      canvas.style.display = 'block'
       await page.render({ canvas, viewport: vp }).promise
       if (dead || g !== gen) return
-      slot.style.width = w + 'px'
-      slot.style.height = h + 'px'
+      slot.style.height = (width * base.height) / base.width + 'px'
       slot.replaceChildren(canvas)
       canvases.set(n, canvas)
     } catch (e) {
@@ -103,8 +101,10 @@ export async function mountPdfView(host: HTMLElement, buffer: ArrayBuffer): Prom
     done = new Set()
     inner.replaceChildren()
     slots = []
-    const width = Math.floor(baseW * zoom)
-    const h = Math.floor((width / fv.width) * fv.height)
+    const width = baseW * zoom
+    const h = (width / fv.width) * fv.height
+    const gap = 12 * zoom
+    wrap.style.paddingTop = gap + 'px'
     io = new IntersectionObserver(
       (entries) => {
         for (const en of entries) if (en.isIntersecting) void render(en.target as HTMLDivElement, g)
@@ -114,11 +114,12 @@ export async function mountPdfView(host: HTMLElement, buffer: ArrayBuffer): Prom
     for (let n = 1; n <= pdf.numPages; n++) {
       const slot = document.createElement('div')
       slot.dataset.n = String(n)
-      slot.style.cssText = `flex:none;width:${width}px;height:${h}px;margin:0 auto 12px;background:#fff`
+      slot.style.cssText = `flex:none;width:${width}px;height:${h}px;margin:0 auto ${gap}px;background:#fff`
       const old = canvases.get(n)
       if (old) {
         old.style.width = '100%'
         old.style.height = '100%'
+        old.style.display = 'block'
         slot.appendChild(old)
       }
       inner.appendChild(slot)
@@ -145,13 +146,12 @@ export async function mountPdfView(host: HTMLElement, buffer: ArrayBuffer): Prom
     const sl = wrap.scrollLeft
     const st = wrap.scrollTop
     const x0 = slots[0] ? slots[0].offsetLeft : 0
-    const y0 = inner.offsetTop
     zoom = z
     build()
     if (f) {
       const x1 = slots[0] ? slots[0].offsetLeft : 0
       wrap.scrollLeft = (sl + f.x - x0) * r + x1 - f.x
-      wrap.scrollTop = (st + f.y - y0) * r + y0 - f.y
+      wrap.scrollTop = (st + f.y) * r - f.y
     } else {
       wrap.scrollTop = ratio * wrap.scrollHeight
     }
