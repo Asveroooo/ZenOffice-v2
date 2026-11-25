@@ -395,18 +395,40 @@
         try {
           var d = Api.GetDocument(), ps = d.GetAllParagraphs(), E = Asc.scope.bsegs, X = Asc.scope.btxt, RS = {};
           o.dbg = []; for (var q0 = 0; q0 < ps.length && q0 < 6; q0++) { try { o.dbg.push(ps[q0].GetText().slice(0, 60)); } catch (e0) {} }
+          var TX = {}, NI = {}, HG = {}; /* REF11-5d */
+          var txt = function (b) {
+            if (TX[b] === undefined) { try { TX[b] = ps[b].GetText(); } catch (e0) { TX[b] = ""; } }
+            return TX[b];
+          };
+          var cnt = function (b) {
+            if (NI[b] === undefined) {
+              var c0 = 0, t0 = txt(b);
+              for (var k0 = 0; k0 < X.length; k0++) if (X[k0] && t0.indexOf(X[k0]) >= 0) c0++;
+              NI[b] = c0;
+            }
+            return NI[b];
+          };
           for (var a = 0; a < E.length; a++) {
             for (var b = 0; b < ps.length; b++) {
               try {
-                if (ps[b].GetText().indexOf(X[a]) < 0) continue; /* REF9b */
-                var whole = RS[b] ? null : ps[b].Search(X[a]); RS[b] = 1;
+                var TT = txt(b), pos = TT.indexOf(X[a]);
+                if (!X[a] || pos < 0) continue;
+                var whole = ps[b].Search(X[a], true);
                 if (whole && whole.length) { whole[0].SetItalic(false); whole[0].SetBold(false); }
-                var pr = ps[b].GetParaPr(); pr.SetIndLeft(720); pr.SetIndFirstLine(-720);
+                if (!HG[b]) {
+                  HG[b] = 1;
+                  var pr = ps[b].GetParaPr();
+                  if (cnt(b) > 1) { pr.SetIndLeft(0); pr.SetIndFirstLine(0); } else { pr.SetIndLeft(720); pr.SetIndFirstLine(-720); }
+                }
+                var off = 0;
                 for (var s = 0; s < E[a].length; s++) {
-                  var sg = E[a][s];
-                  if (!(sg.i || sg.b)) continue;
-                  var rs = ps[b].Search(sg.t);
-                  if (rs && rs.length) { if (sg.i) rs[0].SetItalic(true); if (sg.b) rs[0].SetBold(true); }
+                  var sg = E[a][s], at = pos + off;
+                  off += sg.t.length;
+                  if (!(sg.i || sg.b) || !sg.t) continue;
+                  var kth = 0, from = 0, p2;
+                  while ((p2 = TT.indexOf(sg.t, from)) >= 0 && p2 < at) { kth++; from = p2 + sg.t.length; }
+                  var rs = ps[b].Search(sg.t, true);
+                  if (rs && rs.length > kth) { if (sg.i) rs[kth].SetItalic(true); if (sg.b) rs[kth].SetBold(true); }
                 }
                 o.n++;
                 break;
