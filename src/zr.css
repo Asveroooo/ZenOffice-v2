@@ -72,3 +72,4 @@
 .zr-fr dd{padding-block:0}
 .zr-abs .zr-val,.zr-abs .zr-in{min-height:48px}
 .zr-fail{margin:8px 12px 0;padding:8px 10px;border-radius:4px;background:rgba(220,60,60,.2)}
+/* ZUI-6c */.zr-fr dd:not(:has(.zr-val,.zr-in)){padding:4px 7px}
