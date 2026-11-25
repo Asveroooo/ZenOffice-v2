@@ -359,7 +359,7 @@
               var s = (note ? note + " | " : "") + (o ? o.n : 0) + " " + T("upd");
               if (o && o.it) s += " (miring:" + o.it + ")";
               if (o && o.bib) s += " | bib: " + o.bib;
-              zbib(!!(o && o.bib === "updated"), fl, rr.bib, insBib, s);
+              setTimeout(function () { zbib(!!(o && o.bib === "updated"), fl, rr.bib, insBib, s); }, 400); /* REF11-6c */
               if (o && o.err && o.err.length) s += " / " + o.err.join(" | ");
               msg(s);
             });
@@ -416,7 +416,7 @@
       var r, cur;
       if (ex) {
         var fid0 = String(ex.FieldId !== undefined ? ex.FieldId : ex.fieldId);
-        await X("SelectAddinField", [fid0]);
+        msg(base + " | bib: memilih bibliografi lama..."); await X("SelectAddinField", [fid0]);
         cur = await X("GetCurrentAddinField");
         var cid = cur && cur.r ? (cur.r.FieldId !== undefined ? cur.r.FieldId : cur.r.fieldId) : null;
         if (cid !== null && cid !== undefined && String(cid) !== fid0) { fail("batal: bibliografi lama tidak terpilih, tidak ada yang dihapus"); return; }
@@ -455,13 +455,13 @@
         });
         if (r.r !== true) { fail("batal: kursor tidak di paragraf kosong"); return; }
       }
-      var a = await X("AddAddinField", [{ FieldId: "bib" + Date.now().toString(36), Value: val, Content: " " }]);
+      msg(base + " | bib: membuat field..."); var a = await X("AddAddinField", [{ FieldId: "bib" + Date.now().toString(36), Value: val, Content: " " }]);
       if (a.timeout || a.err || !a.r) { fail("field gagal dibuat"); return; }
       var s2 = await C(function () {
         try { Api.GetDocument().MoveCursorLeft(1, true); return "ok"; } catch (e) { return "err:" + e; }
       });
       if (s2.r !== "ok") { fail("seleksi gagal: " + J(s2)); return; }
-      var p2 = await X("PasteHtml", [html, { MergeLast: true }], 20000);
+      msg(base + " | bib: menempel entri..."); var p2 = await X("PasteHtml", [html], 20000);
       if (p2.timeout || p2.err) { fail("PasteHtml " + (p2.timeout ? "timeout" : p2.err) + " (Ctrl+Z untuk membatalkan)"); return; }
       var f = null;
       for (var i = 0; i < 6 && !f; i++) {
