@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { tr, useTx } from './tx'
 import { useLocale } from './i18n'
 import { zlabel } from './refSchemaL'
 import type { RefItem } from './refStore'
+import { makePress } from './zrPress'
 
 // ZUI-3: tabel item (hanya baca). Virtualisasi baris menyusul.
 type Col = 'title' | 'creator'
@@ -38,10 +39,11 @@ function TypeIcon(props: { type: string; label: string }) {
   )
 }
 
-export function ZrItems(props: { items: RefItem[]; state: 'load' | 'ok' | 'err'; sel: string; onSel: (id: string) => void }) {
+export function ZrItems(props: { items: RefItem[]; state: 'load' | 'ok' | 'err'; sel: string; onSel: (id: string) => void; onCtx?: (id: string, x: number, y: number) => void }) {
   useTx()
   const { locale } = useLocale()
   const [sort, setSort] = useState<Sort>(readSort)
+  const press = useRef(makePress()).current
 
   function by(col: Col) {
     const next = { col, asc: sort.col === col ? !sort.asc : true }
@@ -79,7 +81,22 @@ export function ZrItems(props: { items: RefItem[]; state: 'load' | 'ok' | 'err';
       </div>
       <div className="zr-list">
         {rows.map(({ x, creator }) => (
-          <button type="button" key={x.id} className={`zr-row${props.sel === x.id ? ' sel' : ''}`} aria-pressed={props.sel === x.id} onClick={() => props.onSel(x.id)}>
+          <button
+            type="button"
+            key={x.id}
+            className={`zr-row${props.sel === x.id ? ' sel' : ''}`}
+            aria-pressed={props.sel === x.id}
+            onPointerDown={(e) => press.down(e, (px, py) => (props.onCtx ? props.onCtx(x.id, px, py) : undefined))}
+            onPointerMove={press.move}
+            onPointerUp={press.end}
+            onPointerCancel={press.end}
+            onPointerLeave={press.end}
+            onContextMenu={(e) => (props.onCtx ? press.menu(e, (px, py) => (props.onCtx ? props.onCtx(x.id, px, py) : undefined)) : undefined)}
+            onClick={() => {
+              if (press.took()) return
+              props.onSel(x.id)
+            }}
+          >
             <span className="zr-c title">
               <TypeIcon type={x.type} label={zlabel('t', ZID[x.type] || x.type, locale)} />
               <span dir="auto">{x.title}</span>

@@ -3,7 +3,9 @@ import { tr, useTx } from './tx'
 import { loadRefs, saveRefs, newId, type RefItem } from './refStore'
 import { loadMeta, saveMeta, emptyMeta, gcMeta, autoPurge, itemMeta, setItemMeta, trashItem, restoreItem, purgeTrash, type Meta } from './refMeta'
 import { ZrCollections, walk } from './ZrCollections'
-import { ZrMenu, type ZrMenuItem } from './ZrMenu'
+import { ZrMenu } from './ZrMenu'
+import { ZrCtx, type CtxItem } from './ZrCtx'
+import { ZrReport } from './ZrReport'
 import { ZrDialog, type ZrDlg } from './ZrDialog'
 import { ZrItems } from './ZrItems'
 import { ZrInfo } from './ZrInfo'
@@ -78,6 +80,8 @@ export function ZrLayout(props: { onLegacy: () => void }) {
   const [view, setView] = useState('lib')
   const [dlg, setDlg] = useState<ZrDlg | null>(null)
   const [failM, setFailM] = useState(false)
+  const [ctx, setCtx] = useState<{ k: string; id: string; x: number; y: number } | null>(null)
+  const [rep, setRep] = useState<RefItem | null>(null)
   const trashItems = meta.trash.map((e) => e.item)
   const shown = view === 'trash' ? trashItems : items.filter((x) => inView(view, x, meta))
   const cur = shown.find((x) => x.id === sel)
@@ -402,15 +406,105 @@ export function ZrLayout(props: { onLegacy: () => void }) {
     })
   }
 
-  function itemItems(id: string): ZrMenuItem[] {
+  // ZUI-11: menu konteks item dan koleksi (tekan-lama atau klik kanan), duplikat item, laporan item
+  function ctxOpen(k: string, id: string, x: number, y: number) {
+    if (k === 'item' || k === 'trash') setSel(id)
+    setCtx({ k, id, x, y })
+  }
+
+  function newCollFor(id: string) {
+    setDlg({
+      kind: 'name',
+      title: tr('zrNewColl'),
+      ok: tr('zrCreateColl'),
+      name: tr('zrUntitled'),
+      onOk: (name) => {
+        const col = { id: newId(), name, parent: '', deleted: 0 }
+        const m = metaRef.current
+        const im = itemMeta(m, id)
+        putMeta(setItemMeta({ ...m, collections: [...m.collections, col] }, id, { colls: [...im.colls, col.id] }))
+      }
+    })
+  }
+
+  function dupItem(id: string) {
+    const it = itemsRef.current.find((x) => x.id === id)
+    if (!it) return
+    const prev = itemsRef.current
+    const copy: RefItem = { ...it, id: newId(), added: Date.now() }
+    delete copy.modified
+    const ni = [copy, ...prev]
+    itemsRef.current = ni
+    setItems(ni)
+    setSel(copy.id)
+    const m = metaRef.current
+    const colls = itemMeta(m, id).colls
+    if (colls.length && metaOk.current) putMeta(setItemMeta(m, copy.id, { colls: [...colls] }))
+    saveRefs(ni).catch((e) => {
+      console.warn('ZUI-11 dup', e)
+      itemsRef.current = prev
+      setItems(prev)
+      setFail(true)
+    })
+  }
+
+  function ctxList(): CtxItem[] {
+    if (!ctx) return []
+    const id = ctx.id
+    if (ctx.k === 'lib')
+      return [
+        { key: 'sy', label: tr('zrSync'), ico: 'sync', off: true },
+        { key: 'nc', label: tr('zrNewColl'), ico: 'coll', onPick: () => newColl('') },
+        { key: 'el', label: tr('zrExportLib'), ico: 'export', off: true }
+      ]
+    if (ctx.k === 'coll')
+      return [
+        { key: 'ns', label: tr('zrNewSub'), ico: 'coll', onPick: () => newColl(id) },
+        { key: 'rn', label: tr('zrRename'), ico: 'rename', onPick: () => renameColl(id) },
+        { key: 'dl', label: tr('zrDeleteColl'), ico: 'trash', danger: true, onPick: () => delColl(id) }
+      ]
+    if (ctx.k === 'trashnode')
+      return [{ key: 'et', label: tr('zrEmptyTrash'), ico: 'trash', danger: true, off: meta.trash.length === 0, onPick: emptyTrash }]
+    if (ctx.k === 'trash')
+      return [
+        { key: 'rs', label: tr('zrRestore'), ico: 'restore', onPick: () => fromTrash(id) },
+        { key: 'dp', label: tr('zrDelPerm'), ico: 'trash', danger: true, onPick: () => purge(id) },
+        { key: 's1', sep: true },
+        { key: 'et', label: tr('zrEmptyTrash'), ico: 'trash', danger: true, off: meta.trash.length === 0, onPick: emptyTrash }
+      ]
+    const it = items.find((x) => x.id === id)
+    if (!it) return []
     const im = itemMeta(meta, id)
     const rows = walk(meta.collections, null)
-    const out: ZrMenuItem[] = [{ key: 'h', label: tr('zrAddToColl'), off: true, onPick: () => undefined }]
-    if (!rows.length) out.push({ key: 'n', label: tr('zrNoColl'), off: true, onPick: () => undefined })
+    const addTo: CtxItem[] = [{ key: 'nc', label: tr('zrNewColl'), ico: 'coll', onPick: () => newCollFor(id) }]
+    if (rows.length) addTo.push({ key: 's', sep: true })
     rows.forEach((n) =>
-      out.push({ key: 'c' + n.c.id, label: '\u00a0\u00a0'.repeat(n.depth) + n.c.name, on: im.colls.indexOf(n.c.id) >= 0, onPick: () => toggleColl(id, n.c.id) })
+      addTo.push({ key: 'c' + n.c.id, label: '\u00a0\u00a0'.repeat(n.depth) + n.c.name, on: im.colls.indexOf(n.c.id) >= 0, onPick: () => toggleColl(id, n.c.id) })
     )
-    out.push({ key: 't', label: tr('zrToTrash'), danger: true, onPick: () => toTrash(id) })
+    const out: CtxItem[] = [
+      { key: 'an', label: tr('zrAddNote'), ico: 'note', off: true },
+      {
+        key: 'aa',
+        label: tr('zrAddAttach'),
+        ico: 'clip',
+        sub: [
+          { key: 'af', label: tr('zrAttFile'), ico: 'file', off: true },
+          { key: 'al', label: tr('zrAttLinked'), ico: 'file', off: true },
+          { key: 'aw', label: tr('zrAttWeb'), ico: 'link', off: true }
+        ]
+      },
+      { key: 's1', sep: true },
+      { key: 'ac', label: tr('zrAddToColl'), ico: 'coll', sub: addTo }
+    ]
+    if (it.type === 'book') out.push({ key: 'bs', label: tr('zrMkSection'), ico: 'book', off: true })
+    out.push(
+      { key: 'du', label: tr('zrDupItem'), ico: 'dup', onPick: () => dupItem(id) },
+      { key: 'tr', label: tr('zrToTrash'), ico: 'trash', onPick: () => toTrash(id) },
+      { key: 's2', sep: true },
+      { key: 'ei', label: tr('zrExportItem'), ico: 'export', off: true },
+      { key: 'bi', label: tr('zrBibItem'), ico: 'list', off: true },
+      { key: 'ri', label: tr('zrReportItem'), ico: 'report', onPick: () => setRep(it) }
+    )
     return out
   }
 
@@ -428,7 +522,18 @@ export function ZrLayout(props: { onLegacy: () => void }) {
         ]}
       />
     ) : cur ? (
-      <ZrMenu icon={DOTS} label={tr('zrItemActions')} items={itemItems(cur.id)} />
+      <button
+        type="button"
+        className="zr-icon"
+        aria-label={tr('zrItemActions')}
+        aria-haspopup="menu"
+        onClick={(e) => {
+          const r = e.currentTarget.getBoundingClientRect()
+          ctxOpen('item', cur.id, document.documentElement.dir === 'rtl' ? r.left : r.right - 240, r.bottom)
+        }}
+      >
+        {DOTS}
+      </button>
     ) : null
 
   const left = (
@@ -450,7 +555,16 @@ export function ZrLayout(props: { onLegacy: () => void }) {
         )}
       </div>
       <div className="zr-tree">
-        <ZrCollections view={view} onView={goView} cols={meta.collections} />
+        <ZrCollections
+          view={view}
+          onView={goView}
+          cols={meta.collections}
+          onCtx={(v, px, py) => {
+            if (v === 'lib') ctxOpen('lib', '', px, py)
+            else if (v === 'trash') ctxOpen('trashnode', '', px, py)
+            else if (v.indexOf('c:') === 0) ctxOpen('coll', v.slice(2), px, py)
+          }}
+        />
       </div>
       <div className="zr-tags" />
     </>
@@ -496,7 +610,7 @@ export function ZrLayout(props: { onLegacy: () => void }) {
             <span className="zr-grow" />
             {itemMenu}
           </div>
-          <ZrItems items={shown} state={state} sel={sel} onSel={pick} />
+          <ZrItems items={shown} state={state} sel={sel} onSel={pick} onCtx={(id, px, py) => ctxOpen(view === 'trash' ? 'trash' : 'item', id, px, py)} />
         </main>
         )}
         {mode !== 'narrow' && (
@@ -518,6 +632,8 @@ export function ZrLayout(props: { onLegacy: () => void }) {
         )}
       </div>
       {dlg && <ZrDialog key={dlg.title} d={dlg} onClose={() => setDlg(null)} />}
+      {ctx && <ZrCtx key={ctx.k + ctx.id + ctx.x + ctx.y} x={ctx.x} y={ctx.y} items={ctxList()} label={ctx.k === 'item' || ctx.k === 'trash' ? tr('zrItemActions') : tr('zrCollActions')} inline={mode === 'narrow'} onClose={() => setCtx(null)} />}
+      {rep && <ZrReport item={rep} onClose={() => setRep(null)} />}
     </div>
   )
 }

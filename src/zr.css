@@ -149,3 +149,33 @@
 .zr-sheet{animation:zr-sheet-in .24s cubic-bezier(.2,.9,.25,1) both}
 [dir="rtl"] .zr-sheet{animation-name:zr-sheet-in-r}
 .zr-fail{animation:zr-fade .2s ease-out both}
+/* ZUI-11 */.zr{--zr-menu:#fbfbfb}
+[data-theme="dark"] .zr{--zr-menu:#222222}
+.zr-row,.zr-nl{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.zr-cxs{position:absolute;inset:0;z-index:35}
+.zr-cxs.out{pointer-events:none}
+.zr-cx{position:absolute;min-width:236px;max-width:calc(100% - 8px);padding:5px;border:1px solid var(--zr-line);border-radius:8px;background:var(--zr-menu);box-shadow:0 10px 30px rgba(0,0,0,.45);transform-origin:top left;animation:zr-pop-in .17s cubic-bezier(.2,.9,.25,1) both}
+[dir="rtl"] .zr-cx{transform-origin:top right}
+.zr-cxs.out .zr-cx{animation:zr-pop-out .13s ease-in both}
+.zr-cx.inl{max-height:calc(100% - 8px);overflow-y:auto}
+.zr-cxw{position:relative}
+.zr-cxi{gap:10px;min-height:40px;padding:4px 10px}
+.zr-cxi[aria-expanded="true"]{background:var(--zr-btn)}
+.zr-cxg{flex:none;color:var(--zr-ico)}
+.zr-cxl{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.zr-cxc{flex:none;color:var(--zr-mut);transition:transform .18s ease}
+[dir="rtl"] .zr-cxc{transform:scaleX(-1)}
+.zr-cxi[aria-expanded="true"] .zr-cxc{transform:rotate(90deg)}
+.zr-cxsub{top:-5px;inset-inline-start:calc(100% + 2px);min-width:210px}
+.zr-cxsub.flip{inset-inline-start:auto;inset-inline-end:calc(100% + 2px);transform-origin:top right}
+.zr-cxn{margin-inline-start:14px;padding-inline-start:4px;border-inline-start:1px solid var(--zr-line);animation:zr-fade .16s ease-out both}
+.zr-cs-sep{height:1px;margin:4px 6px;background:var(--zr-line)}
+.zr-rep{width:min(640px,100%);max-height:100%;display:flex;flex-direction:column}
+.zr-rh{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.zr-rh .zr-dt{margin:0}
+.zr-rb{min-height:0;overflow:auto}
+.zr-rt{margin:8px 0 12px;font-size:18px;font-weight:600}
+.zr-rd{margin:0;padding:10px;border:1px solid var(--zr-line);border-radius:6px}
+.zr-rr{display:grid;grid-template-columns:minmax(90px,30%) minmax(0,1fr);gap:12px;padding:3px 0}
+.zr-rr dt{text-align:end;font-weight:600;color:var(--zr-mut)}
+.zr-rr dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}

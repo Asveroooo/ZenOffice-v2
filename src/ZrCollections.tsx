@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { tr, useTx } from './tx'
 import type { Collection } from './refMeta'
+import { makePress } from './zrPress'
 
 // ZUI-9: pohon koleksi. My Library, koleksi buatan pengguna (bertingkat), lalu Recently Read, Unfiled Items, Trash.
 export interface TreeRow { c: Collection; depth: number; hasKids: boolean }
@@ -41,8 +42,9 @@ function Ico(props: { k: string }) {
   )
 }
 
-export function ZrCollections(props: { view: string; onView: (v: string) => void; cols: Collection[] }) {
+export function ZrCollections(props: { view: string; onView: (v: string) => void; cols: Collection[]; onCtx?: (v: string, x: number, y: number) => void }) {
   useTx()
+  const press = useRef(makePress()).current
   const [open, setOpen] = useState<Record<string, boolean>>({})
   const rows = walk(props.cols, open)
 
@@ -65,7 +67,22 @@ export function ZrCollections(props: { view: string; onView: (v: string) => void
         ) : (
           <span className="zr-chev" />
         )}
-        <button type="button" className="zr-nl" role="treeitem" aria-selected={on} onClick={() => props.onView(v)}>
+        <button
+          type="button"
+          className="zr-nl"
+          role="treeitem"
+          aria-selected={on}
+          onPointerDown={(e) => press.down(e, (px, py) => (props.onCtx ? props.onCtx(v, px, py) : undefined))}
+          onPointerMove={press.move}
+          onPointerUp={press.end}
+          onPointerCancel={press.end}
+          onPointerLeave={press.end}
+          onContextMenu={(e) => (props.onCtx ? press.menu(e, (px, py) => (props.onCtx ? props.onCtx(v, px, py) : undefined)) : undefined)}
+          onClick={() => {
+            if (press.took()) return
+            props.onView(v)
+          }}
+        >
           <Ico k={k} />
           <span dir="auto">{label}</span>
         </button>
