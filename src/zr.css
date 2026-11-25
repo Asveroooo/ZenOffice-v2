@@ -179,3 +179,6 @@
 .zr-rr{display:grid;grid-template-columns:minmax(90px,30%) minmax(0,1fr);gap:12px;padding:3px 0}
 .zr-rr dt{text-align:end;font-weight:600;color:var(--zr-mut)}
 .zr-rr dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+/* ZUI-12 */.zr-cx.scr{max-height:calc(100% - 8px);overflow-y:auto;overscroll-behavior:contain}
+.zr-icon.zr-nb{display:flex;align-items:center;justify-content:center;width:auto;min-width:44px;padding-inline:8px}
+.zr-nb:disabled{opacity:.4}

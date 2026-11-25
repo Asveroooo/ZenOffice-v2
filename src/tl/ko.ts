@@ -370,5 +370,6 @@ const P: Record<string, string> = {
   "zrExportLib": "라이브러리 내보내기…",
   "zrNewSub": "새 하위 컬렉션…",
   "zrReport": "보고서",
+  "zrNewItem": "새 항목",
 }
 export default P

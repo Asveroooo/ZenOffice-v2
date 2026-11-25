@@ -47,7 +47,7 @@ function Sub(props: { children: ReactNode }) {
   )
 }
 
-export function ZrCtx(props: { x: number; y: number; items: CtxItem[]; label: string; inline: boolean; onClose: () => void }) {
+export function ZrCtx(props: { x: number; y: number; items: CtxItem[]; label: string; inline: boolean; scroll?: boolean; onClose: () => void }) {
   const [out, setOut] = useState(false)
   const [path, setPath] = useState<string[]>([])
   const [pos, setPos] = useState({ l: props.x, t: props.y })
@@ -147,7 +147,7 @@ export function ZrCtx(props: { x: number; y: number; items: CtxItem[]; label: st
         if (e.target === e.currentTarget) close()
       }}
     >
-      <div ref={box} className={`zr-cx${props.inline ? ' inl' : ''}`} style={{ left: pos.l, top: pos.t }} role="menu" aria-label={props.label}>
+      <div ref={box} className={`zr-cx${props.inline ? ' inl' : ''}${props.scroll ? ' scr' : ''}`} style={{ left: pos.l, top: pos.t }} role="menu" aria-label={props.label}>
         {render(props.items, 0)}
       </div>
     </div>

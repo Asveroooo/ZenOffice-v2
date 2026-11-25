@@ -370,5 +370,6 @@ const P: Record<string, string> = {
   "zrExportLib": "Kitaplığı Dışa Aktar…",
   "zrNewSub": "Yeni Alt Koleksiyon…",
   "zrReport": "Rapor",
+  "zrNewItem": "Yeni Öğe",
 }
 export default P

@@ -370,5 +370,6 @@ const P: Record<string, string> = {
   "zrExportLib": "ライブラリをエクスポート…",
   "zrNewSub": "新しいサブコレクション…",
   "zrReport": "レポート",
+  "zrNewItem": "新しいアイテム",
 }
 export default P

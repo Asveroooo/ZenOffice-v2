@@ -6,6 +6,10 @@ import { ZrCollections, walk } from './ZrCollections'
 import { ZrMenu } from './ZrMenu'
 import { ZrCtx, type CtxItem } from './ZrCtx'
 import { ZrReport } from './ZrReport'
+import { zlabel } from './refSchemaL'
+import { ZTYPES } from './refSchema'
+import { fromZ } from './zrFields'
+import { useLocale } from './i18n'
 import { ZrDialog, type ZrDlg } from './ZrDialog'
 import { ZrItems } from './ZrItems'
 import { ZrInfo } from './ZrInfo'
@@ -27,6 +31,13 @@ function inView(v: string, x: RefItem, m: Meta): boolean {
   if (v.indexOf('c:') === 0) return im.colls.indexOf(v.slice(2)) >= 0
   return true
 }
+
+const NEWI = (
+  <svg width="26" height="20" viewBox="0 0 30 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M5 3h8l5 5v4M5 3v16h6M13 3v5h5M17 17h6M20 14v6" />
+    <path d="M25 9l2 2 2-2" />
+  </svg>
+)
 
 const DOTS = (
   <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -62,6 +73,7 @@ function modeOf(w: number): Mode {
 
 export function ZrLayout(props: { onLegacy: () => void }) {
   useTx()
+  const { locale } = useLocale()
   const root = useRef<HTMLDivElement>(null)
   const [mode, setMode] = useState<Mode>(() => modeOf(window.innerWidth))
   const [sizes, setSizes] = useState<Sizes>(readSizes)
@@ -406,6 +418,28 @@ export function ZrLayout(props: { onLegacy: () => void }) {
     })
   }
 
+  // ZUI-12: New Item. Item kosong ber-jenis dibuat di koleksi yang sedang dibuka, lalu dipilih.
+  function newItemOf(zt: string) {
+    const prev = itemsRef.current
+    const it: RefItem = { id: newId(), type: fromZ(zt), title: '', author: '', year: '', container: '', publisher: '', volume: '', issue: '', pages: '', url: '', added: Date.now() }
+    const ni = [it, ...prev]
+    itemsRef.current = ni
+    setItems(ni)
+    const cid = view.indexOf('c:') === 0 ? view.slice(2) : ''
+    if (view === 'trash' || view === 'recent' || (cid && !metaOk.current)) goView('lib')
+    setSel(it.id)
+    if (mode === 'narrow') setSheet(true)
+    if (cid && metaOk.current) putMeta(setItemMeta(metaRef.current, it.id, { colls: [cid] }))
+    saveRefs(ni).catch((e) => {
+      console.warn('ZUI-12 new', e)
+      itemsRef.current = prev
+      setItems(prev)
+      setSel('')
+      setSheet(false)
+      setFail(true)
+    })
+  }
+
   // ZUI-11: menu konteks item dan koleksi (tekan-lama atau klik kanan), duplikat item, laporan item
   function ctxOpen(k: string, id: string, x: number, y: number) {
     if (k === 'item' || k === 'trash') setSel(id)
@@ -451,6 +485,15 @@ export function ZrLayout(props: { onLegacy: () => void }) {
   function ctxList(): CtxItem[] {
     if (!ctx) return []
     const id = ctx.id
+    if (ctx.k === 'newitem') {
+      const fav = ['book', 'bookSection', 'document', 'journalArticle', 'newspaperArticle']
+      const mk = (t: string): CtxItem => ({ key: 'n' + t, label: zlabel('t', t, locale), ico: t === 'book' || t === 'bookSection' ? 'book' : 'file', onPick: () => newItemOf(t) })
+      const rest = ZTYPES.map((t) => t.id)
+        .filter((t) => fav.indexOf(t) < 0)
+        .map(mk)
+        .sort((a, b) => (a.label || '').localeCompare(b.label || '', locale))
+      return [...fav.filter((t) => ZTYPES.some((q) => q.id === t)).map(mk), { key: 'sp', sep: true }, ...rest]
+    }
     if (ctx.k === 'lib')
       return [
         { key: 'sy', label: tr('zrSync'), ico: 'sync', off: true },
@@ -607,6 +650,19 @@ export function ZrLayout(props: { onLegacy: () => void }) {
                 </svg>
               </button>
             )}
+            <button
+              type="button"
+              className="zr-icon zr-nb"
+              aria-label={tr('zrNewItem')}
+              aria-haspopup="menu"
+              disabled={view === 'trash'}
+              onClick={(e) => {
+                const r = e.currentTarget.getBoundingClientRect()
+                ctxOpen('newitem', '', document.documentElement.dir === 'rtl' ? r.right - 240 : r.left, r.bottom)
+              }}
+            >
+              {NEWI}
+            </button>
             <span className="zr-grow" />
             {itemMenu}
           </div>
@@ -632,7 +688,7 @@ export function ZrLayout(props: { onLegacy: () => void }) {
         )}
       </div>
       {dlg && <ZrDialog key={dlg.title} d={dlg} onClose={() => setDlg(null)} />}
-      {ctx && <ZrCtx key={ctx.k + ctx.id + ctx.x + ctx.y} x={ctx.x} y={ctx.y} items={ctxList()} label={ctx.k === 'item' || ctx.k === 'trash' ? tr('zrItemActions') : tr('zrCollActions')} inline={mode === 'narrow'} onClose={() => setCtx(null)} />}
+      {ctx && <ZrCtx key={ctx.k + ctx.id + ctx.x + ctx.y} x={ctx.x} y={ctx.y} items={ctxList()} label={ctx.k === 'newitem' ? tr('zrNewItem') : ctx.k === 'item' || ctx.k === 'trash' ? tr('zrItemActions') : tr('zrCollActions')} scroll={ctx.k === 'newitem'} inline={mode === 'narrow'} onClose={() => setCtx(null)} />}
       {rep && <ZrReport item={rep} onClose={() => setRep(null)} />}
     </div>
   )
