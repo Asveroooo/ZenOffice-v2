@@ -9,7 +9,8 @@ export type PdfView = {
 }
 
 export async function mountPdfView(host: HTMLElement, buffer: ArrayBuffer): Promise<PdfView> {
-  const pdf = await pdfjs.getDocument({ data: new Uint8Array(buffer.slice(0)) }).promise
+  const task = pdfjs.getDocument({ data: new Uint8Array(buffer.slice(0)) })
+  const pdf = await task.promise
   const dpr = Math.min(window.devicePixelRatio || 1, 2)
   const width = Math.max(host.clientWidth - 24, 200)
   const wrap = document.createElement('div')
@@ -69,7 +70,7 @@ export async function mountPdfView(host: HTMLElement, buffer: ArrayBuffer): Prom
       dead = true
       io.disconnect()
       wrap.remove()
-      void pdf.destroy()
+      void task.destroy()
     }
   }
 }
