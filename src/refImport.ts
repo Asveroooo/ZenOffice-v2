@@ -458,6 +458,14 @@ function hasCore(t: string, c: string): boolean {
   return !!z && z.fields.some((e) => (e.base || e.f) === CORE_Z[c])
 }
 
+// REF11-4c2: kolom sah untuk jenis t, dicocokkan lewat id kolom ATAU baseField-nya
+function resolveField(t: string, id: string): string {
+  const z = zdef(t)
+  if (!z) return ''
+  const hit = z.fields.find((e) => e.f === id) || z.fields.find((e) => e.base === id)
+  return hit ? hit.f : ''
+}
+
 const SKIP_V: Record<string, number> = { title: 1, 'container-title': 1, publisher: 1, volume: 1, issue: 1, page: 1, URL: 1 }
 
 function cslItem(x: any): Imported | null {
@@ -514,7 +522,8 @@ function cslItem(x: any): Imported | null {
     const val = cs(x[v])
     if (!val) return
     const cands = Array.isArray(text[v]) ? text[v] : []
-    const f = cands.find((id) => hasField(t, id))
+    let f = ''
+    for (const id of cands) { f = resolveField(t, id); if (f) break }
     k.put(f || v, val)
   })
   const dt = ((ZCSL.fields as any).date || {}) as Record<string, string>
