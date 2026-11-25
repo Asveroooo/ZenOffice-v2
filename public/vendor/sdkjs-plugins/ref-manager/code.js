@@ -893,7 +893,76 @@
   }
   function theme(t) { document.documentElement.classList.toggle("dk", !!(t && t.type === "dark")); }
   w.Asc.plugin.onThemeChanged = theme;
+  function zpop() { // REF11-7b: status dan daftar hasil jadi popup di kanan panel
+    var m = el("msg"), o = el("out"), pop = null, bound = [], failed = false;
+    var th = function (k, d) { try { var t = w.Asc.plugin.theme; return (t && t[k]) || d; } catch (e) { return d; } };
+    var unbind = function () {
+      bound.forEach(function (b) { try { b[0].removeEventListener("pointerdown", b[1], true); } catch (e) {} });
+      bound = [];
+    };
+    var close = function (clear) {
+      var p = pop; pop = null; unbind();
+      if (p) { p.style.opacity = "0"; setTimeout(function () { if (p.parentNode) p.parentNode.removeChild(p); }, 160); }
+      if (clear) { if (m.textContent) m.textContent = ""; if (o.textContent) o.textContent = ""; }
+    };
+    var fallback = function (e) {
+      failed = true; console.log("REF11-7b gagal", e);
+      m.style.display = ""; o.style.display = ""; close(false);
+    };
+    var render = function () {
+      if (failed) return;
+      var tm = m.textContent, to = o.textContent;
+      if (!tm && !to) { close(false); return; }
+      try {
+        var fe = w.frameElement;
+        if (!fe) throw new Error("frameElement kosong");
+        var pd = fe.ownerDocument, pw = pd.defaultView, fresh = !pop;
+        if (fresh) {
+          pop = pd.createElement("div");
+          pop.setAttribute("data-zenref-pop", "1");
+          pd.body.appendChild(pop);
+          var shut = function () { close(true); };
+          var x = w;
+          for (var n = 0; n < 8; n++) {
+            try { x.document.addEventListener("pointerdown", shut, true); bound.push([x.document, shut]); } catch (e1) {}
+            if (x.parent === x) break;
+            x = x.parent;
+          }
+        }
+        var bw = (1 / (pw.devicePixelRatio || 1)) + "px";
+        pop.style.cssText = "position:fixed;left:0;z-index:100000;box-sizing:border-box;max-width:360px;overflow:auto;padding:8px 10px;border-radius:4px;" +
+          "font:12px/1.4 'Segoe UI',Arial,Helvetica,'Helvetica Neue',sans-serif;box-shadow:0 4px 15px rgba(0,0,0,.25);transition:opacity .16s ease,transform .16s ease;" +
+          "background:" + th("background-normal", "#fff") + ";color:" + th("text-normal", "#1f2328") + ";border:" + bw + " solid " + th("border-regular-control", "#d5d8dd");
+        while (pop.firstChild) pop.removeChild(pop.firstChild);
+        if (tm) {
+          var a = pd.createElement("div");
+          a.style.cssText = "white-space:pre-wrap;word-break:break-word";
+          a.textContent = tm; pop.appendChild(a);
+        }
+        if (to) {
+          var b = pd.createElement("pre");
+          b.style.cssText = "white-space:pre-wrap;word-break:break-word;font:11px/1.4 monospace;margin:" + (tm ? "8px" : "0") + " 0 0";
+          b.textContent = to; pop.appendChild(b);
+        }
+        if (fresh) { pop.style.opacity = "0"; pop.style.transform = "translateX(-6px)"; }
+        var r = fe.getBoundingClientRect(), vw = pw.innerWidth, vh = pw.innerHeight;
+        var top = Math.max(8, r.top + 8);
+        pop.style.top = top + "px";
+        pop.style.maxHeight = Math.max(80, vh - top - 8) + "px";
+        var wd = pop.offsetWidth, left = r.right + 8;
+        if (left + wd > vw - 8) left = Math.max(8, r.left - 8 - wd);
+        pop.style.left = left + "px";
+        if (fresh) {
+          pw.requestAnimationFrame(function () { if (pop) { pop.style.opacity = "1"; pop.style.transform = "none"; } });
+        } else { pop.style.opacity = "1"; pop.style.transform = "none"; }
+      } catch (e) { fallback(e); }
+    };
+    m.style.display = "none"; o.style.display = "none";
+    var mo = new MutationObserver(render), cfg = { childList: true, characterData: true, subtree: true };
+    mo.observe(m, cfg); mo.observe(o, cfg);
+  }
   w.Asc.plugin.init = function () {
+    try { zpop(); } catch (e0) { console.log("REF11-7b", e0); }
     try { L = String((w.Asc.plugin.info && w.Asc.plugin.info.lang) || "en").slice(0, 2).toLowerCase(); } catch (e) {}
     if (w.Asc.plugin.theme) theme(w.Asc.plugin.theme);
     texts();
