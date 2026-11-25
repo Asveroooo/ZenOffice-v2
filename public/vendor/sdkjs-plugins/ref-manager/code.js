@@ -482,13 +482,25 @@
             if (String(ps[i].GetText()).trim() === "") { o.empty++; continue; }
             ps[i].SetIndLeft(720); ps[i].SetIndFirstLine(-720); o.n++;
           }
+          try { /* REF11-6e: font entri ikut dokumen */
+            g.SetFontFamily(null); g.SetFontSize(null);
+            var d0 = Api.GetDocument(), df = null, dsz = null, nm = null;
+            try { var dt = d0.GetDefaultStyle("paragraph").GetTextPr(); df = dt.GetFontFamily(); dsz = dt.GetFontSize(); } catch (e4) {}
+            try { nm = ps[0].GetFontNames(); } catch (e5) {}
+            if (nm) o.fn = nm.join("/");
+            if (df && nm && !(nm.length === 1 && nm[0] === df)) {
+              g.SetFontFamily(df);
+              if (dsz) g.SetFontSize(dsz);
+              o.fb = df;
+            }
+          } catch (e6) { o.fe = String(e6); }
         } catch (e) { o.err = String(e); }
         return o;
       });
       var o = q.r || {};
       console.log("REF11-6b fmt", J(o));
       await X("MoveCursorOutsideField", [fid, false], 1500);
-      msg(base + " | bib: field " + (o.n || 0) + "/" + entries.length + (o.empty ? " (kosong " + o.empty + ")" : "") + (o.err ? " / " + o.err : ""));
+      msg(base + " | bib: field " + (o.n || 0) + "/" + entries.length + (o.empty ? " (kosong " + o.empty + ")" : "") + (o.fn ? " | font: " + o.fn + (o.fb ? " (diset " + o.fb + ")" : "") : "") + (o.err ? " / " + o.err : "") + (o.fe ? " / " + o.fe : ""));
     };
     run().catch(function (e) { fail(String(e)); }).then(function () { zbib.busy = false; });
   }
