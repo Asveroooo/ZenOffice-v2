@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type PointerEvent as RPointerEvent } from 
 import { tr, useTx } from './tx'
 import { loadRefs, type RefItem } from './refStore'
 import { ZrItems } from './ZrItems'
+import { ZrInfo } from './ZrInfo'
 
 // ZUI-2: kerangka tiga panel. Isi panel menyusul di ZUI-3 sampai ZUI-5.
 type Mode = 'wide' | 'mid' | 'narrow'
@@ -40,6 +41,12 @@ export function ZrLayout(props: { onLegacy: () => void }) {
   const [state, setState] = useState<'load' | 'ok' | 'err'>('load')
   const [sel, setSel] = useState('')
   const cur = items.find((x) => x.id === sel)
+  const [sheet, setSheet] = useState(false)
+
+  function pick(id: string) {
+    setSel(id)
+    if (mode === 'narrow') setSheet(true)
+  }
 
   useEffect(() => {
     let on = true
@@ -71,6 +78,7 @@ export function ZrLayout(props: { onLegacy: () => void }) {
 
   useEffect(() => {
     if (mode === 'wide') setDrawer(false)
+    if (mode !== 'narrow') setSheet(false)
   }, [mode])
 
   useEffect(() => {
@@ -133,6 +141,18 @@ export function ZrLayout(props: { onLegacy: () => void }) {
             {splitter('left')}
           </>
         )}
+        {mode === 'narrow' && sheet && cur ? (
+          <main className="zr-mid zr-sheet">
+            <div className="zr-bar">
+              <button type="button" className="zr-icon zr-back" aria-label={tr('close')} onClick={() => setSheet(false)}>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M15 5l-7 7 7 7" />
+                </svg>
+              </button>
+            </div>
+            <ZrInfo key={cur.id} item={cur} />
+          </main>
+        ) : (
         <main className="zr-mid">
           <div className="zr-bar">
             {mode !== 'wide' && (
@@ -143,13 +163,14 @@ export function ZrLayout(props: { onLegacy: () => void }) {
               </button>
             )}
           </div>
-          <ZrItems items={items} state={state} sel={sel} onSel={setSel} />
+          <ZrItems items={items} state={state} sel={sel} onSel={pick} />
         </main>
+        )}
         {mode !== 'narrow' && (
           <>
             {splitter('right')}
             <section className="zr-right" style={{ width: sizes.right }}>
-              {cur ? <h3 key={cur.id} className="zr-title" dir="auto">{cur.title}</h3> : <div className="zr-empty">{tr('nItems', { n: items.length })}</div>}
+              {cur ? <ZrInfo key={cur.id} item={cur} /> : <div className="zr-empty">{tr('nItems', { n: items.length })}</div>}
             </section>
           </>
         )}

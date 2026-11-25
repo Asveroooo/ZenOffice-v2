@@ -52,3 +52,16 @@
 @keyframes zr-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.zr-list,.zr-title{animation:none}}
 @container (max-width:480px){.zr-head,.zr-row{grid-template-columns:minmax(0,1fr) minmax(0,38%)}}
+/* ZUI-4: panel Info */
+.zr-right:has(.zr-info){display:block;overflow-y:auto}
+.zr-sheet .zr-info{flex:1;min-height:0;overflow-y:auto}
+.zr-info{animation:zr-in .2s ease}
+.zr-fields{margin:0;padding:8px 0}
+.zr-fr{display:grid;grid-template-columns:minmax(80px,34%) minmax(0,1fr);gap:4px 12px;padding:6px 12px}
+.zr-fr dt{margin:0;color:var(--zr-mut);text-align:end;overflow-wrap:anywhere}
+.zr-fr dd{margin:0;overflow-wrap:anywhere}
+.zr-abs{padding:12px 12px 24px;border-top:1px solid var(--zr-line)}
+.zr-abs h4{margin:0 0 6px;color:var(--zr-mut);font-size:13px;font-weight:600}
+.zr-abs p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}
+:root[dir="rtl"] .zr-back svg{transform:scaleX(-1)}
+@media (prefers-reduced-motion:reduce){.zr-info{animation:none}}
