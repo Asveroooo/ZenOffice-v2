@@ -99,7 +99,7 @@ export function ZrInfo(props: { item: RefItem; onChange: (x: RefItem) => void; f
     )
   }
 
-  const info: Row[] = [{ label: zlabel('f', 'type', locale), val: zlabel('t', tid, locale) }]
+  const info: Row[] = [{ label: tr('zrItemType'), val: zlabel('t', tid, locale) }]
   const cs = credsOf(x.type)
   cs.forEach((c, i) => {
     const src = i === 0 ? x.author : (x.creators && x.creators[c]) || ''
