@@ -2,7 +2,7 @@ import { tr } from './tx'
 import { FormaIcon, kindFromName } from './formaIcons'
 import { useEffect, useRef, useState } from 'react'
 import { HomePage } from './HomePage'
-import { RefPage } from './RefPage'
+import { RefSwitch } from './RefSwitch' // ZUI-2
 import { NewMenu } from './NewMenu'
 import { ZenSettings, type SettingsSection } from './ZenSettings'
 import { Dialog, type DialogSpec } from './Dialog'
@@ -294,7 +294,7 @@ export default function App() {
         <div className={`view${active === 'home' ? ' on' : ''}`}>
           <HomePage navigate={navigate} />
         </div>
-        <div className={`view${active === 'ref' ? ' on' : ''}`}>{refOpen && <RefPage />}</div>
+        <div className={`view${active === 'ref' ? ' on' : ''}`}>{refOpen && <RefSwitch />}</div>
         {tabs.map((tb) => (
           <div key={tb.id} className={`view ed${active === tb.id ? ' on' : ''}`}>
             <EditorPage

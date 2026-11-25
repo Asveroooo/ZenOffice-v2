@@ -1,0 +1,27 @@
+/* ZUI-2. Warna gelap diukur dari foto Zotero; warna terang turunan, belum dicocokkan. */
+.zr{--zr-base:#ffffff;--zr-side:#f2f2f2;--zr-bar:#f9f9f9;--zr-tab:#e0e0e0;--zr-btn:#e6e6e6;--zr-line:#d9d9d9;--zr-ink:#1f1f1f;--zr-mut:#6b6b6b;--zr-sel:#4072e5;
+  display:flex;flex-direction:column;height:100%;background:var(--zr-base);color:var(--zr-ink);font:14px/1.4 "Segoe UI",Roboto,system-ui,sans-serif}
+[data-theme="dark"] .zr{--zr-base:#1e1e1e;--zr-side:#303030;--zr-bar:#272727;--zr-tab:#404040;--zr-btn:#3c3c3c;--zr-line:#3f3f3f;--zr-ink:#e4e4e4;--zr-mut:#a0a0a0}
+.zr *{box-sizing:border-box}
+.zr-tabs{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 8px;background:var(--zr-bar);border-bottom:1px solid var(--zr-line)}
+.zr-tab{min-width:180px;padding:5px 12px;border-radius:5px;background:var(--zr-tab)}
+.zr-btn{min-height:32px;padding:4px 14px;border:0;border-radius:5px;background:var(--zr-btn);color:inherit;font:inherit}
+.zr-body{position:relative;flex:1;min-height:0;display:flex;overflow:hidden}
+.zr-left,.zr-right{flex:none;display:flex;flex-direction:column;min-height:0;background:var(--zr-side)}
+.zr-mid{flex:1;min-width:0;display:flex;flex-direction:column;min-height:0}
+.zr-bar{flex:none;display:flex;align-items:center;gap:6px;height:44px;padding-inline:8px;border-bottom:1px solid var(--zr-line)}
+.zr-mid > .zr-bar{background:var(--zr-bar)}
+.zr-tree,.zr-list{flex:1;min-height:0;overflow:auto}
+.zr-tags{flex:none;height:32%;overflow:auto;border-top:1px solid var(--zr-line)}
+.zr-empty{margin:auto;padding:16px;color:var(--zr-mut);text-align:center}
+.zr-split{position:relative;flex:none;width:1px;background:var(--zr-line);cursor:col-resize;touch-action:none;z-index:2}
+.zr-split::after{content:"";position:absolute;top:0;bottom:0;inset-inline:-10px}
+.zr-split:active{background:var(--zr-sel)}
+.zr-icon{display:grid;place-items:center;width:40px;height:40px;border:0;border-radius:5px;background:transparent;color:inherit}
+.zr-icon:active,.zr-btn:active{background:var(--zr-tab)}
+.zr-scrim{position:absolute;inset:0;z-index:5;background:rgba(0,0,0,.4);opacity:0;visibility:hidden;transition:opacity .2s ease,visibility 0s linear .2s}
+.zr-scrim.on{opacity:1;visibility:visible;transition:opacity .2s ease}
+.zr-scrim > .zr-left{position:absolute;top:0;bottom:0;inset-inline-start:0;width:min(280px,82%);transform:translateX(-100%);transition:transform .2s ease}
+[dir="rtl"] .zr-scrim > .zr-left{transform:translateX(100%)}
+.zr-scrim.on > .zr-left,[dir="rtl"] .zr-scrim.on > .zr-left{transform:none}
+.zr-try{position:absolute;bottom:14px;inset-inline-end:14px;z-index:3;min-height:40px;padding:8px 16px;border:1px solid var(--line);border-radius:20px;background:var(--panel);color:var(--ink);font:inherit;box-shadow:0 4px 14px rgba(0,0,0,.18)}
