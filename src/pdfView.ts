@@ -312,10 +312,19 @@ export async function mountPdfView(host: HTMLElement, buffer: ArrayBuffer, onSav
   // ---------- menu popup ----------
   let menuEl: HTMLDivElement | null = null
   let menuAnchor: HTMLElement | null = null
-  const closeMenu = () => {
-    menuEl?.remove()
+  const closeMenu = (instant = false) => {
+    const m = menuEl
     menuEl = null
     menuAnchor = null
+    if (!m) return
+    if (instant) { m.remove(); return }
+    m.style.pointerEvents = 'none'
+    const a = m.animate(
+      [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-6px) scale(.96)' }],
+      { duration: 130, easing: 'ease-in', fill: 'forwards' }
+    )
+    a.onfinish = () => m.remove()
+    a.oncancel = () => m.remove()
   }
   const openMenu = (a: HTMLElement, items: { label: string; on: () => void; sel?: boolean }[]) => {
     if (menuAnchor === a) { closeMenu(); return }
@@ -1089,7 +1098,7 @@ export async function mountPdfView(host: HTMLElement, buffer: ArrayBuffer, onSav
       dead = true
       gen++
       io?.disconnect()
-      closeMenu()
+      closeMenu(true)
       closePane(true)
       txt.clear()
       root.removeEventListener('pointerdown', onRootDown)
