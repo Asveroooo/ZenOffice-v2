@@ -376,6 +376,13 @@ export async function mountPdfView(host: HTMLElement, buffer: ArrayBuffer, onSav
   }
   const redraw = () => { for (const s of slots) decorate(s) }
 
+  const needSp = (p: PgTxt['it'][number], c: PgTxt['it'][number]): boolean => {
+    if (/\s$/.test(p.s) || /^\s/.test(c.s)) return false
+    if (Math.abs(c.t - p.t) > p.h * 0.5) return true
+    const gap = Math.min(Math.abs(c.l - (p.l + p.w)), Math.abs(p.l - (c.l + c.w)))
+    return gap > p.h * 0.15
+  }
+
   const mctx = document.createElement('canvas').getContext('2d')
   const rtlRe = /[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]/
   const span = (x: PgTxt['it'][number], s0: number, e0: number, L: number): [number, number] => {
@@ -462,6 +469,7 @@ export async function mountPdfView(host: HTMLElement, buffer: ArrayBuffer, onSav
       let full = ''
       let orig = ''
       for (let a = 0; a < pt.it.length; a++) {
+        if (a > 0 && needSp(pt.it[a - 1], pt.it[a])) { full += ' '; orig += ' ' }
         starts.push(full.length)
         full += lows[a]
         orig += pt.it[a].s
