@@ -179,7 +179,7 @@ export async function mountPdfView(host: HTMLElement, buffer: ArrayBuffer, onSav
   let collapsed = false
   let slideDir = 0
   let swGen = 0
-  let swAnim: Animation | null = null
+  let swAnim: Animation[] = []
   let thumbCur: ((c: number) => void) | null = null
 
   const showPct = (z: number) => {
@@ -824,13 +824,9 @@ export async function mountPdfView(host: HTMLElement, buffer: ArrayBuffer, onSav
   ]
 
   const renderRibbon = () => {
-    if (swAnim) {
-      const o = swAnim
-      swAnim = null
-      o.onfinish = null
-      o.oncancel = null
-      o.cancel()
-    }
+    swGen++
+    swAnim.forEach((o) => o.cancel())
+    swAnim = []
     card.replaceChildren()
     pageIn = null
     pageTot = null
@@ -868,12 +864,14 @@ export async function mountPdfView(host: HTMLElement, buffer: ArrayBuffer, onSav
       if (i > 0) el.style.borderLeft = '1px solid ' + LINE
       card.appendChild(el)
     })
-    card.animate(
-      slideDir
-        ? [{ opacity: 0, transform: `translateX(${slideDir * 28}px)` }, { opacity: 1, transform: 'none' }]
-        : [{ opacity: 0, transform: 'translateY(-4px)' }, { opacity: 1, transform: 'none' }],
-      { duration: slideDir ? 200 : 180, easing: slideDir ? 'cubic-bezier(.2,.8,.2,1)' : 'ease-out' }
-    )
+    Array.from(card.children).forEach((el) => {
+      el.animate(
+        slideDir
+          ? [{ opacity: 0, transform: `translateX(${slideDir * 28}px)` }, { opacity: 1, transform: 'none' }]
+          : [{ opacity: 0, transform: 'translateY(-4px)' }, { opacity: 1, transform: 'none' }],
+        { duration: slideDir ? 200 : 180, easing: slideDir ? 'cubic-bezier(.2,.8,.2,1)' : 'ease-out' }
+      )
+    })
     showPct(zoom)
     updPage()
   }
@@ -894,30 +892,22 @@ export async function mountPdfView(host: HTMLElement, buffer: ArrayBuffer, onSav
     const list = TABS[mode]
     const dir = list.indexOf(t) >= list.indexOf(tab) ? 1 : -1
     const g = ++swGen
-    if (swAnim) {
-      const o = swAnim
-      swAnim = null
-      o.onfinish = null
-      o.oncancel = null
-      o.cancel()
-    }
+    swAnim.forEach((o) => o.cancel())
+    swAnim = []
     const hadCard = !collapsed && card.style.display !== 'none' && card.children.length > 0
     tab = t
     collapsed = false
     renderTabs()
     const go = () => { slideDir = dir; renderRibbon(); slideDir = 0 }
     if (!hadCard) { go(); return }
-    const a = card.animate(
+    swAnim = Array.from(card.children).map((el) => el.animate(
       [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translateX(${-dir * 28}px)` }],
       { duration: 120, easing: 'ease-in', fill: 'forwards' }
-    )
-    swAnim = a
+    ))
+    const a = swAnim[0]
+    if (!a) { go(); return }
     a.onfinish = () => {
       if (g !== swGen) return
-      swAnim = null
-      a.onfinish = null
-      a.oncancel = null
-      a.cancel()
       go()
     }
   }
