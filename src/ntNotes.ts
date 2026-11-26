@@ -1,5 +1,5 @@
 import { newId } from './refStore'
-import type { Note } from './refMeta'
+import type { Attachment, Note } from './refMeta'
 
 // NT-1: pembantu catatan. HTML catatan dibersihkan: hanya tag aman, tautan hanya http(s) dan mailto.
 const DROP = ['SCRIPT', 'STYLE', 'IFRAME', 'OBJECT', 'EMBED', 'TEMPLATE', 'HEAD', 'NOSCRIPT']
@@ -65,4 +65,8 @@ export function ntMatch(n: Note, q: string): boolean {
 export function ntNew(parent: string): Note {
   const now = Date.now()
   return { id: newId(), parent, html: '', added: now, modified: now, deleted: 0 }
+}
+
+export function ntNewAtt(parent: string, url: string, title: string): Attachment {
+  return { id: newId(), parent, kind: 'web', title: title || url, path: '', url, mime: '', size: 0, added: Date.now(), deleted: 0 }
 }

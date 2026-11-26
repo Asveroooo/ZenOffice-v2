@@ -453,5 +453,11 @@ const P: Record<string, string> = {
   "ntBullets": "Liste à puces",
   "ntNumbered": "Liste numérotée",
   "ntLink": "Lien",
+  "ntSecAtt": "{n} pièces jointes",
+  "ntSecAtt1": "{n} pièce jointe",
+  "ntAccessed": "Consulté le",
+  "ntDelAtt": "Supprimer la pièce jointe",
+  "ntTitleOpt": "Titre (facultatif)",
+  "ntOk": "OK",
 }
 export default P

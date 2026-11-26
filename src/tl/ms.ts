@@ -453,5 +453,11 @@ const P: Record<string, string> = {
   "ntBullets": "Senarai berpeluru",
   "ntNumbered": "Senarai bernombor",
   "ntLink": "Pautan",
+  "ntSecAtt": "{n} Lampiran",
+  "ntSecAtt1": "{n} Lampiran",
+  "ntAccessed": "Dicapai",
+  "ntDelAtt": "Padam Lampiran",
+  "ntTitleOpt": "Tajuk (pilihan)",
+  "ntOk": "OK",
 }
 export default P

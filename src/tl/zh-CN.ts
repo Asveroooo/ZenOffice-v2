@@ -453,5 +453,11 @@ const P: Record<string, string> = {
   "ntBullets": "项目符号列表",
   "ntNumbered": "编号列表",
   "ntLink": "链接",
+  "ntSecAtt": "{n} 个附件",
+  "ntSecAtt1": "{n} 个附件",
+  "ntAccessed": "访问时间",
+  "ntDelAtt": "删除附件",
+  "ntTitleOpt": "标题（可选）",
+  "ntOk": "确定",
 }
 export default P

@@ -15,7 +15,8 @@ import { ZrTags, tagPool, readFlag, saveFlag } from './ZrTags'
 import { ZrPick } from './ZrPick'
 import { ZrDialog, type ZrDlg } from './ZrDialog'
 import { NtEditor } from './NtEditor'
-import { ntNew, ntMatch } from './ntNotes'
+import { NtAttInfo } from './NtAttInfo'
+import { ntNew, ntMatch, ntNewAtt } from './ntNotes'
 import { ZrItems } from './ZrItems'
 import { ZrInfo } from './ZrInfo'
 
@@ -186,7 +187,11 @@ export function ZrLayout(props: { onLegacy: () => void }) {
       notes: meta.notes.filter((n) => n.parent === id && !n.deleted).sort((a, b) => a.added - b.added),
       onNoteAdd: () => addNote(id),
       onNoteOpen: pickNote,
-      onNoteDel: delNote
+      onNoteDel: delNote,
+      atts: meta.attachments.filter((a) => a.parent === id && !a.deleted).sort((a, b) => a.added - b.added),
+      onAttAdd: (x: number, y: number) => ctxOpen('newatt', id, x, y),
+      onAttOpen: pickAtt,
+      onAttDel: delAtt
     }
   }
   // NT-1: catatan (meta.notes). Catatan mandiri tampil di My Library; catatan anak di bawah item induknya.
@@ -218,6 +223,34 @@ export function ZrLayout(props: { onLegacy: () => void }) {
   function delNote(id: string) {
     const m = metaRef.current
     putMeta({ ...m, notes: m.notes.map((n) => (n.id === id ? { ...n, deleted: Date.now() } : n)) })
+    if (sel === id) setSel('')
+  }
+  // NT-2: lampiran (meta.attachments). Tautan web dulu; berkas menyusul di patch berikutnya.
+  const curAtt = meta.attachments.find((a) => a.id === sel && !a.deleted)
+  const attRows = meta.attachments.filter((a) => !a.deleted && shown.some((x) => x.id === a.parent))
+  function addWeb(parent: string) {
+    setDlg({
+      kind: 'link',
+      title: tr('zrAttWeb'),
+      ok: tr('ntOk'),
+      onOk: (url, title) => {
+        if (!metaOk.current) {
+          setFailM(true)
+          return
+        }
+        const m = metaRef.current
+        const a = ntNewAtt(parent, url, title)
+        putMeta({ ...m, attachments: [...m.attachments, a] })
+        setSel(a.id)
+      }
+    })
+  }
+  function pickAtt(id: string) {
+    setSel(id)
+  }
+  function delAtt(id: string) {
+    const m = metaRef.current
+    putMeta({ ...m, attachments: m.attachments.map((a) => (a.id === id ? { ...a, deleted: Date.now() } : a)) })
     if (sel === id) setSel('')
   }
   const smLabel = smode === 'tcy' ? tr('zrSearchTcy') : smode === 'all' ? tr('zrSearchAll') : tr('zrSearchEvery')
@@ -623,6 +656,12 @@ export function ZrLayout(props: { onLegacy: () => void }) {
         { key: 'sm2', label: tr('zrSearchAll'), on: smode === 'all', onPick: () => pickMode('all') },
         { key: 'sm3', label: tr('zrSearchEvery'), on: smode === 'every', onPick: () => pickMode('every') }
       ]
+    if (ctx.k === 'newatt')
+      return [
+        { key: 'af', label: tr('zrAttFile'), ico: 'file', off: true },
+        { key: 'al', label: tr('zrAttLinked'), ico: 'file', off: true },
+        { key: 'aw', label: tr('zrAttWeb'), ico: 'link', onPick: () => addWeb(id) }
+      ]
     if (ctx.k === 'newnote')
       return [
         { key: 'ns', label: tr('ntNewStandalone'), ico: 'note', onPick: () => addNote('') },
@@ -676,7 +715,7 @@ export function ZrLayout(props: { onLegacy: () => void }) {
         sub: [
           { key: 'af', label: tr('zrAttFile'), ico: 'file', off: true },
           { key: 'al', label: tr('zrAttLinked'), ico: 'file', off: true },
-          { key: 'aw', label: tr('zrAttWeb'), ico: 'link', off: true }
+          { key: 'aw', label: tr('zrAttWeb'), ico: 'link', onPick: () => addWeb(id) }
         ]
       },
       { key: 's1', sep: true },
@@ -911,7 +950,7 @@ export function ZrLayout(props: { onLegacy: () => void }) {
             </div>
             {itemMenu}
           </div>
-          <ZrItems items={shown} notes={noteRows} onSelNote={pickNote} state={state} sel={sel} onSel={pick} onCtx={(id, px, py) => ctxOpen(view === 'trash' ? 'trash' : 'item', id, px, py)} />
+          <ZrItems items={shown} notes={noteRows} onSelNote={pickNote} atts={attRows} onSelAtt={pickAtt} state={state} sel={sel} onSel={pick} onCtx={(id, px, py) => ctxOpen(view === 'trash' ? 'trash' : 'item', id, px, py)} />
         </main>
         )}
         {mode !== 'narrow' && (
@@ -921,7 +960,7 @@ export function ZrLayout(props: { onLegacy: () => void }) {
               {cur ? (
                 view === 'trash' ? <h3 className="zr-title" dir="auto">{cur.title}</h3> : <ZrInfo key={cur.id} item={cur} onChange={change} fail={fail} {...infoProps(cur.id)} />
               ) : (
-                curNote ? <NtEditor key={curNote.id} html={curNote.html} onSave={(h) => saveNote(curNote.id, h)} onDelete={() => delNote(curNote.id)} /> : <div className="zr-empty">{tr('nItems', { n: shown.length })}</div>
+                curAtt ? <NtAttInfo att={curAtt} onDelete={() => delAtt(curAtt.id)} /> : curNote ? <NtEditor key={curNote.id} html={curNote.html} onSave={(h) => saveNote(curNote.id, h)} onDelete={() => delNote(curNote.id)} /> : <div className="zr-empty">{tr('nItems', { n: shown.length })}</div>
               )}
             </section>
           </>
@@ -943,7 +982,7 @@ export function ZrLayout(props: { onLegacy: () => void }) {
           onClose={() => setPickFor('')}
         />
       )}
-      {ctx && <ZrCtx key={ctx.k + ctx.id + ctx.x + ctx.y} x={ctx.x} y={ctx.y} items={ctxList()} label={ctx.k === 'smode' ? tr('zrSearchMode') : ctx.k === 'newitem' ? tr('zrNewItem') : ctx.k === 'newnote' ? tr('zrAddNote') : ctx.k === 'item' || ctx.k === 'trash' ? tr('zrItemActions') : tr('zrCollActions')} scroll={ctx.k === 'newitem'} inline={mode === 'narrow'} onClose={() => setCtx(null)} />}
+      {ctx && <ZrCtx key={ctx.k + ctx.id + ctx.x + ctx.y} x={ctx.x} y={ctx.y} items={ctxList()} label={ctx.k === 'smode' ? tr('zrSearchMode') : ctx.k === 'newitem' ? tr('zrNewItem') : ctx.k === 'newnote' ? tr('zrAddNote') : ctx.k === 'newatt' ? tr('zrAddAttach') : ctx.k === 'item' || ctx.k === 'trash' ? tr('zrItemActions') : tr('zrCollActions')} scroll={ctx.k === 'newitem'} inline={mode === 'narrow'} onClose={() => setCtx(null)} />}
       {rep && <ZrReport item={rep} onClose={() => setRep(null)} />}
     </div>
   )

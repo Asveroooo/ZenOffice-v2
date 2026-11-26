@@ -7,6 +7,7 @@ import { ZrSelect } from './ZrSelect'
 export type ZrDlg =
   | { kind: 'name'; title: string; ok: string; name: string; parents?: { v: string; label: string }[]; parent?: string; onOk: (name: string, parent: string) => void }
   | { kind: 'ask'; title: string; msg: string; ok: string; onOk: () => void }
+  | { kind: 'link'; title: string; ok: string; onOk: (url: string, title: string) => void }
 
 export function ZrDialog(props: { d: ZrDlg; onClose: () => void }) {
   useTx()
@@ -14,6 +15,8 @@ export function ZrDialog(props: { d: ZrDlg; onClose: () => void }) {
   const [name, setName] = useState(d.kind === 'name' ? d.name : '')
   const [parent, setParent] = useState(d.kind === 'name' ? d.parent || '' : '')
   const [out, setOut] = useState(false)
+  const [url, setUrl] = useState('')
+  const [ttl, setTtl] = useState('')
   const tm = useRef(0)
 
   useEffect(() => () => window.clearTimeout(tm.current), [])
@@ -24,12 +27,28 @@ export function ZrDialog(props: { d: ZrDlg; onClose: () => void }) {
     tm.current = window.setTimeout(props.onClose, 170)
   }
 
+  function lkey(e: { key: string; preventDefault: () => void }) {
+    if (e.key === 'Enter') {
+      e.preventDefault()
+      ok()
+    } else if (e.key === 'Escape') {
+      e.preventDefault()
+      close()
+    }
+  }
+
   function ok() {
     if (out) return
     if (d.kind === 'name') {
       const n = name.trim()
       if (!n) return
       d.onOk(n, parent)
+    } else if (d.kind === 'link') {
+      const u = url.trim()
+      if (!u) return
+      const sch = /^[a-z][a-z0-9+.-]*:/i.test(u)
+      if (sch && !/^(https?|ftp|mailto):/i.test(u)) return
+      d.onOk(sch ? u : 'https://' + u, ttl.trim())
     } else {
       d.onOk()
     }
@@ -40,7 +59,18 @@ export function ZrDialog(props: { d: ZrDlg; onClose: () => void }) {
     <div className={`zr-dlg${out ? ' out' : ''}`} role="dialog" aria-modal="true" aria-label={d.title} onClick={close}>
       <div className="zr-card" onClick={(e) => e.stopPropagation()}>
         <h3 className="zr-dt" dir="auto">{d.title}</h3>
-        {d.kind === 'ask' ? (
+        {d.kind === 'link' ? (
+          <>
+            <label className="zr-dl">
+              {tr('ntLink')}
+              <input className="zr-in" dir="ltr" value={url} autoFocus autoComplete="off" inputMode="url" enterKeyHint="next" placeholder="https://" onChange={(e) => setUrl(e.target.value)} onKeyDown={lkey} />
+            </label>
+            <label className="zr-dl">
+              {tr('ntTitleOpt')}
+              <input className="zr-in" dir="auto" value={ttl} autoComplete="off" enterKeyHint="done" onChange={(e) => setTtl(e.target.value)} onKeyDown={lkey} />
+            </label>
+          </>
+        ) : d.kind === 'ask' ? (
           <p className="zr-dm" dir="auto">{d.msg}</p>
         ) : (
           <>

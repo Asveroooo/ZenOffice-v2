@@ -453,5 +453,11 @@ const P: Record<string, string> = {
   "ntBullets": "Aufzählung",
   "ntNumbered": "Nummerierte Liste",
   "ntLink": "Link",
+  "ntSecAtt": "{n} Anhänge",
+  "ntSecAtt1": "{n} Anhang",
+  "ntAccessed": "Abgerufen",
+  "ntDelAtt": "Anhang löschen",
+  "ntTitleOpt": "Titel (optional)",
+  "ntOk": "OK",
 }
 export default P

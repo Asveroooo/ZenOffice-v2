@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FocusEvent as RFocusEvent, type KeyboardEvent as RKeyEvent } from 'react'
 import { tr, useTx } from './tx'
-import type { Note } from './refMeta'
+import type { Attachment, Note } from './refMeta'
 import { ntTitle } from './ntNotes'
 import { useLocale } from './i18n'
 import { zlabel } from './refSchemaL'
@@ -62,6 +62,10 @@ export function ZrInfo(props: {
   onNoteAdd: () => void
   onNoteOpen: (id: string) => void
   onNoteDel: (id: string) => void
+  atts: Attachment[]
+  onAttAdd: (x: number, y: number) => void
+  onAttOpen: (id: string) => void
+  onAttDel: (id: string) => void
 }) {
   useTx()
   const { locale } = useLocale()
@@ -566,6 +570,48 @@ export function ZrInfo(props: {
     </section>
   )
 
+  const secAtts = (
+    <section className="zr-sec">
+      <div className="zr-sh">
+        <button type="button" className="zr-shb" aria-expanded={secOpen('atts')} onClick={() => secToggle('atts')}>
+          <SIco d="M20 11l-8.5 8.5a5 5 0 0 1-7-7L13 4a3.3 3.3 0 0 1 5 5l-8.5 8.5a1.7 1.7 0 0 1-2.5-2.5L14 8" />
+          <span dir="auto">{(props.atts.length === 1 ? tr('ntSecAtt1') : tr('ntSecAtt')).replace('{n}', String(props.atts.length))}</span>
+        </button>
+        <button
+          type="button"
+          className="zr-ca zr-sa"
+          aria-label={tr('zrAddAttach')}
+          onClick={(e) => {
+            const r = e.currentTarget.getBoundingClientRect()
+            props.onAttAdd(document.documentElement.dir === 'rtl' ? r.left : r.right - 240, r.bottom)
+          }}
+        >
+          +
+        </button>
+        <button type="button" className="zr-ca zr-sa" aria-label={tr('zrToggleSec')} onClick={() => secToggle('atts')}>
+          <span className={`zr-sch${secOpen('atts') ? ' open' : ''}`}>
+            <SIco d={P_CHV} s={14} />
+          </span>
+        </button>
+      </div>
+      {secOpen('atts') && props.atts.length > 0 && (
+        <div className="zr-sbd">
+          {props.atts.map((a) => (
+            <div className="zr-sr" key={a.id}>
+              <SIco d={a.kind === 'web' ? 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1' : 'M6 3h8l5 5v13H6zM14 3v5h5'} />
+              <button type="button" className="zr-sn" dir="auto" style={{ background: 'transparent', border: 0, color: 'inherit', font: 'inherit', textAlign: 'start', padding: 0 }} onClick={() => props.onAttOpen(a.id)}>
+                {a.title || '\u00a0'}
+              </button>
+              <button type="button" className="zr-ca zr-sa" aria-label={tr('ntDelAtt')} onClick={() => props.onAttDel(a.id)}>
+                −
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+    </section>
+  )
+
   const secNotes = (
     <section className="zr-sec">
       <div className="zr-sh">
@@ -685,6 +731,7 @@ export function ZrInfo(props: {
           {cell('abstractNote')}
         </section>
       )}
+      {secAtts}
       {secNotes}
       {secColls}
       {secTags}

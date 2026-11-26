@@ -453,5 +453,11 @@ const P: Record<string, string> = {
   "ntBullets": "Маркированный список",
   "ntNumbered": "Нумерованный список",
   "ntLink": "Ссылка",
+  "ntSecAtt": "Вложений: {n}",
+  "ntSecAtt1": "Вложений: {n}",
+  "ntAccessed": "Дата обращения",
+  "ntDelAtt": "Удалить вложение",
+  "ntTitleOpt": "Название (необязательно)",
+  "ntOk": "ОК",
 }
 export default P

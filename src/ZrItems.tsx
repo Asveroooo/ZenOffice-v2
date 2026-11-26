@@ -3,7 +3,7 @@ import { tr, useTx } from './tx'
 import { useLocale } from './i18n'
 import { zlabel } from './refSchemaL'
 import type { RefItem } from './refStore'
-import type { Note } from './refMeta'
+import type { Attachment, Note } from './refMeta'
 import { ntTitle } from './ntNotes'
 import { makePress } from './zrPress'
 
@@ -61,6 +61,8 @@ export function ZrItems(props: {
   items: RefItem[]
   notes?: Note[]
   onSelNote?: (id: string) => void
+  atts?: Attachment[]
+  onSelAtt?: (id: string) => void
   state: 'load' | 'ok' | 'err'
   sel: string
   onSel: (id: string) => void
@@ -72,10 +74,11 @@ export function ZrItems(props: {
   const [open, setOpen] = useState<Record<string, boolean>>({})
   const press = useRef(makePress()).current
   const notes = props.notes || []
+  const atts = props.atts || []
 
   // catatan anak yang terpilih (misalnya baru dibuat) membuka induknya
   useEffect(() => {
-    const n = notes.find((k) => k.id === props.sel)
+    const n: { parent: string } | undefined = notes.find((k) => k.id === props.sel) || atts.find((k) => k.id === props.sel)
     if (n && n.parent && !open[n.parent]) setOpen((o) => ({ ...o, [n.parent]: true }))
   }, [props.sel])
 
@@ -94,6 +97,11 @@ export function ZrItems(props: {
     if (n.parent) (kids[n.parent] = kids[n.parent] || []).push(n)
   })
   Object.keys(kids).forEach((k) => kids[k].sort((a, b) => a.added - b.added))
+  const akids: Record<string, Attachment[]> = {}
+  atts.forEach((a) => {
+    if (a.parent) (akids[a.parent] = akids[a.parent] || []).push(a)
+  })
+  Object.keys(akids).forEach((k) => akids[k].sort((a, b) => a.added - b.added))
 
   const itemTops: Top[] = props.items.map((x) => ({ id: x.id, title: x.title, creator: creatorText(x.author, locale), year: yearOf(x), x }))
   const noteTops: Top[] = notes.filter((n) => !n.parent).map((n) => ({ id: n.id, title: ntTitle(n.html), creator: '', year: '', n }))
@@ -135,6 +143,19 @@ export function ZrItems(props: {
     ) : (
       <span className="zr-tw" />
     )
+
+  const attRow = (a: Attachment) => (
+    <button type="button" key={a.id} className={`zr-row${props.sel === a.id ? ' sel' : ''}`} aria-pressed={props.sel === a.id} onClick={() => props.onSelAtt && props.onSelAtt(a.id)}>
+      <span className="zr-c title kid">
+        <svg className="zr-ti nt-aico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d={a.kind === 'web' ? 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1' : 'M6 3h8l5 5v13H6zM14 3v5h5'} />
+        </svg>
+        <span dir="auto">{a.title}</span>
+      </span>
+      <span className="zr-c creator" />
+      <span className="zr-c year" />
+    </button>
+  )
 
   const noteRow = (n: Note, kid: boolean) => (
     <button type="button" key={n.id} className={`zr-row${props.sel === n.id ? ' sel' : ''}`} aria-pressed={props.sel === n.id} onClick={() => props.onSelNote && props.onSelNote(n.id)}>
@@ -178,7 +199,7 @@ export function ZrItems(props: {
                 }}
               >
                 <span className="zr-c title">
-                  {chev(x.id, ks.length > 0)}
+                  {chev(x.id, ks.length + (akids[x.id] || []).length > 0)}
                   <TypeIcon type={x.type} label={zlabel('t', ZID[x.type] || x.type, locale)} />
                   <span dir="auto">{x.title}</span>
                 </span>
@@ -186,6 +207,7 @@ export function ZrItems(props: {
                 <span className="zr-c year">{t.year}</span>
               </button>
               {open[x.id] && ks.map((n) => noteRow(n, true))}
+              {open[x.id] && (akids[x.id] || []).map((a) => attRow(a))}
             </Fragment>
           )
         })}

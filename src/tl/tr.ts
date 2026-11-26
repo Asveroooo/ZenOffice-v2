@@ -453,5 +453,11 @@ const P: Record<string, string> = {
   "ntBullets": "Madde işaretli liste",
   "ntNumbered": "Numaralı liste",
   "ntLink": "Bağlantı",
+  "ntSecAtt": "{n} Ek",
+  "ntSecAtt1": "{n} Ek",
+  "ntAccessed": "Erişim",
+  "ntDelAtt": "Eki Sil",
+  "ntTitleOpt": "Başlık (isteğe bağlı)",
+  "ntOk": "Tamam",
 }
 export default P

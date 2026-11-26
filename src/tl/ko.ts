@@ -453,5 +453,11 @@ const P: Record<string, string> = {
   "ntBullets": "글머리 기호 목록",
   "ntNumbered": "번호 매기기 목록",
   "ntLink": "링크",
+  "ntSecAtt": "첨부 파일 {n}개",
+  "ntSecAtt1": "첨부 파일 {n}개",
+  "ntAccessed": "접속일",
+  "ntDelAtt": "첨부 파일 삭제",
+  "ntTitleOpt": "제목(선택 사항)",
+  "ntOk": "확인",
 }
 export default P

@@ -279,3 +279,9 @@
 .nt-body ul,.nt-body ol{margin:0 0 .6em;padding-inline-start:1.6em}
 .nt-body blockquote{margin:0 0 .6em;padding-inline-start:10px;border-inline-start:3px solid var(--zr-line)}
 .nt-body a{color:#5b9cf5;text-decoration:underline}
+
+/* NT-2: lampiran */
+.nt-aico{color:#6d9be8}
+.nt-ai{display:flex;align-items:center;gap:8px;padding:12px;overflow-wrap:anywhere}
+.nt-ai a{color:#5b9cf5;text-decoration:underline}
+.nt-ad{padding:12px}

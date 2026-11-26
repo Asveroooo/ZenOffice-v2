@@ -453,5 +453,11 @@ const P: Record<string, string> = {
   "ntBullets": "قائمة نقطية",
   "ntNumbered": "قائمة مرقمة",
   "ntLink": "رابط",
+  "ntSecAtt": "{n} مرفقات",
+  "ntSecAtt1": "{n} مرفق",
+  "ntAccessed": "تاريخ الوصول",
+  "ntDelAtt": "حذف المرفق",
+  "ntTitleOpt": "العنوان (اختياري)",
+  "ntOk": "موافق",
 }
 export default P
