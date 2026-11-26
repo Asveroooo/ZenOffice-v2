@@ -343,7 +343,7 @@ export async function mountPdfView(host: HTMLElement, buffer: ArrayBuffer, onSav
 
   // ---------- panel kiri: cari teks ----------
   type Mark = { l: number; t: number; w: number; h: number; i: number }
-  type PgTxt = { pw: number; ph: number; it: { s: string; l: number; t: number; w: number; h: number }[] }
+  type PgTxt = { pw: number; ph: number; it: { s: string; l: number; t: number; w: number; h: number; f: string }[] }
   type Hit = { p: number; y: number; pre: string; mid: string; post: string }
   const MAXH = 500
   const mul = (a: number[], b: number[]) => [
@@ -376,6 +376,20 @@ export async function mountPdfView(host: HTMLElement, buffer: ArrayBuffer, onSav
   }
   const redraw = () => { for (const s of slots) decorate(s) }
 
+  const mctx = document.createElement('canvas').getContext('2d')
+  const rtlRe = /[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]/
+  const span = (x: PgTxt['it'][number], s0: number, e0: number, L: number): [number, number] => {
+    const lin: [number, number] = [(s0 / L) * x.w, ((e0 - s0) / L) * x.w]
+    if (!mctx || x.s.length !== L || rtlRe.test(x.s)) return lin
+    mctx.font = x.f
+    const tot = mctx.measureText(x.s).width
+    if (!(tot > 0)) return lin
+    const k = x.w / tot
+    const a = mctx.measureText(x.s.slice(0, s0)).width * k
+    const b = mctx.measureText(x.s.slice(0, e0)).width * k
+    return [a, b - a]
+  }
+
   const pageText = async (n: number): Promise<PgTxt> => {
     const c = txt.get(n)
     if (c) return c
@@ -387,7 +401,8 @@ export async function mountPdfView(host: HTMLElement, buffer: ArrayBuffer, onSav
       if (!('str' in x) || !x.str) continue
       const m = mul(vp.transform as number[], x.transform as number[])
       const fh = Math.hypot(m[2], m[3])
-      it.push({ s: x.str, l: m[4], t: m[5] - fh, w: x.width, h: fh })
+      const fam = (tc.styles as Record<string, { fontFamily?: string }>)[x.fontName]?.fontFamily
+      it.push({ s: x.str, l: m[4], t: m[5] - fh, w: x.width, h: fh, f: Math.max(fh, 1) + 'px ' + (fam || 'sans-serif') })
     }
     const r: PgTxt = { pw: vp.width, ph: vp.height, it }
     txt.set(n, r)
@@ -467,7 +482,8 @@ export async function mountPdfView(host: HTMLElement, buffer: ArrayBuffer, onSav
           const e0 = Math.min(end, starts[a] + L) - starts[a]
           const t = (x.t / pt.ph) * 100
           if (a === j) y = t
-          pm.push({ l: ((x.l + (s0 / L) * x.w) / pt.pw) * 100, t, w: ((((e0 - s0) / L) * x.w) / pt.pw) * 100, h: (x.h / pt.ph) * 100, i: k })
+          const [ox, ow] = span(x, s0, e0, L)
+          pm.push({ l: ((x.l + ox) / pt.pw) * 100, t, w: (ow / pt.pw) * 100, h: (x.h / pt.ph) * 100, i: k })
         }
         hits.push({ p: n, y, pre: src.slice(Math.max(0, pos - 24), pos), mid: src.slice(pos, end), post: src.slice(end, end + 36) })
         addRow(hits[k], k, list)
