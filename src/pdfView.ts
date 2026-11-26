@@ -15,7 +15,11 @@ const ZMAX = STEPS[STEPS.length - 1]
 const MAX_PX = 4096
 const EASE = 'transform 220ms cubic-bezier(.2,.8,.2,1)'
 const ACC = '#c8575a'
-const LINE = 'rgba(255,255,255,.14)'
+const LINE = 'var(--pv-line)'
+const PAL: Record<string, Record<string, string>> = {
+  light: { hdr: '#e9eaee', canvas: '#e9eaee', card: '#ffffff', text: '#1f2328', line: '#e3e5e8', press: '#e1e5ea', ctl: '#d5d8dd', menu: '#ffffff', shadow: 'rgba(0,0,0,.18)' },
+  dark: { hdr: '#272727', canvas: '#272727', card: '#2c2c2c', text: '#e6e6e6', line: '#3a3a3a', press: '#444444', ctl: '#4a4a4a', menu: '#383838', shadow: 'rgba(0,0,0,.5)' }
+}
 
 const IC: Record<string, string> = {
   save: '<path d="M5 3h11l5 5v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v5h8V3M7 21v-7h10v7"/>',
@@ -83,7 +87,7 @@ function itemBtn(it: Item): HTMLButtonElement {
   const b = mk('button')
   b.type = 'button'
   const live = !!it.on || !!it.act
-  b.style.cssText = `display:flex;flex-direction:${it.big ? 'column' : 'row'};align-items:center;justify-content:center;gap:${it.big ? 2 : 6}px;min-width:${it.big ? 54 : 36}px;height:${it.big ? 64 : 34}px;padding:0 6px;border:0;border-radius:8px;background:${it.act ? 'rgba(255,255,255,.14)' : 'transparent'};color:inherit;font:inherit;touch-action:manipulation;opacity:${live ? 1 : 0.38};pointer-events:${it.on ? 'auto' : 'none'};flex:none`
+  b.style.cssText = `display:flex;flex-direction:${it.big ? 'column' : 'row'};align-items:center;justify-content:center;gap:${it.big ? 2 : 6}px;min-width:${it.big ? 54 : 36}px;height:${it.big ? 64 : 34}px;padding:0 6px;border:0;border-radius:8px;background:${it.act ? 'var(--pv-press)' : 'transparent'};color:inherit;font:inherit;touch-action:manipulation;opacity:${live ? 1 : 0.38};pointer-events:${it.on ? 'auto' : 'none'};flex:none`
   b.innerHTML = ico(it.k, it.big ? 26 : 20) + (it.label ? `<span style="font-size:${it.big ? 11 : 12.5}px;line-height:1.1;text-align:center;white-space:nowrap">${it.label}</span>` : '')
   if (it.label) b.setAttribute('aria-label', it.label)
   if (it.on) {
@@ -106,19 +110,26 @@ export async function mountPdfView(host: HTMLElement, buffer: ArrayBuffer, onSav
   const dpr0 = Math.min(window.devicePixelRatio || 1, 2)
   const baseW = Math.max(host.clientWidth - 24, 200)
 
-  const root = mk('div', 'position:relative;display:flex;flex-direction:column;height:100%;width:100%;background:#252525;color:#e8e8e8;font:13px system-ui,sans-serif;overflow:hidden')
+  const root = mk('div', 'position:relative;display:flex;flex-direction:column;height:100%;width:100%;background:var(--pv-canvas);color:var(--pv-text);font:13px system-ui,sans-serif;overflow:hidden')
   root.className = 'pdfv-root'
+  const applyPal = () => {
+    const p = PAL[document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light']
+    for (const k of Object.keys(p)) root.style.setProperty('--pv-' + k, p[k])
+  }
+  applyPal()
+  const mo = new MutationObserver(applyPal)
+  mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
   const quick = mk('div', 'flex:none;display:flex;align-items:center;gap:2px;height:44px;padding:0 8px')
   const tabsRow = mk('div', 'flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;height:40px;padding:0 10px')
   const tabsL = mk('div', 'display:flex;align-items:center;gap:2px;overflow-x:auto;min-width:0')
   const tabsR = mk('div', 'display:flex;align-items:center;gap:4px;flex:none')
-  const card = mk('div', 'flex:none;margin:4px 10px 6px;padding:6px 4px;border-radius:14px;background:#2e2e2e;display:flex;align-items:stretch;overflow-x:auto;min-height:84px;box-shadow:0 1px 6px rgba(0,0,0,.35)')
+  const card = mk('div', 'flex:none;margin:4px 10px 6px;padding:6px 4px;border-radius:14px;background:var(--pv-card);display:flex;align-items:stretch;overflow-x:auto;min-height:84px;box-shadow:0 1px 6px var(--pv-shadow)')
   const wrap = mk('div', 'position:relative;flex:1 1 auto;min-height:0;overflow:auto;padding:12px 0 24px;box-sizing:border-box;touch-action:pan-x pan-y;overscroll-behavior:contain')
   wrap.className = 'pdfv-scroll'
   const inner = mk('div', 'display:flex;flex-direction:column;width:max-content;min-width:100%')
   inner.className = 'pdfv-inner'
   wrap.appendChild(inner)
-  const status = mk('div', 'flex:none;display:flex;align-items:center;justify-content:space-between;height:40px;padding:0 12px;background:#252525;border-top:1px solid ' + LINE)
+  const status = mk('div', 'flex:none;display:flex;align-items:center;justify-content:space-between;height:40px;padding:0 12px;background:var(--pv-hdr);border-top:1px solid ' + LINE)
   const stPage = mk('span', 'min-width:96px;white-space:nowrap')
   const stZoom = mk('span', 'min-width:96px;text-align:center;white-space:nowrap')
   tabsRow.append(tabsL, tabsR)
@@ -276,9 +287,9 @@ export async function mountPdfView(host: HTMLElement, buffer: ArrayBuffer, onSav
   const openMenu = (a: HTMLElement, items: { label: string; on: () => void; sel?: boolean }[]) => {
     if (menuAnchor === a) { closeMenu(); return }
     closeMenu()
-    const m = mk('div', 'position:absolute;z-index:5;min-width:120px;max-height:50vh;overflow:auto;padding:6px;border-radius:12px;background:#383838;box-shadow:0 6px 24px rgba(0,0,0,.5);display:flex;flex-direction:column')
+    const m = mk('div', 'position:absolute;z-index:5;min-width:120px;max-height:50vh;overflow:auto;padding:6px;border-radius:12px;background:var(--pv-menu);box-shadow:0 6px 24px var(--pv-shadow);display:flex;flex-direction:column')
     for (const it of items) {
-      const b = mk('button', `display:flex;align-items:center;height:36px;padding:0 14px;border:0;border-radius:8px;background:${it.sel ? 'rgba(255,255,255,.14)' : 'transparent'};color:inherit;font:inherit;text-align:left;white-space:nowrap;touch-action:manipulation`)
+      const b = mk('button', `display:flex;align-items:center;height:36px;padding:0 14px;border:0;border-radius:8px;background:${it.sel ? 'var(--pv-press)' : 'transparent'};color:inherit;font:inherit;text-align:left;white-space:nowrap;touch-action:manipulation`)
       b.type = 'button'
       b.textContent = it.label
       b.onclick = () => { closeMenu(); it.on() }
@@ -321,7 +332,7 @@ export async function mountPdfView(host: HTMLElement, buffer: ArrayBuffer, onSav
 
   // ---------- ribbon ----------
   const navGroup = () => {
-    const pb = mk('div', 'display:flex;align-items:center;gap:4px;height:32px;padding:0 12px;border-radius:8px;border:1px solid rgba(255,255,255,.18);align-self:flex-start')
+    const pb = mk('div', 'display:flex;align-items:center;gap:4px;height:32px;padding:0 12px;border-radius:8px;border:1px solid var(--pv-ctl);align-self:flex-start')
     const inp = mk('input', 'width:36px;background:transparent;border:0;outline:none;color:inherit;font:inherit;text-align:right;padding:0')
     inp.inputMode = 'numeric'
     const tot = mk('span', 'opacity:.8')
@@ -341,7 +352,7 @@ export async function mountPdfView(host: HTMLElement, buffer: ArrayBuffer, onSav
     return box('display:flex;flex-direction:column;justify-content:space-between;padding:2px 10px;gap:4px', [pb, row])
   }
   const zoomGroup = () => {
-    const zb = mk('button', 'display:flex;align-items:center;justify-content:space-between;gap:6px;width:88px;height:32px;padding:0 10px;border-radius:8px;border:1px solid rgba(255,255,255,.18);background:transparent;color:inherit;font:inherit;touch-action:manipulation')
+    const zb = mk('button', 'display:flex;align-items:center;justify-content:space-between;gap:6px;width:88px;height:32px;padding:0 10px;border-radius:8px;border:1px solid var(--pv-ctl);background:transparent;color:inherit;font:inherit;touch-action:manipulation')
     zb.type = 'button'
     const zt = mk('span')
     zb.appendChild(zt)
@@ -358,7 +369,7 @@ export async function mountPdfView(host: HTMLElement, buffer: ArrayBuffer, onSav
     return box('display:flex;align-items:stretch', [a, b])
   }
   const fontGroup = () => {
-    const dimBox = (w: number) => mk('div', `width:${w}px;height:30px;border-radius:8px;border:1px solid rgba(255,255,255,.18);opacity:.38;flex:none`)
+    const dimBox = (w: number) => mk('div', `width:${w}px;height:30px;border-radius:8px;border:1px solid var(--pv-ctl);opacity:.38;flex:none`)
     const row1 = box('display:flex;gap:6px;align-items:center', [dimBox(150), dimBox(56)])
     const row2 = box('display:flex;gap:2px', ['B', 'I', 'U', 'S'].map((ch) => {
       const s = mk('span', `width:32px;height:30px;display:flex;align-items:center;justify-content:center;opacity:.38;font-size:15px;font-weight:${ch === 'B' ? 700 : 400};font-style:${ch === 'I' ? 'italic' : 'normal'};text-decoration:${ch === 'U' ? 'underline' : ch === 'S' ? 'line-through' : 'none'}`)
@@ -612,6 +623,7 @@ export async function mountPdfView(host: HTMLElement, buffer: ArrayBuffer, onSav
       io?.disconnect()
       closeMenu()
       root.removeEventListener('pointerdown', onRootDown)
+      mo.disconnect()
       wrap.removeEventListener('scroll', onScroll)
       wrap.removeEventListener('touchstart', onTouchStart)
       wrap.removeEventListener('touchmove', onTouchMove)
