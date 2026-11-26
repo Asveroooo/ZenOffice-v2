@@ -423,5 +423,6 @@ const P: Record<string, string> = {
   "pvSearchOf": "{i} / {n}",
   "pvPageN": "{n} 페이지",
   "pvClose": "닫기",
+  "pvThumbs": "축소판 그림",
 }
 export default P

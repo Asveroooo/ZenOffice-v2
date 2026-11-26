@@ -143,7 +143,8 @@ export async function mountPdfView(host: HTMLElement, buffer: ArrayBuffer, onSav
   const side = mk('div', `flex:none;width:${px(32)};display:flex;flex-direction:column;align-items:center;gap:${px(6)};padding-top:${px(8)}`)
   side.className = 'pdfv-side'
   const sideSearch = itemBtn({ k: 'search', on: () => toggleSearch() })
-  for (const k of ['search', 'comment', 'chat', 'heads', 'thumbs', 'info']) side.appendChild(k === 'search' ? sideSearch : itemBtn({ k }))
+  const sideThumbs = itemBtn({ k: 'thumbs', on: () => toggleThumbs() })
+  for (const k of ['search', 'comment', 'chat', 'heads', 'thumbs', 'info']) side.appendChild(k === 'search' ? sideSearch : k === 'thumbs' ? sideThumbs : itemBtn({ k }))
   wrap.style.minWidth = '0'
   const mid = mk('div', 'position:relative;flex:1 1 auto;min-height:0;display:flex')
   mid.append(side, wrap)
@@ -176,6 +177,7 @@ export async function mountPdfView(host: HTMLElement, buffer: ArrayBuffer, onSav
   let mode: Mode = 'commenting'
   let tab: TabId = 'home'
   let collapsed = false
+  let thumbCur: ((c: number) => void) | null = null
 
   const showPct = (z: number) => {
     const t = Math.round(z * 100) + '%'
@@ -263,6 +265,7 @@ export async function mountPdfView(host: HTMLElement, buffer: ArrayBuffer, onSav
     if (pageIn && document.activeElement !== pageIn) pageIn.value = String(c)
     if (pageTot) pageTot.textContent = '/ ' + pdf.numPages
     stPage.textContent = tr('pvPageOf', { n: c, m: pdf.numPages })
+    if (thumbCur) thumbCur(c)
   }
   const goPage = (n: number) => {
     const k = Math.min(Math.max(Math.round(n) || 1, 1), pdf.numPages)
@@ -492,6 +495,7 @@ export async function mountPdfView(host: HTMLElement, buffer: ArrayBuffer, onSav
     paneEnd = null
     if (end) end()
     sideSearch.style.background = 'transparent'
+    sideThumbs.style.background = 'transparent'
     if (instant) { p.remove(); return }
     p.style.pointerEvents = 'none'
     const a = p.animate(
@@ -514,7 +518,7 @@ export async function mountPdfView(host: HTMLElement, buffer: ArrayBuffer, onSav
   }
 
   const buildSearch = (): HTMLDivElement => {
-    const p = mk('div', `position:absolute;top:0;bottom:0;inset-inline-start:${side.offsetWidth}px;width:min(${px(240)},80%);z-index:3;display:flex;flex-direction:column;background:var(--pv-card);border-inline-end:1px solid var(--pv-line);box-shadow:2px 0 12px var(--pv-shadow)`)
+    const p = mk('div', paneCss())
     const head = mk('div', `flex:none;display:flex;align-items:center;gap:${px(2)};padding:${px(6)};border-bottom:1px solid var(--pv-line)`)
     const inp = mk('input', `flex:1;min-width:0;height:${px(22)};padding:0 ${px(6)};border:1px solid var(--pv-ctl);border-radius:4px;background:transparent;color:inherit;font:inherit;outline:none`)
     inp.type = 'text'
@@ -541,6 +545,105 @@ export async function mountPdfView(host: HTMLElement, buffer: ArrayBuffer, onSav
     p.append(head, info, list)
     return p
   }
+  const paneCss = () => `position:absolute;top:6px;bottom:6px;inset-inline-start:${side.offsetWidth + 4}px;width:min(${px(240)},80%);z-index:3;display:flex;flex-direction:column;overflow:hidden;border-radius:14px;background:var(--pv-card);border:1px solid var(--pv-line);box-shadow:0 2px 12px var(--pv-shadow)`
+
+  // ---------- panel kiri: thumbnail ----------
+  let tg = 0
+  const buildThumbs = (): { el: HTMLDivElement; end: () => void } => {
+    const g = ++tg
+    const p = mk('div', paneCss())
+    const head = mk('div', `flex:none;display:flex;align-items:center;justify-content:space-between;padding:${px(6)} ${px(6)} ${px(6)} ${px(12)};border-bottom:1px solid var(--pv-line)`)
+    const title = mk('span', 'font-size:12px')
+    title.textContent = tr('pvThumbs')
+    const bClose = itemBtn({ k: 'close', on: () => closePane() })
+    bClose.setAttribute('aria-label', tr('pvClose'))
+    head.append(title, bClose)
+    const list = mk('div', `position:relative;flex:1 1 auto;min-height:0;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:${px(10)};padding:${px(10)} 0`)
+    p.append(head, list)
+    const tw = Math.round(130 * U)
+    const cells: HTMLDivElement[] = []
+    const thumbs: HTMLDivElement[] = []
+    const vis = new Set<HTMLDivElement>()
+    const done = new Set<number>()
+    const q: HTMLDivElement[] = []
+    let busy = false
+    const pump = async () => {
+      if (busy) return
+      busy = true
+      while (q.length) {
+        if (dead || g !== tg) break
+        const s = q.shift() as HTMLDivElement
+        if (!vis.has(s)) continue
+        const n = Number(s.dataset.n)
+        try {
+          const page = await pdf.getPage(n)
+          if (dead || g !== tg) break
+          const b = page.getViewport({ scale: 1 })
+          const dpr = Math.min(dpr0, 2)
+          const vp = page.getViewport({ scale: (tw / b.width) * dpr })
+          const c = document.createElement('canvas')
+          c.width = Math.floor(vp.width)
+          c.height = Math.floor(vp.height)
+          c.style.cssText = 'width:100%;height:100%;display:block'
+          await page.render({ canvas: c, viewport: vp }).promise
+          if (dead || g !== tg) break
+          s.style.aspectRatio = b.width + ' / ' + b.height
+          s.replaceChildren(c)
+          done.add(n)
+        } catch (e) {
+          console.error('[pdfView] gagal render thumbnail', n, e)
+        }
+      }
+      busy = false
+    }
+    const io2 = new IntersectionObserver((es) => {
+      for (const e of es) {
+        const s = e.target as HTMLDivElement
+        if (e.isIntersecting) {
+          vis.add(s)
+          if (!done.has(Number(s.dataset.n)) && !q.includes(s)) q.push(s)
+        } else vis.delete(s)
+      }
+      void pump()
+    }, { root: list, rootMargin: '200px 0px' })
+    for (let n = 1; n <= pdf.numPages; n++) {
+      const cell = mk('div', 'flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;touch-action:manipulation')
+      const t = mk('div', `width:${tw}px;max-width:90%;aspect-ratio:${fv.width} / ${fv.height};background:#fff;border-radius:4px;overflow:hidden`)
+      t.dataset.n = String(n)
+      const lb = mk('span', 'font-size:11px;opacity:.8')
+      lb.textContent = String(n)
+      cell.append(t, lb)
+      cell.onclick = () => goPage(n)
+      list.appendChild(cell)
+      cells.push(cell)
+      thumbs.push(t)
+      io2.observe(t)
+    }
+    thumbCur = (c: number) => {
+      thumbs.forEach((t, i) => { t.style.boxShadow = i === c - 1 ? `0 0 0 2px ${ACC}` : 'none' })
+      const cell = cells[c - 1]
+      if (cell && (cell.offsetTop < list.scrollTop || cell.offsetTop + cell.offsetHeight > list.scrollTop + list.clientHeight)) {
+        list.scrollTop = Math.max(0, cell.offsetTop - (list.clientHeight - cell.offsetHeight) / 2)
+      }
+    }
+    return {
+      el: p,
+      end: () => {
+        tg++
+        io2.disconnect()
+        q.length = 0
+        thumbCur = null
+      }
+    }
+  }
+  const toggleThumbs = () => {
+    if (paneKind === 'thumbs') { closePane(); return }
+    const b = buildThumbs()
+    openPane('thumbs', b.el, b.end)
+    sideThumbs.style.background = 'var(--pv-press)'
+    if (thumbCur) thumbCur(curPage())
+  }
+
   const toggleSearch = () => {
     if (paneKind === 'search') { closePane(); return }
     const el = buildSearch()

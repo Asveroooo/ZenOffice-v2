@@ -423,5 +423,6 @@ const P: Record<string, string> = {
   "pvSearchOf": "{i} dari {n}",
   "pvPageN": "Halaman {n}",
   "pvClose": "Tutup",
+  "pvThumbs": "Thumbnail",
 }
 export default P

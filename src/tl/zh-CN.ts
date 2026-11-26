@@ -423,5 +423,6 @@ const P: Record<string, string> = {
   "pvSearchOf": "第 {i} 项，共 {n} 项",
   "pvPageN": "第 {n} 页",
   "pvClose": "关闭",
+  "pvThumbs": "缩略图",
 }
 export default P
