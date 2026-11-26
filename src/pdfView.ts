@@ -90,7 +90,7 @@ function itemBtn(it: Item): HTMLButtonElement {
   b.type = 'button'
   const live = !!it.on || !!it.act
   b.style.cssText = `display:flex;flex-direction:${it.big ? 'column' : 'row'};align-items:center;justify-content:center;gap:${it.big ? px(2) : px(6)};min-width:${it.big ? px(54) : px(24)};height:${it.big ? px(52) : px(24)};padding:0 ${px(3)};border:0;border-radius:8px;background:${it.act ? 'var(--pv-press)' : 'transparent'};color:inherit;font:inherit;touch-action:manipulation;opacity:${live ? 1 : 0.38};pointer-events:${it.on ? 'auto' : 'none'};flex:none`
-  b.innerHTML = ico(it.k, Math.round((it.big ? 28 : 20) * U)) + (it.label ? `<span style="font-size:${px(11)};line-height:1.1;text-align:center;white-space:nowrap">${it.label}</span>` : '')
+  b.innerHTML = ico(it.k, it.big ? 26 : 20) + (it.label ? `<span style="font-size:11px;line-height:1.1;text-align:center;white-space:nowrap">${it.label}</span>` : '')
   if (it.label) b.setAttribute('aria-label', it.label)
   if (it.on) {
     b.onclick = it.on
@@ -137,7 +137,7 @@ export async function mountPdfView(host: HTMLElement, buffer: ArrayBuffer, onSav
   tabsRow.append(tabsL, tabsR)
   root.append(quick, tabsRow, card, wrap, status)
   host.appendChild(root)
-  root.style.fontSize = px(11)
+  root.style.fontSize = '11px'
   quick.style.height = px(24)
   quick.style.padding = '0 ' + px(6)
   tabsRow.style.height = px(24)
@@ -146,7 +146,7 @@ export async function mountPdfView(host: HTMLElement, buffer: ArrayBuffer, onSav
   card.style.minHeight = px(66)
   card.style.padding = px(7) + ' 0'
   card.style.overflowY = 'hidden'
-  status.style.height = px(25)
+  status.style.height = '32px'
   status.style.padding = '0 ' + px(10)
 
   const first = await pdf.getPage(1)
@@ -460,7 +460,7 @@ export async function mountPdfView(host: HTMLElement, buffer: ArrayBuffer, onSav
     const list = TABS[mode]
     if (!list.includes(tab)) tab = 'home'
     for (const t of list) {
-      const b = mk('button', `height:${px(22)};padding:0 ${px(12)};border:0;border-bottom:2px solid ${t === tab && !collapsed ? ACC : 'transparent'};background:transparent;color:inherit;font:inherit;font-size:${px(12)};opacity:${t === tab ? 1 : 0.8};touch-action:manipulation;white-space:nowrap`)
+      const b = mk('button', `height:${px(22)};padding:0 ${px(12)};border:0;border-bottom:2px solid ${t === tab && !collapsed ? ACC : 'transparent'};background:transparent;color:inherit;font:inherit;font-size:12px;opacity:${t === tab ? 1 : 0.8};touch-action:manipulation;white-space:nowrap`)
       b.type = 'button'
       b.textContent = tr(TAB_KEY[t])
       b.onclick = () => {
