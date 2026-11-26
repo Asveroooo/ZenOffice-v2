@@ -806,6 +806,151 @@ export async function mountPdfView(host: HTMLElement, buffer: ArrayBuffer, onSav
     if (inp) inp.focus()
   }
 
+  // ---------- salin, pilih semua, tangan ----------
+  type Tool = 'select' | 'hand'
+  type It2 = PgTxt['it'][number]
+  let tool: Tool = 'select'
+  let allSel = false
+  let allRange: Range | null = null
+  let selBusy = false
+  const toolBtn: { hand?: HTMLButtonElement; select?: HTMLButtonElement } = {}
+  const handSty = document.createElement('style')
+  handSty.textContent = '.pdfv-hand .pdfv-tl{pointer-events:none;-webkit-user-select:none;user-select:none}'
+  root.appendChild(handSty)
+  const paintTool = () => {
+    if (toolBtn.hand) toolBtn.hand.style.background = tool === 'hand' ? 'var(--pv-press)' : 'transparent'
+    if (toolBtn.select) toolBtn.select.style.background = tool === 'select' ? 'var(--pv-press)' : 'transparent'
+  }
+  const setTool = (t: Tool) => {
+    if (tool === t) return
+    tool = t
+    root.classList.toggle('pdfv-hand', t === 'hand')
+    wrap.style.cursor = t === 'hand' ? 'grab' : ''
+    if (t === 'hand') {
+      document.getSelection()?.removeAllRanges()
+      allSel = false
+    }
+    paintTool()
+  }
+
+  const sepAfter = (x: It2, nx: It2 | undefined) => (!nx || Math.abs(nx.t - x.t) > x.h * 0.5 ? '\n' : needSp(x, nx) ? ' ' : '')
+  const selText = (): string => {
+    const sel = document.getSelection()
+    if (!sel || !sel.rangeCount || sel.isCollapsed) return ''
+    const r = sel.getRangeAt(0)
+    let out = ''
+    let sep = ''
+    for (const sp of Array.from(inner.querySelectorAll<HTMLElement>('.pdfv-tl span'))) {
+      const tn = sp.firstChild
+      if (!tn || !r.intersectsNode(sp)) continue
+      const t = tn.textContent || ''
+      const a = r.startContainer === tn ? r.startOffset : 0
+      const b = r.endContainer === tn ? r.endOffset : t.length
+      if (b <= a) continue
+      out += sep + t.slice(a, b)
+      sep = b === t.length ? sp.dataset.g || '' : ''
+    }
+    return out.replace(/\s+$/, '')
+  }
+  const allTextSync = (): string => {
+    const parts: string[] = []
+    for (let n = 1; n <= pdf.numPages; n++) {
+      const pt = txt.get(n)
+      if (!pt) continue
+      let t = ''
+      for (let i = 0; i < pt.it.length; i++) t += pt.it[i].s + sepAfter(pt.it[i], pt.it[i + 1])
+      parts.push(t.replace(/\s+$/, ''))
+    }
+    return parts.join('\n\n')
+  }
+  const writeClip = async (t: string): Promise<boolean> => {
+    try {
+      await navigator.clipboard.writeText(t)
+      return true
+    } catch { /* lanjut ke cadangan */ }
+    const sel = document.getSelection()
+    const keep = sel && sel.rangeCount ? sel.getRangeAt(0).cloneRange() : null
+    const ta = document.createElement('textarea')
+    ta.value = t
+    ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0'
+    root.appendChild(ta)
+    ta.select()
+    let ok = false
+    try { ok = document.execCommand('copy') } catch { ok = false }
+    ta.remove()
+    if (keep && sel) {
+      sel.removeAllRanges()
+      sel.addRange(keep)
+    }
+    return ok
+  }
+  const doCopy = async () => {
+    const t = allSel ? allTextSync() : selText()
+    if (!t) return
+    if (!(await writeClip(t))) console.error('[pdfView] gagal menyalin ke papan klip')
+  }
+  const selectAll = async () => {
+    if (selBusy) return
+    selBusy = true
+    try {
+      if (tool === 'hand') setTool('select')
+      for (let n = 1; n <= pdf.numPages; n++) {
+        if (dead) return
+        try { await pageText(n) } catch { /* lewati halaman bermasalah */ }
+      }
+      if (dead) return
+      const spans = Array.from(inner.querySelectorAll<HTMLElement>('.pdfv-tl span'))
+      const sel = document.getSelection()
+      if (!spans.length || !sel) return
+      const r = document.createRange()
+      r.setStartBefore(spans[0])
+      r.setEndAfter(spans[spans.length - 1])
+      sel.removeAllRanges()
+      sel.addRange(r)
+      allRange = r
+      allSel = true
+    } finally {
+      selBusy = false
+    }
+  }
+  const onSelCh = () => {
+    if (!allSel) return
+    const sel = document.getSelection()
+    const r = sel && sel.rangeCount ? sel.getRangeAt(0) : null
+    if (!r || !allRange || r.compareBoundaryPoints(Range.START_TO_START, allRange) !== 0 || r.compareBoundaryPoints(Range.END_TO_END, allRange) !== 0) allSel = false
+  }
+  document.addEventListener('selectionchange', onSelCh)
+  root.addEventListener('focusin', () => { allSel = false })
+  root.addEventListener('copy', (e) => {
+    const a = document.activeElement
+    if (a instanceof HTMLInputElement || a instanceof HTMLTextAreaElement) return
+    const t = allSel ? allTextSync() : selText()
+    if (!t || !e.clipboardData) return
+    e.clipboardData.setData('text/plain', t)
+    e.preventDefault()
+  })
+
+  let drag: { id: number; x: number; y: number; l: number; t: number } | null = null
+  wrap.addEventListener('pointerdown', (e) => {
+    allSel = false
+    if (tool !== 'hand' || e.pointerType !== 'mouse' || e.button !== 0) return
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, l: wrap.scrollLeft, t: wrap.scrollTop }
+    wrap.setPointerCapture(e.pointerId)
+    wrap.style.cursor = 'grabbing'
+  })
+  wrap.addEventListener('pointermove', (e) => {
+    if (!drag || e.pointerId !== drag.id) return
+    wrap.scrollLeft = drag.l - (e.clientX - drag.x)
+    wrap.scrollTop = drag.t - (e.clientY - drag.y)
+  })
+  const endDrag = (e: PointerEvent) => {
+    if (!drag || e.pointerId !== drag.id) return
+    drag = null
+    wrap.style.cursor = tool === 'hand' ? 'grab' : ''
+  }
+  wrap.addEventListener('pointerup', endDrag)
+  wrap.addEventListener('pointercancel', endDrag)
+
   // ---------- simpan ----------
   const saveBtn = itemBtn({ k: 'save', on: onSave ? () => { void doSave() } : undefined })
   saveBtn.className = 'pdfv-save'
@@ -897,11 +1042,11 @@ export async function mountPdfView(host: HTMLElement, buffer: ArrayBuffer, onSav
     if (tab === 'file') {
       g.push(box('display:flex', [itemBtn({ k: 'save', label: tr('save'), big: true, on: onSave ? () => { void doSave() } : undefined })]))
     } else if (tab === 'home') {
-      g.push(box('display:grid;grid-template-columns:repeat(2,auto);align-content:center;padding:0 6px', ['copy', 'cut', 'paste', 'selall'].map((k) => itemBtn({ k }))))
+      g.push(box('display:grid;grid-template-columns:repeat(2,auto);align-content:center;padding:0 6px', ['copy', 'cut', 'paste', 'selall'].map((k) => itemBtn({ k, on: k === 'copy' ? () => { void doCopy() } : k === 'selall' ? () => { void selectAll() } : undefined }))))
       g.push(box('display:flex;align-items:center;padding:0 4px', [
         dis('editpdf', tr('pvEditPdf'), { act: mode === 'editing' }),
-        dis('hand', tr('pvHand')),
-        dis('select', tr('pvSelect'), { act: true })
+        (toolBtn.hand = dis('hand', tr('pvHand'), { act: tool === 'hand', on: () => setTool('hand') })),
+        (toolBtn.select = dis('select', tr('pvSelect'), { act: tool === 'select', on: () => setTool('select') }))
       ]))
       if (mode === 'editing') {
         g.push(fontGroup())
@@ -1169,6 +1314,7 @@ export async function mountPdfView(host: HTMLElement, buffer: ArrayBuffer, onSav
       closeMenu(true)
       closePane(true)
       txt.clear()
+      document.removeEventListener('selectionchange', onSelCh)
       root.removeEventListener('pointerdown', onRootDown)
       mo.disconnect()
       wrap.removeEventListener('scroll', onScroll)
