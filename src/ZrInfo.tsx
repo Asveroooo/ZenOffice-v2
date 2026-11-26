@@ -32,6 +32,8 @@ const P_TAG = 'M3 12V4h8l9 9-8 8zM7.5 8.5h.01'
 const P_LIB = 'M3 20h18M5 20V9l7-5 7 5v11M9 20v-6h6v6'
 const P_COLL = 'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'
 const P_CHV = 'M6 9l6 6 6-6'
+const P_REL = 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1'
+const P_DOC = 'M6 3h8l5 5v13H6zM14 3v5h5M9 12h7M9 16h7'
 
 function SIco(p: { d: string; s?: number }) {
   const s = p.s || 18
@@ -51,6 +53,9 @@ export function ZrInfo(props: {
   colls: Collection[]
   inColls: string[]
   onColls: (ids: string[]) => void
+  related: RefItem[]
+  onRelOpen: () => void
+  onRelDel: (id: string) => void
 }) {
   useTx()
   const { locale } = useLocale()
@@ -451,7 +456,7 @@ export function ZrInfo(props: {
         )}
       </div>
       {secOpen('colls') && (
-        <div className="zr-sb">
+        <div className="zr-sbd">
           <div className="zr-sr">
             <SIco d={P_LIB} />
             <span className="zr-sn" dir="auto">{tr('zrMyLibrary')}</span>
@@ -517,7 +522,7 @@ export function ZrInfo(props: {
         </button>
       </div>
       {secOpen('tags') && (
-        <div className="zr-sb">
+        <div className="zr-sbd">
           {props.tags.map((g, i) => (
             <div className="zr-sr" key={g.t}>
               <SIco d={P_TAG} />
@@ -550,6 +555,46 @@ export function ZrInfo(props: {
               </button>
             </div>
           )}
+        </div>
+      )}
+    </section>
+  )
+
+  const secRel = (
+    <section className="zr-sec">
+      <div className="zr-sh">
+        <button type="button" className="zr-shb" aria-expanded={secOpen('rel')} onClick={() => secToggle('rel')}>
+          <SIco d={P_REL} />
+          <span dir="auto">{tr('zrSecRel').replace('{n}', String(props.related.length))}</span>
+        </button>
+        <button
+          type="button"
+          className="zr-ca zr-sa"
+          aria-label={tr('zrAddRelA')}
+          onClick={() => {
+            if (!secOpen('rel')) secToggle('rel')
+            props.onRelOpen()
+          }}
+        >
+          +
+        </button>
+        <button type="button" className="zr-ca zr-sa" aria-label={tr('zrToggleSec')} onClick={() => secToggle('rel')}>
+          <span className={`zr-sch${secOpen('rel') ? ' open' : ''}`}>
+            <SIco d={P_CHV} s={14} />
+          </span>
+        </button>
+      </div>
+      {secOpen('rel') && props.related.length > 0 && (
+        <div className="zr-sbd">
+          {props.related.map((r) => (
+            <div className="zr-sr" key={r.id}>
+              <SIco d={P_DOC} />
+              <span className="zr-sn" dir="auto">{r.title || '\u00a0'}</span>
+              <button type="button" className="zr-ca zr-sa" aria-label={tr('zrRemoveRelA')} onClick={() => props.onRelDel(r.id)}>
+                −
+              </button>
+            </div>
+          ))}
         </div>
       )}
     </section>
@@ -594,6 +639,7 @@ export function ZrInfo(props: {
       )}
       {secColls}
       {secTags}
+      {secRel}
     </div>
   )
 }

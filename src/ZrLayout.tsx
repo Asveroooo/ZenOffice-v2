@@ -12,6 +12,7 @@ import { fromZ } from './zrFields'
 import { useLocale } from './i18n'
 import { matches, readMode, saveMode, type SMode } from './zrSearch'
 import { ZrTags, tagPool, readFlag, saveFlag } from './ZrTags'
+import { ZrPick } from './ZrPick'
 import { ZrDialog, type ZrDlg } from './ZrDialog'
 import { ZrItems } from './ZrItems'
 import { ZrInfo } from './ZrInfo'
@@ -120,6 +121,7 @@ export function ZrLayout(props: { onLegacy: () => void }) {
   const base = view === 'trash' ? trashItems : items.filter((x) => inView(view, x, meta))
   // ZUI-17: panel tag. Tag terpilih menyaring daftar; pencarian ikut membaca tag.
   const [tagSel, setTagSel] = useState<string[]>([])
+  const [pickFor, setPickFor] = useState('') // ZUI-19: id item yang sedang memilih Related
   const [tagAuto, setTagAuto] = useState<boolean>(() => readFlag('auto', true))
   const [tagAll, setTagAll] = useState<boolean>(() => readFlag('all', false))
   const tagList = tagPool(tagAll ? items : base, meta, tagAuto)
@@ -152,6 +154,22 @@ export function ZrLayout(props: { onLegacy: () => void }) {
     tagCommit({ ...m, items: nx })
   }
   // ZUI-18: tag dan keanggotaan koleksi item terpilih (seksi di panel kanan)
+  // ZUI-19: Related dua arah (A terkait B berarti B terkait A)
+  function relMeta(m0: Meta, a: string, ids: string[], on: boolean): Meta {
+    let m = m0
+    const one = (p: string, q: string) => {
+      const cur = itemMeta(m, p).related
+      m = setItemMeta(m, p, { related: on ? (cur.indexOf(q) >= 0 ? cur : cur.concat([q])) : cur.filter((r) => r !== q) })
+    }
+    ids.forEach((b) => {
+      one(a, b)
+      one(b, a)
+    })
+    return m
+  }
+  const pickOpts: { v: string; label: string }[] = [{ v: 'lib', label: tr('zrMyLibrary') }]
+    .concat(walk(meta.collections, null).map((r) => ({ v: 'c:' + r.c.id, label: '\u00a0\u00a0'.repeat(r.depth) + r.c.name })))
+    .concat([{ v: 'recent', label: tr('zrRecentlyRead') }, { v: 'unfiled', label: tr('zrUnfiled') }])
   function infoProps(id: string) {
     const im = itemMeta(meta, id)
     return {
@@ -159,7 +177,10 @@ export function ZrLayout(props: { onLegacy: () => void }) {
       onTags: (list: Tag[]) => tagCommit(setItemMeta(metaRef.current, id, { tags: list })),
       colls: meta.collections,
       inColls: im.colls,
-      onColls: (ids: string[]) => tagCommit(setItemMeta(metaRef.current, id, { colls: ids }))
+      onColls: (ids: string[]) => tagCommit(setItemMeta(metaRef.current, id, { colls: ids })),
+      related: im.related.map((rid) => items.find((x) => x.id === rid)).filter((x): x is RefItem => !!x),
+      onRelOpen: () => setPickFor(id),
+      onRelDel: (rid: string) => tagCommit(relMeta(metaRef.current, id, [rid], false))
     }
   }
   const smLabel = smode === 'tcy' ? tr('zrSearchTcy') : smode === 'all' ? tr('zrSearchAll') : tr('zrSearchEvery')
@@ -855,6 +876,16 @@ export function ZrLayout(props: { onLegacy: () => void }) {
         )}
       </div>
       {dlg && <ZrDialog key={dlg.title} d={dlg} onClose={() => setDlg(null)} />}
+      {pickFor && (
+        <ZrPick
+          key={pickFor}
+          opts={pickOpts}
+          itemsOf={(v) => items.filter((x) => x.id !== pickFor && inView(v, x, metaRef.current))}
+          skip={itemMeta(meta, pickFor).related}
+          onOk={(ids) => tagCommit(relMeta(metaRef.current, pickFor, ids, true))}
+          onClose={() => setPickFor('')}
+        />
+      )}
       {ctx && <ZrCtx key={ctx.k + ctx.id + ctx.x + ctx.y} x={ctx.x} y={ctx.y} items={ctxList()} label={ctx.k === 'smode' ? tr('zrSearchMode') : ctx.k === 'newitem' ? tr('zrNewItem') : ctx.k === 'item' || ctx.k === 'trash' ? tr('zrItemActions') : tr('zrCollActions')} scroll={ctx.k === 'newitem'} inline={mode === 'narrow'} onClose={() => setCtx(null)} />}
       {rep && <ZrReport item={rep} onClose={() => setRep(null)} />}
     </div>
