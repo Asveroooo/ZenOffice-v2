@@ -897,6 +897,23 @@ export async function mountPdfView(host: HTMLElement, buffer: ArrayBuffer, onSav
   })))
   tabsR.append(modeBtn, itemBtn({ k: 'search', on: () => toggleSearch() }))
 
+  const collapseRibbon = () => {
+    const g = ++swGen
+    swAnim.forEach((o) => o.cancel())
+    swAnim = []
+    collapsed = true
+    renderTabs()
+    const kids = Array.from(card.children)
+    if (!kids.length) { renderRibbon(); return }
+    swAnim = kids.map((el) => el.animate(
+      [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-4px)' }],
+      { duration: 130, easing: 'ease-in', fill: 'forwards' }
+    ))
+    swAnim[0].onfinish = () => {
+      if (g !== swGen) return
+      renderRibbon()
+    }
+  }
   const switchTab = (t: TabId) => {
     const list = TABS[mode]
     const dir = list.indexOf(t) >= list.indexOf(tab) ? 1 : -1
@@ -930,8 +947,9 @@ export async function mountPdfView(host: HTMLElement, buffer: ArrayBuffer, onSav
       b.type = 'button'
       b.textContent = tr(TAB_KEY[t])
       b.onclick = () => {
-        if (t === tab) { collapsed = !collapsed; renderTabs(); renderRibbon() }
-        else switchTab(t)
+        if (t !== tab) switchTab(t)
+        else if (collapsed) { collapsed = false; renderTabs(); renderRibbon() }
+        else collapseRibbon()
       }
       tabsL.appendChild(b)
     }
