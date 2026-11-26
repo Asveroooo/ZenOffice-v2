@@ -1,11 +1,13 @@
 import * as pdfjs from 'pdfjs-dist'
 import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
 import { tr } from './tx'
+import type { PdfAnnot } from './pdfEditor'
 
 pdfjs.GlobalWorkerOptions.workerSrc = workerUrl
 
 export type PdfView = {
   pageCount: number
+  getAnnots(): PdfAnnot[]
   destroy(): void
 }
 
@@ -104,7 +106,7 @@ function itemBtn(it: Item): HTMLButtonElement {
   return b
 }
 
-export async function mountPdfView(host: HTMLElement, buffer: ArrayBuffer, onSave?: () => Promise<void>, title?: string): Promise<PdfView> {
+export async function mountPdfView(host: HTMLElement, buffer: ArrayBuffer, onSave?: () => Promise<void>, title?: string, onChange?: () => void): Promise<PdfView> {
   const res = new URL('pdfjs/', new URL(import.meta.env.BASE_URL || './', window.location.href)).href
   const task = pdfjs.getDocument({
     data: new Uint8Array(buffer.slice(0)),
@@ -360,6 +362,81 @@ export async function mountPdfView(host: HTMLElement, buffer: ArrayBuffer, onSav
   }
   root.addEventListener('pointerdown', onRootDown)
 
+  // ---------- anotasi: highlight, underline, strikeout ----------
+  type Ann = PdfAnnot
+  type Rc = { x: number; y: number; w: number; h: number }
+  const anns: Ann[] = []
+  const drawAnn = (slot: HTMLDivElement) => {
+    slot.querySelector('.pdfv-an')?.remove()
+    const n = Number(slot.dataset.n)
+    const mine = anns.filter((a) => a.p === n)
+    if (!mine.length) return
+    const ov = mk('div', 'position:absolute;inset:0;pointer-events:none;z-index:1')
+    ov.className = 'pdfv-an'
+    for (const a of mine) {
+      for (const q of a.q) {
+        const pos = 'position:absolute;left:' + q.l * 100 + '%;width:' + q.w * 100 + '%;'
+        if (a.k === 'hl') ov.appendChild(mk('div', pos + 'top:' + q.t * 100 + '%;height:' + q.h * 100 + '%;border-radius:2px;mix-blend-mode:multiply;background:rgba(255,230,0,.5)'))
+        else if (a.k === 'ul') ov.appendChild(mk('div', pos + 'top:calc(' + (q.t + q.h) * 100 + '% - 2px);height:2px;background:#1a73e8'))
+        else ov.appendChild(mk('div', pos + 'top:calc(' + (q.t + q.h / 2) * 100 + '% - 1px);height:2px;background:#d32f2f'))
+      }
+    }
+    slot.appendChild(ov)
+  }
+  const redrawAnn = () => { for (const s of slots) drawAnn(s) }
+  const selRects = () => {
+    const out = new Map<number, { sw: number; sh: number; r: Rc[] }>()
+    const sel = document.getSelection()
+    if (!sel || !sel.rangeCount || sel.isCollapsed) return out
+    const rg = sel.getRangeAt(0)
+    for (const sp of Array.from(inner.querySelectorAll<HTMLElement>('.pdfv-tl span'))) {
+      const tn = sp.firstChild
+      if (!tn || !rg.intersectsNode(sp)) continue
+      const t = tn.textContent || ''
+      const a = rg.startContainer === tn ? rg.startOffset : 0
+      const b = rg.endContainer === tn ? rg.endOffset : t.length
+      if (b <= a) continue
+      const slot = sp.closest<HTMLElement>('[data-n]')
+      if (!slot) continue
+      const rr = document.createRange()
+      rr.setStart(tn, a)
+      rr.setEnd(tn, b)
+      const bb = rr.getBoundingClientRect()
+      if (bb.width < 0.5 || bb.height < 0.5) continue
+      const sr = slot.getBoundingClientRect()
+      const n = Number(slot.dataset.n)
+      let g = out.get(n)
+      if (!g) {
+        g = { sw: sr.width, sh: sr.height, r: [] }
+        out.set(n, g)
+      }
+      g.r.push({ x: bb.left - sr.left, y: bb.top - sr.top, w: bb.width, h: bb.height })
+    }
+    return out
+  }
+  const addAnn = (k: Ann['k']) => {
+    const got = selRects()
+    if (!got.size) return
+    for (const [p, g] of got) {
+      const m: Rc[] = []
+      for (const c of g.r) {
+        const l = m[m.length - 1]
+        if (l && Math.abs(c.y - l.y) < l.h * 0.5 && c.x <= l.x + l.w + l.h * 0.6) {
+          const x2 = Math.max(l.x + l.w, c.x + c.w)
+          const y1 = Math.min(l.y, c.y)
+          const y2 = Math.max(l.y + l.h, c.y + c.h)
+          l.w = x2 - l.x
+          l.y = y1
+          l.h = y2 - y1
+        } else m.push({ ...c })
+      }
+      anns.push({ k, p, q: m.map((c) => ({ l: c.x / g.sw, t: c.y / g.sh, w: c.w / g.sw, h: c.h / g.sh })) })
+    }
+    document.getSelection()?.removeAllRanges()
+    redrawAnn()
+    onChange?.()
+  }
+
   // ---------- panel kiri: cari teks ----------
   type Mark = { l: number; t: number; w: number; h: number; i: number }
   type PgTxt = { pw: number; ph: number; it: { s: string; l: number; t: number; w: number; h: number; f: string }[] }
@@ -384,6 +461,7 @@ export async function mountPdfView(host: HTMLElement, buffer: ArrayBuffer, onSav
 
   const decorate = (slot: HTMLDivElement) => {
     slot.querySelector('.pdfv-hl')?.remove()
+    drawAnn(slot)
     const ms = marks.get(Number(slot.dataset.n))
     if (!ms || !ms.length) return
     const ov = mk('div', 'position:absolute;inset:0;pointer-events:none;z-index:1')
@@ -1059,7 +1137,7 @@ export async function mountPdfView(host: HTMLElement, buffer: ArrayBuffer, onSav
     } else if (tab === 'forms') {
       g.push(box('display:flex;align-items:center', [dis('textfield', tr('pvTextField')), dis('checkbox', tr('pvCheckbox'))]))
     } else if (tab === 'comment') {
-      g.push(box('display:flex;align-items:center', [dis('comment', tr('pvComment')), dis('highlight', tr('pvHighlight')), dis('underline', tr('pvUnderline')), dis('strike', tr('pvStrike'))]))
+      g.push(box('display:flex;align-items:center', [dis('comment', tr('pvComment')), dis('highlight', tr('pvHighlight'), { on: () => addAnn('hl') }), dis('underline', tr('pvUnderline'), { on: () => addAnn('ul') }), dis('strike', tr('pvStrike'), { on: () => addAnn('st') })]))
     } else {
       g.push(navGroup(), zoomGroup())
     }
@@ -1307,6 +1385,7 @@ export async function mountPdfView(host: HTMLElement, buffer: ArrayBuffer, onSav
 
   return {
     pageCount: pdf.numPages,
+    getAnnots: () => anns.map((a) => ({ k: a.k, p: a.p, q: a.q.map((x) => ({ ...x })) })),
     destroy() {
       dead = true
       gen++

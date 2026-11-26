@@ -15,7 +15,7 @@ import { writeFileBuffer } from './fs/workspace'
 import type { PendingDoc } from './pendingDoc'
 import { editorThemeId, type Theme } from './theme'
 import { createPdfEditor } from './pdfEditor'
-import { mountPdfView } from './pdfView'
+import { mountPdfView, type PdfView } from './pdfView'
 
 const BASE_URL = new URL(import.meta.env.BASE_URL || './', window.location.href).href
 
@@ -48,9 +48,11 @@ function pdfNoPages(buf: ArrayBuffer): boolean {
   return /\/Count 0\b/.test(s) && !/\/Type\s*\/Page\b/.test(s)
 }
 
-async function openNativePdf(host: HTMLElement, buf: ArrayBuffer, title: string, onSave: () => Promise<void>): Promise<OfficeEditor> {
-  const ed = await createPdfEditor({ buffer: buf, title })
-  const view = await mountPdfView(host, buf, onSave, title)
+async function openNativePdf(host: HTMLElement, buf: ArrayBuffer, title: string, onSave: () => Promise<void>, onChange?: () => void): Promise<OfficeEditor> {
+  const hold: { v?: PdfView } = {}
+  const ed = await createPdfEditor({ buffer: buf, title, annots: () => hold.v?.getAnnots() ?? [] })
+  const view = await mountPdfView(host, buf, onSave, title, onChange)
+  hold.v = view
   return {
     save: (f) => ed.save(f),
     destroy() { view.destroy(); ed.destroy() },
@@ -357,7 +359,7 @@ export function EditorPage(props: Props) {
         try { nativeOn = localStorage.getItem('oo-web-local-pdfnative') === '1' } catch {}
         const useNative = nativeOn && doc.fileType === 'pdf' && !!doc.buffer && doc.buffer.byteLength > 0
         nativePdfRef.current = useNative
-        const editor: OfficeEditor = useNative ? await openNativePdf(mount, doc.buffer as ArrayBuffer, doc.title, onSave) : await createEditor({
+        const editor: OfficeEditor = useNative ? await openNativePdf(mount, doc.buffer as ArrayBuffer, doc.title, onSave, () => { propsRef.current.onModified(propsRef.current.id, true); recArm() }) : await createEditor({
           container: mount,
           baseUrl: BASE_URL,
           document: {
