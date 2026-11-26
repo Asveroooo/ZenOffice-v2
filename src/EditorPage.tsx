@@ -15,6 +15,7 @@ import { writeFileBuffer } from './fs/workspace'
 import type { PendingDoc } from './pendingDoc'
 import { editorThemeId, type Theme } from './theme'
 import { createPdfEditor } from './pdfEditor'
+import { blankPdf } from './pdfBlank'
 import { mountPdfView, type PdfView } from './pdfView'
 
 const BASE_URL = new URL(import.meta.env.BASE_URL || './', window.location.href).href
@@ -356,10 +357,12 @@ export function EditorPage(props: Props) {
         }
         await prepareCustomFonts().catch(() => {})
         let nativeOn = false
-        try { nativeOn = localStorage.getItem('oo-web-local-pdfnative') === '1' } catch {}
-        const useNative = nativeOn && doc.fileType === 'pdf' && !!doc.buffer && doc.buffer.byteLength > 0
+        try { nativeOn = localStorage.getItem('oo-web-local-pdfnative') !== '0' } catch { nativeOn = true }
+        let pdfBuf: ArrayBuffer | null | undefined = doc.buffer
+        if (nativeOn && doc.fileType === 'pdf' && !(pdfBuf && pdfBuf.byteLength > 0)) pdfBuf = await blankPdf()
+        const useNative = nativeOn && doc.fileType === 'pdf' && !!pdfBuf && pdfBuf.byteLength > 0
         nativePdfRef.current = useNative
-        const editor: OfficeEditor = useNative ? await openNativePdf(mount, doc.buffer as ArrayBuffer, doc.title, onSave, () => { propsRef.current.onModified(propsRef.current.id, true); recArm() }) : await createEditor({
+        const editor: OfficeEditor = useNative ? await openNativePdf(mount, pdfBuf as ArrayBuffer, doc.title, onSave, () => { propsRef.current.onModified(propsRef.current.id, true); recArm() }) : await createEditor({
           container: mount,
           baseUrl: BASE_URL,
           document: {
