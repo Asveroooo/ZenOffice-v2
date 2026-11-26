@@ -212,6 +212,13 @@ export async function mountPdfView(host: HTMLElement, buffer: ArrayBuffer, onSav
       slot.replaceChildren(canvas)
       decorate(slot)
       canvases.set(n, canvas)
+      try {
+        const pt = await pageText(n)
+        if (dead || g !== gen) return
+        addText(slot, pt, width)
+      } catch (e) {
+        console.error('[pdfView] gagal lapisan teks', n, e)
+      }
     } catch (e) {
       if (g === gen) done.delete(n)
       console.error('[pdfView] gagal render halaman', n, e)
@@ -407,6 +414,37 @@ export async function mountPdfView(host: HTMLElement, buffer: ArrayBuffer, onSav
     const a = mctx.measureText(x.s.slice(0, s0)).width * k
     const b = mctx.measureText(x.s.slice(0, e0)).width * k
     return [a, b - a]
+  }
+
+  const tlSty = document.createElement('style')
+  tlSty.textContent = '.pdfv-tl{direction:ltr;user-select:text;-webkit-user-select:text}.pdfv-tl span{position:absolute;color:transparent;white-space:pre;transform-origin:0 0;cursor:text}.pdfv-tl ::selection{background:rgba(0,100,255,.3)}'
+  root.appendChild(tlSty)
+  const addText = (slot: HTMLDivElement, pt: PgTxt, width: number) => {
+    slot.querySelector('.pdfv-tl')?.remove()
+    if (!pt.it.length) return
+    const k = width / pt.pw
+    const L = mk('div', 'position:absolute;inset:0;overflow:hidden;z-index:2;white-space:pre')
+    L.className = 'pdfv-tl'
+    const frag = document.createDocumentFragment()
+    let prev: PgTxt['it'][number] | null = null
+    for (const x of pt.it) {
+      if (x.h * k < 1) continue
+      if (prev && needSp(prev, x)) frag.appendChild(document.createTextNode(Math.abs(x.t - prev.t) > prev.h * 0.5 ? '\n' : ' '))
+      const sp = document.createElement('span')
+      sp.textContent = x.s
+      const fam = x.f.slice(x.f.indexOf('px ') + 3)
+      let sx = 1
+      if (mctx) {
+        mctx.font = x.f
+        const tot = mctx.measureText(x.s).width
+        if (tot > 0) sx = Math.min(Math.max(x.w / tot, 0.2), 5)
+      }
+      sp.style.cssText = 'left:' + x.l * k + 'px;top:' + x.t * k + 'px;font:' + x.h * k + 'px ' + fam + ';line-height:1;transform:scaleX(' + sx + ')'
+      frag.appendChild(sp)
+      prev = x
+    }
+    L.appendChild(frag)
+    slot.appendChild(L)
   }
 
   const pageText = async (n: number): Promise<PgTxt> => {
