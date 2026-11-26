@@ -1,5 +1,10 @@
+import { useEffect, useRef, useState } from 'react'
 import { tr, useTx } from './tx'
+import { useLocale } from './i18n'
+import { zlabel } from './refSchemaL'
 import type { Attachment } from './refMeta'
+
+const PREV_MAX = 40 * 1024 * 1024
 
 function fmtSize(n: number): string {
   if (n < 1024) return n + ' B'
@@ -8,12 +13,38 @@ function fmtSize(n: number): string {
   return (n / 1073741824).toFixed(1) + ' GB'
 }
 
-// NT-2: panel info lampiran (tautan web). NT-3: lampiran berkas (jenis dan ukuran).
-export function NtAttInfo(props: { att: Attachment; onDelete: () => void }) {
+// NT-2: panel info lampiran (tautan web). NT-3: lampiran berkas (jenis dan ukuran). NT-4: tombol Buka dan preview PDF.
+export function NtAttInfo(props: { att: Attachment; onDelete: () => void; onOpen?: () => void }) {
   useTx()
+  const { locale } = useLocale()
   const a = props.att
   const file = a.kind === 'file'
+  const isPdf = file && (a.mime === 'application/pdf' || /\.pdf$/i.test(a.title))
   const href = !file && /^(https?:|mailto:)/i.test(a.url) ? a.url : ''
+  const cv = useRef<HTMLCanvasElement>(null)
+  const [pages, setPages] = useState(0)
+  const [ok, setOk] = useState(false)
+
+  useEffect(() => {
+    setOk(false)
+    setPages(0)
+    const c = cv.current
+    if (!isPdf || !a.path || a.size > PREV_MAX || !c) return
+    let gone = false
+    const w = Math.max(200, Math.min(560, (c.parentElement ? c.parentElement.clientWidth : 360) - 24))
+    import('./zrPreview')
+      .then((m) => m.pdfPreview(a.path, c, w, () => gone))
+      .then((n) => {
+        if (gone) return
+        setPages(n)
+        setOk(n > 0)
+      })
+      .catch((e) => console.warn('NT-4 preview', e))
+    return () => {
+      gone = true
+    }
+  }, [a.id, a.path, a.size, isPdf])
+
   return (
     <div className="zr-info nt-att">
       <h3 className="zr-title" dir="auto">{a.title}</h3>
@@ -29,11 +60,18 @@ export function NtAttInfo(props: { att: Attachment; onDelete: () => void }) {
           <span dir="ltr">{a.url}</span>
         )}
       </div>
+      {isPdf && <canvas ref={cv} className="nt-pv" style={{ display: ok ? 'block' : 'none' }} aria-hidden="true" />}
       <dl className="zr-fields">
         <div className="zr-fr">
           <dt>{tr('citeTitle')}</dt>
           <dd dir="auto">{a.title}</dd>
         </div>
+        {pages > 0 && (
+          <div className="zr-fr">
+            <dt>{zlabel('f', 'pages', locale)}</dt>
+            <dd>{pages}</dd>
+          </div>
+        )}
         {!file && (
           <div className="zr-fr">
             <dt>{tr('ntAccessed')}</dt>
@@ -42,6 +80,9 @@ export function NtAttInfo(props: { att: Attachment; onDelete: () => void }) {
         )}
       </dl>
       <div className="nt-ad">
+        {props.onOpen && (
+          <button type="button" className="zr-btn zr-pri" onClick={props.onOpen}>{tr('open')}</button>
+        )}
         <button type="button" className="zr-btn" onClick={props.onDelete}>{tr('ntDelAtt')}</button>
       </div>
     </div>

@@ -285,3 +285,6 @@
 .nt-ai{display:flex;align-items:center;gap:8px;padding:12px;overflow-wrap:anywhere}
 .nt-ai a{color:#5b9cf5;text-decoration:underline}
 .nt-ad{padding:12px}
+/* NT-4: preview PDF lampiran */
+.nt-pv{width:calc(100% - 24px);height:auto;margin:8px 12px;border:1px solid var(--zr-line);border-radius:4px;background:#fff}
+.nt-ad .zr-btn+.zr-btn{margin-inline-start:8px}

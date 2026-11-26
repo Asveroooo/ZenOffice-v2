@@ -16,6 +16,8 @@ import { ZrPick } from './ZrPick'
 import { ZrDialog, type ZrDlg } from './ZrDialog'
 import { NtEditor } from './NtEditor'
 import { NtAttInfo } from './NtAttInfo'
+import { readPath as ntReadPath } from './nativeFiles'
+import { setPendingDoc as ntPending } from './pendingDoc'
 import { ntNew, ntMatch, ntNewAtt } from './ntNotes'
 import { ZrItems } from './ZrItems'
 import { ZrInfo } from './ZrInfo'
@@ -91,7 +93,7 @@ function modeOf(w: number): Mode {
   return w >= 1100 ? 'wide' : w >= 700 ? 'mid' : 'narrow'
 }
 
-export function ZrLayout(props: { onLegacy: () => void }) {
+export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) => void }) {
   useTx()
   const { locale } = useLocale()
   const root = useRef<HTMLDivElement>(null)
@@ -273,6 +275,23 @@ export function ZrLayout(props: { onLegacy: () => void }) {
       setSel(a.id)
     } catch (e) {
       console.warn('NT-3 attach', e)
+      setFail(true)
+    }
+  }
+  // NT-4: buka lampiran berkas di editor (PDF memakai PDF buatan sendiri). Tidak dimasukkan ke recent beranda.
+  const OPEN_EXT = ['pdf', 'docx', 'doc', 'odt', 'rtf', 'xlsx', 'xls', 'ods', 'csv', 'pptx', 'ppt', 'odp']
+  const attExt = (p: string): string => (p.lastIndexOf('.') >= 0 ? p.slice(p.lastIndexOf('.') + 1).toLowerCase() : '')
+  async function openAtt(id: string) {
+    const a = metaRef.current.attachments.find((x) => x.id === id)
+    if (!a || a.kind !== 'file') return
+    const ext = attExt(a.path)
+    if (OPEN_EXT.indexOf(ext) < 0) return
+    try {
+      const buffer = await ntReadPath(a.path)
+      ntPending({ title: a.title, fileType: ext, buffer, ephemeral: true, path: a.path })
+      props.navigate('/editor?open=' + ext)
+    } catch (e) {
+      console.warn('NT-4 open', e)
       setFail(true)
     }
   }
@@ -989,7 +1008,7 @@ export function ZrLayout(props: { onLegacy: () => void }) {
               {cur ? (
                 view === 'trash' ? <h3 className="zr-title" dir="auto">{cur.title}</h3> : <ZrInfo key={cur.id} item={cur} onChange={change} fail={fail} {...infoProps(cur.id)} />
               ) : (
-                curAtt ? <NtAttInfo att={curAtt} onDelete={() => delAtt(curAtt.id)} /> : curNote ? <NtEditor key={curNote.id} html={curNote.html} onSave={(h) => saveNote(curNote.id, h)} onDelete={() => delNote(curNote.id)} /> : <div className="zr-empty">{tr('nItems', { n: shown.length })}</div>
+                curAtt ? <NtAttInfo att={curAtt} onDelete={() => delAtt(curAtt.id)} onOpen={curAtt.kind === 'file' && OPEN_EXT.indexOf(attExt(curAtt.path)) >= 0 ? () => void openAtt(curAtt.id) : undefined} /> : curNote ? <NtEditor key={curNote.id} html={curNote.html} onSave={(h) => saveNote(curNote.id, h)} onDelete={() => delNote(curNote.id)} /> : <div className="zr-empty">{tr('nItems', { n: shown.length })}</div>
               )}
             </section>
           </>

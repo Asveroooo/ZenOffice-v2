@@ -15,7 +15,7 @@ function readPref(): boolean {
   }
 }
 
-export function RefSwitch() {
+export function RefSwitch(props: { navigate: (to: string) => void }) {
   useTx()
   const [beta, setBeta] = useState(readPref)
 
@@ -28,7 +28,7 @@ export function RefSwitch() {
     }
   }
 
-  if (beta) return <ZrLayout onLegacy={() => choose(false)} />
+  if (beta) return <ZrLayout onLegacy={() => choose(false)} navigate={props.navigate} />
   return (
     <>
       <RefPage />

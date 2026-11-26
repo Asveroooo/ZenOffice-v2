@@ -294,7 +294,7 @@ export default function App() {
         <div className={`view${active === 'home' ? ' on' : ''}`}>
           <HomePage navigate={navigate} />
         </div>
-        <div className={`view${active === 'ref' ? ' on' : ''}`}>{refOpen && <RefSwitch />}</div>
+        <div className={`view${active === 'ref' ? ' on' : ''}`}>{refOpen && <RefSwitch navigate={navigate} />}</div>
         {tabs.map((tb) => (
           <div key={tb.id} className={`view ed${active === tb.id ? ' on' : ''}`}>
             <EditorPage
