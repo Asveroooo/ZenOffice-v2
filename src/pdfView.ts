@@ -423,25 +423,37 @@ export async function mountPdfView(host: HTMLElement, buffer: ArrayBuffer, onSav
     slot.querySelector('.pdfv-tl')?.remove()
     if (!pt.it.length) return
     const k = width / pt.pw
-    const L = mk('div', 'position:absolute;inset:0;overflow:hidden;z-index:2;white-space:pre')
+    const L = mk('div', 'position:absolute;inset:0;overflow:hidden;z-index:2')
     L.className = 'pdfv-tl'
+    type It = PgTxt['it'][number]
+    const its = pt.it.filter((x) => x.h * k >= 1)
+    const sameRow = (a: It, b: It) => Math.abs(a.t - b.t) <= a.h * 0.5
     const frag = document.createDocumentFragment()
-    let prev: PgTxt['it'][number] | null = null
-    for (const x of pt.it) {
-      if (x.h * k < 1) continue
-      if (prev && needSp(prev, x)) frag.appendChild(document.createTextNode(Math.abs(x.t - prev.t) > prev.h * 0.5 ? '\n' : ' '))
-      const sp = document.createElement('span')
-      sp.textContent = x.s
-      const fam = x.f.slice(x.f.indexOf('px ') + 3)
+    for (let n = 0; n < its.length; n++) {
+      const x = its[n]
+      const pv = its[n - 1]
+      const nx = its[n + 1]
+      const fs = x.h * k
       let sx = 1
       if (mctx) {
         mctx.font = x.f
         const tot = mctx.measureText(x.s).width
         if (tot > 0) sx = Math.min(Math.max(x.w / tot, 0.2), 5)
       }
-      sp.style.cssText = 'left:' + x.l * k + 'px;top:' + x.t * k + 'px;font:' + x.h * k + 'px ' + fam + ';line-height:1;transform:scaleX(' + sx + ')'
+      const padX = 0.15 * fs
+      const lead = !pv || !sameRow(x, pv) ? Math.min(x.l * k, 3 * fs) : padX
+      const trail = !nx || !sameRow(x, nx) ? Math.min(Math.max(width - (x.l + x.w) * k, 0), 3 * fs) : padX
+      let down = 0
+      for (let m = n + 1; m < its.length; m++) {
+        if (!sameRow(x, its[m])) { down = (its[m].t - (x.t + x.h)) * k; break }
+      }
+      down = Math.min(Math.max(down, 0), 2 * fs)
+      const fam = x.f.slice(x.f.indexOf('px ') + 3)
+      const sp = document.createElement('span')
+      sp.textContent = x.s
+      sp.dataset.g = !nx || !sameRow(x, nx) ? '\n' : needSp(x, nx) ? ' ' : ''
+      sp.style.cssText = 'left:' + (x.l * k - lead) + 'px;top:' + x.t * k + 'px;font:' + fs + 'px ' + fam + ';line-height:1;padding:0 ' + trail / sx + 'px ' + down + 'px ' + lead / sx + 'px;transform:scaleX(' + sx + ')'
       frag.appendChild(sp)
-      prev = x
     }
     L.appendChild(frag)
     slot.appendChild(L)
