@@ -94,7 +94,14 @@ function itemBtn(it: Item): HTMLButtonElement {
 }
 
 export async function mountPdfView(host: HTMLElement, buffer: ArrayBuffer, onSave?: () => Promise<void>, title?: string): Promise<PdfView> {
-  const task = pdfjs.getDocument({ data: new Uint8Array(buffer.slice(0)) })
+  const res = new URL('pdfjs/', new URL(import.meta.env.BASE_URL || './', window.location.href)).href
+  const task = pdfjs.getDocument({
+    data: new Uint8Array(buffer.slice(0)),
+    wasmUrl: res + 'wasm/',
+    cMapUrl: res + 'cmaps/',
+    cMapPacked: true,
+    standardFontDataUrl: res + 'standard_fonts/'
+  })
   const pdf = await task.promise
   const dpr0 = Math.min(window.devicePixelRatio || 1, 2)
   const baseW = Math.max(host.clientWidth - 24, 200)
