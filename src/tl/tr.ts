@@ -416,5 +416,12 @@ const P: Record<string, string> = {
   "pvStrike": "Üstünü çiz",
   "pvTextField": "Metin alanı",
   "pvCheckbox": "Onay kutusu",
+  "pvSearch": "Ara",
+  "pvSearchHint": "Belgede bul",
+  "pvSearchNone": "Sonuç bulunamadı",
+  "pvSearching": "Aranıyor…",
+  "pvSearchOf": "{i} / {n}",
+  "pvPageN": "Sayfa {n}",
+  "pvClose": "Kapat",
 }
 export default P

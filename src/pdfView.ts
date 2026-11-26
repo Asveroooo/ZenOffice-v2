@@ -60,7 +60,8 @@ const IC: Record<string, string> = {
   chat: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/>',
   heads: '<path d="M4 6h16M4 11h10M4 16h16M4 21h10"/>',
   thumbs: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/>',
-  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/>'
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/>',
+  close: '<path d="M6 6l12 12M18 6L6 18"/>'
 }
 const ico = (k: string, s = 22) =>
   `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${IC[k] || ''}</svg>`
@@ -141,9 +142,10 @@ export async function mountPdfView(host: HTMLElement, buffer: ArrayBuffer, onSav
   tabsRow.append(tabsL, tabsR)
   const side = mk('div', `flex:none;width:${px(32)};display:flex;flex-direction:column;align-items:center;gap:${px(6)};padding-top:${px(8)}`)
   side.className = 'pdfv-side'
-  for (const k of ['search', 'comment', 'chat', 'heads', 'thumbs', 'info']) side.appendChild(itemBtn({ k }))
+  const sideSearch = itemBtn({ k: 'search', on: () => toggleSearch() })
+  for (const k of ['search', 'comment', 'chat', 'heads', 'thumbs', 'info']) side.appendChild(k === 'search' ? sideSearch : itemBtn({ k }))
   wrap.style.minWidth = '0'
-  const mid = mk('div', 'flex:1 1 auto;min-height:0;display:flex')
+  const mid = mk('div', 'position:relative;flex:1 1 auto;min-height:0;display:flex')
   mid.append(side, wrap)
   root.append(quick, tabsRow, card, mid, status)
   host.appendChild(root)
@@ -203,6 +205,7 @@ export async function mountPdfView(host: HTMLElement, buffer: ArrayBuffer, onSav
       if (dead || g !== gen) return
       slot.style.height = (width * base.height) / base.width + 'px'
       slot.replaceChildren(canvas)
+      decorate(slot)
       canvases.set(n, canvas)
     } catch (e) {
       if (g === gen) done.delete(n)
@@ -230,7 +233,7 @@ export async function mountPdfView(host: HTMLElement, buffer: ArrayBuffer, onSav
     for (let n = 1; n <= pdf.numPages; n++) {
       const slot = document.createElement('div')
       slot.dataset.n = String(n)
-      slot.style.cssText = `flex:none;width:${width}px;height:${h}px;margin:0 auto ${gap}px;background:#fff`
+      slot.style.cssText = `position:relative;flex:none;width:${width}px;height:${h}px;margin:0 auto ${gap}px;background:#fff`
       const old = canvases.get(n)
       if (old) {
         old.style.width = '100%'
@@ -238,6 +241,7 @@ export async function mountPdfView(host: HTMLElement, buffer: ArrayBuffer, onSav
         old.style.display = 'block'
         slot.appendChild(old)
       }
+      decorate(slot)
       inner.appendChild(slot)
       slots.push(slot)
       io.observe(slot)
@@ -333,6 +337,226 @@ export async function mountPdfView(host: HTMLElement, buffer: ArrayBuffer, onSav
     if (menuEl && !menuEl.contains(t) && !(menuAnchor && menuAnchor.contains(t))) closeMenu()
   }
   root.addEventListener('pointerdown', onRootDown)
+
+  // ---------- panel kiri: cari teks ----------
+  type Mark = { l: number; t: number; w: number; h: number; i: number }
+  type PgTxt = { pw: number; ph: number; it: { s: string; l: number; t: number; w: number; h: number }[] }
+  type Hit = { p: number; y: number; pre: string; mid: string; post: string }
+  const MAXH = 500
+  const mul = (a: number[], b: number[]) => [
+    a[0] * b[0] + a[2] * b[1], a[1] * b[0] + a[3] * b[1],
+    a[0] * b[2] + a[2] * b[3], a[1] * b[2] + a[3] * b[3],
+    a[0] * b[4] + a[2] * b[5] + a[4], a[1] * b[4] + a[3] * b[5] + a[5]
+  ]
+  const txt = new Map<number, PgTxt>()
+  const marks = new Map<number, Mark[]>()
+  let hits: Hit[] = []
+  let rows: HTMLButtonElement[] = []
+  let cur = -1
+  let sgen = 0
+  let lastQ = ''
+  let infoEl: HTMLElement | null = null
+  let pane: HTMLDivElement | null = null
+  let paneKind = ''
+  let paneEnd: (() => void) | null = null
+
+  const decorate = (slot: HTMLDivElement) => {
+    slot.querySelector('.pdfv-hl')?.remove()
+    const ms = marks.get(Number(slot.dataset.n))
+    if (!ms || !ms.length) return
+    const ov = mk('div', 'position:absolute;inset:0;pointer-events:none;z-index:1')
+    ov.className = 'pdfv-hl'
+    for (const m of ms) {
+      ov.appendChild(mk('div', `position:absolute;left:${m.l}%;top:${m.t}%;width:${m.w}%;height:${m.h}%;border-radius:2px;mix-blend-mode:multiply;background:${m.i === cur ? 'rgba(255,140,0,.55)' : 'rgba(255,230,0,.4)'}`))
+    }
+    slot.appendChild(ov)
+  }
+  const redraw = () => { for (const s of slots) decorate(s) }
+
+  const pageText = async (n: number): Promise<PgTxt> => {
+    const c = txt.get(n)
+    if (c) return c
+    const page = await pdf.getPage(n)
+    const vp = page.getViewport({ scale: 1 })
+    const tc = await page.getTextContent()
+    const it: PgTxt['it'] = []
+    for (const x of tc.items) {
+      if (!('str' in x) || !x.str) continue
+      const m = mul(vp.transform as number[], x.transform as number[])
+      const fh = Math.hypot(m[2], m[3])
+      it.push({ s: x.str, l: m[4], t: m[5] - fh, w: x.width, h: fh })
+    }
+    const r: PgTxt = { pw: vp.width, ph: vp.height, it }
+    txt.set(n, r)
+    return r
+  }
+
+  const selectHit = (k: number) => {
+    if (!hits.length) return
+    cur = ((k % hits.length) + hits.length) % hits.length
+    const h = hits[cur]
+    redraw()
+    const s = slots[h.p - 1]
+    if (s) wrap.scrollTop = Math.max(0, s.offsetTop + (h.y / 100) * s.offsetHeight - wrap.clientHeight / 3)
+    rows.forEach((r, i) => { r.style.background = i === cur ? 'var(--pv-press)' : 'transparent' })
+    const r = rows[cur]
+    const L = r ? r.parentElement : null
+    if (r && L) {
+      if (r.offsetTop < L.scrollTop) L.scrollTop = r.offsetTop
+      else if (r.offsetTop + r.offsetHeight > L.scrollTop + L.clientHeight) L.scrollTop = r.offsetTop + r.offsetHeight - L.clientHeight
+    }
+    if (infoEl) infoEl.textContent = tr('pvSearchOf', { i: cur + 1, n: hits.length })
+  }
+
+  const addRow = (h: Hit, k: number, list: HTMLElement) => {
+    const b = mk('button', `display:block;width:100%;text-align:start;padding:${px(6)} ${px(10)};border:0;border-bottom:1px solid var(--pv-line);background:transparent;color:inherit;font:inherit;touch-action:manipulation`)
+    b.type = 'button'
+    const t = mk('div', 'opacity:.7;font-size:11px;margin-bottom:2px')
+    t.textContent = tr('pvPageN', { n: h.p })
+    const m = mk('span', 'background:rgba(255,200,0,.45);border-radius:2px')
+    m.textContent = h.mid
+    const s = mk('div', 'overflow-wrap:anywhere')
+    s.append(document.createTextNode(h.pre), m, document.createTextNode(h.post))
+    b.append(t, s)
+    b.onclick = () => selectHit(k)
+    list.appendChild(b)
+    rows.push(b)
+  }
+
+  const runSearch = async (raw: string, list: HTMLElement) => {
+    const g = ++sgen
+    hits = []
+    rows = []
+    cur = -1
+    marks.clear()
+    redraw()
+    list.replaceChildren()
+    const nq = raw.trim().toLowerCase()
+    lastQ = nq
+    if (!nq) { if (infoEl) infoEl.textContent = ''; return }
+    if (infoEl) infoEl.textContent = tr('pvSearching')
+    for (let n = 1; n <= pdf.numPages && hits.length < MAXH; n++) {
+      let pt: PgTxt
+      try { pt = await pageText(n) } catch { continue }
+      if (dead || g !== sgen) return
+      const lows = pt.it.map((x) => x.s.toLowerCase())
+      const starts: number[] = []
+      let full = ''
+      let orig = ''
+      for (let a = 0; a < pt.it.length; a++) {
+        starts.push(full.length)
+        full += lows[a]
+        orig += pt.it[a].s
+      }
+      const src = orig.length === full.length ? orig : full
+      let pos = full.indexOf(nq)
+      let j = 0
+      const pm: Mark[] = []
+      while (pos >= 0 && hits.length < MAXH) {
+        const end = pos + nq.length
+        while (j < pt.it.length - 1 && starts[j + 1] <= pos) j++
+        const k = hits.length
+        let y = 0
+        for (let a = j; a < pt.it.length && starts[a] < end; a++) {
+          const x = pt.it[a]
+          const L = Math.max(lows[a].length, 1)
+          const s0 = Math.max(pos, starts[a]) - starts[a]
+          const e0 = Math.min(end, starts[a] + L) - starts[a]
+          const t = (x.t / pt.ph) * 100
+          if (a === j) y = t
+          pm.push({ l: ((x.l + (s0 / L) * x.w) / pt.pw) * 100, t, w: ((((e0 - s0) / L) * x.w) / pt.pw) * 100, h: (x.h / pt.ph) * 100, i: k })
+        }
+        hits.push({ p: n, y, pre: src.slice(Math.max(0, pos - 24), pos), mid: src.slice(pos, end), post: src.slice(end, end + 36) })
+        addRow(hits[k], k, list)
+        pos = full.indexOf(nq, end)
+      }
+      if (pm.length) {
+        marks.set(n, pm)
+        const sl = slots[n - 1]
+        if (sl) decorate(sl)
+      }
+      if (hits.length && cur < 0) selectHit(0)
+      else if (infoEl && hits.length) infoEl.textContent = tr('pvSearchOf', { i: cur + 1, n: hits.length })
+    }
+    if (dead || g !== sgen) return
+    if (infoEl) infoEl.textContent = hits.length ? tr('pvSearchOf', { i: cur + 1, n: hits.length }) : tr('pvSearchNone')
+  }
+
+  const shiftX = () => (document.documentElement.dir === 'rtl' ? 16 : -16)
+  const closePane = (instant = false) => {
+    const p = pane
+    if (!p) return
+    pane = null
+    paneKind = ''
+    const end = paneEnd
+    paneEnd = null
+    if (end) end()
+    sideSearch.style.background = 'transparent'
+    if (instant) { p.remove(); return }
+    p.style.pointerEvents = 'none'
+    const a = p.animate(
+      [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translateX(${shiftX()}px)` }],
+      { duration: 170, easing: 'ease-in', fill: 'forwards' }
+    )
+    a.onfinish = () => p.remove()
+    a.oncancel = () => p.remove()
+  }
+  const openPane = (kind: string, el: HTMLDivElement, end: () => void) => {
+    closePane()
+    pane = el
+    paneKind = kind
+    paneEnd = end
+    mid.appendChild(el)
+    el.animate(
+      [{ opacity: 0, transform: `translateX(${shiftX()}px)` }, { opacity: 1, transform: 'none' }],
+      { duration: 220, easing: 'cubic-bezier(.2,.8,.2,1)' }
+    )
+  }
+
+  const buildSearch = (): HTMLDivElement => {
+    const p = mk('div', `position:absolute;top:0;bottom:0;inset-inline-start:${side.offsetWidth}px;width:min(${px(240)},80%);z-index:3;display:flex;flex-direction:column;background:var(--pv-card);border-inline-end:1px solid var(--pv-line);box-shadow:2px 0 12px var(--pv-shadow)`)
+    const head = mk('div', `flex:none;display:flex;align-items:center;gap:${px(2)};padding:${px(6)};border-bottom:1px solid var(--pv-line)`)
+    const inp = mk('input', `flex:1;min-width:0;height:${px(22)};padding:0 ${px(6)};border:1px solid var(--pv-ctl);border-radius:4px;background:transparent;color:inherit;font:inherit;outline:none`)
+    inp.type = 'text'
+    inp.placeholder = tr('pvSearchHint')
+    inp.setAttribute('aria-label', tr('pvSearch'))
+    inp.enterKeyHint = 'search'
+    const info = mk('div', `flex:none;padding:${px(4)} ${px(10)};opacity:.75;font-size:11px;min-height:${px(14)}`)
+    const list = mk('div', 'position:relative;flex:1 1 auto;min-height:0;overflow:auto')
+    infoEl = info
+    let tm: ReturnType<typeof setTimeout> | undefined
+    inp.oninput = () => {
+      clearTimeout(tm)
+      tm = setTimeout(() => { void runSearch(inp.value, list) }, 250)
+    }
+    inp.onkeydown = (e) => {
+      if (e.key !== 'Enter') return
+      clearTimeout(tm)
+      if (hits.length && inp.value.trim().toLowerCase() === lastQ) selectHit(cur + 1)
+      else void runSearch(inp.value, list)
+    }
+    const bClose = itemBtn({ k: 'close', on: () => closePane() })
+    bClose.setAttribute('aria-label', tr('pvClose'))
+    head.append(inp, itemBtn({ k: 'prev', on: () => selectHit(cur - 1) }), itemBtn({ k: 'next', on: () => selectHit(cur + 1) }), bClose)
+    p.append(head, info, list)
+    return p
+  }
+  const toggleSearch = () => {
+    if (paneKind === 'search') { closePane(); return }
+    const el = buildSearch()
+    openPane('search', el, () => {
+      sgen++
+      hits = []
+      rows = []
+      cur = -1
+      infoEl = null
+      marks.clear()
+      redraw()
+    })
+    sideSearch.style.background = 'var(--pv-press)'
+    const inp = el.querySelector('input')
+    if (inp) inp.focus()
+  }
 
   // ---------- simpan ----------
   const saveBtn = itemBtn({ k: 'save', on: onSave ? () => { void doSave() } : undefined })
@@ -463,7 +687,7 @@ export async function mountPdfView(host: HTMLElement, buffer: ArrayBuffer, onSav
     sel: m === mode,
     on: () => { mode = m; collapsed = false; renderTabs(); renderRibbon() }
   })))
-  tabsR.append(modeBtn, itemBtn({ k: 'search' }))
+  tabsR.append(modeBtn, itemBtn({ k: 'search', on: () => toggleSearch() }))
 
   function renderTabs() {
     tabsL.replaceChildren()
@@ -645,6 +869,8 @@ export async function mountPdfView(host: HTMLElement, buffer: ArrayBuffer, onSav
       gen++
       io?.disconnect()
       closeMenu()
+      closePane(true)
+      txt.clear()
       root.removeEventListener('pointerdown', onRootDown)
       mo.disconnect()
       wrap.removeEventListener('scroll', onScroll)

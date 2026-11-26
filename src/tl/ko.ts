@@ -416,5 +416,12 @@ const P: Record<string, string> = {
   "pvStrike": "취소선",
   "pvTextField": "텍스트 필드",
   "pvCheckbox": "확인란",
+  "pvSearch": "검색",
+  "pvSearchHint": "문서에서 찾기",
+  "pvSearchNone": "결과 없음",
+  "pvSearching": "검색 중…",
+  "pvSearchOf": "{i} / {n}",
+  "pvPageN": "{n} 페이지",
+  "pvClose": "닫기",
 }
 export default P

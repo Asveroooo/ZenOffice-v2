@@ -416,5 +416,12 @@ const P: Record<string, string> = {
   "pvStrike": "Durchstreichen",
   "pvTextField": "Textfeld",
   "pvCheckbox": "Kontrollkästchen",
+  "pvSearch": "Suchen",
+  "pvSearchHint": "Im Dokument suchen",
+  "pvSearchNone": "Keine Ergebnisse",
+  "pvSearching": "Suche läuft…",
+  "pvSearchOf": "{i} von {n}",
+  "pvPageN": "Seite {n}",
+  "pvClose": "Schließen",
 }
 export default P

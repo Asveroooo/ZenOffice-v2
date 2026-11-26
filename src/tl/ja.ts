@@ -416,5 +416,12 @@ const P: Record<string, string> = {
   "pvStrike": "取り消し線",
   "pvTextField": "テキスト フィールド",
   "pvCheckbox": "チェック ボックス",
+  "pvSearch": "検索",
+  "pvSearchHint": "ドキュメント内を検索",
+  "pvSearchNone": "結果が見つかりません",
+  "pvSearching": "検索中…",
+  "pvSearchOf": "{i} / {n}",
+  "pvPageN": "{n} ページ",
+  "pvClose": "閉じる",
 }
 export default P

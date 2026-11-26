@@ -416,5 +416,12 @@ const P: Record<string, string> = {
   "pvStrike": "يتوسطه خط",
   "pvTextField": "حقل نص",
   "pvCheckbox": "مربع اختيار",
+  "pvSearch": "بحث",
+  "pvSearchHint": "ابحث في المستند",
+  "pvSearchNone": "لا توجد نتائج",
+  "pvSearching": "جارٍ البحث…",
+  "pvSearchOf": "{i} من {n}",
+  "pvPageN": "صفحة {n}",
+  "pvClose": "إغلاق",
 }
 export default P

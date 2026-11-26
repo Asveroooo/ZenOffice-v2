@@ -416,5 +416,12 @@ const P: Record<string, string> = {
   "pvStrike": "Зачеркнуть",
   "pvTextField": "Текстовое поле",
   "pvCheckbox": "Флажок",
+  "pvSearch": "Поиск",
+  "pvSearchHint": "Найти в документе",
+  "pvSearchNone": "Ничего не найдено",
+  "pvSearching": "Поиск…",
+  "pvSearchOf": "{i} из {n}",
+  "pvPageN": "Страница {n}",
+  "pvClose": "Закрыть",
 }
 export default P

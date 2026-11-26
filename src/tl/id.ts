@@ -416,5 +416,12 @@ const P: Record<string, string> = {
   "pvStrike": "Coret",
   "pvTextField": "Kolom Teks",
   "pvCheckbox": "Kotak Centang",
+  "pvSearch": "Cari",
+  "pvSearchHint": "Cari di dokumen",
+  "pvSearchNone": "Tidak ada hasil",
+  "pvSearching": "Mencari…",
+  "pvSearchOf": "{i} dari {n}",
+  "pvPageN": "Halaman {n}",
+  "pvClose": "Tutup",
 }
 export default P

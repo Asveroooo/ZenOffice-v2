@@ -416,5 +416,12 @@ const P: Record<string, string> = {
   "pvStrike": "删除线",
   "pvTextField": "文本域",
   "pvCheckbox": "复选框",
+  "pvSearch": "搜索",
+  "pvSearchHint": "在文档中查找",
+  "pvSearchNone": "未找到结果",
+  "pvSearching": "正在搜索…",
+  "pvSearchOf": "第 {i} 项，共 {n} 项",
+  "pvPageN": "第 {n} 页",
+  "pvClose": "关闭",
 }
 export default P

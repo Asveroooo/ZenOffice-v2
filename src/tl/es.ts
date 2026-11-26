@@ -416,5 +416,12 @@ const P: Record<string, string> = {
   "pvStrike": "Tachar",
   "pvTextField": "Campo de texto",
   "pvCheckbox": "Casilla",
+  "pvSearch": "Buscar",
+  "pvSearchHint": "Buscar en el documento",
+  "pvSearchNone": "No se encontraron resultados",
+  "pvSearching": "Buscando…",
+  "pvSearchOf": "{i} de {n}",
+  "pvPageN": "Página {n}",
+  "pvClose": "Cerrar",
 }
 export default P

@@ -416,5 +416,12 @@ const P: Record<string, string> = {
   "pvStrike": "Strikeout",
   "pvTextField": "Text Field",
   "pvCheckbox": "Checkbox",
+  "pvSearch": "Search",
+  "pvSearchHint": "Find in document",
+  "pvSearchNone": "No results found",
+  "pvSearching": "Searching…",
+  "pvSearchOf": "{i} of {n}",
+  "pvPageN": "Page {n}",
+  "pvClose": "Close",
 }
 export default P
