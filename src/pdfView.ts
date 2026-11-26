@@ -13,6 +13,8 @@ const STEPS = [0.5, 0.75, 1, 1.25, 1.5, 2, 3]
 const ZMIN = STEPS[0]
 const ZMAX = STEPS[STEPS.length - 1]
 const MAX_PX = 4096
+const U = 1.25 // skala UI ONLYOFFICE (pixel-ratio__1_25)
+const px = (n: number) => Math.round(n * U * 100) / 100 + 'px'
 const EASE = 'transform 220ms cubic-bezier(.2,.8,.2,1)'
 const ACC = '#c8575a'
 const LINE = 'var(--pv-line)'
@@ -87,8 +89,8 @@ function itemBtn(it: Item): HTMLButtonElement {
   const b = mk('button')
   b.type = 'button'
   const live = !!it.on || !!it.act
-  b.style.cssText = `display:flex;flex-direction:${it.big ? 'column' : 'row'};align-items:center;justify-content:center;gap:${it.big ? 2 : 6}px;min-width:${it.big ? 54 : 36}px;height:${it.big ? 64 : 34}px;padding:0 6px;border:0;border-radius:8px;background:${it.act ? 'var(--pv-press)' : 'transparent'};color:inherit;font:inherit;touch-action:manipulation;opacity:${live ? 1 : 0.38};pointer-events:${it.on ? 'auto' : 'none'};flex:none`
-  b.innerHTML = ico(it.k, it.big ? 26 : 20) + (it.label ? `<span style="font-size:${it.big ? 11 : 12.5}px;line-height:1.1;text-align:center;white-space:nowrap">${it.label}</span>` : '')
+  b.style.cssText = `display:flex;flex-direction:${it.big ? 'column' : 'row'};align-items:center;justify-content:center;gap:${it.big ? px(2) : px(6)};min-width:${it.big ? px(54) : px(24)};height:${it.big ? px(52) : px(24)};padding:0 ${px(3)};border:0;border-radius:8px;background:${it.act ? 'var(--pv-press)' : 'transparent'};color:inherit;font:inherit;touch-action:manipulation;opacity:${live ? 1 : 0.38};pointer-events:${it.on ? 'auto' : 'none'};flex:none`
+  b.innerHTML = ico(it.k, Math.round((it.big ? 28 : 20) * U)) + (it.label ? `<span style="font-size:${px(11)};line-height:1.1;text-align:center;white-space:nowrap">${it.label}</span>` : '')
   if (it.label) b.setAttribute('aria-label', it.label)
   if (it.on) {
     b.onclick = it.on
@@ -135,6 +137,17 @@ export async function mountPdfView(host: HTMLElement, buffer: ArrayBuffer, onSav
   tabsRow.append(tabsL, tabsR)
   root.append(quick, tabsRow, card, wrap, status)
   host.appendChild(root)
+  root.style.fontSize = px(11)
+  quick.style.height = px(24)
+  quick.style.padding = '0 ' + px(6)
+  tabsRow.style.height = px(24)
+  tabsRow.style.padding = '0 ' + px(8)
+  card.style.height = px(66)
+  card.style.minHeight = px(66)
+  card.style.padding = px(7) + ' 0'
+  card.style.overflowY = 'hidden'
+  status.style.height = px(25)
+  status.style.padding = '0 ' + px(10)
 
   const first = await pdf.getPage(1)
   const fv = first.getViewport({ scale: 1 })
@@ -447,7 +460,7 @@ export async function mountPdfView(host: HTMLElement, buffer: ArrayBuffer, onSav
     const list = TABS[mode]
     if (!list.includes(tab)) tab = 'home'
     for (const t of list) {
-      const b = mk('button', `height:38px;padding:0 12px;border:0;border-bottom:2px solid ${t === tab && !collapsed ? ACC : 'transparent'};background:transparent;color:inherit;font:inherit;font-size:14px;opacity:${t === tab ? 1 : 0.8};touch-action:manipulation;white-space:nowrap`)
+      const b = mk('button', `height:${px(22)};padding:0 ${px(12)};border:0;border-bottom:2px solid ${t === tab && !collapsed ? ACC : 'transparent'};background:transparent;color:inherit;font:inherit;font-size:${px(12)};opacity:${t === tab ? 1 : 0.8};touch-action:manipulation;white-space:nowrap`)
       b.type = 'button'
       b.textContent = tr(TAB_KEY[t])
       b.onclick = () => {
