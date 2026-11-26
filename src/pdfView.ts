@@ -177,6 +177,9 @@ export async function mountPdfView(host: HTMLElement, buffer: ArrayBuffer, onSav
   let mode: Mode = 'commenting'
   let tab: TabId = 'home'
   let collapsed = false
+  let slideDir = 0
+  let swGen = 0
+  let swAnim: Animation | null = null
   let thumbCur: ((c: number) => void) | null = null
 
   const showPct = (z: number) => {
@@ -821,6 +824,13 @@ export async function mountPdfView(host: HTMLElement, buffer: ArrayBuffer, onSav
   ]
 
   const renderRibbon = () => {
+    if (swAnim) {
+      const o = swAnim
+      swAnim = null
+      o.onfinish = null
+      o.oncancel = null
+      o.cancel()
+    }
     card.replaceChildren()
     pageIn = null
     pageTot = null
@@ -858,7 +868,12 @@ export async function mountPdfView(host: HTMLElement, buffer: ArrayBuffer, onSav
       if (i > 0) el.style.borderLeft = '1px solid ' + LINE
       card.appendChild(el)
     })
-    card.animate([{ opacity: 0, transform: 'translateY(-4px)' }, { opacity: 1, transform: 'none' }], { duration: 180, easing: 'ease-out' })
+    card.animate(
+      slideDir
+        ? [{ opacity: 0, transform: `translateX(${slideDir * 28}px)` }, { opacity: 1, transform: 'none' }]
+        : [{ opacity: 0, transform: 'translateY(-4px)' }, { opacity: 1, transform: 'none' }],
+      { duration: slideDir ? 200 : 180, easing: slideDir ? 'cubic-bezier(.2,.8,.2,1)' : 'ease-out' }
+    )
     showPct(zoom)
     updPage()
   }
@@ -875,6 +890,38 @@ export async function mountPdfView(host: HTMLElement, buffer: ArrayBuffer, onSav
   })))
   tabsR.append(modeBtn, itemBtn({ k: 'search', on: () => toggleSearch() }))
 
+  const switchTab = (t: TabId) => {
+    const list = TABS[mode]
+    const dir = list.indexOf(t) >= list.indexOf(tab) ? 1 : -1
+    const g = ++swGen
+    if (swAnim) {
+      const o = swAnim
+      swAnim = null
+      o.onfinish = null
+      o.oncancel = null
+      o.cancel()
+    }
+    const hadCard = !collapsed && card.style.display !== 'none' && card.children.length > 0
+    tab = t
+    collapsed = false
+    renderTabs()
+    const go = () => { slideDir = dir; renderRibbon(); slideDir = 0 }
+    if (!hadCard) { go(); return }
+    const a = card.animate(
+      [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translateX(${-dir * 28}px)` }],
+      { duration: 120, easing: 'ease-in', fill: 'forwards' }
+    )
+    swAnim = a
+    a.onfinish = () => {
+      if (g !== swGen) return
+      swAnim = null
+      a.onfinish = null
+      a.oncancel = null
+      a.cancel()
+      go()
+    }
+  }
+
   function renderTabs() {
     tabsL.replaceChildren()
     const list = TABS[mode]
@@ -884,10 +931,8 @@ export async function mountPdfView(host: HTMLElement, buffer: ArrayBuffer, onSav
       b.type = 'button'
       b.textContent = tr(TAB_KEY[t])
       b.onclick = () => {
-        if (t === tab) collapsed = !collapsed
-        else { tab = t; collapsed = false }
-        renderTabs()
-        renderRibbon()
+        if (t === tab) { collapsed = !collapsed; renderTabs(); renderRibbon() }
+        else switchTab(t)
       }
       tabsL.appendChild(b)
     }
