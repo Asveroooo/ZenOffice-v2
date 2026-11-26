@@ -19,6 +19,7 @@ import { NtAttInfo } from './NtAttInfo'
 import { ntNew, ntMatch, ntNewAtt } from './ntNotes'
 import { ZrItems } from './ZrItems'
 import { ZrInfo } from './ZrInfo'
+import { attStore } from './zrAttach'
 
 // ZUI-2: kerangka tiga panel. Isi panel menyusul di ZUI-3 sampai ZUI-5.
 type Mode = 'wide' | 'mid' | 'narrow'
@@ -244,6 +245,36 @@ export function ZrLayout(props: { onLegacy: () => void }) {
         setSel(a.id)
       }
     })
+  }
+  // NT-3: lampiran berkas. Dipilih lewat FilePicker sendiri, disalin ke Documents/OfficeWebLocal/ZenRef/<id>/.
+  function addFile(parent: string) {
+    import('./FilePicker')
+      .then((m) =>
+        m.showFilePicker(() => {}, {
+          onPick: (f: File) => {
+            void attachFile(parent, f)
+          }
+        })
+      )
+      .catch((e) => {
+        console.warn('NT-3 picker', e)
+        setFail(true)
+      })
+  }
+  async function attachFile(parent: string, f: File) {
+    if (!metaOk.current) {
+      setFailM(true)
+      return
+    }
+    try {
+      const a = await attStore(parent, f)
+      const m = metaRef.current
+      putMeta({ ...m, attachments: [...m.attachments, a] })
+      setSel(a.id)
+    } catch (e) {
+      console.warn('NT-3 attach', e)
+      setFail(true)
+    }
   }
   function pickAtt(id: string) {
     setSel(id)
@@ -658,8 +689,7 @@ export function ZrLayout(props: { onLegacy: () => void }) {
       ]
     if (ctx.k === 'newatt')
       return [
-        { key: 'af', label: tr('zrAttFile'), ico: 'file', off: true },
-        { key: 'al', label: tr('zrAttLinked'), ico: 'file', off: true },
+        { key: 'af', label: tr('zrAttFile'), ico: 'file', onPick: () => addFile(id) },
         { key: 'aw', label: tr('zrAttWeb'), ico: 'link', onPick: () => addWeb(id) }
       ]
     if (ctx.k === 'newnote')
@@ -713,8 +743,7 @@ export function ZrLayout(props: { onLegacy: () => void }) {
         label: tr('zrAddAttach'),
         ico: 'clip',
         sub: [
-          { key: 'af', label: tr('zrAttFile'), ico: 'file', off: true },
-          { key: 'al', label: tr('zrAttLinked'), ico: 'file', off: true },
+          { key: 'af', label: tr('zrAttFile'), ico: 'file', onPick: () => addFile(id) },
           { key: 'aw', label: tr('zrAttWeb'), ico: 'link', onPick: () => addWeb(id) }
         ]
       },
