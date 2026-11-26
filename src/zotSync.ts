@@ -1,0 +1,147 @@
+import { nativeFilesOk, readNativeFile } from './nativeFiles'
+import { saveNative } from './nativeSave'
+
+// ZSYNC-2: penyimpanan status sync Zotero. Murni data, tanpa jaringan dan tanpa UI.
+// Disimpan di berkas sendiri (zenref-sync.json) supaya zenref-library.json dan zenref-meta.json tidak berubah,
+// karena norm() di refStore.ts dan normMeta() di refMeta.ts membuang bidang yang tidak mereka kenal.
+// Kunci API TIDAK disimpan di sini.
+
+export interface Link { key: string; version: number }
+export type LinkKind = 'items' | 'colls' | 'atts'
+export interface DelMark { kind: LinkKind; key: string; at: number }
+export interface SyncState {
+  v: 1
+  userId: string
+  libVersion: number
+  lastSync: number
+  items: Record<string, Link>
+  colls: Record<string, Link>
+  atts: Record<string, Link>
+  deleted: DelMark[]
+}
+
+const FILE = 'zenref-sync.json'
+const LS = 'oo-web-local-zotero-sync'
+
+const S = (v: any): string => (typeof v === 'string' ? v : v == null ? '' : String(v))
+const N = (v: any): number => (Number.isFinite(Number(v)) ? Number(v) : 0)
+const A = (v: any): any[] => (Array.isArray(v) ? v : [])
+const O = (v: any): Record<string, any> => (v && typeof v === 'object' && !Array.isArray(v) ? v : {})
+
+export function emptySync(): SyncState {
+  return { v: 1, userId: '', libVersion: 0, lastSync: 0, items: {}, colls: {}, atts: {}, deleted: [] }
+}
+
+function normLinks(x: any): Record<string, Link> {
+  const src = O(x)
+  const out: Record<string, Link> = {}
+  Object.keys(src).forEach((id) => {
+    const key = S(O(src[id]).key)
+    if (id && key) out[id] = { key, version: N(O(src[id]).version) }
+  })
+  return out
+}
+
+export function normSync(raw: any): SyncState {
+  const d = O(raw)
+  const seen: Record<string, number> = {}
+  const deleted: DelMark[] = []
+  A(d.deleted).forEach((e) => {
+    const k = S(O(e).kind)
+    const key = S(O(e).key)
+    if (!key || (k !== 'items' && k !== 'colls' && k !== 'atts')) return
+    const sig = k + ':' + key
+    if (seen[sig]) return
+    seen[sig] = 1
+    deleted.push({ kind: k, key, at: N(O(e).at) })
+  })
+  return {
+    v: 1,
+    userId: S(d.userId),
+    libVersion: N(d.libVersion),
+    lastSync: N(d.lastSync),
+    items: normLinks(d.items),
+    colls: normLinks(d.colls),
+    atts: normLinks(d.atts),
+    deleted
+  }
+}
+
+export async function loadSync(): Promise<SyncState> {
+  if (!nativeFilesOk()) {
+    const t = window.localStorage.getItem(LS)
+    return t ? normSync(JSON.parse(t)) : emptySync()
+  }
+  let buf: ArrayBuffer
+  try {
+    buf = await readNativeFile(FILE)
+  } catch (e: any) {
+    const msg = String((e && e.message) || e)
+    if (msg.indexOf('tidak ditemukan') >= 0) return emptySync()
+    throw e
+  }
+  return normSync(JSON.parse(new TextDecoder().decode(buf)))
+}
+
+let chain: Promise<unknown> = Promise.resolve()
+
+export function saveSync(s: SyncState): Promise<void> {
+  const run = async (): Promise<void> => {
+    const text = JSON.stringify(s, null, 1)
+    if (!nativeFilesOk()) {
+      window.localStorage.setItem(LS, text)
+      return
+    }
+    const buf = new TextEncoder().encode(text).buffer as ArrayBuffer
+    const r = await saveNative(FILE, buf, true)
+    if (!r || r.name !== FILE) throw new Error('save: ' + (r ? r.name : 'null'))
+  }
+  const p = chain.then(run, run)
+  chain = p.catch(() => undefined)
+  return p
+}
+
+// Pasangan id ZenRef dengan kunci dan versi Zotero.
+export function getLink(s: SyncState, kind: LinkKind, id: string): Link | null {
+  return s[kind][id] || null
+}
+
+export function idByKey(s: SyncState, kind: LinkKind, key: string): string {
+  const m = s[kind]
+  const ids = Object.keys(m)
+  for (let i = 0; i < ids.length; i++) if (m[ids[i]].key === key) return ids[i]
+  return ''
+}
+
+export function setLink(s: SyncState, kind: LinkKind, id: string, key: string, version: number): SyncState {
+  // satu kunci Zotero hanya boleh dipegang satu id: pasangan lama dengan kunci yang sama dibuang
+  const old = idByKey(s, kind, key)
+  const m: Record<string, Link> = { ...s[kind] }
+  if (old && old !== id) delete m[old]
+  m[id] = { key, version }
+  return { ...s, [kind]: m, deleted: s.deleted.filter((e) => !(e.kind === kind && e.key === key)) }
+}
+
+export function dropLink(s: SyncState, kind: LinkKind, id: string): SyncState {
+  if (!s[kind][id]) return s
+  const m: Record<string, Link> = { ...s[kind] }
+  delete m[id]
+  return { ...s, [kind]: m }
+}
+
+// Penanda hapus: sesuatu yang sudah punya kunci Zotero dihapus di ZenRef dan harus dihapus di server saat sync berikutnya.
+export function markDeleted(s: SyncState, kind: LinkKind, id: string, now: number): SyncState {
+  const l = s[kind][id]
+  if (!l) return s
+  const rest = dropLink(s, kind, id)
+  return { ...rest, deleted: [...rest.deleted.filter((e) => !(e.kind === kind && e.key === l.key)), { kind, key: l.key, at: now }] }
+}
+
+export function clearDeleted(s: SyncState, kind: LinkKind, keys: string[]): SyncState {
+  const gone = new Set(keys)
+  return { ...s, deleted: s.deleted.filter((e) => !(e.kind === kind && gone.has(e.key))) }
+}
+
+export function setLibVersion(s: SyncState, version: number, now: number): SyncState {
+  return { ...s, libVersion: version, lastSync: now }
+}
