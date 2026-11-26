@@ -557,10 +557,24 @@ export async function mountPdfView(host: HTMLElement, buffer: ArrayBuffer, onSav
     title.textContent = tr('pvThumbs')
     const bClose = itemBtn({ k: 'close', on: () => closePane() })
     bClose.setAttribute('aria-label', tr('pvClose'))
-    head.append(title, bClose)
-    const list = mk('div', `position:relative;flex:1 1 auto;min-height:0;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:${px(10)};padding:${px(10)} 0`)
+    const bOut = itemBtn({ k: 'minus', on: () => zoomBy(1 / 1.25) })
+    const bIn = itemBtn({ k: 'plus', on: () => zoomBy(1.25) })
+    const grp = mk('div', 'display:flex;align-items:center')
+    grp.append(bOut, bIn, bClose)
+    head.append(title, grp)
+    const list = mk('div', `position:relative;flex:1 1 auto;min-height:0;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:${px(10)};padding:${px(10)} 0;touch-action:pan-x pan-y;overscroll-behavior:contain`)
     p.append(head, list)
-    const tw = Math.round(130 * U)
+    const TMIN = Math.round(70 * U)
+    const TMAX = Math.round(360 * U)
+    let tw = Math.round(130 * U)
+    try {
+      const sv = Number(localStorage.getItem('oo-web-local-pdfthumb'))
+      if (sv >= TMIN && sv <= TMAX) tw = sv
+    } catch {}
+    let zg = 0
+    const paneW = () => `min(${Math.max(Math.round(240 * U), tw + 32)}px,85%)`
+    p.style.width = paneW()
+    p.style.transition = 'width .16s ease-out'
     const cells: HTMLDivElement[] = []
     const thumbs: HTMLDivElement[] = []
     const vis = new Set<HTMLDivElement>()
@@ -576,6 +590,7 @@ export async function mountPdfView(host: HTMLElement, buffer: ArrayBuffer, onSav
         if (!vis.has(s)) continue
         const n = Number(s.dataset.n)
         try {
+          const z = zg
           const page = await pdf.getPage(n)
           if (dead || g !== tg) break
           const b = page.getViewport({ scale: 1 })
@@ -587,6 +602,7 @@ export async function mountPdfView(host: HTMLElement, buffer: ArrayBuffer, onSav
           c.style.cssText = 'width:100%;height:100%;display:block'
           await page.render({ canvas: c, viewport: vp }).promise
           if (dead || g !== tg) break
+          if (z !== zg) continue
           s.style.aspectRatio = b.width + ' / ' + b.height
           s.replaceChildren(c)
           done.add(n)
@@ -608,7 +624,7 @@ export async function mountPdfView(host: HTMLElement, buffer: ArrayBuffer, onSav
     }, { root: list, rootMargin: '200px 0px' })
     for (let n = 1; n <= pdf.numPages; n++) {
       const cell = mk('div', 'flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;touch-action:manipulation')
-      const t = mk('div', `width:${tw}px;max-width:90%;aspect-ratio:${fv.width} / ${fv.height};background:#fff;border-radius:4px;overflow:hidden`)
+      const t = mk('div', `flex:none;width:${tw}px;aspect-ratio:${fv.width} / ${fv.height};background:#fff;border-radius:4px;overflow:hidden`)
       t.dataset.n = String(n)
       const lb = mk('span', 'font-size:11px;opacity:.8')
       lb.textContent = String(n)
@@ -626,6 +642,49 @@ export async function mountPdfView(host: HTMLElement, buffer: ArrayBuffer, onSav
         list.scrollTop = Math.max(0, cell.offsetTop - (list.clientHeight - cell.offsetHeight) / 2)
       }
     }
+    const setTw = (nw: number, final: boolean) => {
+      const ratio = list.scrollHeight ? list.scrollTop / list.scrollHeight : 0
+      tw = Math.min(Math.max(Math.round(nw), TMIN), TMAX)
+      for (const t of thumbs) t.style.width = tw + 'px'
+      p.style.width = paneW()
+      list.scrollTop = ratio * list.scrollHeight
+      bOut.style.opacity = tw <= TMIN ? '.38' : '1'
+      bIn.style.opacity = tw >= TMAX ? '.38' : '1'
+      if (!final) return
+      try { localStorage.setItem('oo-web-local-pdfthumb', String(tw)) } catch {}
+      zg++
+      q.length = 0
+      done.clear()
+      vis.forEach((sl) => { q.push(sl) })
+      void pump()
+    }
+    const zoomBy = (f: number) => setTw(tw * f, true)
+    setTw(tw, false)
+    let pd = 0
+    let pw = 0
+    const pdist = (e: TouchEvent) => Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY)
+    list.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 2) {
+        pd = pdist(e)
+        pw = tw
+        p.style.transition = 'none'
+      }
+    }, { passive: true })
+    list.addEventListener('touchmove', (e) => {
+      if (pd > 0 && e.touches.length === 2) {
+        if (e.cancelable) e.preventDefault()
+        setTw(pw * (pdist(e) / pd), false)
+      }
+    }, { passive: false })
+    const pEnd = (e: TouchEvent) => {
+      if (pd > 0 && e.touches.length < 2) {
+        pd = 0
+        p.style.transition = 'width .16s ease-out'
+        setTw(tw, true)
+      }
+    }
+    list.addEventListener('touchend', pEnd, { passive: true })
+    list.addEventListener('touchcancel', pEnd, { passive: true })
     return {
       el: p,
       end: () => {
