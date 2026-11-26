@@ -255,3 +255,6 @@
 .zr-pk-ck{flex:none;display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border:1.5px solid currentColor;border-radius:4px}
 .zr-pk-t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .zr-pk-a{flex:none;max-width:34%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:.75}
+
+/* ZUI-20: sorotan baris tabel pindah seketika (tanpa transisi warna) */
+.zr-row,.zr-row.sel{transition:none}
