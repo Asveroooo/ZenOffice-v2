@@ -290,3 +290,7 @@
 .nt-ad .zr-btn+.zr-btn{margin-inline-start:8px}
 /* NT-5: preview PDF di seksi Attachments */
 .nt-pvw{display:block;cursor:pointer;-webkit-tap-highlight-color:transparent}
+/* NT-6: tombol panel lampiran dan indentasi baris anak */
+.nt-ad{display:flex;flex-wrap:wrap;gap:8px}
+.nt-ad .zr-btn,.nt-ad .zr-btn+.zr-btn{flex:1 1 auto;margin:0;white-space:nowrap;text-align:center}
+.zr-c.title.kid{padding-inline-start:58px}
