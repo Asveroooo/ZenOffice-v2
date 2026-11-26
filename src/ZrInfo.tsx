@@ -434,7 +434,7 @@ export function ZrInfo(props: {
           </span>
         </button>
         {cm && (
-          <div className="zr-sm" ref={cmenu} role="menu">
+          <div className="zr-smc" ref={cmenu} role="menu">
             {!addable.length && <div className="zr-tg-hd">{tr('zrNoCollToAdd')}</div>}
             {addable.map((r) => (
               <button
