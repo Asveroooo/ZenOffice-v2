@@ -459,5 +459,7 @@ const P: Record<string, string> = {
   "ntDelAtt": "Supprimer la pièce jointe",
   "ntTitleOpt": "Titre (facultatif)",
   "ntOk": "OK",
+  "ntRenAtt": "Renommer la pièce jointe",
+  "ntDelAttQ": "Supprimer cette pièce jointe et son fichier ? Cette action est irréversible.",
 }
 export default P

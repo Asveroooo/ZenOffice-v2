@@ -459,5 +459,7 @@ const P: Record<string, string> = {
   "ntDelAtt": "حذف المرفق",
   "ntTitleOpt": "العنوان (اختياري)",
   "ntOk": "موافق",
+  "ntRenAtt": "إعادة تسمية المرفق",
+  "ntDelAttQ": "هل تريد حذف هذا المرفق وملفه؟ لا يمكن التراجع عن هذا الإجراء.",
 }
 export default P

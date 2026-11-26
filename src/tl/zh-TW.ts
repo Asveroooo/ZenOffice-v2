@@ -459,5 +459,7 @@ const P: Record<string, string> = {
   "ntDelAtt": "刪除附件",
   "ntTitleOpt": "標題（選填）",
   "ntOk": "確定",
+  "ntRenAtt": "重新命名附件",
+  "ntDelAttQ": "刪除此附件及其檔案？此操作無法復原。",
 }
 export default P

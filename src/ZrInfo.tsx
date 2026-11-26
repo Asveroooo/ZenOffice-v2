@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FocusEvent as RFocusEvent, type KeyboardEvent as RKeyEvent } from 'react'
 import { tr, useTx } from './tx'
 import type { Attachment, Note } from './refMeta'
+import { NtAttPrev, isPdfAtt } from './NtAttPrev'
 import { ntTitle } from './ntNotes'
 import { useLocale } from './i18n'
 import { zlabel } from './refSchemaL'
@@ -594,6 +595,10 @@ export function ZrInfo(props: {
           </span>
         </button>
       </div>
+      {secOpen('atts') && (() => {
+        const pa = props.atts.find(isPdfAtt)
+        return pa ? <NtAttPrev key={pa.id} att={pa} onClick={() => props.onAttOpen(pa.id)} /> : null
+      })()}
       {secOpen('atts') && props.atts.length > 0 && (
         <div className="zr-sbd">
           {props.atts.map((a) => (

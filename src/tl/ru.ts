@@ -459,5 +459,7 @@ const P: Record<string, string> = {
   "ntDelAtt": "Удалить вложение",
   "ntTitleOpt": "Название (необязательно)",
   "ntOk": "ОК",
+  "ntRenAtt": "Переименовать вложение",
+  "ntDelAttQ": "Удалить это вложение вместе с файлом? Это действие нельзя отменить.",
 }
 export default P

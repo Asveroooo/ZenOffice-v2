@@ -14,7 +14,7 @@ function fmtSize(n: number): string {
 }
 
 // NT-2: panel info lampiran (tautan web). NT-3: lampiran berkas (jenis dan ukuran). NT-4: tombol Buka dan preview PDF.
-export function NtAttInfo(props: { att: Attachment; onDelete: () => void; onOpen?: () => void }) {
+export function NtAttInfo(props: { att: Attachment; onDelete: () => void; onRename: () => void; onOpen?: () => void }) {
   useTx()
   const { locale } = useLocale()
   const a = props.att
@@ -83,6 +83,7 @@ export function NtAttInfo(props: { att: Attachment; onDelete: () => void; onOpen
         {props.onOpen && (
           <button type="button" className="zr-btn zr-pri" onClick={props.onOpen}>{tr('open')}</button>
         )}
+        <button type="button" className="zr-btn" onClick={props.onRename}>{tr('ntRenAtt')}</button>
         <button type="button" className="zr-btn" onClick={props.onDelete}>{tr('ntDelAtt')}</button>
       </div>
     </div>

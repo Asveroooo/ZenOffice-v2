@@ -459,5 +459,7 @@ const P: Record<string, string> = {
   "ntDelAtt": "Padam Lampiran",
   "ntTitleOpt": "Tajuk (pilihan)",
   "ntOk": "OK",
+  "ntRenAtt": "Namakan Semula Lampiran",
+  "ntDelAttQ": "Padam lampiran ini beserta failnya? Tindakan ini tidak boleh dibuat asal.",
 }
 export default P

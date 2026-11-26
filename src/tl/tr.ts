@@ -459,5 +459,7 @@ const P: Record<string, string> = {
   "ntDelAtt": "Eki Sil",
   "ntTitleOpt": "Başlık (isteğe bağlı)",
   "ntOk": "Tamam",
+  "ntRenAtt": "Eki yeniden adlandır",
+  "ntDelAttQ": "Bu ek ve dosyası silinsin mi? Bu işlem geri alınamaz.",
 }
 export default P

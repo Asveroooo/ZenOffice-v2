@@ -21,7 +21,7 @@ import { setPendingDoc as ntPending } from './pendingDoc'
 import { ntNew, ntMatch, ntNewAtt } from './ntNotes'
 import { ZrItems } from './ZrItems'
 import { ZrInfo } from './ZrInfo'
-import { attStore } from './zrAttach'
+import { attStore, attRemove, attSweep } from './zrAttach'
 
 // ZUI-2: kerangka tiga panel. Isi panel menyusul di ZUI-3 sampai ZUI-5.
 type Mode = 'wide' | 'mid' | 'narrow'
@@ -298,11 +298,60 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
   function pickAtt(id: string) {
     setSel(id)
   }
+  // NT-5: hapus lampiran. Lampiran berkas: berkasnya ikut dihapus (setelah konfirmasi). Kalau berkas gagal dihapus, lampiran tetap ada.
   function delAtt(id: string) {
+    const a0 = metaRef.current.attachments.find((x) => x.id === id)
+    if (!a0) return
+    if (a0.kind !== 'file') {
+      void doDelAtt(id)
+      return
+    }
+    setDlg({ kind: 'ask', title: tr('ntDelAtt'), msg: tr('ntDelAttQ'), ok: tr('zrDelete'), onOk: () => void doDelAtt(id) })
+  }
+  async function doDelAtt(id: string) {
+    const a = metaRef.current.attachments.find((x) => x.id === id)
+    if (!a) return
+    if (a.kind === 'file' && a.path) {
+      try {
+        await attRemove(a.path)
+      } catch (e) {
+        console.warn('NT-5 hapus berkas', e)
+        setFail(true)
+        return
+      }
+    }
     const m = metaRef.current
-    putMeta({ ...m, attachments: m.attachments.map((a) => (a.id === id ? { ...a, deleted: Date.now() } : a)) })
+    putMeta({ ...m, attachments: m.attachments.filter((x) => x.id !== id) })
     if (sel === id) setSel('')
   }
+  // NT-5: ganti nama lampiran = ubah judulnya di ZenRef. Nama berkas di penyimpanan tidak berubah.
+  function renAtt(id: string) {
+    const a = metaRef.current.attachments.find((x) => x.id === id)
+    if (!a) return
+    setDlg({
+      kind: 'name',
+      title: tr('ntRenAtt'),
+      ok: tr('ntOk'),
+      name: a.title,
+      onOk: (name: string) => {
+        if (!metaOk.current) {
+          setFailM(true)
+          return
+        }
+        const m = metaRef.current
+        putMeta({ ...m, attachments: m.attachments.map((x) => (x.id === id ? { ...x, title: name } : x)) })
+      }
+    })
+  }
+  // NT-5: sekali saat ZenRef dibuka, hapus folder lampiran yatim (lampiran sudah dihapus atau item dibuang permanen).
+  // Dilewati kalau meta belum dimuat dengan benar atau belum punya lampiran sama sekali.
+  const attSwept = useRef(false)
+  useEffect(() => {
+    if (attSwept.current || !metaOk.current || meta.attachments.length === 0) return
+    attSwept.current = true
+    const keep = new Set(meta.attachments.filter((a) => !a.deleted).map((a) => a.id))
+    void attSweep(keep).catch((e) => console.warn('NT-5 sweep', e))
+  }, [meta])
   const smLabel = smode === 'tcy' ? tr('zrSearchTcy') : smode === 'all' ? tr('zrSearchAll') : tr('zrSearchEvery')
   const cur = shown.find((x) => x.id === sel)
 
@@ -1008,7 +1057,7 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
               {cur ? (
                 view === 'trash' ? <h3 className="zr-title" dir="auto">{cur.title}</h3> : <ZrInfo key={cur.id} item={cur} onChange={change} fail={fail} {...infoProps(cur.id)} />
               ) : (
-                curAtt ? <NtAttInfo att={curAtt} onDelete={() => delAtt(curAtt.id)} onOpen={curAtt.kind === 'file' && OPEN_EXT.indexOf(attExt(curAtt.path)) >= 0 ? () => void openAtt(curAtt.id) : undefined} /> : curNote ? <NtEditor key={curNote.id} html={curNote.html} onSave={(h) => saveNote(curNote.id, h)} onDelete={() => delNote(curNote.id)} /> : <div className="zr-empty">{tr('nItems', { n: shown.length })}</div>
+                curAtt ? <NtAttInfo att={curAtt} onDelete={() => delAtt(curAtt.id)} onRename={() => renAtt(curAtt.id)} onOpen={curAtt.kind === 'file' && OPEN_EXT.indexOf(attExt(curAtt.path)) >= 0 ? () => void openAtt(curAtt.id) : undefined} /> : curNote ? <NtEditor key={curNote.id} html={curNote.html} onSave={(h) => saveNote(curNote.id, h)} onDelete={() => delNote(curNote.id)} /> : <div className="zr-empty">{tr('nItems', { n: shown.length })}</div>
               )}
             </section>
           </>

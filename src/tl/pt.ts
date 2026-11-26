@@ -459,5 +459,7 @@ const P: Record<string, string> = {
   "ntDelAtt": "Excluir anexo",
   "ntTitleOpt": "Título (opcional)",
   "ntOk": "OK",
+  "ntRenAtt": "Renomear anexo",
+  "ntDelAttQ": "Excluir este anexo e o respectivo arquivo? Esta ação não pode ser desfeita.",
 }
 export default P

@@ -288,3 +288,5 @@
 /* NT-4: preview PDF lampiran */
 .nt-pv{width:calc(100% - 24px);height:auto;margin:8px 12px;border:1px solid var(--zr-line);border-radius:4px;background:#fff}
 .nt-ad .zr-btn+.zr-btn{margin-inline-start:8px}
+/* NT-5: preview PDF di seksi Attachments */
+.nt-pvw{display:block;cursor:pointer;-webkit-tap-highlight-color:transparent}

@@ -459,5 +459,7 @@ const P: Record<string, string> = {
   "ntDelAtt": "Delete Attachment",
   "ntTitleOpt": "Title (optional)",
   "ntOk": "OK",
+  "ntRenAtt": "Rename Attachment",
+  "ntDelAttQ": "Delete this attachment and its file? This cannot be undone.",
 }
 export default P

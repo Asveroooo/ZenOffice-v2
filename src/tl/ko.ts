@@ -459,5 +459,7 @@ const P: Record<string, string> = {
   "ntDelAtt": "첨부 파일 삭제",
   "ntTitleOpt": "제목(선택 사항)",
   "ntOk": "확인",
+  "ntRenAtt": "첨부 파일 이름 바꾸기",
+  "ntDelAttQ": "이 첨부 파일과 해당 파일을 삭제할까요? 이 작업은 되돌릴 수 없습니다.",
 }
 export default P

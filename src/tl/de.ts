@@ -459,5 +459,7 @@ const P: Record<string, string> = {
   "ntDelAtt": "Anhang löschen",
   "ntTitleOpt": "Titel (optional)",
   "ntOk": "OK",
+  "ntRenAtt": "Anhang umbenennen",
+  "ntDelAttQ": "Diesen Anhang und seine Datei löschen? Das kann nicht rückgängig gemacht werden.",
 }
 export default P

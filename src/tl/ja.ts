@@ -459,5 +459,7 @@ const P: Record<string, string> = {
   "ntDelAtt": "添付ファイルを削除",
   "ntTitleOpt": "タイトル（任意）",
   "ntOk": "OK",
+  "ntRenAtt": "添付ファイルの名前を変更",
+  "ntDelAttQ": "この添付ファイルとそのファイルを削除しますか？この操作は元に戻せません。",
 }
 export default P

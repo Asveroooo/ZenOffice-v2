@@ -1,4 +1,4 @@
-import { listDir, makeDir, nativeFilesOk, NATIVE_DIR, savePath, type DirEntry } from './nativeFiles'
+import { deletePath, listDir, makeDir, nativeFilesOk, NATIVE_DIR, savePath, type DirEntry } from './nativeFiles'
 import { newId } from './refStore'
 import type { Attachment } from './refMeta'
 
@@ -50,4 +50,55 @@ export async function attStore(parent: string, f: File): Promise<Attachment> {
   const got = (await listDir(dir)).find((e) => !e.dir && e.name === name)
   if (!got || got.size !== f.size) throw new Error('copy')
   return { id, parent, kind: 'file', title: f.name, path: dir + '/' + name, url: '', mime: f.type, size: f.size, added: Date.now(), deleted: 0 }
+}
+
+// NT-5: hapus berkas lampiran. Hanya folder langsung di bawah ATT_DIR yang boleh disentuh.
+async function rmAttDir(dir: string): Promise<void> {
+  let es: DirEntry[] = []
+  try {
+    es = await listDir(dir)
+  } catch {
+    return
+  }
+  for (const e of es) {
+    if (!e.dir) await deletePath(dir + '/' + e.name)
+  }
+  try {
+    await deletePath(dir)
+  } catch {
+    /* folder kosong boleh tersisa; dibersihkan pembersihan berikutnya */
+  }
+}
+
+export async function attRemove(path: string): Promise<void> {
+  if (!nativeFilesOk()) throw new Error('native')
+  const i = path.lastIndexOf('/')
+  const dir = i > 0 ? path.slice(0, i) : ''
+  const rest = dir.startsWith(ATT_DIR + '/') ? dir.slice(ATT_DIR.length + 1) : ''
+  if (!rest || rest.indexOf('/') >= 0 || rest.indexOf('..') >= 0) throw new Error('path')
+  await rmAttDir(dir)
+}
+
+// Hapus folder lampiran yang tidak dipakai (tidak ada di keep). Folder yang baru diubah (< 10 menit) dilewati.
+export async function attSweep(keep: Set<string>): Promise<number> {
+  if (!nativeFilesOk()) return 0
+  let es: DirEntry[] = []
+  try {
+    es = await listDir(ATT_DIR)
+  } catch {
+    return 0
+  }
+  const now = Date.now()
+  let n = 0
+  for (const e of es) {
+    if (!e.dir || keep.has(e.name) || e.name.indexOf('..') >= 0) continue
+    if (e.modified > 0 && now - e.modified < 600000) continue
+    try {
+      await rmAttDir(ATT_DIR + '/' + e.name)
+      n++
+    } catch (err) {
+      console.warn('NT-5 sweep', e.name, err)
+    }
+  }
+  return n
 }
