@@ -294,3 +294,13 @@
 .nt-ad{display:flex;flex-wrap:wrap;gap:8px}
 .nt-ad .zr-btn,.nt-ad .zr-btn+.zr-btn{flex:1 1 auto;margin:0;white-space:nowrap;text-align:center}
 .zr-c.title.kid{padding-inline-start:58px}
+/* NT-7: animasi lampiran (preview masuk, tekan, baris keluar) */
+@keyframes nt-pvin{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes nt-rowout{to{opacity:0;transform:translateX(18px)}}
+@keyframes nt-rowout-rtl{to{opacity:0;transform:translateX(-18px)}}
+.nt-pv{animation:nt-pvin .26s cubic-bezier(.2,.8,.2,1)}
+.nt-pvw{transition:transform .12s ease,opacity .15s ease}
+.nt-pvw:active{transform:scale(.98)}
+.nt-out{animation:nt-rowout .18s ease forwards;pointer-events:none}
+[dir="rtl"] .nt-out{animation-name:nt-rowout-rtl}
+@media (prefers-reduced-motion:reduce){.nt-pv,.nt-out{animation:none}.nt-pvw{transition:none}}

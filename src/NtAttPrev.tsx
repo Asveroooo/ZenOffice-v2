@@ -37,6 +37,7 @@ export function NtAttPrev(props: { att: Attachment; onClick: () => void }) {
     <div
       ref={box}
       className="nt-pvw"
+      data-att={a.id}
       role="button"
       tabIndex={0}
       aria-label={tr('open')}

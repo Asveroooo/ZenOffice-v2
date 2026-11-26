@@ -320,6 +320,9 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
         return
       }
     }
+    // NT-7: animasi keluar dulu, baru dihapus dari data
+    document.querySelectorAll('[data-att="' + id + '"]').forEach((el) => el.classList.add('nt-out'))
+    await new Promise<void>((r) => window.setTimeout(r, 180))
     const m = metaRef.current
     putMeta({ ...m, attachments: m.attachments.filter((x) => x.id !== id) })
     if (sel === id) setSel('')

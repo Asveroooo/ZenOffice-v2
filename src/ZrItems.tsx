@@ -145,7 +145,7 @@ export function ZrItems(props: {
     )
 
   const attRow = (a: Attachment) => (
-    <button type="button" key={a.id} className={`zr-row${props.sel === a.id ? ' sel' : ''}`} aria-pressed={props.sel === a.id} onClick={() => props.onSelAtt && props.onSelAtt(a.id)}>
+    <button type="button" key={a.id} data-att={a.id} className={`zr-row${props.sel === a.id ? ' sel' : ''}`} aria-pressed={props.sel === a.id} onClick={() => props.onSelAtt && props.onSelAtt(a.id)}>
       <span className="zr-c title kid">
         <svg className="zr-ti nt-aico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d={a.kind === 'web' ? 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1' : 'M6 3h8l5 5v13H6zM14 3v5h5'} />

@@ -602,7 +602,7 @@ export function ZrInfo(props: {
       {secOpen('atts') && props.atts.length > 0 && (
         <div className="zr-sbd">
           {props.atts.map((a) => (
-            <div className="zr-sr" key={a.id}>
+            <div className="zr-sr" key={a.id} data-att={a.id}>
               <SIco d={a.kind === 'web' ? 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1' : 'M6 3h8l5 5v13H6zM14 3v5h5'} />
               <button type="button" className="zr-sn" dir="auto" style={{ background: 'transparent', border: 0, color: 'inherit', font: 'inherit', textAlign: 'start', padding: 0 }} onClick={() => props.onAttOpen(a.id)}>
                 {a.title || '\u00a0'}
