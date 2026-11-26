@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useRef, useState } from 'react'
+import { Fragment, useEffect, useRef, useState, type CSSProperties } from 'react'
 import { tr, useTx } from './tx'
 import { useLocale } from './i18n'
 import { zlabel } from './refSchemaL'
@@ -72,6 +72,7 @@ export function ZrItems(props: {
   const { locale } = useLocale()
   const [sort, setSort] = useState<Sort>(readSort)
   const [open, setOpen] = useState<Record<string, boolean>>({})
+  const [closing, setClosing] = useState<Record<string, boolean>>({})
   const press = useRef(makePress()).current
   const notes = props.notes || []
   const atts = props.atts || []
@@ -91,6 +92,24 @@ export function ZrItems(props: {
       /* abaikan */
     }
   }
+
+  // NT-8: animasi buka-tutup baris anak. Saat menutup, baris keluar dulu baru dilepas dari daftar.
+  const closeTm = useRef<Record<string, number>>({}).current
+  useEffect(() => () => Object.keys(closeTm).forEach((k) => window.clearTimeout(closeTm[k])), [])
+  function toggleKids(id: string) {
+    if (closeTm[id]) return
+    if (!open[id]) {
+      setOpen((o) => ({ ...o, [id]: true }))
+      return
+    }
+    setClosing((c) => ({ ...c, [id]: true }))
+    closeTm[id] = window.setTimeout(() => {
+      delete closeTm[id]
+      setOpen((o) => ({ ...o, [id]: false }))
+      setClosing((c) => ({ ...c, [id]: false }))
+    }, 200)
+  }
+  const kidAnim = (id: string): string => (closing[id] ? ' zr-kout' : ' zr-kin')
 
   const kids: Record<string, Note[]> = {}
   notes.forEach((n) => {
@@ -126,14 +145,14 @@ export function ZrItems(props: {
   const chev = (id: string, has: boolean) =>
     has ? (
       <span
-        className={`zr-tw${open[id] ? ' open' : ''}`}
+        className={`zr-tw${open[id] && !closing[id] ? ' open' : ''}`}
         role="button"
-        aria-expanded={!!open[id]}
+        aria-expanded={!!open[id] && !closing[id]}
         aria-label={tr('zrToggleSec')}
         onPointerDown={(e) => e.stopPropagation()}
         onClick={(e) => {
           e.stopPropagation()
-          setOpen({ ...open, [id]: !open[id] })
+          toggleKids(id)
         }}
       >
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -144,8 +163,8 @@ export function ZrItems(props: {
       <span className="zr-tw" />
     )
 
-  const attRow = (a: Attachment) => (
-    <button type="button" key={a.id} data-att={a.id} className={`zr-row${props.sel === a.id ? ' sel' : ''}`} aria-pressed={props.sel === a.id} onClick={() => props.onSelAtt && props.onSelAtt(a.id)}>
+  const attRow = (a: Attachment, anim: string = '', i: number = 0) => (
+    <button type="button" key={a.id} data-att={a.id} style={{ '--k': i } as CSSProperties} className={`zr-row${props.sel === a.id ? ' sel' : ''}${anim}`} aria-pressed={props.sel === a.id} onClick={() => props.onSelAtt && props.onSelAtt(a.id)}>
       <span className="zr-c title kid">
         <svg className="zr-ti nt-aico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d={a.kind === 'web' ? 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1' : 'M6 3h8l5 5v13H6zM14 3v5h5'} />
@@ -157,8 +176,8 @@ export function ZrItems(props: {
     </button>
   )
 
-  const noteRow = (n: Note, kid: boolean) => (
-    <button type="button" key={n.id} className={`zr-row${props.sel === n.id ? ' sel' : ''}`} aria-pressed={props.sel === n.id} onClick={() => props.onSelNote && props.onSelNote(n.id)}>
+  const noteRow = (n: Note, kid: boolean, anim: string = '', i: number = 0) => (
+    <button type="button" key={n.id} style={{ '--k': i } as CSSProperties} className={`zr-row${props.sel === n.id ? ' sel' : ''}${anim}`} aria-pressed={props.sel === n.id} onClick={() => props.onSelNote && props.onSelNote(n.id)}>
       <span className={`zr-c title${kid ? ' kid' : ''}`}>
         {kid ? null : <span className="zr-tw" />}
         <NoteIcon />
@@ -206,8 +225,8 @@ export function ZrItems(props: {
                 <span className="zr-c creator" dir="auto">{t.creator}</span>
                 <span className="zr-c year">{t.year}</span>
               </button>
-              {open[x.id] && ks.map((n) => noteRow(n, true))}
-              {open[x.id] && (akids[x.id] || []).map((a) => attRow(a))}
+              {open[x.id] && ks.map((n, i) => noteRow(n, true, kidAnim(x.id), i))}
+              {open[x.id] && (akids[x.id] || []).map((a, i) => attRow(a, kidAnim(x.id), ks.length + i))}
             </Fragment>
           )
         })}
