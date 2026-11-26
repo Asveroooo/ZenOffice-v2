@@ -14,6 +14,8 @@ import { matches, readMode, saveMode, type SMode } from './zrSearch'
 import { ZrTags, tagPool, readFlag, saveFlag } from './ZrTags'
 import { ZrPick } from './ZrPick'
 import { ZrDialog, type ZrDlg } from './ZrDialog'
+import { NtEditor } from './NtEditor'
+import { ntNew, ntMatch } from './ntNotes'
 import { ZrItems } from './ZrItems'
 import { ZrInfo } from './ZrInfo'
 
@@ -180,8 +182,43 @@ export function ZrLayout(props: { onLegacy: () => void }) {
       onColls: (ids: string[]) => tagCommit(setItemMeta(metaRef.current, id, { colls: ids })),
       related: im.related.map((rid) => items.find((x) => x.id === rid)).filter((x): x is RefItem => !!x),
       onRelOpen: () => setPickFor(id),
-      onRelDel: (rid: string) => tagCommit(relMeta(metaRef.current, id, [rid], false))
+      onRelDel: (rid: string) => tagCommit(relMeta(metaRef.current, id, [rid], false)),
+      notes: meta.notes.filter((n) => n.parent === id && !n.deleted).sort((a, b) => a.added - b.added),
+      onNoteAdd: () => addNote(id),
+      onNoteOpen: pickNote,
+      onNoteDel: delNote
     }
+  }
+  // NT-1: catatan (meta.notes). Catatan mandiri tampil di My Library; catatan anak di bawah item induknya.
+  const curNote = meta.notes.find((n) => n.id === sel && !n.deleted)
+  const noteRows = meta.notes.filter((n) => !n.deleted && (n.parent ? shown.some((x) => x.id === n.parent) : view === 'lib' && !tagEff.length && ntMatch(n, q)))
+  function addNote(parent: string) {
+    if (!metaOk.current) {
+      setFailM(true)
+      return
+    }
+    const m = metaRef.current
+    const n = ntNew(parent)
+    if (!parent) {
+      setQ('')
+      setTagSel([])
+      if (view !== 'lib') goView('lib')
+    }
+    putMeta({ ...m, notes: [...m.notes, n] })
+    setSel(n.id)
+  }
+  function pickNote(id: string) {
+    setSel(id)
+  }
+  function saveNote(id: string, html: string) {
+    const m = metaRef.current
+    if (!m.notes.some((n) => n.id === id)) return
+    putMeta({ ...m, notes: m.notes.map((n) => (n.id === id ? { ...n, html, modified: Date.now() } : n)) })
+  }
+  function delNote(id: string) {
+    const m = metaRef.current
+    putMeta({ ...m, notes: m.notes.map((n) => (n.id === id ? { ...n, deleted: Date.now() } : n)) })
+    if (sel === id) setSel('')
   }
   const smLabel = smode === 'tcy' ? tr('zrSearchTcy') : smode === 'all' ? tr('zrSearchAll') : tr('zrSearchEvery')
   const cur = shown.find((x) => x.id === sel)
@@ -586,6 +623,11 @@ export function ZrLayout(props: { onLegacy: () => void }) {
         { key: 'sm2', label: tr('zrSearchAll'), on: smode === 'all', onPick: () => pickMode('all') },
         { key: 'sm3', label: tr('zrSearchEvery'), on: smode === 'every', onPick: () => pickMode('every') }
       ]
+    if (ctx.k === 'newnote')
+      return [
+        { key: 'ns', label: tr('ntNewStandalone'), ico: 'note', onPick: () => addNote('') },
+        { key: 'ni', label: tr('ntNewItemNote'), ico: 'note', off: !(cur || curNote), onPick: () => addNote(cur ? cur.id : curNote ? curNote.parent : '') }
+      ]
     if (ctx.k === 'newitem') {
       const fav = ['book', 'bookSection', 'document', 'journalArticle', 'newspaperArticle']
       const mk = (t: string): CtxItem => ({ key: 'n' + t, label: zlabel('t', t, locale), ico: t === 'book' || t === 'bookSection' ? 'book' : 'file', onPick: () => newItemOf(t) })
@@ -626,7 +668,7 @@ export function ZrLayout(props: { onLegacy: () => void }) {
       addTo.push({ key: 'c' + n.c.id, label: '\u00a0\u00a0'.repeat(n.depth) + n.c.name, on: im.colls.indexOf(n.c.id) >= 0, onPick: () => toggleColl(id, n.c.id) })
     )
     const out: CtxItem[] = [
-      { key: 'an', label: tr('zrAddNote'), ico: 'note', off: true },
+      { key: 'an', label: tr('zrAddNote'), ico: 'note', onPick: () => addNote(id) },
       {
         key: 'aa',
         label: tr('zrAddAttach'),
@@ -816,6 +858,21 @@ export function ZrLayout(props: { onLegacy: () => void }) {
             >
               {NEWI}
             </button>
+            <button
+              type="button"
+              className="zr-icon zr-nb"
+              aria-label={tr('zrAddNote')}
+              aria-haspopup="menu"
+              disabled={view === 'trash'}
+              onClick={(e) => {
+                const r = e.currentTarget.getBoundingClientRect()
+                ctxOpen('newnote', '', document.documentElement.dir === 'rtl' ? r.right - 240 : r.left, r.bottom)
+              }}
+            >
+              <svg width="22" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M5 3h14v12l-6 6H5zM13 21v-6h6" />
+              </svg>
+            </button>
             <div className="zr-sbox">
               <button
                 type="button"
@@ -854,7 +911,7 @@ export function ZrLayout(props: { onLegacy: () => void }) {
             </div>
             {itemMenu}
           </div>
-          <ZrItems items={shown} state={state} sel={sel} onSel={pick} onCtx={(id, px, py) => ctxOpen(view === 'trash' ? 'trash' : 'item', id, px, py)} />
+          <ZrItems items={shown} notes={noteRows} onSelNote={pickNote} state={state} sel={sel} onSel={pick} onCtx={(id, px, py) => ctxOpen(view === 'trash' ? 'trash' : 'item', id, px, py)} />
         </main>
         )}
         {mode !== 'narrow' && (
@@ -864,7 +921,7 @@ export function ZrLayout(props: { onLegacy: () => void }) {
               {cur ? (
                 view === 'trash' ? <h3 className="zr-title" dir="auto">{cur.title}</h3> : <ZrInfo key={cur.id} item={cur} onChange={change} fail={fail} {...infoProps(cur.id)} />
               ) : (
-                <div className="zr-empty">{tr('nItems', { n: shown.length })}</div>
+                curNote ? <NtEditor key={curNote.id} html={curNote.html} onSave={(h) => saveNote(curNote.id, h)} onDelete={() => delNote(curNote.id)} /> : <div className="zr-empty">{tr('nItems', { n: shown.length })}</div>
               )}
             </section>
           </>
@@ -886,7 +943,7 @@ export function ZrLayout(props: { onLegacy: () => void }) {
           onClose={() => setPickFor('')}
         />
       )}
-      {ctx && <ZrCtx key={ctx.k + ctx.id + ctx.x + ctx.y} x={ctx.x} y={ctx.y} items={ctxList()} label={ctx.k === 'smode' ? tr('zrSearchMode') : ctx.k === 'newitem' ? tr('zrNewItem') : ctx.k === 'item' || ctx.k === 'trash' ? tr('zrItemActions') : tr('zrCollActions')} scroll={ctx.k === 'newitem'} inline={mode === 'narrow'} onClose={() => setCtx(null)} />}
+      {ctx && <ZrCtx key={ctx.k + ctx.id + ctx.x + ctx.y} x={ctx.x} y={ctx.y} items={ctxList()} label={ctx.k === 'smode' ? tr('zrSearchMode') : ctx.k === 'newitem' ? tr('zrNewItem') : ctx.k === 'newnote' ? tr('zrAddNote') : ctx.k === 'item' || ctx.k === 'trash' ? tr('zrItemActions') : tr('zrCollActions')} scroll={ctx.k === 'newitem'} inline={mode === 'narrow'} onClose={() => setCtx(null)} />}
       {rep && <ZrReport item={rep} onClose={() => setRep(null)} />}
     </div>
   )

@@ -258,3 +258,24 @@
 
 /* ZUI-20: sorotan baris tabel pindah seketika (tanpa transisi warna) */
 .zr-row,.zr-row.sel{transition:none}
+
+/* NT-1: catatan */
+.zr-tw{flex:none;display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;margin-inline-end:-2px;color:inherit}
+.zr-tw svg{transition:transform .15s ease}
+[dir="rtl"] .zr-tw svg{transform:scaleX(-1)}
+.zr-tw.open svg,[dir="rtl"] .zr-tw.open svg{transform:rotate(90deg)}
+.zr-c.title.kid{padding-inline-start:38px}
+.nt-ico{color:#e5a13a}
+.nt-ed{display:flex;flex-direction:column;flex:1;min-height:0}
+.nt-bar{flex:none;display:flex;align-items:center;flex-wrap:wrap;gap:2px;padding:6px 8px;border-bottom:1px solid var(--zr-line);background:var(--zr-bar)}
+.nt-b{display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:34px;padding:0 8px;border:0;border-radius:5px;background:transparent;color:inherit;font:inherit;transition:background-color .15s ease}
+.nt-b.on,.nt-b:active{background:var(--zr-btn)}
+.nt-gap{flex:1}
+.nt-body{flex:1;min-height:0;overflow-y:auto;padding:12px;outline:none;line-height:1.5;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}
+.nt-body p{margin:0 0 .6em}
+.nt-body h1{margin:.4em 0;font-size:1.5em}
+.nt-body h2{margin:.4em 0;font-size:1.25em}
+.nt-body h3{margin:.4em 0;font-size:1.1em}
+.nt-body ul,.nt-body ol{margin:0 0 .6em;padding-inline-start:1.6em}
+.nt-body blockquote{margin:0 0 .6em;padding-inline-start:10px;border-inline-start:3px solid var(--zr-line)}
+.nt-body a{color:#5b9cf5;text-decoration:underline}

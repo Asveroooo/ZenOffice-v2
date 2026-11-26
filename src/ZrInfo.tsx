@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, type FocusEvent as RFocusEvent, type KeyboardEvent as RKeyEvent } from 'react'
 import { tr, useTx } from './tx'
+import type { Note } from './refMeta'
+import { ntTitle } from './ntNotes'
 import { useLocale } from './i18n'
 import { zlabel } from './refSchemaL'
 import { ZTYPES } from './refSchema'
@@ -56,6 +58,10 @@ export function ZrInfo(props: {
   related: RefItem[]
   onRelOpen: () => void
   onRelDel: (id: string) => void
+  notes: Note[]
+  onNoteAdd: () => void
+  onNoteOpen: (id: string) => void
+  onNoteDel: (id: string) => void
 }) {
   useTx()
   const { locale } = useLocale()
@@ -560,6 +566,48 @@ export function ZrInfo(props: {
     </section>
   )
 
+  const secNotes = (
+    <section className="zr-sec">
+      <div className="zr-sh">
+        <button type="button" className="zr-shb" aria-expanded={secOpen('notes')} onClick={() => secToggle('notes')}>
+          <SIco d="M5 3h14v12l-6 6H5zM13 21v-6h6" />
+          <span dir="auto">{(props.notes.length === 1 ? tr('ntSecNote1') : tr('ntSecNotes')).replace('{n}', String(props.notes.length))}</span>
+        </button>
+        <button
+          type="button"
+          className="zr-ca zr-sa"
+          aria-label={tr('zrAddNote')}
+          onClick={() => {
+            if (!secOpen('notes')) secToggle('notes')
+            props.onNoteAdd()
+          }}
+        >
+          +
+        </button>
+        <button type="button" className="zr-ca zr-sa" aria-label={tr('zrToggleSec')} onClick={() => secToggle('notes')}>
+          <span className={`zr-sch${secOpen('notes') ? ' open' : ''}`}>
+            <SIco d={P_CHV} s={14} />
+          </span>
+        </button>
+      </div>
+      {secOpen('notes') && props.notes.length > 0 && (
+        <div className="zr-sbd">
+          {props.notes.map((n) => (
+            <div className="zr-sr" key={n.id}>
+              <SIco d="M5 3h14v12l-6 6H5zM13 21v-6h6" />
+              <button type="button" className="zr-sn" dir="auto" style={{ background: 'transparent', border: 0, color: 'inherit', font: 'inherit', textAlign: 'start', padding: 0 }} onClick={() => props.onNoteOpen(n.id)}>
+                {ntTitle(n.html) || '\u00a0'}
+              </button>
+              <button type="button" className="zr-ca zr-sa" aria-label={tr('ntDelNote')} onClick={() => props.onNoteDel(n.id)}>
+                −
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+    </section>
+  )
+
   const secRel = (
     <section className="zr-sec">
       <div className="zr-sh">
@@ -637,6 +685,7 @@ export function ZrInfo(props: {
           {cell('abstractNote')}
         </section>
       )}
+      {secNotes}
       {secColls}
       {secTags}
       {secRel}

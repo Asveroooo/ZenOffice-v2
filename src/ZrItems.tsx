@@ -1,13 +1,16 @@
-import { useRef, useState } from 'react'
+import { Fragment, useEffect, useRef, useState } from 'react'
 import { tr, useTx } from './tx'
 import { useLocale } from './i18n'
 import { zlabel } from './refSchemaL'
 import type { RefItem } from './refStore'
+import type { Note } from './refMeta'
+import { ntTitle } from './ntNotes'
 import { makePress } from './zrPress'
 
-// ZUI-3: tabel item (hanya baca). Virtualisasi baris menyusul.
+// ZUI-3: tabel item. NT-1: baris catatan (mandiri dan anak item) dengan panah buka-tutup.
 type Col = 'title' | 'creator' | 'year'
 type Sort = { col: Col; asc: boolean }
+type Top = { id: string; title: string; creator: string; year: string; x?: RefItem; n?: Note }
 
 const KEY = 'oo-web-local-zr-sort'
 const ZID: Record<string, string> = { 'article-journal': 'journalArticle', chapter: 'bookSection' }
@@ -46,11 +49,35 @@ function TypeIcon(props: { type: string; label: string }) {
   )
 }
 
-export function ZrItems(props: { items: RefItem[]; state: 'load' | 'ok' | 'err'; sel: string; onSel: (id: string) => void; onCtx?: (id: string, x: number, y: number) => void }) {
+function NoteIcon() {
+  return (
+    <svg className="zr-ti nt-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" aria-hidden="true">
+      <path d="M5 3h14v12l-6 6H5zM13 21v-6h6" />
+    </svg>
+  )
+}
+
+export function ZrItems(props: {
+  items: RefItem[]
+  notes?: Note[]
+  onSelNote?: (id: string) => void
+  state: 'load' | 'ok' | 'err'
+  sel: string
+  onSel: (id: string) => void
+  onCtx?: (id: string, x: number, y: number) => void
+}) {
   useTx()
   const { locale } = useLocale()
   const [sort, setSort] = useState<Sort>(readSort)
+  const [open, setOpen] = useState<Record<string, boolean>>({})
   const press = useRef(makePress()).current
+  const notes = props.notes || []
+
+  // catatan anak yang terpilih (misalnya baru dibuat) membuka induknya
+  useEffect(() => {
+    const n = notes.find((k) => k.id === props.sel)
+    if (n && n.parent && !open[n.parent]) setOpen((o) => ({ ...o, [n.parent]: true }))
+  }, [props.sel])
 
   function by(col: Col) {
     const next = { col, asc: sort.col === col ? !sort.asc : true }
@@ -62,10 +89,18 @@ export function ZrItems(props: { items: RefItem[]; state: 'load' | 'ok' | 'err';
     }
   }
 
-  const rows = props.items.map((x) => ({ x, creator: creatorText(x.author, locale), year: yearOf(x) }))
-  rows.sort((a, b) => {
-    const p = sort.col === 'title' ? a.x.title : sort.col === 'year' ? a.year : a.creator
-    const q = sort.col === 'title' ? b.x.title : sort.col === 'year' ? b.year : b.creator
+  const kids: Record<string, Note[]> = {}
+  notes.forEach((n) => {
+    if (n.parent) (kids[n.parent] = kids[n.parent] || []).push(n)
+  })
+  Object.keys(kids).forEach((k) => kids[k].sort((a, b) => a.added - b.added))
+
+  const itemTops: Top[] = props.items.map((x) => ({ id: x.id, title: x.title, creator: creatorText(x.author, locale), year: yearOf(x), x }))
+  const noteTops: Top[] = notes.filter((n) => !n.parent).map((n) => ({ id: n.id, title: ntTitle(n.html), creator: '', year: '', n }))
+  const tops = itemTops.concat(noteTops)
+  tops.sort((a, b) => {
+    const p = sort.col === 'title' ? a.title : sort.col === 'year' ? a.year : a.creator
+    const q = sort.col === 'title' ? b.title : sort.col === 'year' ? b.year : b.creator
     return p.localeCompare(q, locale) * (sort.asc ? 1 : -1)
   })
 
@@ -80,6 +115,39 @@ export function ZrItems(props: { items: RefItem[]; state: 'load' | 'ok' | 'err';
     </button>
   )
 
+  const chev = (id: string, has: boolean) =>
+    has ? (
+      <span
+        className={`zr-tw${open[id] ? ' open' : ''}`}
+        role="button"
+        aria-expanded={!!open[id]}
+        aria-label={tr('zrToggleSec')}
+        onPointerDown={(e) => e.stopPropagation()}
+        onClick={(e) => {
+          e.stopPropagation()
+          setOpen({ ...open, [id]: !open[id] })
+        }}
+      >
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M9 6l6 6-6 6" />
+        </svg>
+      </span>
+    ) : (
+      <span className="zr-tw" />
+    )
+
+  const noteRow = (n: Note, kid: boolean) => (
+    <button type="button" key={n.id} className={`zr-row${props.sel === n.id ? ' sel' : ''}`} aria-pressed={props.sel === n.id} onClick={() => props.onSelNote && props.onSelNote(n.id)}>
+      <span className={`zr-c title${kid ? ' kid' : ''}`}>
+        {kid ? null : <span className="zr-tw" />}
+        <NoteIcon />
+        <span dir="auto">{ntTitle(n.html)}</span>
+      </span>
+      <span className="zr-c creator" />
+      <span className="zr-c year" />
+    </button>
+  )
+
   return (
     <div className="zr-table">
       <div className="zr-head">
@@ -88,33 +156,41 @@ export function ZrItems(props: { items: RefItem[]; state: 'load' | 'ok' | 'err';
         {head('year', tr('zrColYear'))}
       </div>
       <div className="zr-list">
-        {rows.map(({ x, creator, year }) => (
-          <button
-            type="button"
-            key={x.id}
-            className={`zr-row${props.sel === x.id ? ' sel' : ''}`}
-            aria-pressed={props.sel === x.id}
-            onPointerDown={(e) => press.down(e, (px, py) => (props.onCtx ? props.onCtx(x.id, px, py) : undefined))}
-            onPointerMove={press.move}
-            onPointerUp={press.end}
-            onPointerCancel={press.end}
-            onPointerLeave={press.end}
-            onContextMenu={(e) => (props.onCtx ? press.menu(e, (px, py) => (props.onCtx ? props.onCtx(x.id, px, py) : undefined)) : undefined)}
-            onClick={() => {
-              if (press.took()) return
-              props.onSel(x.id)
-            }}
-          >
-            <span className="zr-c title">
-              <TypeIcon type={x.type} label={zlabel('t', ZID[x.type] || x.type, locale)} />
-              <span dir="auto">{x.title}</span>
-            </span>
-            <span className="zr-c creator" dir="auto">{creator}</span>
-            <span className="zr-c year">{year}</span>
-          </button>
-        ))}
+        {tops.map((t) => {
+          const x = t.x
+          if (!x) return noteRow(t.n as Note, false)
+          const ks = kids[x.id] || []
+          return (
+            <Fragment key={x.id}>
+              <button
+                type="button"
+                className={`zr-row${props.sel === x.id ? ' sel' : ''}`}
+                aria-pressed={props.sel === x.id}
+                onPointerDown={(e) => press.down(e, (px, py) => (props.onCtx ? props.onCtx(x.id, px, py) : undefined))}
+                onPointerMove={press.move}
+                onPointerUp={press.end}
+                onPointerCancel={press.end}
+                onPointerLeave={press.end}
+                onContextMenu={(e) => (props.onCtx ? press.menu(e, (px, py) => (props.onCtx ? props.onCtx(x.id, px, py) : undefined)) : undefined)}
+                onClick={() => {
+                  if (press.took()) return
+                  props.onSel(x.id)
+                }}
+              >
+                <span className="zr-c title">
+                  {chev(x.id, ks.length > 0)}
+                  <TypeIcon type={x.type} label={zlabel('t', ZID[x.type] || x.type, locale)} />
+                  <span dir="auto">{x.title}</span>
+                </span>
+                <span className="zr-c creator" dir="auto">{t.creator}</span>
+                <span className="zr-c year">{t.year}</span>
+              </button>
+              {open[x.id] && ks.map((n) => noteRow(n, true))}
+            </Fragment>
+          )
+        })}
         {props.state === 'err' && <div className="zr-note">{tr('refLoadFail')}</div>}
-        {props.state === 'ok' && !rows.length && <div className="zr-note">{tr('refEmpty')}</div>}
+        {props.state === 'ok' && !tops.length && <div className="zr-note">{tr('refEmpty')}</div>}
       </div>
     </div>
   )
