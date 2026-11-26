@@ -56,7 +56,11 @@ const IC: Record<string, string> = {
   strike: '<path d="M5 12h14M16 7a4 4 0 0 0-4-2c-2.5 0-4 1.2-4 3 0 4 8 2 8 6 0 1.8-1.6 3-4 3a4.5 4.5 0 0 1-4-2"/>',
   textfield: '<rect x="3" y="7" width="18" height="10" rx="2"/><path d="M7 11v2"/>',
   checkbox: '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 12l3 3 5-6"/>',
-  comment: '<path d="M4 5h16v11H9l-5 4z"/>'
+  comment: '<path d="M4 5h16v11H9l-5 4z"/>',
+  chat: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/>',
+  heads: '<path d="M4 6h16M4 11h10M4 16h16M4 21h10"/>',
+  thumbs: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/>'
 }
 const ico = (k: string, s = 22) =>
   `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${IC[k] || ''}</svg>`
@@ -110,7 +114,7 @@ export async function mountPdfView(host: HTMLElement, buffer: ArrayBuffer, onSav
   })
   const pdf = await task.promise
   const dpr0 = Math.min(window.devicePixelRatio || 1, 2)
-  const baseW = Math.max(host.clientWidth - 24, 200)
+  const baseW = Math.max(host.clientWidth - 24 - Math.round(32 * U), 200)
 
   const root = mk('div', 'position:relative;display:flex;flex-direction:column;height:100%;width:100%;background:var(--pv-canvas);color:var(--pv-text);font:13px system-ui,sans-serif;overflow:hidden')
   root.className = 'pdfv-root'
@@ -135,7 +139,13 @@ export async function mountPdfView(host: HTMLElement, buffer: ArrayBuffer, onSav
   const stPage = mk('span', 'min-width:96px;white-space:nowrap')
   const stZoom = mk('span', 'min-width:96px;text-align:center;white-space:nowrap')
   tabsRow.append(tabsL, tabsR)
-  root.append(quick, tabsRow, card, wrap, status)
+  const side = mk('div', `flex:none;width:${px(32)};display:flex;flex-direction:column;align-items:center;gap:${px(6)};padding-top:${px(8)}`)
+  side.className = 'pdfv-side'
+  for (const k of ['search', 'comment', 'chat', 'heads', 'thumbs', 'info']) side.appendChild(itemBtn({ k }))
+  wrap.style.minWidth = '0'
+  const mid = mk('div', 'flex:1 1 auto;min-height:0;display:flex')
+  mid.append(side, wrap)
+  root.append(quick, tabsRow, card, mid, status)
   host.appendChild(root)
   root.style.fontSize = '11px'
   quick.style.height = px(24)
