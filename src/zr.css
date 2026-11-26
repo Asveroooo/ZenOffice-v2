@@ -224,3 +224,23 @@
 .zr-tg-hd{padding:6px 8px;color:var(--zr-mut)}
 .zr-tg-sep{height:1px;margin:4px 0;background:var(--zr-line)}
 @media (prefers-reduced-motion:reduce){.zr-tag,.zr-tg-fb{transition:none}}
+
+/* ZUI-18: seksi Tags dan Libraries and Collections */
+.zr-sec{border-top:1px solid var(--zr-line)}
+.zr-sh{position:relative;display:flex;align-items:center;gap:2px;padding-inline-end:6px}
+.zr-shb{flex:1;min-width:0;display:flex;align-items:center;gap:8px;min-height:46px;padding:0 12px;border:0;background:transparent;color:inherit;font:inherit;font-weight:600;text-align:start}
+.zr-shb > span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.zr-sic{flex:none}
+.zr-sa{border-color:transparent;background:transparent;display:inline-flex;align-items:center;justify-content:center}
+.zr-sa:active{background:var(--zr-btn)}
+.zr-sch{display:inline-flex;transform:rotate(-90deg);transition:transform .2s ease}
+[dir="rtl"] .zr-sch{transform:rotate(90deg)}
+.zr-sch.open,[dir="rtl"] .zr-sch.open{transform:none}
+.zr-sb{padding:0 12px 10px;animation:zr-sec-in .18s ease}
+.zr-sr{display:flex;align-items:center;gap:6px;min-height:36px}
+.zr-sr > .zr-sic{color:var(--zr-mut)}
+.zr-sr .zr-val,.zr-sr .zr-in,.zr-sn{flex:1;min-width:0}
+.zr-sn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.zr-sm{position:absolute;inset-inline-end:8px;top:calc(100% - 6px);z-index:30;min-width:200px;max-width:calc(100% - 16px);max-height:50vh;overflow:auto;padding:4px;border:1px solid var(--zr-line);border-radius:6px;background:var(--zr-bar);box-shadow:0 8px 24px rgba(0,0,0,.35)}
+@keyframes zr-sec-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.zr-sb{animation:none}.zr-sch{transition:none}}

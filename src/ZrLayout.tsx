@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type PointerEvent as RPointerEvent } from 'react'
 import { tr, useTx } from './tx'
 import { loadRefs, saveRefs, newId, type RefItem } from './refStore'
-import { loadMeta, saveMeta, emptyMeta, gcMeta, autoPurge, itemMeta, setItemMeta, trashItem, restoreItem, purgeTrash, type Meta } from './refMeta'
+import { loadMeta, saveMeta, emptyMeta, gcMeta, autoPurge, itemMeta, setItemMeta, trashItem, restoreItem, purgeTrash, type Meta, type Tag } from './refMeta'
 import { ZrCollections, walk } from './ZrCollections'
 import { ZrMenu } from './ZrMenu'
 import { ZrCtx, type CtxItem } from './ZrCtx'
@@ -150,6 +150,17 @@ export function ZrLayout(props: { onLegacy: () => void }) {
       nx[id] = { ...m.items[id], tags: m.items[id].tags.filter((g) => !g.auto) }
     })
     tagCommit({ ...m, items: nx })
+  }
+  // ZUI-18: tag dan keanggotaan koleksi item terpilih (seksi di panel kanan)
+  function infoProps(id: string) {
+    const im = itemMeta(meta, id)
+    return {
+      tags: im.tags,
+      onTags: (list: Tag[]) => tagCommit(setItemMeta(metaRef.current, id, { tags: list })),
+      colls: meta.collections,
+      inColls: im.colls,
+      onColls: (ids: string[]) => tagCommit(setItemMeta(metaRef.current, id, { colls: ids }))
+    }
   }
   const smLabel = smode === 'tcy' ? tr('zrSearchTcy') : smode === 'all' ? tr('zrSearchAll') : tr('zrSearchEvery')
   const cur = shown.find((x) => x.id === sel)
@@ -759,7 +770,7 @@ export function ZrLayout(props: { onLegacy: () => void }) {
                 </svg>
               </button>
             </div>
-            <ZrInfo key={cur.id} item={cur} onChange={change} fail={fail} />
+            <ZrInfo key={cur.id} item={cur} onChange={change} fail={fail} {...infoProps(cur.id)} />
           </main>
         ) : (
         <main className="zr-mid">
@@ -830,7 +841,7 @@ export function ZrLayout(props: { onLegacy: () => void }) {
             {splitter('right')}
             <section className="zr-right" style={{ width: sizes.right }}>
               {cur ? (
-                view === 'trash' ? <h3 className="zr-title" dir="auto">{cur.title}</h3> : <ZrInfo key={cur.id} item={cur} onChange={change} fail={fail} />
+                view === 'trash' ? <h3 className="zr-title" dir="auto">{cur.title}</h3> : <ZrInfo key={cur.id} item={cur} onChange={change} fail={fail} {...infoProps(cur.id)} />
               ) : (
                 <div className="zr-empty">{tr('nItems', { n: shown.length })}</div>
               )}

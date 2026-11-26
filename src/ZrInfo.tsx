@@ -1,4 +1,4 @@
-import { useRef, useState, type FocusEvent as RFocusEvent, type KeyboardEvent as RKeyEvent } from 'react'
+import { useEffect, useRef, useState, type FocusEvent as RFocusEvent, type KeyboardEvent as RKeyEvent } from 'react'
 import { tr, useTx } from './tx'
 import { useLocale } from './i18n'
 import { zlabel } from './refSchemaL'
@@ -6,6 +6,8 @@ import { ZTYPES } from './refSchema'
 import { Dropdown } from './Dropdown'
 import { credsOf, defsOf, fromZ, MULTI, valueOf, withValue, zid } from './zrFields'
 import type { RefItem } from './refStore'
+import type { Collection, Tag } from './refMeta'
+import { walk } from './ZrCollections'
 
 // ZUI-5: panel Info. Ketuk satu kolom untuk mengedit. Enter atau keluar dari kolom menyimpan, Esc membatalkan, Tab pindah kolom.
 // Penulis dan Item Type masih hanya baca (patch berikutnya).
@@ -14,7 +16,42 @@ function people(s: string): string[] {
   return s.split(';').map((p) => p.trim()).filter(Boolean)
 }
 
-export function ZrInfo(props: { item: RefItem; onChange: (x: RefItem) => void; fail: boolean }) {
+// ZUI-18: status lipat seksi disimpan di localStorage; ikon seksi.
+const SK = 'oo-web-local-zr-sec'
+
+function readSec(): Record<string, boolean> {
+  try {
+    const d = JSON.parse(window.localStorage.getItem(SK) || '{}')
+    return d && typeof d === 'object' ? d : {}
+  } catch {
+    return {}
+  }
+}
+
+const P_TAG = 'M3 12V4h8l9 9-8 8zM7.5 8.5h.01'
+const P_LIB = 'M3 20h18M5 20V9l7-5 7 5v11M9 20v-6h6v6'
+const P_COLL = 'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'
+const P_CHV = 'M6 9l6 6 6-6'
+
+function SIco(p: { d: string; s?: number }) {
+  const s = p.s || 18
+  return (
+    <svg className="zr-sic" width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d={p.d} />
+    </svg>
+  )
+}
+
+export function ZrInfo(props: {
+  item: RefItem
+  onChange: (x: RefItem) => void
+  fail: boolean
+  tags: Tag[]
+  onTags: (l: Tag[]) => void
+  colls: Collection[]
+  inColls: string[]
+  onColls: (ids: string[]) => void
+}) {
   useTx()
   const { locale } = useLocale()
   const x = props.item
@@ -24,6 +61,120 @@ export function ZrInfo(props: { item: RefItem; onChange: (x: RefItem) => void; f
   const [edit, setEdit] = useState('')
   const [draft, setDraft] = useState('')
   const live = useRef('')
+
+  // ZUI-18: seksi Tags dan Libraries and Collections
+  const [sec, setSec] = useState<Record<string, boolean>>(readSec)
+  const secOpen = (k: string): boolean => sec[k] !== false
+  function secToggle(k: string) {
+    const n = { ...sec, [k]: sec[k] === false }
+    setSec(n)
+    try {
+      window.localStorage.setItem(SK, JSON.stringify(n))
+    } catch {
+      /* abaikan */
+    }
+  }
+
+  const [tg, setTg] = useState<number | null>(null) // indeks tag yang diedit, -1 = tag baru
+  const [tv, setTv] = useState('')
+  const tref = useRef<number | null>(null)
+
+  function tbegin(i: number) {
+    tref.current = i
+    setTg(i)
+    setTv(i >= 0 && props.tags[i] ? props.tags[i].t : '')
+  }
+
+  function tstop() {
+    tref.current = null
+    setTg(null)
+  }
+
+  function tcommit(more: boolean) {
+    const i = tref.current
+    if (i === null) return
+    const v = tv.trim()
+    const list = props.tags.slice()
+    if (i < 0) {
+      if (!v) {
+        tstop()
+        return
+      }
+      if (!list.some((g) => g.t === v)) {
+        list.push({ t: v, auto: false })
+        props.onTags(list)
+      }
+      if (more) setTv('')
+      else tstop()
+      return
+    }
+    const old = list[i]
+    tstop()
+    if (!old) return
+    if (!v) {
+      list.splice(i, 1)
+      props.onTags(list)
+    } else if (v !== old.t) {
+      if (list.some((g, k) => k !== i && g.t === v)) list.splice(i, 1)
+      else list[i] = { t: v, auto: false }
+      props.onTags(list)
+    }
+  }
+
+  function tkey(e: RKeyEvent) {
+    if (e.key === 'Escape') {
+      e.preventDefault()
+      tstop()
+    } else if (e.key === 'Enter') {
+      e.preventDefault()
+      tcommit(true)
+    }
+  }
+
+  const [cm, setCm] = useState(false)
+  const cmenu = useRef<HTMLDivElement>(null)
+  const cbtn = useRef<HTMLButtonElement>(null)
+  const cclosing = useRef(false)
+
+  function cshut() {
+    const el = cmenu.current
+    if (!el || !el.animate) {
+      setCm(false)
+      return
+    }
+    if (cclosing.current) return
+    cclosing.current = true
+    const a = el.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-6px)' }], { duration: 140, easing: 'ease-in' })
+    a.onfinish = () => {
+      cclosing.current = false
+      setCm(false)
+    }
+  }
+
+  useEffect(() => {
+    if (!cm) return
+    const el = cmenu.current
+    if (el && el.animate) el.animate([{ opacity: 0, transform: 'translateY(-6px)' }, { opacity: 1, transform: 'none' }], { duration: 180, easing: 'cubic-bezier(.2,.9,.25,1)' })
+    const down = (e: PointerEvent) => {
+      const t = e.target as Node
+      if (cmenu.current && cmenu.current.contains(t)) return
+      if (cbtn.current && cbtn.current.contains(t)) return
+      cshut()
+    }
+    const k = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') cshut()
+    }
+    document.addEventListener('pointerdown', down, true)
+    document.addEventListener('keydown', k)
+    return () => {
+      document.removeEventListener('pointerdown', down, true)
+      document.removeEventListener('keydown', k)
+    }
+  }, [cm])
+
+  const liveColls = props.colls.filter((c) => !c.deleted)
+  const inSet = props.inColls.filter((id) => liveColls.some((c) => c.id === id))
+  const addable = walk(props.colls, null).filter((r) => props.inColls.indexOf(r.c.id) < 0)
 
   // ZUI-7: baris penulis. Satu orang ditulis "Belakang, Depan"; beberapa orang dipisah ";".
   const crs = credsOf(x.type)
@@ -261,6 +412,149 @@ export function ZrInfo(props: { item: RefItem; onChange: (x: RefItem) => void; f
   }
 
 
+  const nTag = props.tags.length
+  const secColls = (
+    <section className="zr-sec">
+      <div className="zr-sh">
+        <button type="button" className="zr-shb" aria-expanded={secOpen('colls')} onClick={() => secToggle('colls')}>
+          <SIco d={P_LIB} />
+          <span dir="auto">{tr('zrSecColls')}</span>
+        </button>
+        <button type="button" ref={cbtn} className="zr-ca zr-sa" aria-label={tr('zrAddCollA')} aria-haspopup="menu" aria-expanded={cm} onClick={() => (cm ? cshut() : setCm(true))}>
+          +
+        </button>
+        <button type="button" className="zr-ca zr-sa" aria-label={tr('zrToggleSec')} onClick={() => secToggle('colls')}>
+          <span className={`zr-sch${secOpen('colls') ? ' open' : ''}`}>
+            <SIco d={P_CHV} s={14} />
+          </span>
+        </button>
+        {cm && (
+          <div className="zr-sm" ref={cmenu} role="menu">
+            {!addable.length && <div className="zr-tg-hd">{tr('zrNoCollToAdd')}</div>}
+            {addable.map((r) => (
+              <button
+                type="button"
+                key={r.c.id}
+                className="zr-tg-mi"
+                role="menuitem"
+                style={{ paddingInlineStart: 8 + r.depth * 14 }}
+                onClick={() => {
+                  cshut()
+                  props.onColls(props.inColls.concat([r.c.id]))
+                }}
+              >
+                <SIco d={P_COLL} s={16} />
+                <span dir="auto">{r.c.name}</span>
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+      {secOpen('colls') && (
+        <div className="zr-sb">
+          <div className="zr-sr">
+            <SIco d={P_LIB} />
+            <span className="zr-sn" dir="auto">{tr('zrMyLibrary')}</span>
+          </div>
+          {inSet.map((id) => {
+            const c = liveColls.find((k) => k.id === id)
+            return (
+              <div className="zr-sr" key={id}>
+                <SIco d={P_COLL} />
+                <span className="zr-sn" dir="auto">{c ? c.name : id}</span>
+                <button type="button" className="zr-ca zr-sa" aria-label={tr('zrRemoveCollA')} onClick={() => props.onColls(props.inColls.filter((k) => k !== id))}>
+                  −
+                </button>
+              </div>
+            )
+          })}
+        </div>
+      )}
+    </section>
+  )
+
+  const tagInput = (
+    <input
+      className="zr-in"
+      dir="auto"
+      value={tv}
+      autoFocus
+      autoComplete="off"
+      enterKeyHint="done"
+      aria-label={tr('zrAddTagA')}
+      onChange={(e) => setTv(e.target.value)}
+      onKeyDown={tkey}
+      onBlur={() => tcommit(false)}
+      onFocus={(e) => {
+        const el = e.currentTarget
+        if (el.scrollIntoView) el.scrollIntoView({ block: 'nearest' })
+      }}
+    />
+  )
+
+  const secTags = (
+    <section className="zr-sec">
+      <div className="zr-sh">
+        <button type="button" className="zr-shb" aria-expanded={secOpen('tags')} onClick={() => secToggle('tags')}>
+          <SIco d={P_TAG} />
+          <span dir="auto">{tr(nTag === 1 ? 'zrSecTag1' : 'zrSecTags').replace('{n}', String(nTag))}</span>
+        </button>
+        <button
+          type="button"
+          className="zr-ca zr-sa"
+          aria-label={tr('zrAddTagA')}
+          onClick={() => {
+            if (!secOpen('tags')) secToggle('tags')
+            tbegin(-1)
+          }}
+        >
+          +
+        </button>
+        <button type="button" className="zr-ca zr-sa" aria-label={tr('zrToggleSec')} onClick={() => secToggle('tags')}>
+          <span className={`zr-sch${secOpen('tags') ? ' open' : ''}`}>
+            <SIco d={P_CHV} s={14} />
+          </span>
+        </button>
+      </div>
+      {secOpen('tags') && (
+        <div className="zr-sb">
+          {props.tags.map((g, i) => (
+            <div className="zr-sr" key={g.t}>
+              <SIco d={P_TAG} />
+              {tg === i ? (
+                tagInput
+              ) : (
+                <button type="button" className="zr-val" dir="auto" onClick={() => tbegin(i)}>
+                  {g.t}
+                </button>
+              )}
+              <button
+                type="button"
+                className="zr-ca zr-sa"
+                aria-label={tr('zrRemoveTagA')}
+                onClick={() => {
+                  tstop()
+                  props.onTags(props.tags.filter((k, n) => n !== i))
+                }}
+              >
+                −
+              </button>
+            </div>
+          ))}
+          {tg === -1 && (
+            <div className="zr-sr" key="new">
+              <SIco d={P_TAG} />
+              {tagInput}
+              <button type="button" className="zr-ca zr-sa" aria-label={tr('zrRemoveTagA')} onClick={tstop}>
+                −
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+    </section>
+  )
+
   return (
     <div className="zr-info">
       <h3 className="zr-title" dir="auto">{x.title}</h3>
@@ -298,6 +592,8 @@ export function ZrInfo(props: { item: RefItem; onChange: (x: RefItem) => void; f
           {cell('abstractNote')}
         </section>
       )}
+      {secColls}
+      {secTags}
     </div>
   )
 }
