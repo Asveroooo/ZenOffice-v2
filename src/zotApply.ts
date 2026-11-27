@@ -19,12 +19,13 @@ export interface ApplyReport {
   versionSaved: boolean
 }
 
-export interface ApplyOut { items: RefItem[]; meta: Meta; sync: SyncState; report: ApplyReport }
+export interface ApplyOut { items: RefItem[]; meta: Meta; sync: SyncState; report: ApplyReport; touched: string[] }
 
 export function applyPull(items0: RefItem[], meta0: Meta, sync0: SyncState, plan: PullPlan, now: number): ApplyOut {
   let s = sync0
   let m = meta0
   let items = items0.slice()
+  const touched: string[] = []
   const r: ApplyReport = { added: 0, updated: 0, conflicts: 0, trashed: 0, collections: 0, webAtts: 0, skipped: plan.skipped.length, versionSaved: false }
 
   // 1) hapusan dari server (lampiran tautan lebih dulu, lalu item)
@@ -85,16 +86,14 @@ export function applyPull(items0: RefItem[], meta0: Meta, sync0: SyncState, plan
         return
       }
       const lm = Math.max(items[idx].modified || 0, itemMeta(m, id).modified)
-      if (s.lastSync > 0 && lm > s.lastSync) {
-        r.conflicts++
-        return
-      }
+      if (s.lastSync > 0 && lm > s.lastSync) r.conflicts++ // server menang: versi lokal ditimpa
       const next: RefItem = { ...z.item, id }
       if (mod > 0) next.modified = mod
       items[idx] = next
       m = { ...m, items: { ...m.items, [id]: { ...itemMeta(m, id), tags: z.tags, colls } } }
       s = setLink(s, 'items', id, z.key, z.version)
       r.updated++
+      touched.push(id)
     } else {
       id = newId()
       const next: RefItem = { ...z.item, id }
@@ -103,6 +102,7 @@ export function applyPull(items0: RefItem[], meta0: Meta, sync0: SyncState, plan
       m = { ...m, items: { ...m.items, [id]: { ...emptyItemMeta(), tags: z.tags, colls } } }
       s = setLink(s, 'items', id, z.key, z.version)
       r.added++
+      touched.push(id)
     }
     rel.push({ id, keys: z.relKeys })
   })
@@ -138,5 +138,5 @@ export function applyPull(items0: RefItem[], meta0: Meta, sync0: SyncState, plan
     s = setLibVersion(s, plan.libVersion, now)
     r.versionSaved = true
   }
-  return { items, meta: m, sync: s, report: r }
+  return { items, meta: m, sync: s, report: r, touched }
 }
