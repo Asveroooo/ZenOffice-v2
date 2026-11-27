@@ -16,6 +16,9 @@ import { ZrPick } from './ZrPick'
 import { ZrDialog, type ZrDlg } from './ZrDialog'
 import { ZrLogin } from './ZrLogin'
 import { getAccount } from './zotLogin'
+import { runSync } from './zotRun'
+import { saveSync } from './zotSync'
+import type { ApplyOut } from './zotApply'
 import { NtEditor } from './NtEditor'
 import { NtAttInfo } from './NtAttInfo'
 import { readPath as ntReadPath } from './nativeFiles'
@@ -116,6 +119,10 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
   const [view, setView] = useState('lib')
   const [dlg, setDlg] = useState<ZrDlg | null>(null)
   const [zl, setZl] = useState<'' | 'prompt' | 'settings'>('')
+  const [sy, setSy] = useState<{ msg: string; err: boolean; busy: boolean; out: boolean } | null>(null)
+  const syTm = useRef(0)
+  const syncing = useRef(false)
+  useEffect(() => () => window.clearTimeout(syTm.current), [])
   const [failM, setFailM] = useState(false)
   const [ctx, setCtx] = useState<{ k: string; id: string; x: number; y: number } | null>(null)
   const [rep, setRep] = useState<RefItem | null>(null)
@@ -500,6 +507,73 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
     />
   )
 
+  function syShow(msg: string, err: boolean, busy: boolean) {
+    window.clearTimeout(syTm.current)
+    setSy({ msg, err, busy, out: false })
+    if (!busy) {
+      syTm.current = window.setTimeout(() => {
+        setSy((p) => (p ? { ...p, out: true } : p))
+        syTm.current = window.setTimeout(() => setSy(null), 190)
+      }, 6000)
+    }
+  }
+
+  async function doSync() {
+    if (syncing.current) return
+    if (!metaOk.current) {
+      setFailM(true)
+      return
+    }
+    syncing.current = true
+    syShow(tr('zySyncing'), false, true)
+    try {
+      let out: ApplyOut | null = null
+      for (let n = 0; n < 3 && !out; n++) {
+        const i0 = itemsRef.current
+        const m0 = metaRef.current
+        const r = await runSync(i0, m0, Date.now())
+        if (itemsRef.current === i0 && metaRef.current === m0) out = r
+      }
+      if (!out) throw new Error('busy-local')
+      const prevI = itemsRef.current
+      const prevM = metaRef.current
+      itemsRef.current = out.items
+      setItems(out.items)
+      metaRef.current = out.meta
+      setMeta(out.meta)
+      try {
+        await saveRefs(out.items)
+        await saveMeta(out.meta)
+        await saveSync(out.sync)
+      } catch (e) {
+        console.warn('ZSYNC save', e)
+        itemsRef.current = prevI
+        setItems(prevI)
+        metaRef.current = prevM
+        setMeta(prevM)
+        saveRefs(prevI).catch(() => undefined)
+        saveMeta(prevM).catch(() => undefined)
+        syShow(tr('zyErrSave'), true, false)
+        return
+      }
+      const rp = out.report
+      const total = rp.added + rp.updated + rp.conflicts + rp.trashed + rp.collections + rp.webAtts
+      syShow(
+        total === 0 ? tr('zyUpToDate') : tr('zyDone', { a: String(rp.added), u: String(rp.updated), c: String(rp.conflicts), t: String(rp.trashed) }),
+        false,
+        false
+      )
+    } catch (e: any) {
+      console.warn('ZSYNC', e)
+      const st = e && e.status
+      const msg = String((e && e.message) || '')
+      const busy = msg.indexOf('berubah') >= 0 || msg === 'busy-local'
+      syShow(st === 401 || st === 403 ? tr('zyErrAuth') : busy ? tr('zyErrBusy') : tr('zlErrNet'), true, false)
+    } finally {
+      syncing.current = false
+    }
+  }
+
   function putMeta(next: Meta) {
     if (!metaOk.current) {
       setFailM(true)
@@ -782,7 +856,8 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
     }
     if (ctx.k === 'lib')
       return [
-        { key: 'sy', label: tr('zrSync'), ico: 'sync', onPick: () => setZl(getAccount() ? 'settings' : 'prompt') },
+        { key: 'sy', label: tr('zrSync'), ico: 'sync', onPick: () => (getAccount() ? void doSync() : setZl('prompt')) },
+        { key: 'st', label: tr('zlSettings'), ico: 'list', onPick: () => setZl('settings') },
         { key: 'nc', label: tr('zrNewColl'), ico: 'coll', onPick: () => newColl('') },
         { key: 'el', label: tr('zrExportLib'), ico: 'export', off: true }
       ]
@@ -959,6 +1034,16 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
         </button>
       </div>
       {failM && <div className="zr-fail" role="alert">{tr('refSaveFail')}</div>}
+      {sy && (
+        <div className={`zr-fail zl-sy${sy.err ? '' : ' ok'}${sy.out ? ' out' : ''}`} role={sy.err ? 'alert' : 'status'}>
+          {sy.busy && (
+            <svg className="zl-spin" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M20 11a8 8 0 0 0-14-4L4 9M4 4v5h5M4 13a8 8 0 0 0 14 4l2-2M20 20v-5h-5" />
+            </svg>
+          )}
+          <span>{sy.msg}</span>
+        </div>
+      )}
       <div className="zr-body">
         {mode === 'wide' && (
           <>

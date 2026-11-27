@@ -329,3 +329,8 @@
 .zl-err{margin:8px 0 0}
 @media (max-width:560px){.zl-body{flex-direction:column}.zl-nav{flex-direction:row;width:auto;overflow-x:auto}.zl-ni{flex:none}}
 @media (prefers-reduced-motion:reduce){.zl-spin{animation:none}}
+/* ZSYNC-8 */.zl-sy{display:flex;align-items:center;gap:8px;animation:zr-in .2s ease both}
+.zl-sy.ok{background:rgba(64,114,229,.22)}
+.zl-sy.out{animation:zl-syout .18s ease-in both}
+@keyframes zl-syout{from{opacity:1;transform:none}to{opacity:0;transform:translateY(-6px)}}
+@media (prefers-reduced-motion:reduce){.zl-sy,.zl-sy.out{animation:none}}
