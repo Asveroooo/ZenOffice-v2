@@ -312,3 +312,20 @@
 .zr-row.nt-out{animation:nt-rowout .18s ease forwards;animation-delay:0s}
 [dir="rtl"] .zr-row.nt-out{animation-name:nt-rowout-rtl}
 @media (prefers-reduced-motion:reduce){.zr-row.zr-kin,.zr-row.zr-kout,.zr-row.nt-out{animation:none}}
+/* ZLOGIN-3 */.zr-dlg.zl-top{place-items:start end}
+.zr-card.zl-pr{width:min(300px,100%)}
+.zr-card.zl-set{width:min(640px,100%);max-height:100%;overflow-y:auto}
+.zl-body{display:flex;gap:12px;margin-bottom:12px}
+.zl-nav{flex:none;display:flex;flex-direction:column;gap:2px;width:150px}
+.zl-ni{min-height:36px;padding:4px 10px;border:0;border-radius:5px;background:transparent;color:inherit;font:inherit;text-align:start;cursor:pointer}
+.zl-ni.on{background:var(--zr-sel);color:#fff}
+.zl-ni:disabled{color:var(--zr-mut);opacity:.5;cursor:default}
+.zl-pane{flex:1;min-width:0}
+.zl-ph{margin:0 0 8px;font-size:14px}
+.zl-row{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px}
+.zl-spin{flex:none;color:var(--zr-mut);animation:zl-rot 1s linear infinite}
+@keyframes zl-rot{to{transform:rotate(360deg)}}
+.zl-lk{display:block;margin-top:4px;color:var(--zr-sel)}
+.zl-err{margin:8px 0 0}
+@media (max-width:560px){.zl-body{flex-direction:column}.zl-nav{flex-direction:row;width:auto;overflow-x:auto}.zl-ni{flex:none}}
+@media (prefers-reduced-motion:reduce){.zl-spin{animation:none}}
