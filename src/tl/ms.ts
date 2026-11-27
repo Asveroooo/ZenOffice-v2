@@ -479,5 +479,11 @@ const P: Record<string, string> = {
   "zlErrNet": "Tidak dapat bersambung ke Zotero. Semak sambungan anda dan cuba lagi.",
   "zlErrExp": "Sesi log masuk telah tamat tempoh. Cuba lagi.",
   "zlClose": "Tutup",
+  "zySyncing": "Menyegerakkan…",
+  "zyDone": "Penyegerakan selesai: {a} baharu, {u} dikemas kini, {c} konflik, {t} dialihkan ke Sampah.",
+  "zyUpToDate": "Sudah terkini.",
+  "zyErrAuth": "Log masuk Zotero tidak lagi sah. Log masuk semula.",
+  "zyErrSave": "Tidak dapat menyimpan data yang disegerakkan. Cuba lagi.",
+  "zyErrBusy": "Pustaka Zotero anda berubah semasa penyegerakan. Cuba lagi.",
 }
 export default P

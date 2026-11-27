@@ -479,5 +479,11 @@ const P: Record<string, string> = {
   "zlErrNet": "Tidak dapat terhubung ke Zotero. Periksa koneksi lalu coba lagi.",
   "zlErrExp": "Sesi masuk kedaluwarsa. Coba lagi.",
   "zlClose": "Tutup",
+  "zySyncing": "Menyinkronkan…",
+  "zyDone": "Sinkronisasi selesai: {a} baru, {u} diperbarui, {c} konflik, {t} dipindah ke Trash.",
+  "zyUpToDate": "Sudah yang terbaru.",
+  "zyErrAuth": "Login Zotero tidak berlaku lagi. Masuk lagi.",
+  "zyErrSave": "Data hasil sinkronisasi tidak dapat disimpan. Coba lagi.",
+  "zyErrBusy": "Pustaka Zotero berubah saat sinkronisasi. Coba lagi.",
 }
 export default P

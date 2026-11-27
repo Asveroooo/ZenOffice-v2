@@ -479,5 +479,11 @@ const P: Record<string, string> = {
   "zlErrNet": "Zotero に接続できませんでした。接続を確認して、もう一度お試しください。",
   "zlErrExp": "ログインセッションの有効期限が切れました。もう一度お試しください。",
   "zlClose": "閉じる",
+  "zySyncing": "同期中…",
+  "zyDone": "同期が完了しました：新規 {a} 件、更新 {u} 件、競合 {c} 件、ゴミ箱へ {t} 件。",
+  "zyUpToDate": "すでに最新です。",
+  "zyErrAuth": "Zotero のログインが無効になりました。もう一度ログインしてください。",
+  "zyErrSave": "同期したデータを保存できませんでした。もう一度お試しください。",
+  "zyErrBusy": "同期中に Zotero ライブラリが変更されました。もう一度お試しください。",
 }
 export default P

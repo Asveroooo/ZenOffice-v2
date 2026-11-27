@@ -479,5 +479,11 @@ const P: Record<string, string> = {
   "zlErrNet": "Zotero’ya bağlanılamadı. Bağlantınızı kontrol edip yeniden deneyin.",
   "zlErrExp": "Oturum açma oturumunun süresi doldu. Yeniden deneyin.",
   "zlClose": "Kapat",
+  "zySyncing": "Eşitleniyor…",
+  "zyDone": "Eşitleme tamamlandı: {a} yeni, {u} güncellendi, {c} çakışma, {t} çöp kutusuna taşındı.",
+  "zyUpToDate": "Zaten güncel.",
+  "zyErrAuth": "Zotero oturumunuz artık geçerli değil. Yeniden oturum açın.",
+  "zyErrSave": "Eşitlenen veriler kaydedilemedi. Yeniden deneyin.",
+  "zyErrBusy": "Zotero kitaplığınız eşitleme sırasında değişti. Yeniden deneyin.",
 }
 export default P

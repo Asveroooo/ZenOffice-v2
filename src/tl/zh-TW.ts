@@ -479,5 +479,11 @@ const P: Record<string, string> = {
   "zlErrNet": "無法連線到 Zotero。請檢查網路後再試一次。",
   "zlErrExp": "登入工作階段已過期。請再試一次。",
   "zlClose": "關閉",
+  "zySyncing": "正在同步…",
+  "zyDone": "同步完成：新增 {a} 項，更新 {u} 項，衝突 {c} 項，{t} 項移至垃圾桶。",
+  "zyUpToDate": "已是最新。",
+  "zyErrAuth": "Zotero 登入已失效。請重新登入。",
+  "zyErrSave": "無法儲存同步的資料。請再試一次。",
+  "zyErrBusy": "同步期間 Zotero 文獻庫發生了變化。請再試一次。",
 }
 export default P

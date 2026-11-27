@@ -479,5 +479,11 @@ const P: Record<string, string> = {
   "zlErrNet": "Zotero에 연결할 수 없습니다. 연결을 확인하고 다시 시도하세요.",
   "zlErrExp": "로그인 세션이 만료되었습니다. 다시 시도하세요.",
   "zlClose": "닫기",
+  "zySyncing": "동기화 중…",
+  "zyDone": "동기화 완료: 새 항목 {a}개, 업데이트 {u}개, 충돌 {c}개, 휴지통으로 이동 {t}개.",
+  "zyUpToDate": "이미 최신 상태입니다.",
+  "zyErrAuth": "Zotero 로그인이 더 이상 유효하지 않습니다. 다시 로그인하세요.",
+  "zyErrSave": "동기화한 데이터를 저장할 수 없습니다. 다시 시도하세요.",
+  "zyErrBusy": "동기화 중에 Zotero 라이브러리가 변경되었습니다. 다시 시도하세요.",
 }
 export default P

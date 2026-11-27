@@ -479,5 +479,11 @@ const P: Record<string, string> = {
   "zlErrNet": "Impossible de se connecter à Zotero. Vérifiez votre connexion et réessayez.",
   "zlErrExp": "La session de connexion a expiré. Réessayez.",
   "zlClose": "Fermer",
+  "zySyncing": "Synchronisation…",
+  "zyDone": "Synchronisation terminée : {a} ajoutés, {u} mis à jour, {c} conflits, {t} placés dans la corbeille.",
+  "zyUpToDate": "Déjà à jour.",
+  "zyErrAuth": "Votre connexion à Zotero n’est plus valide. Reconnectez-vous.",
+  "zyErrSave": "Impossible d’enregistrer les données synchronisées. Réessayez.",
+  "zyErrBusy": "Votre bibliothèque Zotero a changé pendant la synchronisation. Réessayez.",
 }
 export default P
