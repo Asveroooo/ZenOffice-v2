@@ -14,6 +14,8 @@ import { matches, readMode, saveMode, type SMode } from './zrSearch'
 import { ZrTags, tagPool, readFlag, saveFlag } from './ZrTags'
 import { ZrPick } from './ZrPick'
 import { ZrDialog, type ZrDlg } from './ZrDialog'
+import { ZrLogin } from './ZrLogin'
+import { getAccount } from './zotLogin'
 import { NtEditor } from './NtEditor'
 import { NtAttInfo } from './NtAttInfo'
 import { readPath as ntReadPath } from './nativeFiles'
@@ -113,6 +115,7 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
   const metaOk = useRef(false)
   const [view, setView] = useState('lib')
   const [dlg, setDlg] = useState<ZrDlg | null>(null)
+  const [zl, setZl] = useState<'' | 'prompt' | 'settings'>('')
   const [failM, setFailM] = useState(false)
   const [ctx, setCtx] = useState<{ k: string; id: string; x: number; y: number } | null>(null)
   const [rep, setRep] = useState<RefItem | null>(null)
@@ -779,7 +782,7 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
     }
     if (ctx.k === 'lib')
       return [
-        { key: 'sy', label: tr('zrSync'), ico: 'sync', off: true },
+        { key: 'sy', label: tr('zrSync'), ico: 'sync', onPick: () => setZl(getAccount() ? 'settings' : 'prompt') },
         { key: 'nc', label: tr('zrNewColl'), ico: 'coll', onPick: () => newColl('') },
         { key: 'el', label: tr('zrExportLib'), ico: 'export', off: true }
       ]
@@ -1072,6 +1075,7 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
         )}
       </div>
       {dlg && <ZrDialog key={dlg.title} d={dlg} onClose={() => setDlg(null)} />}
+      {zl && <ZrLogin mode={zl} onClose={() => setZl('')} />}
       {pickFor && (
         <ZrPick
           key={pickFor}
