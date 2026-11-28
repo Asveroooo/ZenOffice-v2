@@ -353,3 +353,9 @@
 .zr-bib-list{height:min(216px,26vh)}
 .zr-bib .zr-sel{position:relative}
 .zr-bib .zr-lb{position:absolute;inset-inline:0;top:calc(100% + 4px);max-height:min(300px,40vh);overflow-y:auto;z-index:60}
+
+/* ZID-1: dialog Add Item(s) by Identifier. */
+.zr-ident{width:min(520px,100%)}
+.zr-ident .zr-id-ta{display:block;width:100%;box-sizing:border-box;height:120px;margin-top:6px;resize:vertical;font:inherit}
+.zr-id-msg{margin:8px 0 0;color:var(--zr-err,#e5736d)}
+.zr-ident .zr-da{margin-top:14px}

@@ -8,6 +8,7 @@ import { ZrCtx, type CtxItem } from './ZrCtx'
 import { ZrReport } from './ZrReport'
 import { ZrExport } from './ZrExport'
 import { ZrBib } from './ZrBib'
+import { ZrIdent } from './ZrIdent'
 import { zlabel } from './refSchemaL'
 import { ZTYPES } from './refSchema'
 import { fromZ } from './zrFields'
@@ -106,6 +107,7 @@ function modeOf(w: number): Mode {
 export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) => void }) {
   const [expIt, setExpIt] = useState<RefItem | null>(null) // ZEXP-1: popup Export Item
   const [bibIt, setBibIt] = useState<RefItem | null>(null) // ZBIB-1: popup Create Bibliography
+  const [idOpen, setIdOpen] = useState(false) // ZID-1: popup Add Item(s) by Identifier
   useTx()
   const { locale } = useLocale()
   const root = useRef<HTMLDivElement>(null)
@@ -888,6 +890,34 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
     })
   }
 
+  // ZID-1: Add Item(s) by Identifier. Item hasil masuk ke koleksi yang sedang dibuka, item pertama dipilih.
+  async function addIdent(fresh: RefItem[]): Promise<void> {
+    if (!fresh.length) return
+    const prev = itemsRef.current
+    const ni = fresh.concat(prev)
+    itemsRef.current = ni
+    setItems(ni)
+    const cid = view.indexOf('c:') === 0 ? view.slice(2) : ''
+    setQ('')
+    if (view === 'recent' || (cid && !metaOk.current)) goView('lib')
+    setSel(fresh[0].id)
+    if (cid && metaOk.current) {
+      let mm = metaRef.current
+      fresh.forEach((it) => {
+        mm = setItemMeta(mm, it.id, { colls: [cid] })
+      })
+      putMeta(mm)
+    }
+    try {
+      await saveRefs(ni)
+    } catch (e) {
+      itemsRef.current = prev
+      setItems(prev)
+      setSel('')
+      throw e
+    }
+  }
+
   function ctxList(): CtxItem[] {
     if (!ctx) return []
     const id = ctx.id
@@ -897,6 +927,13 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
         { key: 'sm2', label: tr('zrSearchAll'), on: smode === 'all', onPick: () => pickMode('all') },
         { key: 'sm3', label: tr('zrSearchEvery'), on: smode === 'every', onPick: () => pickMode('every') }
       ]
+    if (ctx.k === 'tbatt') {
+      const tg = cur ? cur.id : curNote && curNote.parent ? curNote.parent : curAtt && curAtt.parent ? curAtt.parent : ''
+      return [
+        { key: 'tf', label: tr('zidAttFile'), ico: 'file', off: !tg, onPick: () => addFile(tg) },
+        { key: 'tw', label: tr('zidAttWeb'), ico: 'link', off: !tg, onPick: () => addWeb(tg) }
+      ]
+    }
     if (ctx.k === 'newatt')
       return [
         { key: 'af', label: tr('zrAttFile'), ico: 'file', onPick: () => addFile(id) },
@@ -1147,6 +1184,26 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
             >
               {NEWI}
             </button>
+            <button type="button" className="zr-icon zr-nb" aria-label={tr('zidTip')} disabled={view === 'trash'} onClick={() => setIdOpen(true)}>
+              <svg width="22" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M4 20L15 9M13 5l1 2 2 1-2 1-1 2-1-2-2-1 2-1zM19 12l.7 1.3L21 14l-1.3.7L19 16l-.7-1.3L17 14l1.3-.7z" />
+              </svg>
+            </button>
+            <button
+              type="button"
+              className="zr-icon zr-nb"
+              aria-label={tr('zrAddAttach')}
+              aria-haspopup="menu"
+              disabled={view === 'trash'}
+              onClick={(e) => {
+                const r = e.currentTarget.getBoundingClientRect()
+                ctxOpen('tbatt', '', document.documentElement.dir === 'rtl' ? r.right - 240 : r.left, r.bottom)
+              }}
+            >
+              <svg width="22" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M20 11l-8.5 8.5a5 5 0 0 1-7-7L13 4a3.3 3.3 0 0 1 5 5l-8.5 8.5a1.7 1.7 0 0 1-2.5-2.5L14 8" />
+              </svg>
+            </button>
             <button
               type="button"
               className="zr-icon zr-nb"
@@ -1233,10 +1290,11 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
           onClose={() => setPickFor('')}
         />
       )}
-      {ctx && <ZrCtx key={ctx.k + ctx.id + ctx.x + ctx.y} x={ctx.x} y={ctx.y} items={ctxList()} label={ctx.k === 'smode' ? tr('zrSearchMode') : ctx.k === 'newitem' ? tr('zrNewItem') : ctx.k === 'newnote' ? tr('zrAddNote') : ctx.k === 'newatt' ? tr('zrAddAttach') : ctx.k === 'item' || ctx.k === 'trash' ? tr('zrItemActions') : tr('zrCollActions')} scroll={ctx.k === 'newitem'} inline={mode === 'narrow'} onClose={() => setCtx(null)} />}
+      {ctx && <ZrCtx key={ctx.k + ctx.id + ctx.x + ctx.y} x={ctx.x} y={ctx.y} items={ctxList()} label={ctx.k === 'smode' ? tr('zrSearchMode') : ctx.k === 'newitem' ? tr('zrNewItem') : ctx.k === 'tbatt' ? tr('zrAddAttach') : ctx.k === 'newnote' ? tr('zrAddNote') : ctx.k === 'newatt' ? tr('zrAddAttach') : ctx.k === 'item' || ctx.k === 'trash' ? tr('zrItemActions') : tr('zrCollActions')} scroll={ctx.k === 'newitem'} inline={mode === 'narrow'} onClose={() => setCtx(null)} />}
       {rep && <ZrReport item={rep} onClose={() => setRep(null)} />}
       {expIt && <ZrExport item={expIt} meta={meta} onClose={() => setExpIt(null)} />}
       {bibIt && <ZrBib item={bibIt} onClose={() => setBibIt(null)} />}
+      {idOpen && <ZrIdent getItems={() => itemsRef.current} onAdd={addIdent} onClose={() => setIdOpen(false)} />}
     </div>
   )
 }
