@@ -1,6 +1,6 @@
 import { newId, type RefItem } from './refStore'
 import { emptyItemMeta, itemMeta, trashItem, type Collection, type Meta } from './refMeta'
-import { dropLink, idByKey, setBase, setCBase, setLibVersion, setLink, type SyncState } from './zotSync'
+import { dropLink, idByKey, setBase, setCBase, setLibVersion, setLink, setRBase, type SyncState } from './zotSync'
 import { isDirty, merge3, pickBase, tagsFrom, withBase } from './zotMerge'
 import { zotLinkAtt } from './zotConv'
 import type { PullPlan } from './zotPull'
@@ -127,8 +127,26 @@ export function applyPull(items0: RefItem[], meta0: Meta, sync0: SyncState, plan
     rel.push({ id, keys: z.relKeys })
   })
   rel.forEach((p) => {
-    const related = p.keys.map((k) => idByKey(s, 'items', k)).filter((x) => !!x && x !== p.id)
+    const cur = itemMeta(m, p.id).related
+    const srvKeys = Array.from(new Set(p.keys)).sort()
+    const baseKeys = s.rbase[p.id]
+    let keys = srvKeys
+    if (baseKeys) {
+      // gabung tiga arah per himpunan: tambahan dari sisi mana pun masuk, penghapusan dari sisi mana pun berlaku
+      const locKeys = cur.map((i) => (s.items[i] ? s.items[i].key : '')).filter(Boolean)
+      const B = new Set(baseKeys)
+      const Lk = new Set(locKeys)
+      const V = new Set(srvKeys)
+      keys = Array.from(new Set(locKeys.concat(srvKeys)))
+        .filter((x) => !(B.has(x) && (!Lk.has(x) || !V.has(x))))
+        .sort()
+    }
+    const ids = keys.map((k) => idByKey(s, 'items', k)).filter((x) => !!x && x !== p.id)
+    // item terkait yang belum berpasangan dengan Zotero tetap dipertahankan
+    const keep = cur.filter((i) => !s.items[i] && i !== p.id && items.some((x) => x.id === i))
+    const related = Array.from(new Set(ids.concat(keep)))
     m = { ...m, items: { ...m.items, [p.id]: { ...itemMeta(m, p.id), related } } }
+    s = setRBase(s, p.id, srvKeys)
   })
 
   // 4) lampiran tautan web
@@ -168,6 +186,11 @@ export function applyPull(items0: RefItem[], meta0: Meta, sync0: SyncState, plan
     const c = m.collections.find((x) => x.id === id)
     if (!c || c.deleted) return
     s = setCBase(s, id, { name: c.name, parent: c.parent })
+  })
+
+  // 4d) item berpasangan tanpa rbase: rbase kosong, supaya relasi lokal yang belum pernah terkirim ikut terkirim
+  Object.keys(s.items).forEach((id) => {
+    if (!s.rbase[id]) s = setRBase(s, id, [])
   })
 
   // 5) versi pustaka hanya maju kalau header versinya terbaca

@@ -2,9 +2,9 @@ import type { RefItem } from './refStore'
 import { itemMeta, type Meta } from './refMeta'
 import { refToZot } from './zotConv'
 import { pickBase } from './zotMerge'
-import { dropLink, setBase, setCBase, setLibVersion, setLink, type SyncState } from './zotSync'
+import { dropLink, setBase, setCBase, setLibVersion, setLink, setRBase, type SyncState } from './zotSync'
 import { zotDelete, zotPost } from './zotWrite'
-import type { PushPlan } from './zotPush'
+import { relKeys, type PushPlan } from './zotPush'
 
 // ZSYNC-12: pengirim ke Zotero. Tidak menulis ke disk. Pemanggil harus menyimpan sync dari hasilnya
 // walaupun error tidak null, supaya kunci objek yang sudah terkirim tercatat dan tidak terkirim dobel.
@@ -202,6 +202,34 @@ export async function sendPush(userId: string, apiKey: string, items: RefItem[],
           if (id) s = dropLink(s, 'colls', id)
           r.updated++
         })
+        ver = out.libVersion
+      }
+    }
+
+    // 2d) relasi item terkait (Related) yang berbeda dari keadaan sync terakhir
+    if (ver !== null) {
+      const rk = relKeys(items, meta, s)
+      const objs: any[] = []
+      const idx: string[] = []
+      Object.keys(rk).forEach((id) => {
+        const b = s.rbase[id] || []
+        if (rk[id].length === b.length && rk[id].every((k, n) => k === b[n])) return
+        const l = s.items[id]
+        if (!l) return
+        const urls = rk[id].map((k) => 'http://zotero.org/users/' + userId + '/items/' + k)
+        objs.push({ key: l.key, relations: urls.length === 0 ? {} : { 'dc:relation': urls.length === 1 ? urls[0] : urls } })
+        idx.push(id)
+      })
+      if (objs.length > 0) {
+        const out = await zotPost(userId, apiKey, 'items', objs, ver)
+        out.sent.forEach((x) => {
+          s = setRBase(s, idx[x.i], rk[idx[x.i]])
+          r.updated++
+        })
+        out.unchanged.forEach((i) => {
+          s = setRBase(s, idx[i], rk[idx[i]])
+        })
+        out.failed.forEach((f) => note('related', f))
         ver = out.libVersion
       }
     }

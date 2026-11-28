@@ -22,6 +22,7 @@ export interface SyncState {
   deleted: DelMark[]
   base: Record<string, Base> // keadaan item saat sync terakhir, pembanding penggabungan tiga arah
   cbase: Record<string, CBase> // keadaan koleksi saat sync terakhir
+  rbase: Record<string, string[]> // kunci item terkait (Related) saat sync terakhir, per id item
 }
 
 const FILE = 'zenref-sync.json'
@@ -33,7 +34,7 @@ const A = (v: any): any[] => (Array.isArray(v) ? v : [])
 const O = (v: any): Record<string, any> => (v && typeof v === 'object' && !Array.isArray(v) ? v : {})
 
 export function emptySync(): SyncState {
-  return { v: 1, userId: '', libVersion: 0, lastSync: 0, items: {}, colls: {}, atts: {}, deleted: [], base: {}, cbase: {} }
+  return { v: 1, userId: '', libVersion: 0, lastSync: 0, items: {}, colls: {}, atts: {}, deleted: [], base: {}, cbase: {}, rbase: {} }
 }
 
 function normBase(x: any): Record<string, Base> {
@@ -56,6 +57,15 @@ function normBase(x: any): Record<string, Base> {
       A(b.tags).map((t) => ({ t: S(t), auto: false })),
       A(b.colls).map(S)
     )
+  })
+  return out
+}
+
+function normRBase(x: any): Record<string, string[]> {
+  const src = O(x)
+  const out: Record<string, string[]> = {}
+  Object.keys(src).forEach((id) => {
+    if (id && Array.isArray(src[id])) out[id] = Array.from(new Set(A(src[id]).map(S).filter(Boolean))).sort()
   })
   return out
 }
@@ -103,7 +113,8 @@ export function normSync(raw: any): SyncState {
     atts: normLinks(d.atts),
     deleted,
     base: normBase(d.base),
-    cbase: normCBase(d.cbase)
+    cbase: normCBase(d.cbase),
+    rbase: normRBase(d.rbase)
   }
 }
 
@@ -174,9 +185,15 @@ export function dropLink(s: SyncState, kind: LinkKind, id: string): SyncState {
   if (kind === 'items' && s.base[id]) {
     const b: Record<string, Base> = { ...s.base }
     delete b[id]
-    return { ...s, [kind]: m, base: b }
+    const rb: Record<string, string[]> = { ...s.rbase }
+    delete rb[id]
+    return { ...s, [kind]: m, base: b, rbase: rb }
   }
   return { ...s, [kind]: m }
+}
+
+export function setRBase(s: SyncState, id: string, keys: string[]): SyncState {
+  return { ...s, rbase: { ...s.rbase, [id]: keys } }
 }
 
 export function setCBase(s: SyncState, id: string, b: CBase): SyncState {

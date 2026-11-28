@@ -18,6 +18,30 @@ export interface PushPlan {
   trash: string[] // id item di Trash ZenRef yang punya pasangan Zotero
   dirtyColls: string[] // id koleksi berpasangan yang diganti nama atau dipindah
   delColls: string[] // id koleksi berpasangan yang dihapus di ZenRef
+  relDirty: boolean // ada relasi Related yang berbeda dari rbase
+}
+
+// Kunci Zotero item terkait per item berpasangan, dua arah (A ke B dan B ke A), terurut. Hanya item hidup yang berpasangan.
+export function relKeys(items: RefItem[], meta: Meta, s: SyncState): Record<string, string[]> {
+  const live = new Set(items.map((x) => x.id))
+  const sym: Record<string, Set<string>> = {}
+  const add = (a: string, b: string): void => {
+    ;(sym[a] = sym[a] || new Set<string>()).add(b)
+  }
+  items.forEach((it) => {
+    itemMeta(meta, it.id).related.forEach((r) => {
+      if (r === it.id || !live.has(r)) return
+      add(it.id, r)
+      add(r, it.id)
+    })
+  })
+  const out: Record<string, string[]> = {}
+  Object.keys(s.items).forEach((id) => {
+    if (!live.has(id)) return
+    const ks = Array.from(sym[id] || []).filter((i) => !!s.items[i]).map((i) => s.items[i].key)
+    out[id] = Array.from(new Set(ks)).sort()
+  })
+  return out
 }
 
 export function planPush(items: RefItem[], meta: Meta, sync: SyncState, touched: string[]): PushPlan {
@@ -80,5 +104,11 @@ export function planPush(items: RefItem[], meta: Meta, sync: SyncState, touched:
     .filter((c) => !live.some((k) => k.parent === c.id && !!sync.colls[k.id]))
     .map((c) => c.id)
 
-  return { colls, newItems, dirtyItems, webAtts, skipped, trash, dirtyColls, delColls }
+  const rk = relKeys(items, meta, sync)
+  const relDirty = Object.keys(rk).some((id) => {
+    const b = sync.rbase[id] || []
+    return rk[id].length !== b.length || rk[id].some((k, n) => k !== b[n])
+  })
+
+  return { colls, newItems, dirtyItems, webAtts, skipped, trash, dirtyColls, delColls, relDirty }
 }
