@@ -79,7 +79,7 @@ export function ZrExport(props: { item: RefItem; meta: Meta; onClose: () => void
       text = build(f, props.item, props.meta, notes)
     } catch (e) {
       console.warn('ZEXP build', e)
-      zsToast('Export failed')
+      zsToast(tr('zexFail'))
       return
     }
     try {
@@ -92,11 +92,11 @@ export function ZrExport(props: { item: RefItem; meta: Meta; onClose: () => void
       .then((m) =>
         m.showFilePicker(() => {}, {
           save: {
-            name: 'Exported Items.' + f,
+            name: tr('zexFileName') + '.' + f,
             ext: f,
             types: [{ ext: f, label }],
             onSave: async (dir: string, name: string) => {
-              if (!nativeFilesOk()) throw new Error('Native storage unavailable')
+              if (!nativeFilesOk()) throw new Error(tr('zexNoNative'))
               await savePath((dir ? dir + '/' : '') + name, b64(text))
             }
           }
@@ -104,30 +104,30 @@ export function ZrExport(props: { item: RefItem; meta: Meta; onClose: () => void
       )
       .catch((e) => {
         console.warn('ZEXP picker', e)
-        zsToast('Could not open the file picker')
+        zsToast(tr('zexPickFail'))
       })
     close()
   }
 
   return (
-    <div className={`zr-dlg${out ? ' out' : ''}`} role="dialog" aria-modal="true" aria-label="Export" onClick={close}>
+    <div className={`zr-dlg${out ? ' out' : ''}`} role="dialog" aria-modal="true" aria-label={tr('zexTitle')} onClick={close}>
       <div className="zr-card" onClick={(e) => e.stopPropagation()}>
-        <h3 className="zr-dt" dir="auto">Export</h3>
+        <h3 className="zr-dt" dir="auto">{tr('zexTitle')}</h3>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, margin: '8px 0' }}>
-          <span>Format:</span>
+          <span>{tr('zexFormat')}:</span>
           <div style={{ flex: 1 }}>
-            <ZrSelect value={fmt} options={FMTS} onChange={(v) => setFmt(v as Fmt)} label="Format" />
+            <ZrSelect value={fmt} options={FMTS} onChange={(v) => setFmt(v as Fmt)} label={tr('zexFormat')} />
           </div>
         </div>
         {fmt !== 'json' && (
           <label style={{ display: 'flex', alignItems: 'center', gap: 8, margin: '10px 0' }}>
             <input type="checkbox" checked={notes} onChange={(e) => setNotes(e.target.checked)} />
-            <span>Export Notes</span>
+            <span>{tr('zexNotes')}</span>
           </label>
         )}
         <div className="zr-da">
           <button type="button" className="zr-btn" onClick={close}>{tr('zrCancel')}</button>
-          <button type="button" className="zr-btn zr-pri" onClick={ok}>OK</button>
+          <button type="button" className="zr-btn zr-pri" onClick={ok}>{tr('ok')}</button>
         </div>
       </div>
     </div>
