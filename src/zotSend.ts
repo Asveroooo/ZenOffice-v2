@@ -1,0 +1,143 @@
+import type { RefItem } from './refStore'
+import { itemMeta, type Meta } from './refMeta'
+import { refToZot } from './zotConv'
+import { pickBase } from './zotMerge'
+import { setBase, setLibVersion, setLink, type SyncState } from './zotSync'
+import { zotPost } from './zotWrite'
+import type { PushPlan } from './zotPush'
+
+// ZSYNC-12: pengirim ke Zotero. Tidak menulis ke disk. Pemanggil harus menyimpan sync dari hasilnya
+// walaupun error tidak null, supaya kunci objek yang sudah terkirim tercatat dan tidak terkirim dobel.
+
+export interface SendReport { colls: number; added: number; updated: number; atts: number; failed: number; skipped: number; errors: string[] }
+export interface SendOut { sync: SyncState; report: SendReport; error: any }
+
+export async function sendPush(userId: string, apiKey: string, items: RefItem[], meta: Meta, sync0: SyncState, plan: PushPlan, now: number): Promise<SendOut> {
+  let s = sync0
+  let ver: number | null = s.libVersion
+  const r: SendReport = { colls: 0, added: 0, updated: 0, atts: 0, failed: 0, skipped: 0, errors: [] }
+  let error: any = null
+  const itemById: Record<string, RefItem> = {}
+  items.forEach((x) => {
+    itemById[x.id] = x
+  })
+  const note = (what: string, f: { code: number; message: string }): void => {
+    r.failed++
+    if (r.errors.length < 3) r.errors.push(what + ' ' + f.code + ' ' + f.message.slice(0, 80))
+  }
+  const baseOf = (id: string) => {
+    const im = itemMeta(meta, id)
+    return pickBase(itemById[id], im.tags, im.colls)
+  }
+
+  try {
+    // 1) koleksi, per tingkat
+    const inPlan = new Set(plan.colls.map((c) => c.id))
+    const maxD = plan.colls.reduce((m, c) => Math.max(m, c.depth), 0)
+    for (let d = 0; d <= maxD; d++) {
+      if (ver === null) break
+      const level = plan.colls.filter((c) => {
+        if (c.depth !== d) return false
+        if (c.parent && !s.colls[c.parent] && inPlan.has(c.parent)) {
+          r.skipped++ // induknya belum terkirim
+          return false
+        }
+        return true
+      })
+      if (!level.length) continue
+      const objs = level.map((c) => {
+        const o: Record<string, any> = { name: c.name }
+        const pk = c.parent && s.colls[c.parent] ? s.colls[c.parent].key : ''
+        if (pk) o.parentCollection = pk
+        return o
+      })
+      const out = await zotPost(userId, apiKey, 'collections', objs, ver)
+      out.sent.forEach((x) => {
+        s = setLink(s, 'colls', level[x.i].id, x.key, x.version)
+        r.colls++
+      })
+      out.failed.forEach((f) => note('koleksi', f))
+      ver = out.libVersion
+    }
+
+    // 2) item baru dan item yang berubah
+    if (ver !== null && (plan.newItems.length > 0 || plan.dirtyItems.length > 0)) {
+      const ids = plan.newItems.concat(plan.dirtyItems)
+      const nNew = plan.newItems.length
+      const ctx = {
+        collKey: (c: string) => (s.colls[c] ? s.colls[c].key : ''),
+        itemKey: (i: string) => (s.items[i] ? s.items[i].key : ''),
+        userId
+      }
+      const objs: any[] = []
+      const idx: string[] = []
+      ids.forEach((id, n) => {
+        const it = itemById[id]
+        if (!it) return
+        const im = itemMeta(meta, id)
+        const o = refToZot(it, im.tags, im.colls, [], ctx)
+        if (!o) {
+          r.skipped++
+          return
+        }
+        delete o.relations // relasi belum ditangani, jangan hapus yang ada di server
+        if (n >= nNew) {
+          const l = s.items[id]
+          if (!l) return
+          o.key = l.key
+          o.version = l.version
+          delete o.dateAdded
+        }
+        objs.push(o)
+        idx.push(id)
+      })
+      if (objs.length > 0) {
+        const out = await zotPost(userId, apiKey, 'items', objs, ver)
+        out.sent.forEach((x) => {
+          const id = idx[x.i]
+          const wasNew = !s.items[id]
+          s = setBase(setLink(s, 'items', id, x.key, x.version), id, baseOf(id))
+          if (wasNew) r.added++
+          else r.updated++
+        })
+        out.unchanged.forEach((i) => {
+          s = setBase(s, idx[i], baseOf(idx[i]))
+        })
+        out.failed.forEach((f) => note('item', f))
+        ver = out.libVersion
+      }
+    }
+
+    // 3) lampiran tautan web
+    if (ver !== null && plan.webAtts.length > 0) {
+      const objs: any[] = []
+      const idx: string[] = []
+      plan.webAtts.forEach((aid) => {
+        const a = meta.attachments.find((x) => x.id === aid)
+        if (!a) return
+        const p = s.items[a.parent]
+        if (!p) {
+          r.skipped++
+          return
+        }
+        objs.push({ itemType: 'attachment', linkMode: 'linked_url', parentItem: p.key, title: a.title || a.url, url: a.url, contentType: '', tags: [], relations: {} })
+        idx.push(aid)
+      })
+      if (objs.length > 0) {
+        const out = await zotPost(userId, apiKey, 'items', objs, ver)
+        out.sent.forEach((x) => {
+          s = setLink(s, 'atts', idx[x.i], x.key, x.version)
+          r.atts++
+        })
+        out.failed.forEach((f) => note('lampiran', f))
+        ver = out.libVersion
+      }
+    }
+  } catch (e) {
+    error = e
+  }
+
+  // versi pustaka maju hanya kalau semua tulisan yang berhasil memberi versi yang terbaca
+  if (ver !== null && ver !== sync0.libVersion) s = setLibVersion(s, ver, now)
+  return { sync: s, report: r, error }
+}
