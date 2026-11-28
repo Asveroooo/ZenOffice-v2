@@ -518,5 +518,6 @@ const P: Record<string, string> = {
   "zidTip": "Tambah item mengikut pengecam",
   "zidAttFile": "Lampirkan fail…",
   "zidAttWeb": "Lampirkan pautan web…",
+  "zidAddFile": "Tambah fail…",
 }
 export default P

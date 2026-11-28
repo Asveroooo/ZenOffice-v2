@@ -518,5 +518,6 @@ const P: Record<string, string> = {
   "zidTip": "Ajouter des documents par identifiant",
   "zidAttFile": "Joindre un fichier…",
   "zidAttWeb": "Joindre un lien web…",
+  "zidAddFile": "Ajouter un fichier…",
 }
 export default P

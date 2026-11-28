@@ -518,5 +518,6 @@ const P: Record<string, string> = {
   "zidTip": "Tanımlayıcıyla öğe ekle",
   "zidAttFile": "Dosya ekle…",
   "zidAttWeb": "Web bağlantısı ekle…",
+  "zidAddFile": "Dosya ekle…",
 }
 export default P

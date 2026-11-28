@@ -518,5 +518,6 @@ const P: Record<string, string> = {
   "zidTip": "識別子で項目を追加",
   "zidAttFile": "ファイルを添付…",
   "zidAttWeb": "Webリンクを添付…",
+  "zidAddFile": "ファイルを追加…",
 }
 export default P
