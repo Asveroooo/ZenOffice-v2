@@ -1,6 +1,6 @@
 import { newId, type RefItem } from './refStore'
 import { emptyItemMeta, itemMeta, trashItem, type Collection, type Meta } from './refMeta'
-import { dropLink, idByKey, setBase, setLibVersion, setLink, type SyncState } from './zotSync'
+import { dropLink, idByKey, setBase, setCBase, setLibVersion, setLink, type SyncState } from './zotSync'
 import { isDirty, merge3, pickBase, tagsFrom, withBase } from './zotMerge'
 import { zotLinkAtt } from './zotConv'
 import type { PullPlan } from './zotPull'
@@ -65,6 +65,7 @@ export function applyPull(items0: RefItem[], meta0: Meta, sync0: SyncState, plan
     if (i >= 0) list[i] = col
     else list.push(col)
     m = { ...m, collections: list }
+    s = setCBase(s, id, { name: col.name, parent: col.parent })
     r.collections++
   })
   plan.deletedColls.forEach((key) => {
@@ -159,6 +160,14 @@ export function applyPull(items0: RefItem[], meta0: Meta, sync0: SyncState, plan
     if (!it) return
     const im = itemMeta(m, id)
     s = setBase(s, id, pickBase(it, im.tags, im.colls))
+  })
+
+  // 4c) koleksi berpasangan tanpa cbase: cbase = keadaan sekarang, supaya ganti nama atau pindah berikutnya terdeteksi
+  Object.keys(s.colls).forEach((id) => {
+    if (s.cbase[id]) return
+    const c = m.collections.find((x) => x.id === id)
+    if (!c || c.deleted) return
+    s = setCBase(s, id, { name: c.name, parent: c.parent })
   })
 
   // 5) versi pustaka hanya maju kalau header versinya terbaca

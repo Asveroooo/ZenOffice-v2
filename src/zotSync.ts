@@ -8,6 +8,7 @@ import { saveNative } from './nativeSave'
 // Kunci API TIDAK disimpan di sini.
 
 export interface Link { key: string; version: number }
+export interface CBase { name: string; parent: string } // keadaan koleksi saat sync terakhir
 export type LinkKind = 'items' | 'colls' | 'atts'
 export interface DelMark { kind: LinkKind; key: string; at: number }
 export interface SyncState {
@@ -20,6 +21,7 @@ export interface SyncState {
   atts: Record<string, Link>
   deleted: DelMark[]
   base: Record<string, Base> // keadaan item saat sync terakhir, pembanding penggabungan tiga arah
+  cbase: Record<string, CBase> // keadaan koleksi saat sync terakhir
 }
 
 const FILE = 'zenref-sync.json'
@@ -31,7 +33,7 @@ const A = (v: any): any[] => (Array.isArray(v) ? v : [])
 const O = (v: any): Record<string, any> => (v && typeof v === 'object' && !Array.isArray(v) ? v : {})
 
 export function emptySync(): SyncState {
-  return { v: 1, userId: '', libVersion: 0, lastSync: 0, items: {}, colls: {}, atts: {}, deleted: [], base: {} }
+  return { v: 1, userId: '', libVersion: 0, lastSync: 0, items: {}, colls: {}, atts: {}, deleted: [], base: {}, cbase: {} }
 }
 
 function normBase(x: any): Record<string, Base> {
@@ -54,6 +56,16 @@ function normBase(x: any): Record<string, Base> {
       A(b.tags).map((t) => ({ t: S(t), auto: false })),
       A(b.colls).map(S)
     )
+  })
+  return out
+}
+
+function normCBase(x: any): Record<string, CBase> {
+  const src = O(x)
+  const out: Record<string, CBase> = {}
+  Object.keys(src).forEach((id) => {
+    const b = O(src[id])
+    if (id && typeof b.name === 'string') out[id] = { name: S(b.name), parent: S(b.parent) }
   })
   return out
 }
@@ -90,7 +102,8 @@ export function normSync(raw: any): SyncState {
     colls: normLinks(d.colls),
     atts: normLinks(d.atts),
     deleted,
-    base: normBase(d.base)
+    base: normBase(d.base),
+    cbase: normCBase(d.cbase)
   }
 }
 
@@ -153,12 +166,21 @@ export function dropLink(s: SyncState, kind: LinkKind, id: string): SyncState {
   if (!s[kind][id]) return s
   const m: Record<string, Link> = { ...s[kind] }
   delete m[id]
+  if (kind === 'colls' && s.cbase[id]) {
+    const cb: Record<string, CBase> = { ...s.cbase }
+    delete cb[id]
+    return { ...s, [kind]: m, cbase: cb }
+  }
   if (kind === 'items' && s.base[id]) {
     const b: Record<string, Base> = { ...s.base }
     delete b[id]
     return { ...s, [kind]: m, base: b }
   }
   return { ...s, [kind]: m }
+}
+
+export function setCBase(s: SyncState, id: string, b: CBase): SyncState {
+  return { ...s, cbase: { ...s.cbase, [id]: b } }
 }
 
 export function setBase(s: SyncState, id: string, b: Base): SyncState {

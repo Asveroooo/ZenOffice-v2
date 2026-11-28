@@ -2,8 +2,8 @@ import type { RefItem } from './refStore'
 import { itemMeta, type Meta } from './refMeta'
 import { refToZot } from './zotConv'
 import { pickBase } from './zotMerge'
-import { dropLink, setBase, setLibVersion, setLink, type SyncState } from './zotSync'
-import { zotPost } from './zotWrite'
+import { dropLink, setBase, setCBase, setLibVersion, setLink, type SyncState } from './zotSync'
+import { zotDelete, zotPost } from './zotWrite'
 import type { PushPlan } from './zotPush'
 
 // ZSYNC-12: pengirim ke Zotero. Tidak menulis ke disk. Pemanggil harus menyimpan sync dari hasilnya
@@ -54,10 +54,49 @@ export async function sendPush(userId: string, apiKey: string, items: RefItem[],
       const out = await zotPost(userId, apiKey, 'collections', objs, ver)
       out.sent.forEach((x) => {
         s = setLink(s, 'colls', level[x.i].id, x.key, x.version)
+        s = setCBase(s, level[x.i].id, { name: level[x.i].name, parent: level[x.i].parent })
         r.colls++
       })
       out.failed.forEach((f) => note('koleksi', f))
       ver = out.libVersion
+    }
+
+    // 1b) koleksi yang diganti nama atau dipindah
+    if (ver !== null && plan.dirtyColls.length > 0) {
+      const objs: any[] = []
+      const idx: string[] = []
+      plan.dirtyColls.forEach((id) => {
+        const c = meta.collections.find((x) => x.id === id)
+        const l = s.colls[id]
+        if (!c || !l) return
+        let pk: string | false = false
+        if (c.parent) {
+          const pl = s.colls[c.parent]
+          if (!pl) {
+            r.skipped++
+            return
+          }
+          pk = pl.key
+        }
+        objs.push({ key: l.key, name: c.name, parentCollection: pk })
+        idx.push(id)
+      })
+      if (objs.length > 0) {
+        const out = await zotPost(userId, apiKey, 'collections', objs, ver)
+        const noteBase = (i: number): void => {
+          const c = meta.collections.find((x) => x.id === idx[i])
+          if (c) s = setCBase(s, c.id, { name: c.name, parent: c.parent })
+        }
+        out.sent.forEach((x) => {
+          const l = s.colls[idx[x.i]]
+          if (l) s = setLink(s, 'colls', idx[x.i], l.key, x.version)
+          noteBase(x.i)
+          r.updated++
+        })
+        out.unchanged.forEach((i) => noteBase(i))
+        out.failed.forEach((f) => note('koleksi', f))
+        ver = out.libVersion
+      }
     }
 
     // 2) item baru dan item yang berubah
@@ -141,6 +180,28 @@ export async function sendPush(userId: string, apiKey: string, items: RefItem[],
           s = dropLink(s, 'items', idx[i])
         })
         out.failed.forEach((f) => note('trash', f))
+        ver = out.libVersion
+      }
+    }
+
+    // 2c) koleksi yang dihapus di ZenRef: hapus di Zotero (item di dalamnya tetap ada di pustaka)
+    if (ver !== null && plan.delColls.length > 0) {
+      const keys: string[] = []
+      const ids: string[] = []
+      plan.delColls.forEach((id) => {
+        const l = s.colls[id]
+        if (l) {
+          keys.push(l.key)
+          ids.push(id)
+        }
+      })
+      if (keys.length > 0) {
+        const out = await zotDelete(userId, apiKey, 'collections', keys, ver)
+        out.deleted.forEach((k) => {
+          const id = ids[keys.indexOf(k)]
+          if (id) s = dropLink(s, 'colls', id)
+          r.updated++
+        })
         ver = out.libVersion
       }
     }

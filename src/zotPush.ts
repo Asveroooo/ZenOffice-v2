@@ -16,6 +16,8 @@ export interface PushPlan {
   webAtts: string[] // id lampiran tautan web yang belum berpasangan
   skipped: number // item berjenis tidak dikenal skema Zotero
   trash: string[] // id item di Trash ZenRef yang punya pasangan Zotero
+  dirtyColls: string[] // id koleksi berpasangan yang diganti nama atau dipindah
+  delColls: string[] // id koleksi berpasangan yang dihapus di ZenRef
 }
 
 export function planPush(items: RefItem[], meta: Meta, sync: SyncState, touched: string[]): PushPlan {
@@ -65,5 +67,18 @@ export function planPush(items: RefItem[], meta: Meta, sync: SyncState, touched:
 
   const trash = meta.trash.map((e) => e.item.id).filter((id) => !!sync.items[id])
 
-  return { colls, newItems, dirtyItems, webAtts, skipped, trash }
+  const dirtyColls = live
+    .filter((c) => {
+      const b = sync.cbase[c.id]
+      return !!sync.colls[c.id] && !!b && (b.name !== c.name || b.parent !== c.parent)
+    })
+    .map((c) => c.id)
+  // koleksi yang dihapus: hanya yang induknya tidak ikut dihapus (server menghapus anaknya sekalian) dan tanpa anak hidup yang berpasangan
+  const deletedIds = new Set(meta.collections.filter((c) => !!c.deleted).map((c) => c.id))
+  const delColls = meta.collections
+    .filter((c) => !!c.deleted && !!sync.colls[c.id] && !(c.parent && deletedIds.has(c.parent)))
+    .filter((c) => !live.some((k) => k.parent === c.id && !!sync.colls[k.id]))
+    .map((c) => c.id)
+
+  return { colls, newItems, dirtyItems, webAtts, skipped, trash, dirtyColls, delColls }
 }
