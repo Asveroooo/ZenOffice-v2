@@ -2,7 +2,7 @@ import type { RefItem } from './refStore'
 import { itemMeta, type Meta } from './refMeta'
 import { refToZot } from './zotConv'
 import { pickBase } from './zotMerge'
-import { setBase, setLibVersion, setLink, type SyncState } from './zotSync'
+import { dropLink, setBase, setLibVersion, setLink, type SyncState } from './zotSync'
 import { zotPost } from './zotWrite'
 import type { PushPlan } from './zotPush'
 
@@ -117,6 +117,30 @@ export async function sendPush(userId: string, apiKey: string, items: RefItem[],
           const it = itemById[idx[f.i]]
           note('"' + (it ? it.title : '?').slice(0, 40) + '"', f)
         })
+        ver = out.libVersion
+      }
+    }
+
+    // 2b) item yang dipindah ke Trash ZenRef: masuk Trash Zotero (bukan hapus permanen), pasangan dilepas
+    if (ver !== null && plan.trash.length > 0) {
+      const objs: any[] = []
+      const idx: string[] = []
+      plan.trash.forEach((id) => {
+        const l = s.items[id]
+        if (!l) return
+        objs.push({ key: l.key, deleted: 1 })
+        idx.push(id)
+      })
+      if (objs.length > 0) {
+        const out = await zotPost(userId, apiKey, 'items', objs, ver)
+        out.sent.forEach((x) => {
+          s = dropLink(s, 'items', idx[x.i])
+          r.updated++
+        })
+        out.unchanged.forEach((i) => {
+          s = dropLink(s, 'items', idx[i])
+        })
+        out.failed.forEach((f) => note('trash', f))
         ver = out.libVersion
       }
     }

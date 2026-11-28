@@ -15,6 +15,7 @@ export interface PushPlan {
   dirtyItems: string[] // id item berpasangan yang berbeda dari base
   webAtts: string[] // id lampiran tautan web yang belum berpasangan
   skipped: number // item berjenis tidak dikenal skema Zotero
+  trash: string[] // id item di Trash ZenRef yang punya pasangan Zotero
 }
 
 export function planPush(items: RefItem[], meta: Meta, sync: SyncState, touched: string[]): PushPlan {
@@ -62,5 +63,7 @@ export function planPush(items: RefItem[], meta: Meta, sync: SyncState, touched:
     .filter((a) => a.kind === 'web' && !a.deleted && !!a.url && !sync.atts[a.id] && have.has(a.parent))
     .map((a) => a.id)
 
-  return { colls, newItems, dirtyItems, webAtts, skipped }
+  const trash = meta.trash.map((e) => e.item.id).filter((id) => !!sync.items[id])
+
+  return { colls, newItems, dirtyItems, webAtts, skipped, trash }
 }
