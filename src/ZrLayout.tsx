@@ -589,7 +589,7 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
       const apiKey = getApiKey()
       if (acct && apiKey) {
         const plan = planPush(out.items, out.meta, out.sync, out.touched)
-        const todo = plan.colls.length + plan.newItems.length + plan.dirtyItems.length + plan.webAtts.length + plan.trash.length + plan.dirtyColls.length + plan.delColls.length + (plan.relDirty ? 1 : 0) + plan.noteWork
+        const todo = plan.colls.length + plan.newItems.length + plan.dirtyItems.length + plan.webAtts.length + (plan.fileAtts ? plan.fileAtts.length : 0) /* ZFILE-2 */ + plan.trash.length + plan.dirtyColls.length + plan.delColls.length + (plan.relDirty ? 1 : 0) + plan.noteWork
         if (todo > 0) {
           const pr = await sendPush(acct.userId, apiKey, out.items, out.meta, out.sync, plan, Date.now())
           try {
