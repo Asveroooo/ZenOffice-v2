@@ -485,5 +485,7 @@ const P: Record<string, string> = {
   "zyErrAuth": "Zotero のログインが無効になりました。もう一度ログインしてください。",
   "zyErrSave": "同期したデータを保存できませんでした。もう一度お試しください。",
   "zyErrBusy": "同期中に Zotero ライブラリが変更されました。もう一度お試しください。",
+  "zyPushed": "Zotero に送信しました：新規 {n} 件、更新 {u} 件、失敗 {f} 件。",
+  "zyErrPush": "変更を Zotero に送信できませんでした。もう一度お試しください。",
 }
 export default P

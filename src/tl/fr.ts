@@ -485,5 +485,7 @@ const P: Record<string, string> = {
   "zyErrAuth": "Votre connexion à Zotero n’est plus valide. Reconnectez-vous.",
   "zyErrSave": "Impossible d’enregistrer les données synchronisées. Réessayez.",
   "zyErrBusy": "Votre bibliothèque Zotero a changé pendant la synchronisation. Réessayez.",
+  "zyPushed": "Envoyé vers Zotero : {n} nouveaux, {u} mis à jour, {f} en échec.",
+  "zyErrPush": "Impossible d’envoyer vos modifications vers Zotero. Réessayez.",
 }
 export default P

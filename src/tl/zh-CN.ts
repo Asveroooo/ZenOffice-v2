@@ -485,5 +485,7 @@ const P: Record<string, string> = {
   "zyErrAuth": "Zotero 登录已失效。请重新登录。",
   "zyErrSave": "无法保存同步的数据。请重试。",
   "zyErrBusy": "同步期间 Zotero 文献库发生了变化。请重试。",
+  "zyPushed": "已发送到 Zotero：新增 {n} 项，更新 {u} 项，失败 {f} 项。",
+  "zyErrPush": "无法将您的更改发送到 Zotero。请重试。",
 }
 export default P

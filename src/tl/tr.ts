@@ -485,5 +485,7 @@ const P: Record<string, string> = {
   "zyErrAuth": "Zotero oturumunuz artık geçerli değil. Yeniden oturum açın.",
   "zyErrSave": "Eşitlenen veriler kaydedilemedi. Yeniden deneyin.",
   "zyErrBusy": "Zotero kitaplığınız eşitleme sırasında değişti. Yeniden deneyin.",
+  "zyPushed": "Zotero’ya gönderildi: {n} yeni, {u} güncellendi, {f} başarısız.",
+  "zyErrPush": "Değişiklikleriniz Zotero’ya gönderilemedi. Yeniden deneyin.",
 }
 export default P
