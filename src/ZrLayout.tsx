@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type PointerEvent as RPointerEvent } from 'react'
 import { tr, useTx } from './tx'
 import { loadRefs, saveRefs, newId, type RefItem } from './refStore'
+import { takeConnectorRaw, parseSaveItems, type ConnIn } from './zotConnect' // ZCONN-5
 import { loadMeta, saveMeta, emptyMeta, gcMeta, autoPurge, itemMeta, setItemMeta, trashItem, restoreItem, purgeTrash, type Meta, type Tag } from './refMeta'
 import { ZrCollections, walk } from './ZrCollections'
 import { ZrMenu } from './ZrMenu'
@@ -434,6 +435,63 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
     const tm = setTimeout(() => setFailM(false), 4500)
     return () => clearTimeout(tm)
   }, [failM])
+
+  // ZCONN-5: item dari Zotero Connector (antrean native) masuk ke pustaka
+  useEffect(() => {
+    let on = true
+    let busy = false
+    let pending: ConnIn[] = []
+    const addBatch = async (batch: ConnIn[]): Promise<boolean> => {
+      const prevI = itemsRef.current
+      const prevM = metaRef.current
+      const im: Record<string, any> = { ...prevM.items }
+      batch.forEach((b) => {
+        im[b.zin.item.id] = { tags: b.zin.tags, colls: [], related: [], lastRead: 0, pub: false, modified: 0 }
+      })
+      const nm: Meta = { ...prevM, items: im }
+      const ni = batch.map((b) => b.zin.item).concat(prevI)
+      metaRef.current = nm
+      setMeta(nm)
+      itemsRef.current = ni
+      setItems(ni)
+      try {
+        await saveRefs(ni)
+        await saveMeta(nm)
+        return true
+      } catch (e) {
+        console.warn('ZCONN-5 simpan', e)
+        metaRef.current = prevM
+        setMeta(prevM)
+        itemsRef.current = prevI
+        setItems(prevI)
+        saveRefs(prevI).catch(() => undefined)
+        return false
+      }
+    }
+    const tick = async () => {
+      if (busy || !metaOk.current) return
+      busy = true
+      try {
+        const raws = await takeConnectorRaw()
+        raws.forEach((r) => {
+          pending = pending.concat(parseSaveItems(r))
+        })
+        if (pending.length > 0) {
+          const ok = await addBatch(pending)
+          if (ok) pending = []
+        }
+      } finally {
+        busy = false
+      }
+    }
+    const t = window.setInterval(() => {
+      if (on) tick().catch(() => undefined)
+    }, 2000)
+    return () => {
+      on = false
+      window.clearInterval(t)
+    }
+  }, [])
 
   function change(next: RefItem) {
     const prev = itemsRef.current
