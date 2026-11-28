@@ -608,6 +608,30 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
     }
   }
 
+  // ZSYNC-21: sync otomatis sekali saat aplikasi dibuka (lewat doSync yang sama dengan tombol Sync)
+  const autoSynced = useRef(false)
+  useEffect(() => {
+    if (autoSynced.current) return
+    let tries = 0
+    const t = window.setInterval(() => {
+      tries++
+      if (autoSynced.current || tries > 40) {
+        window.clearInterval(t)
+        return
+      }
+      if (!metaOk.current) return
+      window.clearInterval(t)
+      window.setTimeout(() => {
+        if (autoSynced.current) return
+        autoSynced.current = true
+        if (!getAccount() || !getApiKey()) return
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) return
+        void doSync()
+      }, 1500)
+    }, 500)
+    return () => window.clearInterval(t)
+  }, [])
+
   function putMeta(next: Meta) {
     if (!metaOk.current) {
       setFailM(true)
