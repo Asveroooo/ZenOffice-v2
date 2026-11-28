@@ -135,7 +135,7 @@ export async function buildBib(q: BibReq): Promise<BibOut> {
   if (q.endnotes && q.mode === 'notes') {
     parts.unshift({ html: '<h2>' + escHtml(q.heading) + '</h2>', rtf: '{\\b ' + rtfEsc(q.heading) + '}', text: q.heading })
   }
-  const rtl = q.lang === 'ar'
+  const rtl = /^(ar|he|fa)(-|$)/.test(q.lang)
   const pp = '\\pard' + (rtl ? '\\rtlpar\\qr' : '') + '\\sa240 '
   const rtf = '{\\rtf1\\ansi\\ansicpg1252\\deff0{\\fonttbl{\\f0\\froman Times New Roman;}}\\f0\\fs24 ' + parts.map((p) => pp + p.rtf + '\\par').join('\n') + '}'
   const html =

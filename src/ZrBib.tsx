@@ -117,7 +117,7 @@ export function ZrBib(props: { item: RefItem; onClose: () => void }) {
           /* pakai kode bahasa */
         }
         return { v: c, label }
-      }),
+      }).sort((x, y) => x.label.localeCompare(y.label, locale)),
     [locale]
   )
 

@@ -347,3 +347,9 @@
 .zr-bib-grp label{display:flex;align-items:center;gap:6px}
 .zr-bib-grp label.off{opacity:.5}
 .zr-bib .zr-da{margin-top:14px}
+
+/* ZBIB-2: kartu tidak menggulir; dropdown Language melayang di atas kartu dan menggulir sendiri. */
+.zr-bib{overflow:visible}
+.zr-bib-list{height:min(216px,26vh)}
+.zr-bib .zr-sel{position:relative}
+.zr-bib .zr-lb{position:absolute;inset-inline:0;top:calc(100% + 4px);max-height:min(300px,40vh);overflow-y:auto;z-index:60}
