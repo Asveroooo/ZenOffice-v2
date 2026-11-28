@@ -17,6 +17,9 @@ import { ZrDialog, type ZrDlg } from './ZrDialog'
 import { ZrLogin } from './ZrLogin'
 import { getAccount } from './zotLogin'
 import { runSync } from './zotRun'
+import { planPush } from './zotPush'
+import { sendPush } from './zotSend'
+import { getApiKey } from './zotApi'
 import { saveSync } from './zotSync'
 import type { ApplyOut } from './zotApply'
 import { NtEditor } from './NtEditor'
@@ -558,11 +561,37 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
       }
       const rp = out.report
       const total = rp.added + rp.updated + rp.conflicts + rp.trashed + rp.collections + rp.webAtts
-      syShow(
-        total === 0 ? tr('zyUpToDate') : tr('zyDone', { a: String(rp.added), u: String(rp.updated), c: String(rp.conflicts), t: String(rp.trashed) }),
-        false,
-        false
-      )
+      let msg = total === 0 ? '' : tr('zyDone', { a: String(rp.added), u: String(rp.updated), c: String(rp.conflicts), t: String(rp.trashed) })
+      let isErr = false
+      const acct = getAccount()
+      const apiKey = getApiKey()
+      if (acct && apiKey) {
+        const plan = planPush(out.items, out.meta, out.sync, out.touched)
+        const todo = plan.colls.length + plan.newItems.length + plan.dirtyItems.length + plan.webAtts.length
+        if (todo > 0) {
+          const pr = await sendPush(acct.userId, apiKey, out.items, out.meta, out.sync, plan, Date.now())
+          try {
+            await saveSync(pr.sync)
+          } catch (e) {
+            console.warn('ZSYNC save push', e)
+            syShow(tr('zyErrSave'), true, false)
+            return
+          }
+          const pc = pr.report
+          if (pc.added + pc.colls + pc.atts + pc.updated + pc.failed > 0) {
+            const pm = tr('zyPushed', { n: String(pc.added + pc.colls + pc.atts), u: String(pc.updated), f: String(pc.failed) })
+            msg = msg ? msg + ' ' + pm : pm
+          }
+          if (pr.error) {
+            console.warn('ZSYNC push', pr.error)
+            const st = pr.error && pr.error.status
+            const em = st === 401 || st === 403 ? tr('zyErrAuth') : st === 412 ? tr('zyErrBusy') : tr('zyErrPush')
+            msg = msg ? msg + ' ' + em : em
+            isErr = true
+          }
+        }
+      }
+      syShow(msg || tr('zyUpToDate'), isErr, false)
     } catch (e: any) {
       console.warn('ZSYNC', e)
       const st = e && e.status
