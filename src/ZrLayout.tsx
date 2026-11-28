@@ -249,7 +249,8 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
   }
   // NT-2: lampiran (meta.attachments). Tautan web dulu; berkas menyusul di patch berikutnya.
   const curAtt = meta.attachments.find((a) => a.id === sel && !a.deleted)
-  const attRows = meta.attachments.filter((a) => !a.deleted && shown.some((x) => x.id === a.parent))
+  // ZID-2: lampiran mandiri (tanpa induk) tampil di My Library tanpa filter tag, dan ikut pencarian judul.
+  const attRows = meta.attachments.filter((a) => !a.deleted && (a.parent ? shown.some((x) => x.id === a.parent) : view === 'lib' && !tagEff.length && (!q.trim() || a.title.toLowerCase().indexOf(q.trim().toLowerCase()) >= 0)))
   function addWeb(parent: string) {
     setDlg({
       kind: 'link',
@@ -289,6 +290,11 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
     }
     try {
       const a = await attStore(parent, f)
+      if (!parent) {
+        setQ('')
+        setTagSel([])
+        if (view !== 'lib') goView('lib')
+      }
       const m = metaRef.current
       putMeta({ ...m, attachments: [...m.attachments, a] })
       setSel(a.id)
@@ -930,6 +936,8 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
     if (ctx.k === 'tbatt') {
       const tg = cur ? cur.id : curNote && curNote.parent ? curNote.parent : curAtt && curAtt.parent ? curAtt.parent : ''
       return [
+        { key: 'ta', label: tr('zidAddFile'), ico: 'file', onPick: () => addFile('') },
+        { key: 'ts', sep: true },
         { key: 'tf', label: tr('zidAttFile'), ico: 'file', off: !tg, onPick: () => addFile(tg) },
         { key: 'tw', label: tr('zidAttWeb'), ico: 'link', off: !tg, onPick: () => addWeb(tg) }
       ]

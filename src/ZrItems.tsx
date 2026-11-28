@@ -10,7 +10,7 @@ import { makePress } from './zrPress'
 // ZUI-3: tabel item. NT-1: baris catatan (mandiri dan anak item) dengan panah buka-tutup.
 type Col = 'title' | 'creator' | 'year'
 type Sort = { col: Col; asc: boolean }
-type Top = { id: string; title: string; creator: string; year: string; x?: RefItem; n?: Note }
+type Top = { id: string; title: string; creator: string; year: string; x?: RefItem; n?: Note; a?: Attachment } // ZID-2: a = lampiran mandiri
 
 const KEY = 'oo-web-local-zr-sort'
 const ZID: Record<string, string> = { 'article-journal': 'journalArticle', chapter: 'bookSection' }
@@ -124,7 +124,8 @@ export function ZrItems(props: {
 
   const itemTops: Top[] = props.items.map((x) => ({ id: x.id, title: x.title, creator: creatorText(x.author, locale), year: yearOf(x), x }))
   const noteTops: Top[] = notes.filter((n) => !n.parent).map((n) => ({ id: n.id, title: ntTitle(n.html), creator: '', year: '', n }))
-  const tops = itemTops.concat(noteTops)
+  const attTops: Top[] = atts.filter((a) => !a.parent).map((a) => ({ id: a.id, title: a.title, creator: '', year: '', a }))
+  const tops = itemTops.concat(noteTops, attTops)
   tops.sort((a, b) => {
     const p = sort.col === 'title' ? a.title : sort.col === 'year' ? a.year : a.creator
     const q = sort.col === 'title' ? b.title : sort.col === 'year' ? b.year : b.creator
@@ -163,9 +164,10 @@ export function ZrItems(props: {
       <span className="zr-tw" />
     )
 
-  const attRow = (a: Attachment, anim: string = '', i: number = 0) => (
+  const attRow = (a: Attachment, anim: string = '', i: number = 0, top: boolean = false) => (
     <button type="button" key={a.id} data-att={a.id} style={{ '--k': i } as CSSProperties} className={`zr-row${props.sel === a.id ? ' sel' : ''}${anim}`} aria-pressed={props.sel === a.id} onClick={() => props.onSelAtt && props.onSelAtt(a.id)}>
-      <span className="zr-c title kid">
+      <span className={`zr-c title${top ? '' : ' kid'}`}>
+        {top ? <span className="zr-tw" /> : null}
         <svg className="zr-ti nt-aico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d={a.kind === 'web' ? 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1' : 'M6 3h8l5 5v13H6zM14 3v5h5'} />
         </svg>
@@ -198,7 +200,7 @@ export function ZrItems(props: {
       <div className="zr-list">
         {tops.map((t) => {
           const x = t.x
-          if (!x) return noteRow(t.n as Note, false)
+          if (!x) return t.a ? attRow(t.a, '', 0, true) : noteRow(t.n as Note, false)
           const ks = kids[x.id] || []
           return (
             <Fragment key={x.id}>
