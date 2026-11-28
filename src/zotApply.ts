@@ -30,7 +30,7 @@ export function applyPull(items0: RefItem[], meta0: Meta, sync0: SyncState, plan
   const r: ApplyReport = { added: 0, updated: 0, conflicts: 0, trashed: 0, collections: 0, webAtts: 0, skipped: plan.skipped.length, versionSaved: false }
 
   // 1) hapusan dari server (lampiran tautan lebih dulu, lalu item)
-  plan.deletedItems.forEach((key) => {
+  plan.deletedItems.concat(plan.trashed).forEach((key) => {
     const aid = idByKey(s, 'atts', key)
     if (aid) {
       m = { ...m, attachments: m.attachments.map((a) => (a.id === aid ? { ...a, deleted: a.deleted || now } : a)) }

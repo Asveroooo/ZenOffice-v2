@@ -97,7 +97,7 @@ export interface VersionMap { versions: Record<string, number>; version: number 
 // Daftar kunci dan versi yang berubah sejak versi pustaka tertentu (0 = semuanya).
 export async function zotVersions(userId: string, key: string, kind: 'items' | 'collections', since: number): Promise<VersionMap> {
   checkId(userId, key)
-  const r = await req('/users/' + userId + '/' + kind + '?format=versions&since=' + Math.max(0, Math.floor(since)), key)
+  const r = await req('/users/' + userId + '/' + kind + '?format=versions' + (kind === 'items' ? '&includeTrashed=1' : '') + '&since=' + Math.max(0, Math.floor(since)), key)
   const src = O(r.json)
   const versions: Record<string, number> = {}
   Object.keys(src).forEach((k) => {
@@ -115,7 +115,7 @@ export async function zotItems(userId: string, key: string, itemKeys: string[]):
   for (let i = 0; i < itemKeys.length; i += BATCH) {
     const part = itemKeys.slice(i, i + BATCH)
     if (part.some((k) => !/^[A-Za-z0-9]+$/.test(k))) throw new ZotError('kunci item tidak valid', 0, 0)
-    const r = await req('/users/' + userId + '/items?format=json&limit=' + BATCH + '&itemKey=' + part.join(','), key)
+    const r = await req('/users/' + userId + '/items?format=json&limit=' + BATCH + '&includeTrashed=1&itemKey=' + part.join(','), key)
     A(r.json).forEach((x) => out.push(x))
     if (r.version !== null) version = r.version
   }

@@ -16,6 +16,7 @@ export interface PullPlan {
   collections: ZotColl[]
   deletedItems: string[]
   deletedColls: string[]
+  trashed: string[] // item yang ada di Trash Zotero
 }
 
 const O = (v: any): Record<string, any> => (v && typeof v === 'object' && !Array.isArray(v) ? v : {})
@@ -45,7 +46,8 @@ export async function planPull(userId: string, apiKey: string, since: number): P
     skipped: [],
     collections: [],
     deletedItems: del.items,
-    deletedColls: del.collections
+    deletedColls: del.collections,
+    trashed: []
   }
 
   got.items.forEach((x) => {
@@ -53,6 +55,10 @@ export async function planPull(userId: string, apiKey: string, since: number): P
     const key = S(d.key)
     const version = Number(d.version) || 0
     if (!key) return
+    if (d.deleted) {
+      plan.trashed.push(key)
+      return
+    }
     const kind = zotKind(d)
     if (kind === 'item') {
       const z = zotToRef(d, '')
