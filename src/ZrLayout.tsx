@@ -582,6 +582,11 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
             const pm = tr('zyPushed', { n: String(pc.added + pc.colls + pc.atts), u: String(pc.updated), f: String(pc.failed) })
             msg = msg ? msg + ' ' + pm : pm
           }
+          if (pc.errors.length > 0) {
+            console.warn('ZSYNC push errors', pc.errors)
+            msg = (msg ? msg + ' ' : '') + pc.errors[0]
+            isErr = true
+          }
           if (pr.error) {
             console.warn('ZSYNC push', pr.error)
             const st = pr.error && pr.error.status
