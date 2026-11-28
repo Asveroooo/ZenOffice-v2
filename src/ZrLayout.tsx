@@ -9,6 +9,8 @@ import { ZrReport } from './ZrReport'
 import { ZrExport } from './ZrExport'
 import { ZrBib } from './ZrBib'
 import { ZrIdent } from './ZrIdent'
+import { pdfIdent } from './zrPdfId'
+import { zsToast } from './zsToast'
 import { zlabel } from './refSchemaL'
 import { ZTYPES } from './refSchema'
 import { fromZ } from './zrFields'
@@ -289,15 +291,23 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
       return
     }
     try {
-      const a = await attStore(parent, f)
-      if (!parent) {
+      // ZID-3: Add File mandiri untuk PDF mencoba mengenali DOI/ISBN dulu; hasilnya jadi item induk, PDF jadi anaknya.
+      let hit: Awaited<ReturnType<typeof pdfIdent>> | null = null
+      if (!parent && /\.pdf$/i.test(f.name)) hit = await pdfIdent(f, itemsRef.current)
+      const par = parent || (hit && hit.kind === 'new' ? hit.item.id : hit && hit.kind === 'dup' ? hit.id : '')
+      const a = await attStore(par, f)
+      if (hit && hit.kind === 'new') await addIdent([hit.item])
+      if (hit && hit.kind === 'dup') zsToast(tr('zidPdfDup'))
+      if (hit && hit.kind === 'none') zsToast(tr('zidPdfNoId'))
+      if (hit && hit.kind === 'fail') zsToast(tr('zidPdfFail'))
+      if (!par) {
         setQ('')
         setTagSel([])
         if (view !== 'lib') goView('lib')
       }
       const m = metaRef.current
       putMeta({ ...m, attachments: [...m.attachments, a] })
-      setSel(a.id)
+      setSel(par || a.id)
     } catch (e) {
       console.warn('NT-3 attach', e)
       setFail(true)
