@@ -1,6 +1,7 @@
 import { newId, type RefItem } from './refStore'
 import { emptyItemMeta, itemMeta, trashItem, type Collection, type Meta } from './refMeta'
-import { dropLink, idByKey, setLibVersion, setLink, type SyncState } from './zotSync'
+import { dropLink, idByKey, setBase, setLibVersion, setLink, type SyncState } from './zotSync'
+import { isDirty, merge3, pickBase, tagsFrom, withBase } from './zotMerge'
 import { zotLinkAtt } from './zotConv'
 import type { PullPlan } from './zotPull'
 
@@ -85,13 +86,31 @@ export function applyPull(items0: RefItem[], meta0: Meta, sync0: SyncState, plan
         r.skipped++
         return
       }
-      const lm = Math.max(items[idx].modified || 0, itemMeta(m, id).modified)
-      if (s.lastSync > 0 && lm > s.lastSync) r.conflicts++ // server menang: versi lokal ditimpa
-      const next: RefItem = { ...z.item, id }
-      if (mod > 0) next.modified = mod
+      const loc = items[idx]
+      const lmeta = itemMeta(m, id)
+      const srvB = pickBase(z.item, z.tags, colls)
+      const base = s.base[id] || null
+      let next: RefItem
+      let nTags = z.tags
+      let nColls = colls
+      if (base) {
+        // gabung per kolom seperti sync Zotero: sisi yang berubah sendirian dipakai, bentrok dimenangkan server
+        const g = merge3(base, pickBase(loc, lmeta.tags, lmeta.colls), srvB)
+        r.conflicts += g.conflicts
+        next = withBase(loc, g.merged)
+        nTags = tagsFrom(g.merged.tags, lmeta.tags.concat(z.tags))
+        nColls = g.merged.colls
+        if (!isDirty(g.merged, srvB) && mod > 0) next.modified = mod
+      } else {
+        // belum ada base (item berpasangan dari sebelum patch ini): versi server utuh
+        const lm = Math.max(loc.modified || 0, lmeta.modified)
+        if (s.lastSync > 0 && lm > s.lastSync) r.conflicts++
+        next = { ...z.item, id }
+        if (mod > 0) next.modified = mod
+      }
       items[idx] = next
-      m = { ...m, items: { ...m.items, [id]: { ...itemMeta(m, id), tags: z.tags, colls } } }
-      s = setLink(s, 'items', id, z.key, z.version)
+      m = { ...m, items: { ...m.items, [id]: { ...lmeta, tags: nTags, colls: nColls } } }
+      s = setBase(setLink(s, 'items', id, z.key, z.version), id, srvB)
       r.updated++
       touched.push(id)
     } else {
@@ -100,7 +119,7 @@ export function applyPull(items0: RefItem[], meta0: Meta, sync0: SyncState, plan
       if (mod > 0) next.modified = mod
       items.push(next)
       m = { ...m, items: { ...m.items, [id]: { ...emptyItemMeta(), tags: z.tags, colls } } }
-      s = setLink(s, 'items', id, z.key, z.version)
+      s = setBase(setLink(s, 'items', id, z.key, z.version), id, pickBase(z.item, z.tags, colls))
       r.added++
       touched.push(id)
     }
@@ -131,6 +150,15 @@ export function applyPull(items0: RefItem[], meta0: Meta, sync0: SyncState, plan
     m = { ...m, attachments: list }
     s = setLink(s, 'atts', id, w.key, w.version)
     r.webAtts++
+  })
+
+  // 4b) item berpasangan tanpa base: base = keadaan sekarang, supaya suntingan berikutnya terdeteksi
+  Object.keys(s.items).forEach((id) => {
+    if (s.base[id]) return
+    const it = items.find((x) => x.id === id)
+    if (!it) return
+    const im = itemMeta(m, id)
+    s = setBase(s, id, pickBase(it, im.tags, im.colls))
   })
 
   // 5) versi pustaka hanya maju kalau header versinya terbaca

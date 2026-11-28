@@ -1,4 +1,5 @@
 import { nativeFilesOk, readNativeFile } from './nativeFiles'
+import { pickBase, type Base } from './zotMerge'
 import { saveNative } from './nativeSave'
 
 // ZSYNC-2: penyimpanan status sync Zotero. Murni data, tanpa jaringan dan tanpa UI.
@@ -18,6 +19,7 @@ export interface SyncState {
   colls: Record<string, Link>
   atts: Record<string, Link>
   deleted: DelMark[]
+  base: Record<string, Base> // keadaan item saat sync terakhir, pembanding penggabungan tiga arah
 }
 
 const FILE = 'zenref-sync.json'
@@ -29,7 +31,31 @@ const A = (v: any): any[] => (Array.isArray(v) ? v : [])
 const O = (v: any): Record<string, any> => (v && typeof v === 'object' && !Array.isArray(v) ? v : {})
 
 export function emptySync(): SyncState {
-  return { v: 1, userId: '', libVersion: 0, lastSync: 0, items: {}, colls: {}, atts: {}, deleted: [] }
+  return { v: 1, userId: '', libVersion: 0, lastSync: 0, items: {}, colls: {}, atts: {}, deleted: [], base: {} }
+}
+
+function normBase(x: any): Record<string, Base> {
+  const src = O(x)
+  const out: Record<string, Base> = {}
+  const sm = (v: any): Record<string, string> => {
+    const o = O(v)
+    const r: Record<string, string> = {}
+    Object.keys(o).forEach((k) => {
+      const t = S(o[k])
+      if (t) r[k] = t
+    })
+    return r
+  }
+  Object.keys(src).forEach((id) => {
+    const b = O(src[id])
+    if (!id || !S(b.type)) return
+    out[id] = pickBase(
+      { type: S(b.type), title: S(b.title), author: S(b.author), year: S(b.year), container: S(b.container), publisher: S(b.publisher), volume: S(b.volume), issue: S(b.issue), pages: S(b.pages), url: S(b.url), creators: sm(b.creators), fields: sm(b.fields) },
+      A(b.tags).map((t) => ({ t: S(t), auto: false })),
+      A(b.colls).map(S)
+    )
+  })
+  return out
 }
 
 function normLinks(x: any): Record<string, Link> {
@@ -63,7 +89,8 @@ export function normSync(raw: any): SyncState {
     items: normLinks(d.items),
     colls: normLinks(d.colls),
     atts: normLinks(d.atts),
-    deleted
+    deleted,
+    base: normBase(d.base)
   }
 }
 
@@ -126,7 +153,16 @@ export function dropLink(s: SyncState, kind: LinkKind, id: string): SyncState {
   if (!s[kind][id]) return s
   const m: Record<string, Link> = { ...s[kind] }
   delete m[id]
+  if (kind === 'items' && s.base[id]) {
+    const b: Record<string, Base> = { ...s.base }
+    delete b[id]
+    return { ...s, [kind]: m, base: b }
+  }
   return { ...s, [kind]: m }
+}
+
+export function setBase(s: SyncState, id: string, b: Base): SyncState {
+  return { ...s, base: { ...s.base, [id]: b } }
 }
 
 // Penanda hapus: sesuatu yang sudah punya kunci Zotero dihapus di ZenRef dan harus dihapus di server saat sync berikutnya.
