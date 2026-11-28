@@ -10,7 +10,7 @@ pdfjs.GlobalWorkerOptions.workerSrc = workerUrl
 
 export type PdfId = { kind: 'new'; item: RefItem } | { kind: 'dup'; id: string } | { kind: 'none' } | { kind: 'fail' }
 
-interface PdfText { meta: string; p1: string; p2: string }
+interface PdfText { meta: string; p1: string; p2: string; rest: string }
 
 async function readText(f: File): Promise<PdfText> {
   const doc = await pdfjs.getDocument({ data: new Uint8Array(await f.arrayBuffer()) }).promise
@@ -25,7 +25,7 @@ async function readText(f: File): Promise<PdfText> {
       /* metadata boleh kosong */
     }
     const pages: string[] = []
-    const n = Math.min(2, doc.numPages)
+    const n = Math.min(6, doc.numPages)
     for (let i = 1; i <= n; i++) {
       const pg = await doc.getPage(i)
       const tc: any = await pg.getTextContent()
@@ -33,7 +33,7 @@ async function readText(f: File): Promise<PdfText> {
       for (const it of tc.items as any[]) s += (it.str || '') + (it.hasEOL ? '\n' : ' ')
       pages.push(s)
     }
-    return { meta, p1: pages[0] || '', p2: pages[1] || '' }
+    return { meta, p1: pages[0] || '', p2: pages[1] || '', rest: pages.slice(2).join('\n') }
   } finally {
     try { void (doc as any).destroy() } catch { /* abaikan */ }
   }
@@ -74,7 +74,7 @@ export async function pdfIdent(f: File, items: RefItem[]): Promise<PdfId> {
   const doi = doiOf(t.meta) || doiOf(t.p1) || doiOf(t.p2)
   let isbn = ''
   if (!doi) {
-    const lines = (t.p1 + '\n' + t.p2).split('\n').filter((l) => /isbn/i.test(l))
+    const lines = (t.p1 + '\n' + t.p2 + '\n' + t.rest).split('\n').filter((l) => /isbn/i.test(l))
     for (const l of lines) {
       const b = String(parseIsbn(l) || '')
       if (b) {

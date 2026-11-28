@@ -291,15 +291,16 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
       return
     }
     try {
-      // ZID-3: Add File mandiri untuk PDF mencoba mengenali DOI/ISBN dulu; hasilnya jadi item induk, PDF jadi anaknya.
+      // ZID-3d: diagnostik toast. ZID-3: Add File mandiri untuk PDF mencoba mengenali DOI/ISBN dulu; hasilnya jadi item induk, PDF jadi anaknya.
       let hit: Awaited<ReturnType<typeof pdfIdent>> | null = null
       if (!parent && /\.pdf$/i.test(f.name)) hit = await pdfIdent(f, itemsRef.current)
       const par = parent || (hit && hit.kind === 'new' ? hit.item.id : hit && hit.kind === 'dup' ? hit.id : '')
       const a = await attStore(par, f)
-      if (hit && hit.kind === 'new') await addIdent([hit.item])
-      if (hit && hit.kind === 'dup') zsToast(tr('zidPdfDup'))
-      if (hit && hit.kind === 'none') zsToast(tr('zidPdfNoId'))
-      if (hit && hit.kind === 'fail') zsToast(tr('zidPdfFail'))
+      if (hit && hit.kind === 'new') { zsToast('[ZID-3d new]', 6000); await addIdent([hit.item]) }
+      if (!parent && !hit) zsToast('[ZID-3d skip] ' + f.name, 6000)
+      if (hit && hit.kind === 'dup') zsToast('[ZID-3d dup] ' + tr('zidPdfDup'), 6000)
+      if (hit && hit.kind === 'none') zsToast('[ZID-3d none] ' + tr('zidPdfNoId'), 6000)
+      if (hit && hit.kind === 'fail') zsToast('[ZID-3d fail] ' + tr('zidPdfFail'), 6000)
       if (!par) {
         setQ('')
         setTagSel([])
