@@ -519,5 +519,8 @@ const P: Record<string, string> = {
   "zidAttFile": "파일 첨부…",
   "zidAttWeb": "웹 링크 첨부…",
   "zidAddFile": "파일 추가…",
+  "zidPdfNoId": "이 PDF에서 DOI 또는 ISBN을 찾지 못했습니다. 독립 첨부 파일로 저장했습니다.",
+  "zidPdfFail": "이 PDF에 맞는 메타데이터를 가져오지 못했습니다. 독립 첨부 파일로 저장했습니다.",
+  "zidPdfDup": "항목이 이미 라이브러리에 있습니다. PDF를 해당 항목에 첨부했습니다.",
 }
 export default P

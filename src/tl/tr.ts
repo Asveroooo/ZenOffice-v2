@@ -519,5 +519,8 @@ const P: Record<string, string> = {
   "zidAttFile": "Dosya ekle…",
   "zidAttWeb": "Web bağlantısı ekle…",
   "zidAddFile": "Dosya ekle…",
+  "zidPdfNoId": "Bu PDF içinde DOI veya ISBN bulunamadı. Bağımsız ek olarak kaydedildi.",
+  "zidPdfFail": "Bu PDF için eşleşen üst veri alınamadı. Bağımsız ek olarak kaydedildi.",
+  "zidPdfDup": "Öğe zaten kitaplığınızda. PDF ona eklendi.",
 }
 export default P

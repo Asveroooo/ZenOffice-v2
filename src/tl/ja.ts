@@ -519,5 +519,8 @@ const P: Record<string, string> = {
   "zidAttFile": "ファイルを添付…",
   "zidAttWeb": "Webリンクを添付…",
   "zidAddFile": "ファイルを追加…",
+  "zidPdfNoId": "このPDFにDOIまたはISBNが見つかりません。単独の添付ファイルとして保存しました。",
+  "zidPdfFail": "このPDFに一致するメタデータを取得できません。単独の添付ファイルとして保存しました。",
+  "zidPdfDup": "項目はすでにライブラリにあります。PDFをその項目に添付しました。",
 }
 export default P

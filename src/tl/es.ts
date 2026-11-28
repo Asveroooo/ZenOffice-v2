@@ -519,5 +519,8 @@ const P: Record<string, string> = {
   "zidAttFile": "Adjuntar archivo…",
   "zidAttWeb": "Adjuntar enlace web…",
   "zidAddFile": "Añadir archivo…",
+  "zidPdfNoId": "No se encontró DOI ni ISBN en este PDF. Guardado como adjunto independiente.",
+  "zidPdfFail": "No se pudieron obtener metadatos coincidentes para este PDF. Guardado como adjunto independiente.",
+  "zidPdfDup": "El elemento ya está en tu biblioteca. PDF adjuntado a él.",
 }
 export default P

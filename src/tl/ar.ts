@@ -519,5 +519,8 @@ const P: Record<string, string> = {
   "zidAttFile": "إرفاق ملف…",
   "zidAttWeb": "إرفاق رابط ويب…",
   "zidAddFile": "إضافة ملف…",
+  "zidPdfNoId": "لم يُعثر على DOI أو ISBN في هذا الملف. تم الحفظ كمرفق مستقل.",
+  "zidPdfFail": "تعذّر جلب بيانات مطابقة لهذا الملف. تم الحفظ كمرفق مستقل.",
+  "zidPdfDup": "العنصر موجود في مكتبتك. أُرفق الملف به.",
 }
 export default P

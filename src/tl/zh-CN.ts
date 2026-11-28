@@ -519,5 +519,8 @@ const P: Record<string, string> = {
   "zidAttFile": "附加文件…",
   "zidAttWeb": "附加网页链接…",
   "zidAddFile": "添加文件…",
+  "zidPdfNoId": "此 PDF 中未找到 DOI 或 ISBN，已保存为独立附件。",
+  "zidPdfFail": "无法获取与此 PDF 匹配的元数据，已保存为独立附件。",
+  "zidPdfDup": "该条目已在文献库中，PDF 已附加到该条目。",
 }
 export default P

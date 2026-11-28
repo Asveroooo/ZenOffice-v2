@@ -519,5 +519,8 @@ const P: Record<string, string> = {
   "zidAttFile": "Lampirkan fail…",
   "zidAttWeb": "Lampirkan pautan web…",
   "zidAddFile": "Tambah fail…",
+  "zidPdfNoId": "DOI atau ISBN tidak dijumpai dalam PDF ini. Disimpan sebagai lampiran kendiri.",
+  "zidPdfFail": "Metadata PDF ini tidak dapat diambil atau tidak sepadan. Disimpan sebagai lampiran kendiri.",
+  "zidPdfDup": "Item sudah ada dalam pustaka. PDF dilampirkan pada item itu.",
 }
 export default P
