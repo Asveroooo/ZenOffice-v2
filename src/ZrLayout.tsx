@@ -6,6 +6,7 @@ import { ZrCollections, walk } from './ZrCollections'
 import { ZrMenu } from './ZrMenu'
 import { ZrCtx, type CtxItem } from './ZrCtx'
 import { ZrReport } from './ZrReport'
+import { ZrExport } from './ZrExport'
 import { zlabel } from './refSchemaL'
 import { ZTYPES } from './refSchema'
 import { fromZ } from './zrFields'
@@ -102,6 +103,7 @@ function modeOf(w: number): Mode {
 }
 
 export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) => void }) {
+  const [expIt, setExpIt] = useState<RefItem | null>(null) // ZEXP-1: popup Export Item
   useTx()
   const { locale } = useLocale()
   const root = useRef<HTMLDivElement>(null)
@@ -962,7 +964,7 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
       { key: 'du', label: tr('zrDupItem'), ico: 'dup', onPick: () => dupItem(id) },
       { key: 'tr', label: tr('zrToTrash'), ico: 'trash', onPick: () => toTrash(id) },
       { key: 's2', sep: true },
-      { key: 'ei', label: tr('zrExportItem'), ico: 'export', off: true },
+      { key: 'ei', label: tr('zrExportItem'), ico: 'export', onPick: () => setExpIt(it) },
       { key: 'bi', label: tr('zrBibItem'), ico: 'list', off: true },
       { key: 'ri', label: tr('zrReportItem'), ico: 'report', onPick: () => setRep(it) }
     )
@@ -1231,6 +1233,7 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
       )}
       {ctx && <ZrCtx key={ctx.k + ctx.id + ctx.x + ctx.y} x={ctx.x} y={ctx.y} items={ctxList()} label={ctx.k === 'smode' ? tr('zrSearchMode') : ctx.k === 'newitem' ? tr('zrNewItem') : ctx.k === 'newnote' ? tr('zrAddNote') : ctx.k === 'newatt' ? tr('zrAddAttach') : ctx.k === 'item' || ctx.k === 'trash' ? tr('zrItemActions') : tr('zrCollActions')} scroll={ctx.k === 'newitem'} inline={mode === 'narrow'} onClose={() => setCtx(null)} />}
       {rep && <ZrReport item={rep} onClose={() => setRep(null)} />}
+      {expIt && <ZrExport item={expIt} meta={meta} onClose={() => setExpIt(null)} />}
     </div>
   )
 }
