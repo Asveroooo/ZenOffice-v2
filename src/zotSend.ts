@@ -1,8 +1,8 @@
 import type { RefItem } from './refStore'
 import { itemMeta, type Meta } from './refMeta'
-import { refToZot } from './zotConv'
+import { msToIso, refToZot } from './zotConv'
 import { pickBase } from './zotMerge'
-import { dropLink, setBase, setCBase, setLibVersion, setLink, setRBase, type SyncState } from './zotSync'
+import { dropLink, hashText, setBase, setCBase, setLibVersion, setLink, setNHash, setRBase, type SyncState } from './zotSync'
 import { zotDelete, zotPost } from './zotWrite'
 import { relKeys, type PushPlan } from './zotPush'
 
@@ -230,6 +230,67 @@ export async function sendPush(userId: string, apiKey: string, items: RefItem[],
           s = setRBase(s, idx[i], rk[idx[i]])
         })
         out.failed.forEach((f) => note('related', f))
+        ver = out.libVersion
+      }
+    }
+
+    // 2e) catatan: baru, berubah, atau dihapus (dihapus = masuk Trash Zotero)
+    if (ver !== null) {
+      const objs: any[] = []
+      const idx: string[] = []
+      const kind: ('new' | 'upd' | 'del')[] = []
+      meta.notes.forEach((n) => {
+        const l = s.notes[n.id]
+        if (n.deleted) {
+          if (l) {
+            objs.push({ key: l.key, deleted: 1 })
+            idx.push(n.id)
+            kind.push('del')
+          }
+          return
+        }
+        if (!l) {
+          let pk = ''
+          if (n.parent) {
+            const pl = s.items[n.parent]
+            if (!itemById[n.parent] || !pl) {
+              r.skipped++
+              return
+            }
+            pk = pl.key
+          }
+          const o: Record<string, any> = { itemType: 'note', note: n.html, tags: [], collections: [], relations: {} }
+          if (pk) o.parentItem = pk
+          if (n.added > 0) o.dateAdded = msToIso(n.added)
+          objs.push(o)
+          idx.push(n.id)
+          kind.push('new')
+          return
+        }
+        if (hashText(n.html) !== (s.nhash[n.id] || '')) {
+          objs.push({ key: l.key, note: n.html })
+          idx.push(n.id)
+          kind.push('upd')
+        }
+      })
+      if (objs.length > 0) {
+        const htmlOf = (id: string): string => {
+          const n = meta.notes.find((x) => x.id === id)
+          return n ? n.html : ''
+        }
+        const out = await zotPost(userId, apiKey, 'items', objs, ver)
+        out.sent.forEach((x) => {
+          const id = idx[x.i]
+          if (kind[x.i] === 'del') s = dropLink(s, 'notes', id)
+          else s = setNHash(setLink(s, 'notes', id, x.key, x.version), id, hashText(htmlOf(id)))
+          if (kind[x.i] === 'new') r.added++
+          else r.updated++
+        })
+        out.unchanged.forEach((i) => {
+          if (kind[i] === 'del') s = dropLink(s, 'notes', idx[i])
+          else s = setNHash(s, idx[i], hashText(htmlOf(idx[i])))
+        })
+        out.failed.forEach((f) => note('catatan', f))
         ver = out.libVersion
       }
     }

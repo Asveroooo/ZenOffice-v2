@@ -1,6 +1,6 @@
 import { newId, type RefItem } from './refStore'
 import { emptyItemMeta, itemMeta, trashItem, type Collection, type Meta } from './refMeta'
-import { dropLink, idByKey, setBase, setCBase, setLibVersion, setLink, setRBase, type SyncState } from './zotSync'
+import { dropLink, hashText, idByKey, setBase, setCBase, setLibVersion, setLink, setNHash, setRBase, type SyncState } from './zotSync'
 import { isDirty, merge3, pickBase, tagsFrom, withBase } from './zotMerge'
 import { zotLinkAtt } from './zotConv'
 import type { PullPlan } from './zotPull'
@@ -31,6 +31,13 @@ export function applyPull(items0: RefItem[], meta0: Meta, sync0: SyncState, plan
 
   // 1) hapusan dari server (lampiran tautan lebih dulu, lalu item)
   plan.deletedItems.concat(plan.trashed).forEach((key) => {
+    const nid = idByKey(s, 'notes', key)
+    if (nid) {
+      m = { ...m, notes: m.notes.map((x) => (x.id === nid ? { ...x, deleted: x.deleted || now } : x)) }
+      s = dropLink(s, 'notes', nid)
+      r.trashed++
+      return
+    }
     const aid = idByKey(s, 'atts', key)
     if (aid) {
       m = { ...m, attachments: m.attachments.map((a) => (a.id === aid ? { ...a, deleted: a.deleted || now } : a)) }
@@ -171,6 +178,31 @@ export function applyPull(items0: RefItem[], meta0: Meta, sync0: SyncState, plan
     r.webAtts++
   })
 
+  // 4a) catatan: server menang kalau catatan yang sama berubah di dua sisi
+  plan.notes.forEach((n) => {
+    const pid = n.parentKey ? idByKey(s, 'items', n.parentKey) : ''
+    if (n.parentKey && !pid) {
+      r.skipped++
+      return
+    }
+    const nid = idByKey(s, 'notes', n.key)
+    const list = m.notes.slice()
+    const i = nid ? list.findIndex((x) => x.id === nid) : -1
+    if (i >= 0) {
+      const old = list[i]
+      if (old.html !== n.html && hashText(old.html) !== (s.nhash[nid] || hashText(old.html))) r.conflicts++
+      list[i] = { ...old, parent: pid, html: n.html, modified: n.modified || old.modified, deleted: 0 }
+      s = setNHash(setLink(s, 'notes', nid, n.key, n.version), nid, hashText(n.html))
+      r.updated++
+    } else {
+      const id = newId()
+      list.push({ id, parent: pid, html: n.html, added: n.added || now, modified: n.modified || n.added || now, deleted: 0 })
+      s = setNHash(setLink(s, 'notes', id, n.key, n.version), id, hashText(n.html))
+      r.added++
+    }
+    m = { ...m, notes: list }
+  })
+
   // 4b) item berpasangan tanpa base: base = keadaan sekarang, supaya suntingan berikutnya terdeteksi
   Object.keys(s.items).forEach((id) => {
     if (s.base[id]) return
@@ -196,6 +228,7 @@ export function applyPull(items0: RefItem[], meta0: Meta, sync0: SyncState, plan
   // 5) versi pustaka hanya maju kalau header versinya terbaca
   if (plan.libVersion !== null) {
     s = setLibVersion(s, plan.libVersion, now)
+    s = { ...s, noteSync: true }
     r.versionSaved = true
   }
   return { items, meta: m, sync: s, report: r, touched }

@@ -15,6 +15,6 @@ export async function runSync(items: RefItem[], meta: Meta, now: number): Promis
   let s = await loadSync()
   if (s.userId && s.userId !== acct.userId) s = emptySync()
   s = { ...s, userId: acct.userId }
-  const plan = await planPull(acct.userId, key, s.libVersion)
+  const plan = await planPull(acct.userId, key, s.noteSync ? s.libVersion : 0)
   return applyPull(items, meta, s, plan, now)
 }

@@ -2,7 +2,7 @@ import type { RefItem } from './refStore'
 import { itemMeta, type Collection, type Meta } from './refMeta'
 import { refToZot } from './zotConv'
 import { isDirty, pickBase } from './zotMerge'
-import type { SyncState } from './zotSync'
+import { hashText, type SyncState } from './zotSync'
 
 // ZSYNC-11: perencana kirim. Murni: tanpa jaringan dan tanpa menulis ke disk. Hanya menyusun daftar id.
 // Objek JSON Zotero dibuat saat pengiriman (patch berikutnya), karena kunci koleksi dan item baru baru ada setelah server membalas.
@@ -19,6 +19,7 @@ export interface PushPlan {
   dirtyColls: string[] // id koleksi berpasangan yang diganti nama atau dipindah
   delColls: string[] // id koleksi berpasangan yang dihapus di ZenRef
   relDirty: boolean // ada relasi Related yang berbeda dari rbase
+  noteWork: number // jumlah catatan yang perlu dikirim
 }
 
 // Kunci Zotero item terkait per item berpasangan, dua arah (A ke B dan B ke A), terurut. Hanya item hidup yang berpasangan.
@@ -110,5 +111,12 @@ export function planPush(items: RefItem[], meta: Meta, sync: SyncState, touched:
     return rk[id].length !== b.length || rk[id].some((k, n) => k !== b[n])
   })
 
-  return { colls, newItems, dirtyItems, webAtts, skipped, trash, dirtyColls, delColls, relDirty }
+  const noteWork = meta.notes.filter((n) => {
+    const l = sync.notes[n.id]
+    if (n.deleted) return !!l
+    if (!l) return !n.parent || items.some((i) => i.id === n.parent)
+    return hashText(n.html) !== (sync.nhash[n.id] || '')
+  }).length
+
+  return { colls, newItems, dirtyItems, webAtts, skipped, trash, dirtyColls, delColls, relDirty, noteWork }
 }

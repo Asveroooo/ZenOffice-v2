@@ -9,7 +9,7 @@ import { saveNative } from './nativeSave'
 
 export interface Link { key: string; version: number }
 export interface CBase { name: string; parent: string } // keadaan koleksi saat sync terakhir
-export type LinkKind = 'items' | 'colls' | 'atts'
+export type LinkKind = 'items' | 'colls' | 'atts' | 'notes'
 export interface DelMark { kind: LinkKind; key: string; at: number }
 export interface SyncState {
   v: 1
@@ -23,6 +23,9 @@ export interface SyncState {
   base: Record<string, Base> // keadaan item saat sync terakhir, pembanding penggabungan tiga arah
   cbase: Record<string, CBase> // keadaan koleksi saat sync terakhir
   rbase: Record<string, string[]> // kunci item terkait (Related) saat sync terakhir, per id item
+  notes: Record<string, Link> // pasangan catatan ZenRef dan Zotero
+  nhash: Record<string, string> // sidik jari isi catatan saat sync terakhir
+  noteSync: boolean // sudah pernah menarik ulang pustaka sejak catatan didukung
 }
 
 const FILE = 'zenref-sync.json'
@@ -34,7 +37,7 @@ const A = (v: any): any[] => (Array.isArray(v) ? v : [])
 const O = (v: any): Record<string, any> => (v && typeof v === 'object' && !Array.isArray(v) ? v : {})
 
 export function emptySync(): SyncState {
-  return { v: 1, userId: '', libVersion: 0, lastSync: 0, items: {}, colls: {}, atts: {}, deleted: [], base: {}, cbase: {}, rbase: {} }
+  return { v: 1, userId: '', libVersion: 0, lastSync: 0, items: {}, colls: {}, atts: {}, deleted: [], base: {}, cbase: {}, rbase: {}, notes: {}, nhash: {}, noteSync: false }
 }
 
 function normBase(x: any): Record<string, Base> {
@@ -57,6 +60,16 @@ function normBase(x: any): Record<string, Base> {
       A(b.tags).map((t) => ({ t: S(t), auto: false })),
       A(b.colls).map(S)
     )
+  })
+  return out
+}
+
+function normNHash(x: any): Record<string, string> {
+  const src = O(x)
+  const out: Record<string, string> = {}
+  Object.keys(src).forEach((id) => {
+    const h = S(src[id])
+    if (id && h) out[id] = h
   })
   return out
 }
@@ -114,7 +127,10 @@ export function normSync(raw: any): SyncState {
     deleted,
     base: normBase(d.base),
     cbase: normCBase(d.cbase),
-    rbase: normRBase(d.rbase)
+    rbase: normRBase(d.rbase),
+    notes: normLinks(d.notes),
+    nhash: normNHash(d.nhash),
+    noteSync: d.noteSync === true
   }
 }
 
@@ -190,6 +206,20 @@ export function dropLink(s: SyncState, kind: LinkKind, id: string): SyncState {
     return { ...s, [kind]: m, base: b, rbase: rb }
   }
   return { ...s, [kind]: m }
+}
+
+// Sidik jari isi teks (FNV-1a 32 bit), cukup untuk mendeteksi perubahan isi catatan.
+export function hashText(t: string): string {
+  let h = 0x811c9dc5
+  for (let i = 0; i < t.length; i++) {
+    h ^= t.charCodeAt(i)
+    h = Math.imul(h, 0x01000193)
+  }
+  return (h >>> 0).toString(16)
+}
+
+export function setNHash(s: SyncState, id: string, hash: string): SyncState {
+  return { ...s, nhash: { ...s.nhash, [id]: hash } }
 }
 
 export function setRBase(s: SyncState, id: string, keys: string[]): SyncState {

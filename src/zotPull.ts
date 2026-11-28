@@ -1,5 +1,5 @@
 import { zotCollections, zotDeleted, zotItems, zotVersions, ZotError } from './zotApi'
-import { zotKind, zotToRef, type ZotIn } from './zotConv'
+import { isoToMs, zotKind, zotToRef, type ZotIn } from './zotConv'
 
 // ZSYNC-4: perencana tarik satu arah. Hanya membaca dari Zotero dan menyusun rencana.
 // Tidak menulis ke pustaka, meta, maupun zenref-sync.json. Pemakainya (patch berikutnya) yang menerapkan.
@@ -7,6 +7,7 @@ import { zotKind, zotToRef, type ZotIn } from './zotConv'
 export interface ZotColl { key: string; name: string; parentKey: string; version: number }
 export interface ZotWebAtt { key: string; parentKey: string; version: number; data: any }
 export interface ZotSkip { key: string; version: number; kind: string }
+export interface ZotNote { key: string; parentKey: string; version: number; html: string; added: number; modified: number }
 export interface PullPlan {
   since: number
   libVersion: number | null
@@ -17,6 +18,7 @@ export interface PullPlan {
   deletedItems: string[]
   deletedColls: string[]
   trashed: string[] // item yang ada di Trash Zotero
+  notes: ZotNote[]
 }
 
 const O = (v: any): Record<string, any> => (v && typeof v === 'object' && !Array.isArray(v) ? v : {})
@@ -47,7 +49,8 @@ export async function planPull(userId: string, apiKey: string, since: number): P
     collections: [],
     deletedItems: del.items,
     deletedColls: del.collections,
-    trashed: []
+    trashed: [],
+    notes: []
   }
 
   got.items.forEach((x) => {
@@ -64,6 +67,8 @@ export async function planPull(userId: string, apiKey: string, since: number): P
       const z = zotToRef(d, '')
       if (z) plan.items.push(z)
       else plan.skipped.push({ key, version, kind: 'unknown' })
+    } else if (kind === 'note') {
+      plan.notes.push({ key, parentKey: S(d.parentItem), version, html: S(d.note), added: isoToMs(d.dateAdded), modified: isoToMs(d.dateModified) })
     } else if (kind === 'attachment' && S(d.linkMode) === 'linked_url' && S(d.parentItem)) {
       plan.webAtts.push({ key, parentKey: S(d.parentItem), version, data: d })
     } else {
