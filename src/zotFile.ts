@@ -1,5 +1,5 @@
 import { readPath } from './nativeFiles'
-import { ZotError } from './zotApi'
+import { ZotError, zotVersions } from './zotApi'
 import { zotPost, zotDelete } from './zotWrite'
 import { md5Hex } from './zotMd5'
 
@@ -92,6 +92,13 @@ export async function zotAttachFile(
     })
     if (!r4.ok) throw new ZotError('konfirmasi HTTP ' + r4.status, r4.status, 0)
     lv = verOf(r4)
+    // ZFILE-3: versi dari balasan konfirmasi bisa usang; ambil versi pustaka terbaru dari server supaya berkas berikutnya tidak kena 412
+    try {
+      const v = await zotVersions(userId, apiKey, 'collections', 2000000000)
+      if (v.version !== null) lv = v.version
+    } catch {
+      /* pakai versi dari header */
+    }
     return { ok: true, key, version, libVersion: lv, error: '' }
   } catch (e: any) {
     let after: number | null = null
