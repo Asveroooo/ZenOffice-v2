@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type PointerEvent as RPointerEvent } from 'react'
 import { tr, useTx } from './tx'
 import { loadRefs, saveRefs, newId, type RefItem } from './refStore'
-import { takeConnectorRaw, parseSaveItems, type ConnIn } from './zotConnect' // ZCONN-5
+import { takeConnectorRaw, parseSaveItems, connDedupe, type ConnIn } from './zotConnect' // ZCONN-5
 import { loadMeta, saveMeta, emptyMeta, gcMeta, autoPurge, itemMeta, setItemMeta, trashItem, restoreItem, purgeTrash, type Meta, type Tag } from './refMeta'
 import { ZrCollections, walk } from './ZrCollections'
 import { ZrMenu } from './ZrMenu'
@@ -443,6 +443,8 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
     let pending: ConnIn[] = []
     const addBatch = async (batch: ConnIn[]): Promise<boolean> => {
       const prevI = itemsRef.current
+      batch = connDedupe(batch, prevI) // ZCONN-6
+      if (batch.length === 0) return true
       const prevM = metaRef.current
       const im: Record<string, any> = { ...prevM.items }
       batch.forEach((b) => {

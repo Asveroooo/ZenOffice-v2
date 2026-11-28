@@ -1,7 +1,7 @@
 // ZCONN-4: menerima item dari Zotero Connector (lewat plugin native ZotConnector) dan mengubahnya ke ZotIn
 import { zotToRef } from './zotConv'
 import type { ZotIn } from './zotConv'
-import { newId } from './refStore'
+import { newId, type RefItem } from './refStore'
 
 export interface ConnIn {
   zin: ZotIn
@@ -26,6 +26,33 @@ export async function takeConnectorRaw(): Promise<string[]> {
   } catch {
     return []
   }
+}
+
+// ZCONN-6: kunci pembanding untuk mendeteksi item yang sudah ada
+const nz = (s: string): string => s.toLowerCase().replace(/\s+/g, ' ').trim()
+
+function keysOf(it: RefItem): string[] {
+  const k: string[] = []
+  const doi = nz(String((it.fields && it.fields.DOI) || '')).replace(/^https?:\/\/(dx\.)?doi\.org\//, '')
+  if (doi) k.push('d:' + doi)
+  const url = nz(it.url || '').replace(/^https?:\/\//, '').replace(/\/+$/, '')
+  if (url) k.push('u:' + url)
+  const t = nz(it.title || '')
+  if (t && it.year) k.push('t:' + t + '|' + it.year)
+  return k
+}
+
+export function connDedupe(batch: ConnIn[], existing: RefItem[]): ConnIn[] {
+  const seen = new Set<string>()
+  existing.forEach((it) => keysOf(it).forEach((k) => seen.add(k)))
+  const out: ConnIn[] = []
+  batch.forEach((b) => {
+    const ks = keysOf(b.zin.item)
+    if (ks.some((k) => seen.has(k))) return
+    ks.forEach((k) => seen.add(k))
+    out.push(b)
+  })
+  return out
 }
 
 // Isi saveItems -> daftar item ZenRef. Jenis yang bukan item pustaka (attachment, note) dilewati.
