@@ -77,3 +77,14 @@ export function parseSaveItems(raw: string): ConnIn[] {
   }
   return out
 }
+
+// ZCONN-8: minta notifikasi native (hasil simpan dari connector)
+export async function connectorNotify(title: string, text: string): Promise<void> {
+  const c = cap()
+  if (!c) return
+  try {
+    await c.nativePromise('ZotConnector', 'notify', { title, text })
+  } catch {
+    /* notifikasi bersifat tambahan, abaikan galat */
+  }
+}
