@@ -23,7 +23,7 @@ export async function sendPush(userId: string, apiKey: string, items: RefItem[],
   })
   const note = (what: string, f: { code: number; message: string }): void => {
     r.failed++
-    if (r.errors.length < 3) r.errors.push(what + ' ' + f.code + ' ' + f.message.slice(0, 80))
+    if (r.errors.length < 3) r.errors.push(what + ' ' + f.code + ' ' + f.message.slice(0, 120))
   }
   const baseOf = (id: string) => {
     const im = itemMeta(meta, id)
@@ -81,6 +81,16 @@ export async function sendPush(userId: string, apiKey: string, items: RefItem[],
           return
         }
         delete o.relations // relasi belum ditangani, jangan hapus yang ada di server
+        if (typeof o.accessDate === 'string' && o.accessDate) {
+          const ad = o.accessDate.trim()
+          if (/^\d{4}-\d{2}-\d{2}$|^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$|^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(ad)) {
+            o.accessDate = ad
+          } else {
+            const t = new Date(ad).getTime()
+            if (Number.isFinite(t)) o.accessDate = new Date(t).toISOString().slice(0, 19) + 'Z'
+            else delete o.accessDate
+          }
+        }
         if (n >= nNew) {
           const l = s.items[id]
           if (!l) return
@@ -103,7 +113,10 @@ export async function sendPush(userId: string, apiKey: string, items: RefItem[],
         out.unchanged.forEach((i) => {
           s = setBase(s, idx[i], baseOf(idx[i]))
         })
-        out.failed.forEach((f) => note('item', f))
+        out.failed.forEach((f) => {
+          const it = itemById[idx[f.i]]
+          note('"' + (it ? it.title : '?').slice(0, 40) + '"', f)
+        })
         ver = out.libVersion
       }
     }
