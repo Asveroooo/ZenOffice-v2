@@ -515,5 +515,8 @@ const P: Record<string, string> = {
   "zbCopied": "Disalin ke papan klip",
   "zbCopyFail": "Tidak bisa menyalin ke papan klip",
   "zbFileName": "Daftar pustaka",
+  "zidTip": "Tambah item berdasarkan pengenal",
+  "zidAttFile": "Lampirkan berkas…",
+  "zidAttWeb": "Lampirkan tautan web…",
 }
 export default P

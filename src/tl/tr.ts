@@ -515,5 +515,8 @@ const P: Record<string, string> = {
   "zbCopied": "Panoya kopyalandı",
   "zbCopyFail": "Panoya kopyalanamadı",
   "zbFileName": "Kaynakça",
+  "zidTip": "Tanımlayıcıyla öğe ekle",
+  "zidAttFile": "Dosya ekle…",
+  "zidAttWeb": "Web bağlantısı ekle…",
 }
 export default P

@@ -515,5 +515,8 @@ const P: Record<string, string> = {
   "zbCopied": "已複製到剪貼簿",
   "zbCopyFail": "無法複製到剪貼簿",
   "zbFileName": "參考書目",
+  "zidTip": "透過識別碼新增項目",
+  "zidAttFile": "附加檔案…",
+  "zidAttWeb": "附加網頁連結…",
 }
 export default P

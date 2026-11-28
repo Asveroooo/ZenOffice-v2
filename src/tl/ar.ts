@@ -515,5 +515,8 @@ const P: Record<string, string> = {
   "zbCopied": "تم النسخ إلى الحافظة",
   "zbCopyFail": "تعذر النسخ إلى الحافظة",
   "zbFileName": "المراجع",
+  "zidTip": "إضافة عناصر بالمعرّف",
+  "zidAttFile": "إرفاق ملف…",
+  "zidAttWeb": "إرفاق رابط ويب…",
 }
 export default P

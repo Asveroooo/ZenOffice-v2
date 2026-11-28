@@ -515,5 +515,8 @@ const P: Record<string, string> = {
   "zbCopied": "Copiado al portapapeles",
   "zbCopyFail": "No se pudo copiar al portapapeles",
   "zbFileName": "Bibliografía",
+  "zidTip": "Añadir elementos por identificador",
+  "zidAttFile": "Adjuntar archivo…",
+  "zidAttWeb": "Adjuntar enlace web…",
 }
 export default P

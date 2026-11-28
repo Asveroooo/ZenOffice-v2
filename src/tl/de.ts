@@ -515,5 +515,8 @@ const P: Record<string, string> = {
   "zbCopied": "In die Zwischenablage kopiert",
   "zbCopyFail": "Kopieren in die Zwischenablage fehlgeschlagen",
   "zbFileName": "Literaturverzeichnis",
+  "zidTip": "Einträge per Kennung hinzufügen",
+  "zidAttFile": "Datei anhängen…",
+  "zidAttWeb": "Weblink anhängen…",
 }
 export default P

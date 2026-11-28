@@ -515,5 +515,8 @@ const P: Record<string, string> = {
   "zbCopied": "Скопировано в буфер обмена",
   "zbCopyFail": "Не удалось скопировать в буфер обмена",
   "zbFileName": "Библиография",
+  "zidTip": "Добавить записи по идентификатору",
+  "zidAttFile": "Прикрепить файл…",
+  "zidAttWeb": "Прикрепить веб-ссылку…",
 }
 export default P
