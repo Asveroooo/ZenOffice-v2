@@ -14,6 +14,7 @@ export interface PushPlan {
   newItems: string[] // id item yang belum berpasangan
   dirtyItems: string[] // id item berpasangan yang berbeda dari base
   webAtts: string[] // id lampiran tautan web yang belum berpasangan
+  fileAtts?: string[] // ZFILE-1: id lampiran berkas PDF yang belum berpasangan
   skipped: number // item berjenis tidak dikenal skema Zotero
   trash: string[] // id item di Trash ZenRef yang punya pasangan Zotero
   dirtyColls: string[] // id koleksi berpasangan yang diganti nama atau dipindah
@@ -90,6 +91,10 @@ export function planPush(items: RefItem[], meta: Meta, sync: SyncState, touched:
     .filter((a) => a.kind === 'web' && !a.deleted && !!a.url && !sync.atts[a.id] && have.has(a.parent))
     .map((a) => a.id)
 
+  const fileAtts = meta.attachments
+    .filter((a) => a.kind === 'file' && !a.deleted && !!a.path && /\.pdf$/i.test(a.path) && !sync.atts[a.id] && have.has(a.parent))
+    .map((a) => a.id)
+
   const trash = meta.trash.map((e) => e.item.id).filter((id) => !!sync.items[id])
 
   const dirtyColls = live
@@ -118,5 +123,5 @@ export function planPush(items: RefItem[], meta: Meta, sync: SyncState, touched:
     return hashText(n.html) !== (sync.nhash[n.id] || '')
   }).length
 
-  return { colls, newItems, dirtyItems, webAtts, skipped, trash, dirtyColls, delColls, relDirty, noteWork }
+  return { colls, newItems, dirtyItems, webAtts, fileAtts, skipped, trash, dirtyColls, delColls, relDirty, noteWork }
 }

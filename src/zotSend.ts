@@ -1,3 +1,4 @@
+import { zotAttachFile, FILE_SYNC_MAX } from './zotFile' // ZFILE-1
 import type { RefItem } from './refStore'
 import { itemMeta, type Meta } from './refMeta'
 import { msToIso, refToZot } from './zotConv'
@@ -318,6 +319,26 @@ export async function sendPush(userId: string, apiKey: string, items: RefItem[],
         })
         out.failed.forEach((f) => note('lampiran', f))
         ver = out.libVersion
+      }
+    }
+
+    // 4) ZFILE-1: lampiran berkas PDF (unggah tiga langkah). Berkas di atas batas ukuran dilewati.
+    for (const aid of plan.fileAtts || []) {
+      if (ver === null) break
+      const a = meta.attachments.find((x) => x.id === aid)
+      if (!a) continue
+      const p = s.items[a.parent]
+      if (!p || a.size > FILE_SYNC_MAX) {
+        r.skipped++
+        continue
+      }
+      const up = await zotAttachFile(userId, apiKey, p.key, a, ver)
+      ver = up.libVersion
+      if (up.ok) {
+        s = setLink(s, 'atts', aid, up.key, up.version)
+        r.atts++
+      } else {
+        note('berkas', { code: 0, message: a.title + ': ' + up.error })
       }
     }
   } catch (e) {
