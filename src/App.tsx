@@ -278,7 +278,7 @@ export default function App() {
             +
           </button>
         </div>
-        {activeTab && <span className="tabbar-status">{activeTab.status}</span>}
+        {activeTab && <span className="tabbar-status" />}
         <AddFontButton />
         {activeTab && (
           <button type="button" className="btn primary" disabled={saving} onClick={() => void onSave()}>

@@ -4,6 +4,7 @@ import { addRecent } from './recents'
 import { touchRecent } from './recentLog'
 import { touchRecentPath, bufToB64 } from './recentPath'
 import { savePath as zsSavePath, nativeFilesOk, NATIVE_DIR } from './nativeFiles'
+import { zoSavedToast } from './zoToast'
 import { applyZen } from './zenTheme'
 import { saveNative } from './nativeSave'
 import { recPut, recDel, recStat, recHash } from './recovery'
@@ -183,14 +184,7 @@ export function EditorPage(props: Props) {
     const onMsg = (e: Event) => {
       const d = { type: e.type, ...((e as CustomEvent).detail || {}) } as { type: string; how?: string; from?: string }
       if (d.type === 'oo-native-save-hooked') {
-        { /* zoToast: pesan native-save sebagai toast, bukan status pojok */
-          const zoMsg = tr('nativeLinked', { how: String(d.how || '') })
-          document.querySelectorAll('.zo-nt').forEach((x) => x.remove())
-          const zoEl = document.createElement('div')
-          zoEl.className = 'zs-toast zo-nt'
-          zoEl.textContent = zoMsg
-          document.body.appendChild(zoEl)
-          window.setTimeout(() => zoEl.remove(), 2700) }
+        /* nativeLinked: info debug, tidak ditampilkan */
         return
       }
       propsRef.current.onStatus(propsRef.current.id, tr('saveRequested') + (d.from ? ' (' + d.from + ')' : ''))
@@ -263,7 +257,7 @@ export function EditorPage(props: Props) {
               }
               pickedRef.current = true
               window.dispatchEvent(new CustomEvent('zs-tab-rename', { detail: { id, title } }))
-              propsRef.current.onStatus(id, tr('savedTo', { p: String(shown) }))
+              propsRef.current.onStatus(id, tr('savedTo', { p: String(shown) })); zoSavedToast(String(shown))
               propsRef.current.onModified(id, false); recClear(buf)
             }
           }
@@ -292,7 +286,7 @@ export function EditorPage(props: Props) {
         const known = doc.path || savedPathRef.current
         if (known) {
           await zsSavePath(known, bufToB64(result.buffer))
-          onStatus(id, tr('savedTo', { p: String(known) }))
+          onStatus(id, tr('savedTo', { p: String(known) })); zoSavedToast(String(known))
           onModified(id, false); recClear(result.buffer)
           touchRecentPath(known, result.buffer.byteLength)
           return
@@ -311,9 +305,9 @@ export function EditorPage(props: Props) {
         onStatus(id, `${tRef.current('savedLocal')}${doc.title}`)
       } else if (doc.path) {
         await zsSavePath(doc.path, bufToB64(result.buffer))
-        onStatus(id, tr('savedTo', { p: String(doc.path) }))
+        onStatus(id, tr('savedTo', { p: String(doc.path) })); zoSavedToast(String(doc.path))
       } else if (nativeRes) {
-        onStatus(id, tr('savedTo', { p: String(nativeRes.path) }))
+        onStatus(id, tr('savedTo', { p: String(nativeRes.path) })); zoSavedToast(String(nativeRes.path))
       } else {
         const a = document.createElement('a')
         a.href = URL.createObjectURL(new Blob([result.buffer]))
