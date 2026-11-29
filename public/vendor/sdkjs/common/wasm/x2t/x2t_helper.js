@@ -535,6 +535,9 @@
 
     X2TConverter.prototype.createConversionParams = function (fromPath, toPath, additionalParams) {
         additionalParams = additionalParams || '';
+        if (/\.csv$/i.test(toPath) && additionalParams.indexOf('m_nFormatTo') === -1) {
+            additionalParams += '<m_nFormatTo>260</m_nFormatTo><m_nCsvTxtEncoding>46</m_nCsvTxtEncoding><m_nCsvDelimiter>4</m_nCsvDelimiter>';
+        }
         return '<?xml version="1.0" encoding="utf-8"?>\n' +
             '<TaskQueueDataConvert xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">\n' +
             '  <m_sFileFrom>' + fromPath + '</m_sFileFrom>\n' +
