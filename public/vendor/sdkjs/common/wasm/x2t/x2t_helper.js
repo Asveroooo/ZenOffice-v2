@@ -535,6 +535,9 @@
 
     X2TConverter.prototype.createConversionParams = function (fromPath, toPath, additionalParams) {
         additionalParams = additionalParams || '';
+        if (/\.csv$/i.test(fromPath) && /\.bin$/i.test(toPath) && additionalParams.indexOf('m_nFormatFrom') === -1) {
+            additionalParams += '<m_nFormatFrom>260</m_nFormatFrom><m_nFormatTo>8194</m_nFormatTo><m_nCsvTxtEncoding>46</m_nCsvTxtEncoding><m_nCsvDelimiter>4</m_nCsvDelimiter>';
+        }
         if (/\.csv$/i.test(toPath) && additionalParams.indexOf('m_nFormatTo') === -1) {
             additionalParams += '<m_nFormatTo>260</m_nFormatTo><m_nCsvTxtEncoding>46</m_nCsvTxtEncoding><m_nCsvDelimiter>4</m_nCsvDelimiter>';
         }
