@@ -83,6 +83,7 @@ const P: Record<string, string> = {
   "homeLayout": "首頁版面",
   "layoutClassic": "經典",
   "layoutRail": "圖示列",
+  "layoutStart": "起始頁",
   "tabLanguage": "語言",
   "tabData": "資料",
   "nameEmpty": "名稱不能為空",

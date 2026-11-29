@@ -3,7 +3,8 @@ import { tr } from './tx'
 export const ZO_LAYOUT_KEY = 'oo-web-local-home-layout'
 export const ZO_LAYOUTS: { value: string; label: string }[] = [
   { value: 'classic', get label() { return tr('layoutClassic') } },
-  { value: 'rail', get label() { return tr('layoutRail') } }
+  { value: 'rail', get label() { return tr('layoutRail') } },
+  { value: 'start', get label() { return tr('layoutStart') } }
 ]
 
 export function getZoLayout(): string {
