@@ -1622,3 +1622,11 @@ aside.zs-panel{animation-delay:.09s}
 @keyframes zo-shd-pop{from{opacity:0;transform:scale(.8) translateY(6px)}to{opacity:1;transform:none}}
 @keyframes zo-shd-spin{to{transform:rotate(360deg)}}
 @keyframes zo-shd-shim{from{background-position:100% 0}to{background-position:0 0}}
+
+/* ZO-SHE: ukuran dialog Share tetap, tidak berubah saat ganti format */
+.zo-shd-card{height:min(42em,86vh);max-height:none}
+.zo-shd-body{overflow:hidden}
+.zo-shd-chips{flex-wrap:nowrap;overflow-x:auto;margin:-.2em -.9em -.2em;padding:.2em .9em;scrollbar-width:none}
+.zo-shd-chips::-webkit-scrollbar{display:none}
+.zo-shd-chip{flex:none}
+.zo-shd-apps{min-height:0}
