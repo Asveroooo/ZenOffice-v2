@@ -81,6 +81,8 @@ const P: Record<string, string> = {
   "tabProfile": "プロフィール",
   "tabAppearance": "外観",
   "homeLayout": "ホームのレイアウト",
+  "homeShowOverview": "ワークスペースの概要",
+  "homeShowTools": "アプリのカード",
   "layoutClassic": "クラシック",
   "layoutRail": "アイコンレール",
   "layoutStart": "スタートページ",

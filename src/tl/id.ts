@@ -81,6 +81,8 @@ const P: Record<string, string> = {
   "tabProfile": "Profil",
   "tabAppearance": "Tampilan",
   "homeLayout": "Tata letak beranda",
+  "homeShowOverview": "Ringkasan ruang kerja",
+  "homeShowTools": "Kartu aplikasi",
   "layoutClassic": "Klasik",
   "layoutRail": "Rail ikon",
   "layoutStart": "Halaman awal",

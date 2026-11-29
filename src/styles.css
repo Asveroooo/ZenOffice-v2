@@ -1734,3 +1734,27 @@ aside.zs-panel{animation-delay:.09s}
 [data-zo-layout="bento"] .zs-lower>aside.zs-panel{grid-column:3/span 2;grid-row:4;min-height:0;overflow:auto;margin:0;border-radius:24px}
 [data-zo-layout="bento"] .zs-foot{grid-column:1/-1;grid-row:5;margin-top:0}
 }
+
+/* ZO-LAYOUT-OPTS */
+.zo-opts{display:grid;margin-top:18px}
+.zo-opt{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 0;border-bottom:1px solid var(--line);font-size:14px;color:var(--ink)}
+.zo-sw{position:relative;flex:none;width:46px;height:28px;padding:0;border:0;border-radius:14px;background:var(--line);cursor:pointer;transition:background .2s ease,transform .15s ease}
+.zo-sw i{position:absolute;top:3px;inset-inline-start:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0004;transition:inset-inline-start .2s cubic-bezier(.2,.8,.2,1)}
+.zo-sw.on{background:var(--accent,#3559d8)}
+.zo-sw.on i{inset-inline-start:21px}
+.zo-sw:active{transform:scale(.94)}
+[data-zo-tools="off"] .zs-head,[data-zo-tools="off"] .zs-tools{display:none!important}
+[data-zo-ov="off"] .zs-lower>aside.zs-panel{display:none!important}
+[data-zo-ov="off"] .zs-lower{grid-template-columns:minmax(0,1fr)}
+@media(min-width:1001px){
+[data-zo-layout="split"][data-zo-tools="off"] .zs-lower>aside.zs-panel{grid-row:2/span 3}
+[data-zo-layout="split"][data-zo-ov="off"]:not([data-zo-tools="off"]) .zs-head{grid-column:1/-1}
+[data-zo-layout="split"][data-zo-ov="off"]:not([data-zo-tools="off"]) .zs-tools{grid-column:1/-1;grid-template-columns:repeat(5,minmax(0,1fr))}
+[data-zo-layout="split"][data-zo-ov="off"]:not([data-zo-tools="off"]) .zs-tool:nth-child(5){grid-column:auto}
+[data-zo-layout="split"][data-zo-ov="off"]:not([data-zo-tools="off"]) .zs-lower>section.zs-panel{grid-column:1/-1;grid-row:4}
+[data-zo-layout="split"][data-zo-ov="off"][data-zo-tools="off"] .zs-lower>section.zs-panel{grid-column:1/-1;grid-row:2/span 3}
+[data-zo-layout="bento"][data-zo-tools="off"] .zs-lower>section.zs-panel{grid-row:2/span 3}
+[data-zo-layout="bento"][data-zo-tools="off"] .zs-lower>aside.zs-panel{grid-row:2/span 3}
+[data-zo-layout="bento"][data-zo-ov="off"]:not([data-zo-tools="off"]) .zs-lower>section.zs-panel{grid-column:1/-1;grid-row:4}
+[data-zo-layout="bento"][data-zo-ov="off"][data-zo-tools="off"] .zs-lower>section.zs-panel{grid-column:1/-1;grid-row:2/span 3}
+}

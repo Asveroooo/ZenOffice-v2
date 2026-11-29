@@ -81,6 +81,8 @@ const P: Record<string, string> = {
   "tabProfile": "Профиль",
   "tabAppearance": "Оформление",
   "homeLayout": "Макет главной страницы",
+  "homeShowOverview": "Обзор рабочей области",
+  "homeShowTools": "Карточки приложений",
   "layoutClassic": "Классический",
   "layoutRail": "Панель значков",
   "layoutStart": "Стартовая страница",

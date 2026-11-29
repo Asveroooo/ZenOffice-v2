@@ -81,6 +81,8 @@ const P: Record<string, string> = {
   "tabProfile": "Profil",
   "tabAppearance": "Görünüm",
   "homeLayout": "Ana sayfa düzeni",
+  "homeShowOverview": "Çalışma alanı özeti",
+  "homeShowTools": "Uygulama kartları",
   "layoutClassic": "Klasik",
   "layoutRail": "Simge çubuğu",
   "layoutStart": "Başlangıç sayfası",

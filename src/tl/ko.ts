@@ -81,6 +81,8 @@ const P: Record<string, string> = {
   "tabProfile": "프로필",
   "tabAppearance": "모양",
   "homeLayout": "홈 레이아웃",
+  "homeShowOverview": "작업 공간 개요",
+  "homeShowTools": "앱 카드",
   "layoutClassic": "클래식",
   "layoutRail": "아이콘 레일",
   "layoutStart": "시작 페이지",

@@ -81,6 +81,8 @@ const P: Record<string, string> = {
   "tabProfile": "個人資料",
   "tabAppearance": "外觀",
   "homeLayout": "首頁版面",
+  "homeShowOverview": "工作區概覽",
+  "homeShowTools": "應用程式卡片",
   "layoutClassic": "經典",
   "layoutRail": "圖示列",
   "layoutStart": "起始頁",

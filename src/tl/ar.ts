@@ -81,6 +81,8 @@ const P: Record<string, string> = {
   "tabProfile": "الملف الشخصي",
   "tabAppearance": "المظهر",
   "homeLayout": "تخطيط الصفحة الرئيسية",
+  "homeShowOverview": "نظرة عامة على مساحة العمل",
+  "homeShowTools": "بطاقات التطبيقات",
   "layoutClassic": "كلاسيكي",
   "layoutRail": "شريط الأيقونات",
   "layoutStart": "صفحة البداية",
