@@ -85,6 +85,7 @@ const P: Record<string, string> = {
   "layoutRail": "Simge çubuğu",
   "layoutStart": "Başlangıç sayfası",
   "layoutSplit": "İki sütun",
+  "layoutBento": "Bento",
   "tabLanguage": "Dil",
   "tabData": "Veri",
   "nameEmpty": "Ad boş olamaz",

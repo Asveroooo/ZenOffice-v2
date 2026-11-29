@@ -5,7 +5,8 @@ export const ZO_LAYOUTS: { value: string; label: string }[] = [
   { value: 'classic', get label() { return tr('layoutClassic') } },
   { value: 'rail', get label() { return tr('layoutRail') } },
   { value: 'start', get label() { return tr('layoutStart') } },
-  { value: 'split', get label() { return tr('layoutSplit') } }
+  { value: 'split', get label() { return tr('layoutSplit') } },
+  { value: 'bento', get label() { return tr('layoutBento') } }
 ]
 
 export function getZoLayout(): string {

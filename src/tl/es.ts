@@ -85,6 +85,7 @@ const P: Record<string, string> = {
   "layoutRail": "Barra de iconos",
   "layoutStart": "Página de inicio",
   "layoutSplit": "Dos columnas",
+  "layoutBento": "Bento",
   "tabLanguage": "Idioma",
   "tabData": "Datos",
   "nameEmpty": "El nombre no puede estar vacío",
