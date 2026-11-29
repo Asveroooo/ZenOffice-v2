@@ -147,6 +147,7 @@ const P: Record<string, string> = {
   "zoShare": "Teilen",
   "zoShareFormat": "Format",
   "zoShareClose": "Schließen",
+  "zoShareNoApps": "Keine Apps zum Teilen",
   "saveDialogFail": "Speichern-Dialog konnte nicht geöffnet werden",
   "duplicating": "Wird dupliziert…",
   "tooLarge": "Datei zu groß zum Duplizieren (max. 20 MB)",

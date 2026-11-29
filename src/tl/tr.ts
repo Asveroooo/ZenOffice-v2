@@ -147,6 +147,7 @@ const P: Record<string, string> = {
   "zoShare": "Paylaş",
   "zoShareFormat": "Biçim",
   "zoShareClose": "Kapat",
+  "zoShareNoApps": "Paylaşılacak uygulama yok",
   "saveDialogFail": "Kaydetme iletişim kutusu açılamadı",
   "duplicating": "Çoğaltılıyor…",
   "tooLarge": "Dosya çoğaltılamayacak kadar büyük (en fazla 20 MB)",

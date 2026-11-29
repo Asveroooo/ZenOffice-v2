@@ -147,6 +147,7 @@ const P: Record<string, string> = {
   "zoShare": "공유",
   "zoShareFormat": "형식",
   "zoShareClose": "닫기",
+  "zoShareNoApps": "공유할 앱이 없습니다",
   "saveDialogFail": "저장 대화상자를 열 수 없습니다",
   "duplicating": "복제 중…",
   "tooLarge": "파일이 너무 커서 복제할 수 없습니다(최대 20MB)",

@@ -16,13 +16,12 @@ export async function zoShareFile(name: string, buffer: ArrayBuffer): Promise<vo
 const ZO_X = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'
 const ZO_FILE = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>'
 const ZO_CHEV = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>'
-const ZO_SEND = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4l6 6-6 6"/><path d="M21 10H9a5 5 0 0 0-5 5v4"/></svg>'
 
 export function zoShareDialog(o: {
   name: string
   ext: string
   types: { ext: string; label: string }[]
-  onShare: (fmt: string, fileName: string) => Promise<void>
+  getBuffer: (fmt: string) => Promise<ArrayBuffer>
 }): void {
   if (document.querySelector('.zo-shd')) return
   const types = o.types.length ? o.types : [{ ext: o.ext, label: o.ext.toUpperCase() }]
@@ -66,12 +65,8 @@ export function zoShareDialog(o: {
   wrap.append(trig, list)
 
   const err = el('div', 'zo-shd-err')
-  const go = el('button', 'zo-shd-go', ZO_SEND) as HTMLButtonElement
-  go.type = 'button'
-  const glab = el('span', 'zo-shd-gl')
-  glab.textContent = tr('zoShare')
-  go.appendChild(glab)
-  card.append(head, file, lab, wrap, err, go)
+  const apps = el('div', 'zo-shd-apps')
+  card.append(head, file, lab, wrap, apps, err)
   root.appendChild(card)
 
   const cur = () => types.find((t) => t.ext === sel) || types[0]
@@ -86,9 +81,11 @@ export function zoShareDialog(o: {
     op.setAttribute('role', 'option')
     op.textContent = t.label
     op.onclick = () => {
+      const ch = sel !== t.ext
       sel = t.ext
       wrap.classList.remove('open')
       refresh()
+      if (ch) void loadApps()
     }
     list.appendChild(op)
   })
@@ -113,20 +110,55 @@ export function zoShareDialog(o: {
     if (t === root) { close(); return }
     if (!t.closest('.zo-shd-wrap')) wrap.classList.remove('open')
   }
-  go.onclick = async () => {
+  let seq = 0
+  async function loadApps() {
+    const my = ++seq
+    apps.innerHTML = ''
+    err.textContent = ''
+    apps.appendChild(el('div', 'zo-shd-load'))
+    try {
+      const items = await zoShareTargets(sel)
+      if (my !== seq || closed) return
+      apps.innerHTML = ''
+      if (!items.length) { err.textContent = tr('zoShareNoApps'); return }
+      items.forEach((t, i) => {
+        const b = el('button', 'zo-shd-app') as HTMLButtonElement
+        b.type = 'button'
+        b.style.animationDelay = Math.min(i, 12) * 18 + 'ms'
+        const ic = el('span', 'zo-shd-aico')
+        const img = document.createElement('img')
+        img.src = 'data:image/png;base64,' + t.icon
+        img.alt = ''
+        ic.appendChild(img)
+        const lb = el('span', 'zo-shd-alab')
+        lb.textContent = t.label
+        b.append(ic, lb)
+        b.onclick = () => { void sendTo(t, b) }
+        apps.appendChild(b)
+      })
+    } catch (e) {
+      if (my !== seq) return
+      apps.innerHTML = ''
+      err.textContent = String((e as Error)?.message || e)
+    }
+  }
+  async function sendTo(t: ZoTarget, b: HTMLButtonElement) {
     if (busy) return
     busy = true
     card.classList.add('zo-busy')
+    b.classList.add('zo-sending')
     err.textContent = ''
     wrap.classList.remove('open')
     try {
-      await o.onShare(sel, base + '.' + sel)
+      const buf = await o.getBuffer(sel)
+      await zoShareTo(base + '.' + sel, buf, t.pkg, t.cls)
       close()
     } catch (e) {
       err.textContent = String((e as Error)?.message || e)
     } finally {
       busy = false
       card.classList.remove('zo-busy')
+      b.classList.remove('zo-sending')
     }
   }
 
@@ -135,4 +167,32 @@ export function zoShareDialog(o: {
   document.addEventListener('keydown', onKey)
   void root.offsetWidth
   root.classList.add('in')
+  void loadApps()
+}
+
+export interface ZoTarget { label: string; pkg: string; cls: string; icon: string }
+
+function zoB64(buffer: ArrayBuffer): string {
+  const bytes = new Uint8Array(buffer)
+  let s = ''
+  const CH = 0x8000
+  for (let i = 0; i < bytes.length; i += CH) {
+    s += String.fromCharCode.apply(null, bytes.subarray(i, i + CH) as unknown as number[])
+  }
+  return btoa(s)
+}
+
+function zoNative(): any {
+  const c = (window as any).Capacitor
+  if (!c || typeof c.nativePromise !== 'function') throw new Error('Native tidak tersedia')
+  return c
+}
+
+export async function zoShareTargets(ext: string): Promise<ZoTarget[]> {
+  const r = await zoNative().nativePromise('FileSave', 'shareTargets', { ext })
+  return (r && r.items) || []
+}
+
+export async function zoShareTo(name: string, buffer: ArrayBuffer, pkg: string, cls: string): Promise<void> {
+  await zoNative().nativePromise('FileSave', 'shareTo', { name, data: zoB64(buffer), pkg, cls })
 }
