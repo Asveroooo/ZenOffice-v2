@@ -84,6 +84,7 @@ const P: Record<string, string> = {
   "layoutClassic": "经典",
   "layoutRail": "图标栏",
   "layoutStart": "起始页",
+  "layoutSplit": "双栏",
   "tabLanguage": "语言",
   "tabData": "数据",
   "nameEmpty": "名称不能为空",

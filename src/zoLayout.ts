@@ -4,7 +4,8 @@ export const ZO_LAYOUT_KEY = 'oo-web-local-home-layout'
 export const ZO_LAYOUTS: { value: string; label: string }[] = [
   { value: 'classic', get label() { return tr('layoutClassic') } },
   { value: 'rail', get label() { return tr('layoutRail') } },
-  { value: 'start', get label() { return tr('layoutStart') } }
+  { value: 'start', get label() { return tr('layoutStart') } },
+  { value: 'split', get label() { return tr('layoutSplit') } }
 ]
 
 export function getZoLayout(): string {

@@ -84,6 +84,7 @@ const P: Record<string, string> = {
   "layoutClassic": "クラシック",
   "layoutRail": "アイコンレール",
   "layoutStart": "スタートページ",
+  "layoutSplit": "2カラム",
   "tabLanguage": "言語",
   "tabData": "データ",
   "nameEmpty": "名前を空にすることはできません",

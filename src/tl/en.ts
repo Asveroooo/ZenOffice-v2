@@ -84,6 +84,7 @@ const P: Record<string, string> = {
   "layoutClassic": "Classic",
   "layoutRail": "Icon rail",
   "layoutStart": "Start page",
+  "layoutSplit": "Two columns",
   "tabLanguage": "Language",
   "tabData": "Data",
   "nameEmpty": "Name cannot be empty",

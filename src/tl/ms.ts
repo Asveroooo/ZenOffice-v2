@@ -84,6 +84,7 @@ const P: Record<string, string> = {
   "layoutClassic": "Klasik",
   "layoutRail": "Rel ikon",
   "layoutStart": "Laman permulaan",
+  "layoutSplit": "Dua lajur",
   "tabLanguage": "Bahasa",
   "tabData": "Data",
   "nameEmpty": "Nama tidak boleh kosong",
