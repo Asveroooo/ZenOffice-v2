@@ -360,7 +360,13 @@
             csv: 'cell',
             pptx: 'slide',
             ppt: 'slide',
-            odp: 'slide'
+            odp: 'slide',
+            dotx: 'word',
+            ott: 'word',
+            xltx: 'cell',
+            ots: 'cell',
+            potx: 'slide',
+            otp: 'slide'
         };
 
         this.WORKING_DIRS = [
