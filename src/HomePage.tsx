@@ -1,5 +1,6 @@
 import { tr, useTx } from './tx'
 import { ensureLocCss } from './zsLoc'
+import zoLogo from './zenoffice-logo.png?inline'
 import { NATIVE_DIR as ZS_NDIR } from './nativeFiles'
 import { zsToast } from './zsToast'
 import { loadRecentPaths, touchRecentPath, forgetRecentPath, type RecentPathItem } from './recentPath'
@@ -467,7 +468,7 @@ export function HomePage(props: { navigate: (to: string) => void }) {
       <div className="zs-app">
         <aside className="zs-side">
           <div className="zs-brand">
-            <img className="zs-logo" src="/zenoffice-logo.png" alt="" />
+            <img className="zs-logo" src={zoLogo} alt="" />
             <b>
               Zen<span>Office</span>
             </b>
