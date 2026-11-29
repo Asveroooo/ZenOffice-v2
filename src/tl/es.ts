@@ -82,6 +82,7 @@ const P: Record<string, string> = {
   "tabAppearance": "Apariencia",
   "homeLayout": "Diseño de inicio",
   "layoutClassic": "Clásico",
+  "layoutRail": "Barra de iconos",
   "tabLanguage": "Idioma",
   "tabData": "Datos",
   "nameEmpty": "El nombre no puede estar vacío",

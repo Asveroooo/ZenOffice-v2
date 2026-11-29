@@ -82,6 +82,7 @@ const P: Record<string, string> = {
   "tabAppearance": "Görünüm",
   "homeLayout": "Ana sayfa düzeni",
   "layoutClassic": "Klasik",
+  "layoutRail": "Simge çubuğu",
   "tabLanguage": "Dil",
   "tabData": "Veri",
   "nameEmpty": "Ad boş olamaz",

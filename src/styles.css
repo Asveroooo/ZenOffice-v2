@@ -1634,3 +1634,19 @@ aside.zs-panel{animation-delay:.09s}
 /* ZO-SHF: bagian atas dialog Share tidak menyusut, hanya daftar aplikasi yang menggulir */
 .zo-shd-file,.zo-shd-lab,.zo-shd-chips,.zo-shd-search,.zo-shd-err{flex:none}
 .zo-shd-apps{flex:1 1 0}
+
+/* ZO-LAYOUT-RAIL */
+@media(min-width:1001px){
+[data-zo-layout="rail"] .zs-app{grid-template-columns:72px minmax(0,1fr)}
+[data-zo-layout="rail"] .zs-side{padding:18px 8px;align-items:center}
+[data-zo-layout="rail"] .zs-brand{justify-content:center;padding:0}
+[data-zo-layout="rail"] .zs-brand b,[data-zo-layout="rail"] .zs-ws,[data-zo-layout="rail"] .zs-label,[data-zo-layout="rail"] .zs-storage,[data-zo-layout="rail"] .zs-pname{display:none}
+[data-zo-layout="rail"] .zs-nav button{font-size:0;gap:0;justify-content:center;padding:13px 0;width:100%}
+[data-zo-layout="rail"] .zs-nav button svg{width:24px;height:24px;flex:none}
+[data-zo-layout="rail"] .zs-side-bottom{display:flex;flex-direction:column;align-items:center}
+[data-zo-layout="rail"] .zs-profile{justify-content:center;padding:6px;width:auto;gap:0}
+[data-zo-layout="rail"] .zs-tools{grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+[data-zo-layout="rail"] .zs-tool{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:12px;row-gap:2px;align-items:center;text-align:start;min-height:0;padding:14px}
+[data-zo-layout="rail"] .zs-tool .zs-tile{grid-row:span 2;margin:0}
+[data-zo-layout="rail"] .zs-tool strong,[data-zo-layout="rail"] .zs-tool small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
