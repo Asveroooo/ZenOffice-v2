@@ -1788,3 +1788,15 @@ aside.zs-panel{animation-delay:.09s}
 [data-zo-layout="desktop"] .zs-head{margin:4px 6px 10px}
 [data-zo-layout="desktop"] .zs-tools{margin-bottom:8px}
 }
+
+/* ZO-LAYOUT-DESKTOP3 */
+.zo-newopen,.zo-cols{display:none}
+@media(min-width:1001px){
+[data-zo-layout="desktop"] .zo-newopen{display:grid;gap:8px;margin:0 0 14px}
+[data-zo-layout="desktop"] .zo-new{height:48px;border-radius:10px;background:var(--zo-blue,#2b5fd9);color:#fff;font-size:16px;font-weight:600;transition:transform .15s ease,filter .2s ease}
+[data-zo-layout="desktop"] .zo-new:hover{filter:brightness(1.08)}
+[data-zo-layout="desktop"] .zo-open{height:44px;border-radius:10px;background:var(--panel,#fff);border:1px solid var(--line);color:var(--zo-blue,#2b5fd9);font-size:15px;font-weight:600}
+[data-theme="dark"] [data-zo-layout="desktop"] .zo-new,[data-zo-layout="desktop"][data-theme="dark"] .zo-new{color:#0b1220}
+[data-zo-layout="desktop"] .zo-cols{display:grid;flex:none;grid-template-columns:40px minmax(0,1fr) 90px 28px 28px;gap:12px;padding:10px 12px 8px;font-size:12px;color:var(--muted);border-bottom:1px solid var(--line)}
+[data-zo-layout="desktop"] .zo-cols span:first-child{grid-column:2}
+}

@@ -72,6 +72,14 @@ export default function App() {
     window.addEventListener('zs-open-settings', f)
     return () => window.removeEventListener('zs-open-settings', f)
   }, [])
+  useEffect(() => {
+    const f = (e: Event) => {
+      const d = (e as CustomEvent).detail as { left: number; bottom: number } | undefined
+      if (d) setMenu({ left: d.left, bottom: d.bottom })
+    }
+    window.addEventListener('zs-open-new', f)
+    return () => window.removeEventListener('zs-open-new', f)
+  }, [])
   const handles = useRef<Record<string, EditorHandle>>({})
 
   useEffect(() => {

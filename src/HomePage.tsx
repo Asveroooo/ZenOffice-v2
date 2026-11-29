@@ -485,6 +485,21 @@ export function HomePage(props: { navigate: (to: string) => void }) {
             <span>{nativeFilesOk() ? NATIVE_DIR : dir ? dir.name : tr('noFolder')}</span>
           </div>
           <div>
+            <div className="zo-newopen">
+              <button
+                type="button"
+                className="zo-new"
+                onClick={(e) => {
+                  const r = e.currentTarget.getBoundingClientRect()
+                  window.dispatchEvent(new CustomEvent('zs-open-new', { detail: { left: r.left, bottom: r.bottom } }))
+                }}
+              >
+                <span aria-hidden="true">+</span> {tr('zohNew')}
+              </button>
+              <button type="button" className="zo-open" onClick={() => pickLocalFile(navigate)}>
+                {tr('zohOpen')}
+              </button>
+            </div>
             <div className="zs-label">{tr('mainMenu')}</div>
             <nav className="zs-nav">
               <button type="button" className={view === 'recent' ? 'on' : ''} onClick={() => goView('recent')}>
@@ -655,6 +670,12 @@ export function HomePage(props: { navigate: (to: string) => void }) {
                 </div>
               </div>
               <ZenFileMenu target={rowMenu} names={nativeFiles.map((f) => f.name)} onClose={() => setRowMenu(null)} canForget={view === 'recent'} pathNames={pathOnlyNames} starredNames={[...nativeItems, ...pathItems].filter((f: any) => stars.includes(skey(f))).map((f: any) => f.name)} onDone={onFileDone} />
+              {layout === 'list' && (
+                <div className="zo-cols" aria-hidden="true">
+                  <span>{tr('zohColName')}</span>
+                  <span>{tr('zohColModified')}</span>
+                </div>
+              )}
               <div className={`zs-scroll${layout === 'grid' ? ' grid' : ''}`} key={`${view}-${kind}-${sortKey}-${sortAsc}-${layout}`}>
 {!listShown.length ? (
                 <div className="zs-empty">
