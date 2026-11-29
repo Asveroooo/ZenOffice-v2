@@ -151,6 +151,7 @@ const P: Record<string, string> = {
   "zoShareSearch": "Cari aplikasi",
   "zoShareRecent": "Terakhir dipakai",
   "zoShareAll": "Semua aplikasi",
+  "zoShareRename": "Ganti nama",
   "saveDialogFail": "Tidak bisa membuka dialog simpan",
   "duplicating": "Menggandakan…",
   "tooLarge": "Berkas terlalu besar untuk digandakan (maks. 20 MB)",

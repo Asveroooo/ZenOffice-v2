@@ -151,6 +151,7 @@ const P: Record<string, string> = {
   "zoShareSearch": "Uygulama ara",
   "zoShareRecent": "Son kullanılan",
   "zoShareAll": "Tüm uygulamalar",
+  "zoShareRename": "Yeniden adlandır",
   "saveDialogFail": "Kaydetme iletişim kutusu açılamadı",
   "duplicating": "Çoğaltılıyor…",
   "tooLarge": "Dosya çoğaltılamayacak kadar büyük (en fazla 20 MB)",

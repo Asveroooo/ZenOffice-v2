@@ -151,6 +151,7 @@ const P: Record<string, string> = {
   "zoShareSearch": "Поиск приложений",
   "zoShareRecent": "Недавние",
   "zoShareAll": "Все приложения",
+  "zoShareRename": "Переименовать",
   "saveDialogFail": "Не удалось открыть диалог сохранения",
   "duplicating": "Дублирование…",
   "tooLarge": "Файл слишком большой для дублирования (макс. 20 МБ)",
