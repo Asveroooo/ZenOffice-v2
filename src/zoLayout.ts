@@ -7,12 +7,13 @@ export const ZO_LAYOUTS: { value: string; label: string }[] = [
   { value: 'rail', get label() { return tr('layoutRail') } },
   { value: 'start', get label() { return tr('layoutStart') } },
   { value: 'split', get label() { return tr('layoutSplit') } },
-  { value: 'bento', get label() { return tr('layoutBento') } }
+  { value: 'bento', get label() { return tr('layoutBento') } },
+  { value: 'desktop', get label() { return tr('layoutDesktop') } }
 ]
 
 export type ZoOpt = 'ov' | 'tools'
 type ZoOptMap = Record<string, Partial<Record<ZoOpt, boolean>>>
-const ZO_OPT_DEF: ZoOptMap = {}
+const ZO_OPT_DEF: ZoOptMap = { desktop: { ov: false, tools: false } }
 
 function readOpts(): ZoOptMap {
   try {

@@ -88,6 +88,7 @@ const P: Record<string, string> = {
   "layoutStart": "صفحة البداية",
   "layoutSplit": "عمودان",
   "layoutBento": "بنتو",
+  "layoutDesktop": "نمط سطح المكتب",
   "tabLanguage": "اللغة",
   "tabData": "البيانات",
   "nameEmpty": "لا يمكن أن يكون الاسم فارغًا",

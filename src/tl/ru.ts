@@ -88,6 +88,7 @@ const P: Record<string, string> = {
   "layoutStart": "Стартовая страница",
   "layoutSplit": "Две колонки",
   "layoutBento": "Бенто",
+  "layoutDesktop": "Настольный стиль",
   "tabLanguage": "Язык",
   "tabData": "Данные",
   "nameEmpty": "Имя не может быть пустым",

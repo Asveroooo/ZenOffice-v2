@@ -88,6 +88,7 @@ const P: Record<string, string> = {
   "layoutStart": "起始頁",
   "layoutSplit": "雙欄",
   "layoutBento": "便當式",
+  "layoutDesktop": "桌面風格",
   "tabLanguage": "語言",
   "tabData": "資料",
   "nameEmpty": "名稱不能為空",
