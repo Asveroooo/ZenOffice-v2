@@ -28,6 +28,25 @@ export default function App() {
   const [theme, setTheme] = useState<Theme>(getInitialTheme)
   const [saving, setSaving] = useState(false)
   const [menu, setMenu] = useState<{ left: number; bottom: number } | null>(null)
+  // zoTabScroll: tab aktif digulir ke area terlihat, roda mouse menggeser tab bar
+  useEffect(() => {
+    const raf = requestAnimationFrame(() => {
+      const el = document.querySelector('.tabs > .tab.on') as HTMLElement | null
+      if (el) el.scrollIntoView({ inline: 'nearest', block: 'nearest', behavior: 'smooth' })
+    })
+    return () => cancelAnimationFrame(raf)
+  }, [active])
+  useEffect(() => {
+    const onWheel = (e: WheelEvent) => {
+      const t = e.target as HTMLElement | null
+      const el = t && t.closest ? (t.closest('.tabs') as HTMLElement | null) : null
+      if (!el || el.scrollWidth <= el.clientWidth || Math.abs(e.deltaX) >= Math.abs(e.deltaY)) return
+      e.preventDefault()
+      el.scrollLeft += e.deltaY
+    }
+    window.addEventListener('wheel', onWheel, { passive: false })
+    return () => window.removeEventListener('wheel', onWheel)
+  }, [])
   const [dlg, setDlg] = useState<DialogSpec | null>(null)
   const [recItems, setRecItems] = useState<RecRec[]>([])
   const [recOpen, setRecOpen] = useState(false)

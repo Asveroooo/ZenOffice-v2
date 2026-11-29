@@ -1556,3 +1556,11 @@ aside.zs-panel{animation-delay:.09s}
 .rf-modal .rf-body .rf-ta.abs.tall{min-height:min(420px,55vh)}
 /* ZENOFFICE-LOGO */
 .zs-brand img.zs-logo{width:38px;height:38px;border-radius:13px;object-fit:contain;display:block;flex:none}
+
+/* ZO-TABS: perilaku tab bar seperti browser */
+.tabs { overflow-x: auto !important; overflow-y: hidden !important; scrollbar-width: none; scroll-padding-right: 48px; }
+.tabs::-webkit-scrollbar { display: none; }
+.tabs > div.tab { flex: 1 1 0 !important; width: auto !important; min-width: 112px !important; max-width: 230px !important; animation: zo-tab-in .18s cubic-bezier(.2,.8,.2,1) backwards; }
+.tabs > div.tab.on { min-width: 150px !important; }
+.tabs > button.tab:last-child { position: sticky !important; right: 0 !important; background: var(--panel) !important; z-index: 2; flex: none !important; }
+@keyframes zo-tab-in { from { opacity: 0; transform: translateY(6px) scale(.96); } }

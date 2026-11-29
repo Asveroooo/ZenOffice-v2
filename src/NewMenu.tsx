@@ -1,5 +1,5 @@
 import { tr, useTx } from './tx'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { useLocale } from './i18n'
 import { pickLocalFile, startNew, type Ext } from './newDoc'
 import { useMountTransition } from './useMountTransition'
@@ -13,6 +13,17 @@ const OFFICE: { ext: Ext; label: string; cls: Tone; badge: string }[] = [
   { ext: 'pptx', label: 'Slides', cls: 'slide', badge: 'P' },
   { ext: 'pdf', label: 'PDF', cls: 'pdf', badge: 'PDF' }
 ]
+
+function zoClamp(a: { left: number; bottom: number }): CSSProperties {
+  const w = Math.min(340, window.innerWidth - 16)
+  const top = Math.min(a.bottom + 6, Math.max(8, window.innerHeight - 200))
+  return {
+    left: Math.max(8, Math.min(a.left - 24, window.innerWidth - w - 8)),
+    top,
+    maxHeight: window.innerHeight - top - 8,
+    overflowY: 'auto'
+  }
+}
 
 export function NewMenu(props: {
   anchor: { left: number; bottom: number } | null
@@ -42,7 +53,7 @@ export function NewMenu(props: {
     <div className={`nm-back${visible ? ' in' : ''}`} onClick={onClose}>
       <div
         className="nm"
-        style={{ left: Math.max(8, a.left - 24), top: a.bottom + 6 }}
+        style={zoClamp(a)}
         onClick={(e) => e.stopPropagation()}
       >
         <div className={`nm-head tone-${tone ?? 'slide'}`}>
