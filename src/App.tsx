@@ -39,13 +39,22 @@ export default function App() {
   useEffect(() => {
     const onWheel = (e: WheelEvent) => {
       const t = e.target as HTMLElement | null
-      const el = t && t.closest ? (t.closest('.tabs') as HTMLElement | null) : null
+      const q = (s: string) => (t && t.closest ? (t.closest(s) as HTMLElement | null) : null)
+      if (e.ctrlKey) {
+        // zoCtrlWheel: Ctrl+roda tidak boleh men-zoom seluruh layar (editor punya zoom sendiri di iframe)
+        e.preventDefault()
+        const bar = q('.tabbar')
+        const tabs = bar ? (bar.querySelector('.tabs') as HTMLElement | null) : null
+        if (tabs && tabs.scrollWidth > tabs.clientWidth) tabs.scrollLeft += e.deltaY
+        return
+      }
+      const el = q('.tabs')
       if (!el || el.scrollWidth <= el.clientWidth || Math.abs(e.deltaX) >= Math.abs(e.deltaY)) return
       e.preventDefault()
       el.scrollLeft += e.deltaY
     }
-    window.addEventListener('wheel', onWheel, { passive: false })
-    return () => window.removeEventListener('wheel', onWheel)
+    window.addEventListener('wheel', onWheel, { passive: false, capture: true })
+    return () => window.removeEventListener('wheel', onWheel, { capture: true })
   }, [])
   const [dlg, setDlg] = useState<DialogSpec | null>(null)
   const [recItems, setRecItems] = useState<RecRec[]>([])
