@@ -87,6 +87,7 @@ const P: Record<string, string> = {
   "zohOpen": "開啟",
   "zohColName": "名稱",
   "zohColModified": "修改時間",
+  "zohClock": "時鐘與日期",
   "layoutClassic": "經典",
   "layoutRail": "圖示列",
   "layoutStart": "起始頁",

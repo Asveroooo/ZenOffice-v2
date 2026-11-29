@@ -3,6 +3,7 @@ import { ensureLocCss } from './zsLoc'
 import zoLogo from './zoLogoData'
 import './zoLayout'
 import { zoShareDialog } from './zoShare'
+import { ZoClock } from './ZoClock'
 import { NATIVE_DIR as ZS_NDIR } from './nativeFiles'
 import { zsToast } from './zsToast'
 import { loadRecentPaths, touchRecentPath, forgetRecentPath, type RecentPathItem } from './recentPath'
@@ -142,6 +143,18 @@ export function HomePage(props: { navigate: (to: string) => void }) {
       return 'list'
     }
   })
+  const [zoClock, setZoClock] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('oo-web-local-home-clock') === '1'
+    } catch {
+      return false
+    }
+  })
+  const toggleClock = () => {
+    const n = !zoClock
+    setZoClock(n)
+    try { localStorage.setItem('oo-web-local-home-clock', n ? '1' : '0') } catch {}
+  }
   const pickLayout = (l: 'list' | 'grid') => {
     setLayout(l)
     try {
@@ -571,8 +584,9 @@ export function HomePage(props: { navigate: (to: string) => void }) {
 
         <main className="zs-main">
           <header className="zs-top">
-            <div className="zs-crumb">
+            <div className={`zs-crumb${zoClock ? ' zo-crumb-clock' : ''}`}>
               {tr('workspaceCrumb')} <span> / </span> <b>{viewLabel}</b>
+              <ZoClock on={zoClock} />
             </div>
             <div className="zs-top-actions">
               <label className="zs-search">
@@ -661,6 +675,11 @@ export function HomePage(props: { navigate: (to: string) => void }) {
                   </svg>
                 </button>
                 <span className="zs-sp" />
+                <div className="zs-layout" role="group" aria-label={tr('zohClock')} style={{ marginInlineEnd: 8 }}>
+                  <button type="button" className={zoClock ? 'on' : ''} aria-label={tr('zohClock')} aria-pressed={zoClock} title={tr('zohClock')} onClick={toggleClock}>
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+                  </button>
+                </div>
                 <div className="zs-layout" role="group" aria-label={tr('location')} style={{ marginRight: 8 }}>
                   <button type="button" className={showLoc ? 'on' : ''} aria-label={tr('showLoc')} aria-pressed={showLoc} title={tr('showLoc')} onClick={toggleLoc}>
                     <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -712,9 +731,6 @@ export function HomePage(props: { navigate: (to: string) => void }) {
                         {showLoc && <span className="zs-loc"> · {locOf(f)}</span>}
                       </small>
                     </span>
-                    <button type="button" className="zo-share" onClick={(e) => { e.stopPropagation(); void zoShareRow(f) }}>
-                      {tr('zoShare')}
-                    </button>
                     <time>{fmtDate(f.lastModified)}</time>
                     <button
                       type="button"
@@ -726,6 +742,9 @@ export function HomePage(props: { navigate: (to: string) => void }) {
                       }}
                     >
                       {stars.includes(skey(f)) ? '★' : '☆'}
+                    </button>
+                    <button type="button" className="zo-shic" aria-label={tr('zoShare')} title={tr('zoShare')} onClick={(e) => { e.stopPropagation(); void zoShareRow(f) }}>
+                      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4" /></svg>
                     </button>
                     {'native' in f || f.zsPath ? (
                       <button

@@ -87,6 +87,7 @@ const P: Record<string, string> = {
   "zohOpen": "열기",
   "zohColName": "이름",
   "zohColModified": "수정한 날짜",
+  "zohClock": "시계 및 날짜",
   "layoutClassic": "클래식",
   "layoutRail": "아이콘 레일",
   "layoutStart": "시작 페이지",

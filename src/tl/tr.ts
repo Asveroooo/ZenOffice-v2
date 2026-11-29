@@ -87,6 +87,7 @@ const P: Record<string, string> = {
   "zohOpen": "Aç",
   "zohColName": "Ad",
   "zohColModified": "Değiştirilme",
+  "zohClock": "Saat ve tarih",
   "layoutClassic": "Klasik",
   "layoutRail": "Simge çubuğu",
   "layoutStart": "Başlangıç sayfası",

@@ -87,6 +87,7 @@ const P: Record<string, string> = {
   "zohOpen": "Öffnen",
   "zohColName": "Name",
   "zohColModified": "Geändert",
+  "zohClock": "Uhrzeit und Datum",
   "layoutClassic": "Klassisch",
   "layoutRail": "Icon-Leiste",
   "layoutStart": "Startseite",
