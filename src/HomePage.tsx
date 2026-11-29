@@ -2,6 +2,7 @@ import { tr, useTx } from './tx'
 import { ensureLocCss } from './zsLoc'
 import zoLogo from './zoLogoData'
 import './zoLayout'
+import { zoShareDialog } from './zoShare'
 import { NATIVE_DIR as ZS_NDIR } from './nativeFiles'
 import { zsToast } from './zsToast'
 import { loadRecentPaths, touchRecentPath, forgetRecentPath, type RecentPathItem } from './recentPath'
@@ -376,6 +377,20 @@ export function HomePage(props: { navigate: (to: string) => void }) {
     }
   }
 
+  async function zoShareRow(f: any) {
+    try {
+      let buffer: ArrayBuffer
+      if (f.zsPath) buffer = await zsReadPath(f.zsPath)
+      else if ('native' in f) buffer = await readNativeFile(f.name)
+      else if ('buffer' in f) buffer = f.buffer
+      else buffer = await readFileBuffer(f.handle)
+      const ft = String(f.fileType || 'docx').toLowerCase()
+      zoShareDialog({ name: f.name, ext: ft, types: [{ ext: ft, label: ft.toUpperCase() }], getBuffer: async () => buffer })
+    } catch (e) {
+      setError(tr('openFileFail') + ((e as Error)?.message || e))
+    }
+  }
+
   async function onReauth() {
     if (!dir) return
     const perm = await ensurePermission(dir, 'readwrite')
@@ -697,6 +712,9 @@ export function HomePage(props: { navigate: (to: string) => void }) {
                         {showLoc && <span className="zs-loc"> · {locOf(f)}</span>}
                       </small>
                     </span>
+                    <button type="button" className="zo-share" onClick={(e) => { e.stopPropagation(); void zoShareRow(f) }}>
+                      {tr('zoShare')}
+                    </button>
                     <time>{fmtDate(f.lastModified)}</time>
                     <button
                       type="button"
