@@ -7,6 +7,7 @@ import { savePath as zsSavePath, nativeFilesOk, NATIVE_DIR } from './nativeFiles
 import { zoSavedToast } from './zoToast'
 import { applyZen } from './zenTheme'
 import { saveNative } from './nativeSave'
+import { zoShareFile } from './zoShare'
 import { recPut, recDel, recStat, recHash } from './recovery'
 import { useEffect, useRef } from 'react'
 import { bufferToBlobUrl, createEditor, type OfficeEditor } from 'oo-offline'
@@ -402,6 +403,32 @@ export function EditorPage(props: Props) {
         blobUrlRef.current = null
       }
     }
+  }, [])
+
+  // ZO-SHARE: tombol Share di header editor (iframe) -> buat berkas lalu kirim lewat daftar Share
+  useEffect(() => {
+    const onMsg = async (e: MessageEvent) => {
+      const d: any = e.data
+      if (!d || d.zoShare !== 1) return
+      const fr = mountRef.current?.querySelector('iframe') as HTMLIFrameElement | null
+      if (!fr || e.source !== fr.contentWindow) return
+      const reply = () => { try { (e.source as Window).postMessage({ zoShareDone: 1 }, '*') } catch {} }
+      const editor = editorRef.current
+      const { id, doc, onError } = propsRef.current
+      if (!editor) { reply(); return }
+      try {
+        const ft = String(doc.fileType || 'docx').toLowerCase()
+        const result = await editor.save(doc.fileType)
+        let name = String(savedNameRef.current || doc.title || 'Document')
+        if (!name.toLowerCase().endsWith('.' + ft)) name += '.' + ft
+        await zoShareFile(name, result.buffer)
+      } catch (err) {
+        onError(id, String((err as Error)?.message || err))
+      }
+      reply()
+    }
+    window.addEventListener('message', onMsg)
+    return () => window.removeEventListener('message', onMsg)
   }, [])
 
   return (
