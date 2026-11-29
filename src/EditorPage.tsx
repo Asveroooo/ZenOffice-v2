@@ -7,7 +7,7 @@ import { savePath as zsSavePath, nativeFilesOk, NATIVE_DIR } from './nativeFiles
 import { zoSavedToast } from './zoToast'
 import { applyZen } from './zenTheme'
 import { saveNative } from './nativeSave'
-import { zoShareFile } from './zoShare'
+import { zoShareFile, zoShareDialog } from './zoShare'
 import { recPut, recDel, recStat, recHash } from './recovery'
 import { useEffect, useRef } from 'react'
 import { bufferToBlobUrl, createEditor, type OfficeEditor } from 'oo-offline'
@@ -417,10 +417,15 @@ export function EditorPage(props: Props) {
         if (!editor) return
         try {
           const ft = String(doc.fileType || 'docx').toLowerCase()
-          const result = await editor.save(doc.fileType)
-          let name = String(savedNameRef.current || doc.title || 'Document')
-          if (!name.toLowerCase().endsWith('.' + ft)) name += '.' + ft
-          await zoShareFile(name, result.buffer)
+          zoShareDialog({
+            name: String(savedNameRef.current || doc.title || 'Document'),
+            ext: ft,
+            types: zsTypes(ft) || [{ ext: ft, label: ft.toUpperCase() }],
+            onShare: async (fmt, fileName) => {
+              const result = await editor.save(fmt)
+              await zoShareFile(fileName, result.buffer)
+            },
+          })
         } catch (err) {
           onError(id, String((err as Error)?.message || err))
         }

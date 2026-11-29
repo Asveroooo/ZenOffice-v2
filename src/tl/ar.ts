@@ -145,6 +145,8 @@ const P: Record<string, string> = {
   "saveFailedShort": "فشل الحفظ",
   "savedTo": "تم الحفظ في {p}",
   "zoShare": "مشاركة",
+  "zoShareFormat": "التنسيق",
+  "zoShareClose": "إغلاق",
   "saveDialogFail": "تعذر فتح مربع حوار الحفظ",
   "duplicating": "جارٍ التكرار…",
   "tooLarge": "الملف كبير جدًا للتكرار (الحد الأقصى 20 ميغابايت)",

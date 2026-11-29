@@ -145,6 +145,8 @@ const P: Record<string, string> = {
   "saveFailedShort": "保存に失敗しました",
   "savedTo": "{p} に保存しました",
   "zoShare": "共有",
+  "zoShareFormat": "形式",
+  "zoShareClose": "閉じる",
   "saveDialogFail": "保存ダイアログを開けませんでした",
   "duplicating": "複製中…",
   "tooLarge": "ファイルが大きすぎて複製できません (最大 20 MB)",

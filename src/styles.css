@@ -1564,3 +1564,37 @@ aside.zs-panel{animation-delay:.09s}
 .tabs > div.tab.on { min-width: 150px !important; }
 .tabs > button.tab:last-child { position: sticky !important; right: 0 !important; background: var(--panel) !important; z-index: 2; flex: none !important; }
 @keyframes zo-tab-in { from { opacity: 0; transform: translateY(6px) scale(.96); } }
+
+/* ZO-SHD: dialog Share */
+.zo-shd{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,0);transition:background .2s ease}
+.zo-shd.in{background:rgba(0,0,0,.55)}
+.zo-shd-card{width:min(420px,100%);padding:18px;border-radius:18px;background:#1f1f23;color:#f2f2f5;border:1px solid #34343a;box-shadow:0 18px 48px rgba(0,0,0,.5);opacity:0;transform:translateY(14px) scale(.96);transition:opacity .2s ease,transform .24s cubic-bezier(.2,.9,.3,1.1)}
+.zo-shd.in .zo-shd-card{opacity:1;transform:none}
+.zo-shd-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.zo-shd-title{margin:0;font-size:17px;font-weight:600}
+.zo-shd-x{width:32px;height:32px;display:flex;align-items:center;justify-content:center;border:0;border-radius:50%;background:transparent;color:inherit;cursor:pointer;transition:background .15s,transform .12s}
+.zo-shd-x:hover{background:rgba(255,255,255,.1)}
+.zo-shd-x:active{transform:scale(.9)}
+.zo-shd-file{display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px;background:#2a2a30}
+.zo-shd-ico{flex:none;width:40px;height:40px;display:flex;align-items:center;justify-content:center;border-radius:10px;background:#3b6fd4;color:#fff}
+.zo-shd-fn{min-width:0;font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.zo-shd-lab{margin:16px 0 6px;font-size:12px;color:#a0a0aa}
+.zo-shd-wrap{position:relative}
+.zo-shd-sel{width:100%;height:42px;padding:0 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid #3a3a42;border-radius:10px;background:#2a2a30;color:inherit;font-size:14px;text-align:start;cursor:pointer;transition:border-color .15s}
+.zo-shd-sel:hover,.zo-shd-wrap.open .zo-shd-sel{border-color:#3b6fd4}
+.zo-shd-chev{display:flex;transition:transform .2s ease}
+.zo-shd-wrap.open .zo-shd-chev{transform:rotate(180deg)}
+.zo-shd-list{position:absolute;inset-inline:0;top:calc(100% + 6px);z-index:2;max-height:220px;overflow:auto;padding:4px;border:1px solid #3a3a42;border-radius:12px;background:#26262b;box-shadow:0 10px 28px rgba(0,0,0,.45);opacity:0;transform:translateY(-6px) scale(.98);transform-origin:top;pointer-events:none;transition:opacity .16s ease,transform .18s ease}
+.zo-shd-wrap.open .zo-shd-list{opacity:1;transform:none;pointer-events:auto}
+.zo-shd-opt{padding:10px 12px;border-radius:8px;font-size:14px;cursor:pointer;transition:background .12s}
+.zo-shd-opt:hover{background:rgba(255,255,255,.07)}
+.zo-shd-opt.sel{background:rgba(59,111,212,.32)}
+.zo-shd-err{margin-top:10px;font-size:12px;color:#ff7b7b}
+.zo-shd-err:empty{display:none}
+.zo-shd-go{width:100%;height:44px;margin-top:16px;display:flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:10px;background:#3b6fd4;color:#fff;font-size:15px;font-weight:600;cursor:pointer;transition:filter .15s,transform .12s}
+.zo-shd-go:hover{filter:brightness(1.1)}
+.zo-shd-go:active{transform:scale(.97)}
+.zo-shd-card.zo-busy .zo-shd-go{pointer-events:none;opacity:.8}
+.zo-shd-card.zo-busy .zo-shd-go svg{animation:zo-shd-spin .8s linear infinite}
+@keyframes zo-shd-spin{to{transform:rotate(360deg)}}
+[dir="rtl"] .zo-shd-go svg{transform:scaleX(-1)}

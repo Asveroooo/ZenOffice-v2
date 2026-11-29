@@ -145,6 +145,8 @@ const P: Record<string, string> = {
   "saveFailedShort": "Speichern fehlgeschlagen",
   "savedTo": "Gespeichert unter {p}",
   "zoShare": "Teilen",
+  "zoShareFormat": "Format",
+  "zoShareClose": "Schließen",
   "saveDialogFail": "Speichern-Dialog konnte nicht geöffnet werden",
   "duplicating": "Wird dupliziert…",
   "tooLarge": "Datei zu groß zum Duplizieren (max. 20 MB)",

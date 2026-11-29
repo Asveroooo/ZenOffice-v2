@@ -145,6 +145,8 @@ const P: Record<string, string> = {
   "saveFailedShort": "Kaydedilemedi",
   "savedTo": "{p} konumuna kaydedildi",
   "zoShare": "Paylaş",
+  "zoShareFormat": "Biçim",
+  "zoShareClose": "Kapat",
   "saveDialogFail": "Kaydetme iletişim kutusu açılamadı",
   "duplicating": "Çoğaltılıyor…",
   "tooLarge": "Dosya çoğaltılamayacak kadar büyük (en fazla 20 MB)",

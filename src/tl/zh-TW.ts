@@ -145,6 +145,8 @@ const P: Record<string, string> = {
   "saveFailedShort": "儲存失敗",
   "savedTo": "已儲存到 {p}",
   "zoShare": "分享",
+  "zoShareFormat": "格式",
+  "zoShareClose": "關閉",
   "saveDialogFail": "無法開啟儲存對話方塊",
   "duplicating": "正在建立副本…",
   "tooLarge": "檔案過大，無法建立副本（上限 20 MB）",

@@ -145,6 +145,8 @@ const P: Record<string, string> = {
   "saveFailedShort": "Gagal menyimpan",
   "savedTo": "Disimpan ke {p}",
   "zoShare": "Kongsi",
+  "zoShareFormat": "Format",
+  "zoShareClose": "Tutup",
   "saveDialogFail": "Tidak dapat membuka dialog simpan",
   "duplicating": "Menduakan…",
   "tooLarge": "Fail terlalu besar untuk diduakan (maks. 20 MB)",
