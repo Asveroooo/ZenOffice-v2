@@ -11,10 +11,11 @@ import { ThemePicker } from './ThemePicker'
 import { LanguagePicker } from './LanguagePicker'
 import { useMountTransition } from './useMountTransition'
 
-export type SettingsSection = 'profile' | 'appearance' | 'language' | 'files' | 'data'
+export type SettingsSection = 'profile' | 'appearance' | 'layout' | 'language' | 'files' | 'data'
 const SECS: { k: SettingsSection; label: string }[] = [
   { k: 'profile', get label() { return tr('tabProfile') } },
   { k: 'appearance', get label() { return tr('tabAppearance') } },
+  { k: 'layout', get label() { return tr('homeLayout') } },
   { k: 'language', get label() { return tr('tabLanguage') } },
   { k: 'data', get label() { return tr('tabData') } }
 ]
@@ -199,12 +200,14 @@ export function ZenSettings(props: {
                   <div className="zs-field">
                     <label>{tr('ifaceTheme')}</label>
                     <ThemePicker theme={theme} setTheme={setTheme} />
-                    </div>
-                  <div className="zs-field">
-                    <label>{tr('homeLayout')}</label>
-                    <ZoLayoutPicker />
                   </div>
                 </>
+              )}
+              {sec === 'layout' && (
+                <div className="zs-field">
+                  <label>{tr('homeLayout')}</label>
+                  <ZoLayoutPicker />
+                </div>
               )}
               {sec === 'files' && (
                 <>
