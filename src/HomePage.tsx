@@ -467,9 +467,9 @@ export function HomePage(props: { navigate: (to: string) => void }) {
       <div className="zs-app">
         <aside className="zs-side">
           <div className="zs-brand">
-            <i>Z</i>
+            <img className="zs-logo" src="/zenoffice-logo.png" alt="" />
             <b>
-              Zen<span>Suite</span>
+              Zen<span>Office</span>
             </b>
           </div>
           <div className="zs-ws">
@@ -766,7 +766,7 @@ export function HomePage(props: { navigate: (to: string) => void }) {
           </div>
 
           <footer className="zs-foot">
-            <span>ZENSUITE © 2026</span>
+            <span>ZENOFFICE © 2026</span>
             <span>Powered by ONLYOFFICE · AGPLv3</span>
           </footer>
         </main>

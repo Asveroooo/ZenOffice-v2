@@ -1,4 +1,4 @@
-export const NATIVE_DIR = 'Documents/OfficeWebLocal'
+export const NATIVE_DIR = 'Documents/ZenOffice'
 const EXTS = new Set(['docx', 'doc', 'odt', 'rtf', 'xlsx', 'xls', 'ods', 'csv', 'pptx', 'ppt', 'odp', 'pdf'])
 
 export interface NativeFile {
@@ -125,7 +125,7 @@ export async function savePath(path: string, data: string): Promise<void> {
 }
 
 const SAVE_DIR_KEY = 'oo-fp-savedir'
-const SAVE_DIR_DEF = 'Documents/OfficeWebLocal'
+const SAVE_DIR_DEF = 'Documents/ZenOffice'
 
 export function lastSaveDir(): string {
   try {

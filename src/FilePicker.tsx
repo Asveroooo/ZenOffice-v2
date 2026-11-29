@@ -17,7 +17,7 @@ const PLACES = [
   { label: 'Internal storage', path: '' },
   { label: 'Downloads', path: 'Download' },
   { label: 'Documents', path: 'Documents' },
-  { label: 'OfficeWebLocal', path: 'Documents/OfficeWebLocal' },
+  { label: 'ZenOffice', path: 'Documents/ZenOffice' },
   { label: 'Pictures', path: 'Pictures' },
   { label: 'DCIM', path: 'DCIM' }
 ]
@@ -365,7 +365,7 @@ const PLACE_D: Record<string, string> = {
   'Internal storage': 'M7 3h10a1 1 0 011 1v16a1 1 0 01-1 1H7a1 1 0 01-1-1V4a1 1 0 011-1zM11 18h2',
   Downloads: 'M12 4v11M7 11l5 5 5-5M5 20h14',
   Documents: 'M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5',
-  OfficeWebLocal: 'M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z',
+  ZenOffice: 'M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z',
   Pictures: 'M4 5h16v14H4zM4 16l4.5-5 4 4 3-3L20 16M15 9h.01',
   DCIM: 'M4 8h3l1.5-2h7L17 8h3v11H4zM12 16.5a3.2 3.2 0 100-6.4 3.2 3.2 0 000 6.4z',
   folder: 'M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z'

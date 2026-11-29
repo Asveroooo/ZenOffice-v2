@@ -271,7 +271,7 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
       }
     })
   }
-  // NT-3: lampiran berkas. Dipilih lewat FilePicker sendiri, disalin ke Documents/OfficeWebLocal/ZenRef/<id>/.
+  // NT-3: lampiran berkas. Dipilih lewat FilePicker sendiri, disalin ke Documents/ZenOffice/ZenRef/<id>/.
   function addFile(parent: string) {
     import('./FilePicker')
       .then((m) =>

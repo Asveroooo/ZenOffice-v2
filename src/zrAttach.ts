@@ -2,7 +2,7 @@ import { deletePath, listDir, makeDir, nativeFilesOk, NATIVE_DIR, savePath, type
 import { newId } from './refStore'
 import type { Attachment } from './refMeta'
 
-// NT-3: simpan lampiran berkas. Tiap lampiran punya folder sendiri: Documents/OfficeWebLocal/ZenRef/<id>/<nama asli>.
+// NT-3: simpan lampiran berkas. Tiap lampiran punya folder sendiri: Documents/ZenOffice/ZenRef/<id>/<nama asli>.
 // Subfolder dipakai supaya berkas lampiran tidak muncul di daftar berkas beranda dan namanya tidak bentrok.
 export const ATT_DIR = NATIVE_DIR + '/ZenRef'
 export const ATT_MAX = 80 * 1024 * 1024

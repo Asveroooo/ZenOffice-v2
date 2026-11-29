@@ -1554,3 +1554,5 @@ aside.zs-panel{animation-delay:.09s}
 .rf-exp.open{transform:rotate(180deg);color:var(--accent)}
 .rf-modal .rf-body .rf-ta.abs{min-height:120px;resize:vertical;transition:min-height .25s cubic-bezier(.2,.8,.2,1)}
 .rf-modal .rf-body .rf-ta.abs.tall{min-height:min(420px,55vh)}
+/* ZENOFFICE-LOGO */
+.zs-brand img.zs-logo{width:38px;height:38px;border-radius:13px;object-fit:contain;display:block;flex:none}
