@@ -1774,3 +1774,17 @@ aside.zs-panel{animation-delay:.09s}
 [data-zo-layout="desktop"] .zs-scroll:not(.grid) .zs-file:hover{background:var(--soft,#f1f1f1)}
 [data-zo-layout="desktop"] .zs-foot{padding:0 6px}
 }
+
+/* ZO-LAYOUT-DESKTOP2 */
+@media(min-width:1001px){
+[data-zo-layout="desktop"] .zs-app{--zo-blue:#2b5fd9}
+[data-theme="dark"] [data-zo-layout="desktop"] .zs-app,[data-zo-layout="desktop"][data-theme="dark"] .zs-app{--zo-blue:#7aa2ff}
+[data-zo-layout="desktop"] .zs-nav button.on,[data-zo-layout="desktop"] .zs-sortbar button.on{background:color-mix(in srgb,var(--zo-blue) 14%,var(--panel,#fff));color:var(--zo-blue)}
+[data-zo-layout="desktop"] .zs-ws,[data-zo-layout="desktop"] .zs-crumb{display:none}
+[data-zo-layout="desktop"] .zs-top{margin:0 0 8px}
+[data-zo-layout="desktop"] .zs-top-actions{flex:1;justify-content:flex-start}
+[data-zo-layout="desktop"] .zs-search{width:min(640px,100%)}
+[data-zo-layout="desktop"] .zs-storage{border:0;background:transparent;padding:6px 10px}
+[data-zo-layout="desktop"] .zs-head{margin:4px 6px 10px}
+[data-zo-layout="desktop"] .zs-tools{margin-bottom:8px}
+}
