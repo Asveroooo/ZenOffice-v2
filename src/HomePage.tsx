@@ -3,7 +3,7 @@ import { ensureLocCss } from './zsLoc'
 import zoLogo from './zoLogoData'
 import './zoLayout'
 import { zoShareDialog } from './zoShare'
-import { ZoClock } from './ZoClock'
+import { ZoClock, zoFmtStamp } from './ZoClock'
 import { NATIVE_DIR as ZS_NDIR } from './nativeFiles'
 import { zsToast } from './zsToast'
 import { loadRecentPaths, touchRecentPath, forgetRecentPath, type RecentPathItem } from './recentPath'
@@ -729,6 +729,7 @@ export function HomePage(props: { navigate: (to: string) => void }) {
                       <small>
                         {f.fileType.toUpperCase()} · {formatSize(f.size)}
                         {showLoc && <span className="zs-loc"> · {locOf(f)}</span>}
+                        {zoClock && !!f.lastModified && <span className="zs-loc"> · {zoFmtStamp(f.lastModified)}</span>}
                       </small>
                     </span>
                     <time>{fmtDate(f.lastModified)}</time>

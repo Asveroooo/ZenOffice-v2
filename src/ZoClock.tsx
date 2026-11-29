@@ -32,3 +32,18 @@ export function ZoClock({ on }: { on: boolean }) {
     </span>
   )
 }
+
+export function zoFmtStamp(ms: number): string {
+  if (!ms || !isFinite(ms)) return ''
+  const d = new Date(ms)
+  const loc = tr('dateLoc')
+  try {
+    return (
+      d.toLocaleDateString(loc, { day: 'numeric', month: 'short', year: 'numeric' }) +
+      ' ' +
+      d.toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit' })
+    )
+  } catch {
+    return d.toLocaleString()
+  }
+}
