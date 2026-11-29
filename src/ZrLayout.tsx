@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type PointerEvent as RPointerEvent } from 'react'
 import { tr, useTx } from './tx'
 import { loadRefs, saveRefs, newId, type RefItem } from './refStore'
-import { takeConnectorRaw, parseSaveItems, connDedupe, connectorNotify, type ConnIn } from './zotConnect' // ZCONN-5
+import { takeConnectorRaw, parseSaveItems, connDedupe, connectorNotify, takeConnectorUpdates, pushConnectorTargets, type ConnIn } from './zotConnect' // ZCONN-5
 import { loadMeta, saveMeta, emptyMeta, gcMeta, autoPurge, itemMeta, setItemMeta, trashItem, restoreItem, purgeTrash, type Meta, type Tag } from './refMeta'
 import { ZrCollections, walk } from './ZrCollections'
 import { ZrMenu } from './ZrMenu'
@@ -436,12 +436,49 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
     return () => clearTimeout(tm)
   }, [failM])
 
+  // ZCONN-13: koleksi tujuan connector (koleksi yang sedang dibuka + daftar pilihan di popup)
+  const connCollRef = useRef('')
+  useEffect(() => {
+    const cs = meta.collections.filter((c) => !c.deleted)
+    const sel = cs.find((c) => 'c:' + c.id === view)
+    connCollRef.current = sel ? sel.id : ''
+    const ids = new Set(cs.map((c) => c.id))
+    const kids = (p: string) => cs.filter((c) => (p === '' ? !c.parent || !ids.has(c.parent) : c.parent === p))
+    const targets: { id: string; name: string; filesEditable: boolean; level: number }[] = [
+      { id: 'L1', name: 'ZenRef', filesEditable: false, level: 0 }
+    ]
+    const walk = (p: string, level: number) => {
+      if (level > 8) return
+      kids(p)
+        .sort((a, b) => a.name.localeCompare(b.name))
+        .forEach((c) => {
+          targets.push({ id: 'C' + c.id, name: c.name, filesEditable: false, level })
+          walk(c.id, level + 1)
+        })
+    }
+    walk('', 1)
+    pushConnectorTargets(
+      JSON.stringify({
+        libraryID: 1,
+        libraryName: 'ZenRef',
+        libraryEditable: true,
+        filesEditable: false,
+        editable: true,
+        id: sel ? sel.id : null,
+        name: sel ? sel.name : 'ZenRef',
+        targets
+      })
+    ).catch(() => undefined)
+  }, [meta.collections, view])
+
   // ZCONN-5: item dari Zotero Connector (antrean native) masuk ke pustaka
   useEffect(() => {
     let on = true
     let busy = false
     let pending: ConnIn[] = []
     let failNotified = false // ZCONN-8
+    const sess: Record<string, string[]> = {}
+    let pendUp: { sid: string; target: string; tags: string; tries: number }[] = []
     const addBatch = async (batch: ConnIn[]): Promise<boolean> => {
       const prevI = itemsRef.current
       const first = batch.length > 0 ? batch[0].zin.item.title : ''
@@ -454,7 +491,7 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
       const prevM = metaRef.current
       const im: Record<string, any> = { ...prevM.items }
       batch.forEach((b) => {
-        im[b.zin.item.id] = { tags: b.zin.tags, colls: [], related: [], lastRead: 0, pub: false, modified: 0 }
+        im[b.zin.item.id] = { tags: b.zin.tags, colls: connCollRef.current ? [connCollRef.current] : [], related: [], lastRead: 0, pub: false, modified: 0 }
       })
       const nm: Meta = { ...prevM, items: im }
       const ni = batch.map((b) => b.zin.item).concat(prevI)
@@ -465,6 +502,9 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
       try {
         await saveRefs(ni)
         await saveMeta(nm)
+        batch.forEach((b) => {
+          if (b.sessionID) sess[b.sessionID] = (sess[b.sessionID] || []).concat(b.zin.item.id)
+        })
         failNotified = false
         connectorNotify('Tersimpan di ZenRef', label)
         return true
@@ -482,6 +522,57 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
         return false
       }
     }
+    // ZCONN-13: updateSession dari popup connector (pindah koleksi, tambah tag)
+    const applyUpdates = async () => {
+      const raws = await takeConnectorUpdates()
+      raws.forEach((r) => {
+        try {
+          const j = JSON.parse(r)
+          pendUp.push({ sid: String(j.sessionID || ''), target: String(j.target || ''), tags: String(j.tags || ''), tries: 0 })
+        } catch {
+          /* abaikan */
+        }
+      })
+      if (pendUp.length === 0) return
+      const keep: { sid: string; target: string; tags: string; tries: number }[] = []
+      const prevM = metaRef.current
+      let im = prevM.items
+      let changed = false
+      pendUp.forEach((u) => {
+        const ids = sess[u.sid]
+        if (!ids || ids.length === 0) {
+          u.tries += 1
+          if (u.tries < 30) keep.push(u)
+          return
+        }
+        const cid = u.target.charAt(0) === 'C' ? u.target.slice(1) : ''
+        const okColl = cid !== '' && prevM.collections.some((c) => c.id === cid && !c.deleted)
+        const tg = u.tags.split(',').map((x) => x.trim()).filter(Boolean)
+        if (!changed) {
+          im = { ...im }
+          changed = true
+        }
+        ids.forEach((id) => {
+          const cur = im[id]
+          if (!cur) return
+          const have = new Set(cur.tags.map((x) => x.t))
+          const add = tg.filter((x) => !have.has(x)).map((x) => ({ t: x, auto: false }))
+          im[id] = { ...cur, colls: u.target !== '' ? (okColl ? [cid] : []) : cur.colls, tags: cur.tags.concat(add) }
+        })
+      })
+      pendUp = keep
+      if (!changed) return
+      const nm: Meta = { ...prevM, items: im }
+      metaRef.current = nm
+      setMeta(nm)
+      try {
+        await saveMeta(nm)
+      } catch (e) {
+        console.warn('ZCONN-13 simpan', e)
+        metaRef.current = prevM
+        setMeta(prevM)
+      }
+    }
     const tick = async () => {
       if (busy || !metaOk.current) return
       busy = true
@@ -494,6 +585,7 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
           const ok = await addBatch(pending)
           if (ok) pending = []
         }
+        await applyUpdates()
       } finally {
         busy = false
       }

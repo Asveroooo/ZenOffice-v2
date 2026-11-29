@@ -88,3 +88,25 @@ export async function connectorNotify(title: string, text: string): Promise<void
     /* notifikasi bersifat tambahan, abaikan galat */
   }
 }
+
+// ZCONN-13: updateSession dari popup connector dan daftar koleksi tujuan
+export async function takeConnectorUpdates(): Promise<string[]> {
+  const c = cap()
+  if (!c) return []
+  try {
+    const r = await c.nativePromise('ZotConnector', 'takeUpdates', {})
+    return Array.isArray(r && r.updates) ? r.updates.map((x: any) => String(x)) : []
+  } catch {
+    return []
+  }
+}
+
+export async function pushConnectorTargets(json: string): Promise<void> {
+  const c = cap()
+  if (!c) return
+  try {
+    await c.nativePromise('ZotConnector', 'setTargets', { json })
+  } catch {
+    /* abaikan */
+  }
+}
