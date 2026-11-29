@@ -183,7 +183,14 @@ export function EditorPage(props: Props) {
     const onMsg = (e: Event) => {
       const d = { type: e.type, ...((e as CustomEvent).detail || {}) } as { type: string; how?: string; from?: string }
       if (d.type === 'oo-native-save-hooked') {
-        propsRef.current.onStatus(propsRef.current.id, tr('nativeLinked', { how: String(d.how || '') }))
+        { /* zoToast: pesan native-save sebagai toast, bukan status pojok */
+          const zoMsg = tr('nativeLinked', { how: String(d.how || '') })
+          document.querySelectorAll('.zo-nt').forEach((x) => x.remove())
+          const zoEl = document.createElement('div')
+          zoEl.className = 'zs-toast zo-nt'
+          zoEl.textContent = zoMsg
+          document.body.appendChild(zoEl)
+          window.setTimeout(() => zoEl.remove(), 2700) }
         return
       }
       propsRef.current.onStatus(propsRef.current.id, tr('saveRequested') + (d.from ? ' (' + d.from + ')' : ''))
