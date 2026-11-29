@@ -80,6 +80,8 @@ const P: Record<string, string> = {
   "apply": "Anwenden",
   "tabProfile": "Profil",
   "tabAppearance": "Darstellung",
+  "homeLayout": "Startseiten-Layout",
+  "layoutClassic": "Klassisch",
   "tabLanguage": "Sprache",
   "tabData": "Daten",
   "nameEmpty": "Der Name darf nicht leer sein",

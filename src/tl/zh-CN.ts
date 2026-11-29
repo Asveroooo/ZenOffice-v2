@@ -80,6 +80,8 @@ const P: Record<string, string> = {
   "apply": "应用",
   "tabProfile": "个人资料",
   "tabAppearance": "外观",
+  "homeLayout": "主页布局",
+  "layoutClassic": "经典",
   "tabLanguage": "语言",
   "tabData": "数据",
   "nameEmpty": "名称不能为空",

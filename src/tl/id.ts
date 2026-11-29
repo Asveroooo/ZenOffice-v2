@@ -80,6 +80,8 @@ const P: Record<string, string> = {
   "apply": "Terapkan",
   "tabProfile": "Profil",
   "tabAppearance": "Tampilan",
+  "homeLayout": "Tata letak beranda",
+  "layoutClassic": "Klasik",
   "tabLanguage": "Bahasa",
   "tabData": "Data",
   "nameEmpty": "Nama tidak boleh kosong",

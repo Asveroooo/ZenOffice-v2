@@ -6,6 +6,7 @@ import { clearRecents } from './recents'
 import { clearRecentLog } from './recentLog'
 import { clearRecentPaths } from './recentPath'
 import type { Theme } from './theme'
+import { ZoLayoutPicker } from './ZoLayoutPicker'
 import { ThemePicker } from './ThemePicker'
 import { LanguagePicker } from './LanguagePicker'
 import { useMountTransition } from './useMountTransition'
@@ -198,6 +199,10 @@ export function ZenSettings(props: {
                   <div className="zs-field">
                     <label>{tr('ifaceTheme')}</label>
                     <ThemePicker theme={theme} setTheme={setTheme} />
+                    </div>
+                  <div className="zs-field">
+                    <label>{tr('homeLayout')}</label>
+                    <ZoLayoutPicker />
                   </div>
                 </>
               )}

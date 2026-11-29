@@ -1,6 +1,7 @@
 import { tr, useTx } from './tx'
 import { ensureLocCss } from './zsLoc'
 import zoLogo from './zoLogoData'
+import './zoLayout'
 import { NATIVE_DIR as ZS_NDIR } from './nativeFiles'
 import { zsToast } from './zsToast'
 import { loadRecentPaths, touchRecentPath, forgetRecentPath, type RecentPathItem } from './recentPath'

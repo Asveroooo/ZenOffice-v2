@@ -80,6 +80,8 @@ const P: Record<string, string> = {
   "apply": "تطبيق",
   "tabProfile": "الملف الشخصي",
   "tabAppearance": "المظهر",
+  "homeLayout": "تخطيط الصفحة الرئيسية",
+  "layoutClassic": "كلاسيكي",
   "tabLanguage": "اللغة",
   "tabData": "البيانات",
   "nameEmpty": "لا يمكن أن يكون الاسم فارغًا",

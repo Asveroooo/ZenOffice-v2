@@ -80,6 +80,8 @@ const P: Record<string, string> = {
   "apply": "Uygula",
   "tabProfile": "Profil",
   "tabAppearance": "Görünüm",
+  "homeLayout": "Ana sayfa düzeni",
+  "layoutClassic": "Klasik",
   "tabLanguage": "Dil",
   "tabData": "Veri",
   "nameEmpty": "Ad boş olamaz",
