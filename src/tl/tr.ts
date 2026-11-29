@@ -144,6 +144,7 @@ const P: Record<string, string> = {
   "chooseSave": "Kaydedilecek yeri seçin",
   "saveFailedShort": "Kaydedilemedi",
   "savedTo": "{p} konumuna kaydedildi",
+  "zoShare": "Paylaş",
   "saveDialogFail": "Kaydetme iletişim kutusu açılamadı",
   "duplicating": "Çoğaltılıyor…",
   "tooLarge": "Dosya çoğaltılamayacak kadar büyük (en fazla 20 MB)",

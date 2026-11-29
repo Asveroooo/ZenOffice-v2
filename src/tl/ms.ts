@@ -144,6 +144,7 @@ const P: Record<string, string> = {
   "chooseSave": "Pilih lokasi simpanan",
   "saveFailedShort": "Gagal menyimpan",
   "savedTo": "Disimpan ke {p}",
+  "zoShare": "Kongsi",
   "saveDialogFail": "Tidak dapat membuka dialog simpan",
   "duplicating": "Menduakan…",
   "tooLarge": "Fail terlalu besar untuk diduakan (maks. 20 MB)",

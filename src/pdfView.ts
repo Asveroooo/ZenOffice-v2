@@ -1168,7 +1168,24 @@ export async function mountPdfView(host: HTMLElement, buffer: ArrayBuffer, onSav
     sel: m === mode,
     on: () => { mode = m; collapsed = false; renderTabs(); renderRibbon() }
   })))
-  tabsR.append(modeBtn, itemBtn({ k: 'search', on: () => toggleSearch() }))
+  const zoShBtn = mk('button', 'display:flex;align-items:center;gap:6px;height:26px;padding:0 11px;margin-inline-start:6px;margin-inline-end:8px;border:0;border-radius:6px;background:#c9484a;color:#fff;font-size:12px;font-weight:600;cursor:pointer;box-shadow:0 1px 3px rgba(201,72,74,.45)', '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4l6 6-6 6"/><path d="M21 10H9a5 5 0 0 0-5 5v4"/></svg>' + `<span>${tr('zoShare')}</span>`)
+  zoShBtn.type = 'button'
+  zoShBtn.setAttribute('aria-label', tr('zoShare'))
+  zoShBtn.animate([{ opacity: 0, transform: 'scale(.7)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 240, easing: 'ease-out' })
+  zoShBtn.onpointerenter = () => { zoShBtn.style.filter = 'brightness(1.1)' }
+  zoShBtn.onpointerleave = () => { zoShBtn.style.filter = '' }
+  zoShBtn.onpointerdown = () => { zoShBtn.animate([{ transform: 'scale(1)' }, { transform: 'scale(.92)' }, { transform: 'scale(1)' }], { duration: 160 }) }
+  zoShBtn.onclick = () => {
+    if (zoShBtn.dataset.busy) return
+    zoShBtn.dataset.busy = '1'
+    zoShBtn.style.opacity = '.7'
+    const sp = zoShBtn.querySelector('svg')?.animate([{ transform: 'rotate(0deg)' }, { transform: 'rotate(360deg)' }], { duration: 800, iterations: Infinity })
+    let tm = 0
+    const done = () => { clearTimeout(tm); delete zoShBtn.dataset.busy; zoShBtn.style.opacity = ''; sp?.cancel() }
+    tm = window.setTimeout(done, 60000)
+    zoShBtn.dispatchEvent(new CustomEvent('zo-share', { bubbles: true, detail: { done } }))
+  }
+  tabsR.append(modeBtn, zoShBtn, itemBtn({ k: 'search', on: () => toggleSearch() }))
 
   const collapseRibbon = () => {
     const g = ++swGen

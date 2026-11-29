@@ -144,6 +144,7 @@ const P: Record<string, string> = {
   "chooseSave": "Выберите место сохранения",
   "saveFailedShort": "Не удалось сохранить",
   "savedTo": "Сохранено в {p}",
+  "zoShare": "Поделиться",
   "saveDialogFail": "Не удалось открыть диалог сохранения",
   "duplicating": "Дублирование…",
   "tooLarge": "Файл слишком большой для дублирования (макс. 20 МБ)",

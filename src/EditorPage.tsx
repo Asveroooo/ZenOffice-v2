@@ -405,30 +405,49 @@ export function EditorPage(props: Props) {
     }
   }, [])
 
-  // ZO-SHARE: tombol Share di header editor (iframe) -> buat berkas lalu kirim lewat daftar Share
+  // ZO-SHARE2: Share dari header editor (iframe) dan dari PDF buatan sendiri (event zo-share)
   useEffect(() => {
-    const onMsg = async (e: MessageEvent) => {
+    let sharing = false
+    const run = async (done: () => void) => {
+      if (sharing) { done(); return }
+      sharing = true
+      try {
+        const editor = editorRef.current
+        const { id, doc, onError } = propsRef.current
+        if (!editor) return
+        try {
+          const ft = String(doc.fileType || 'docx').toLowerCase()
+          const result = await editor.save(doc.fileType)
+          let name = String(savedNameRef.current || doc.title || 'Document')
+          if (!name.toLowerCase().endsWith('.' + ft)) name += '.' + ft
+          await zoShareFile(name, result.buffer)
+        } catch (err) {
+          onError(id, String((err as Error)?.message || err))
+        }
+      } finally {
+        sharing = false
+        done()
+      }
+    }
+    const onMsg = (e: MessageEvent) => {
       const d: any = e.data
       if (!d || d.zoShare !== 1) return
       const fr = mountRef.current?.querySelector('iframe') as HTMLIFrameElement | null
       if (!fr || e.source !== fr.contentWindow) return
-      const reply = () => { try { (e.source as Window).postMessage({ zoShareDone: 1 }, '*') } catch {} }
-      const editor = editorRef.current
-      const { id, doc, onError } = propsRef.current
-      if (!editor) { reply(); return }
-      try {
-        const ft = String(doc.fileType || 'docx').toLowerCase()
-        const result = await editor.save(doc.fileType)
-        let name = String(savedNameRef.current || doc.title || 'Document')
-        if (!name.toLowerCase().endsWith('.' + ft)) name += '.' + ft
-        await zoShareFile(name, result.buffer)
-      } catch (err) {
-        onError(id, String((err as Error)?.message || err))
-      }
-      reply()
+      const src = e.source as Window
+      void run(() => { try { src.postMessage({ zoShareDone: 1 }, '*') } catch {} })
+    }
+    const host = mountRef.current
+    const onEv = (e: Event) => {
+      const det: any = (e as CustomEvent).detail
+      void run(() => { try { det?.done?.() } catch {} })
     }
     window.addEventListener('message', onMsg)
-    return () => window.removeEventListener('message', onMsg)
+    host?.addEventListener('zo-share', onEv)
+    return () => {
+      window.removeEventListener('message', onMsg)
+      host?.removeEventListener('zo-share', onEv)
+    }
   }, [])
 
   return (

@@ -144,6 +144,7 @@ const P: Record<string, string> = {
   "chooseSave": "저장 위치 선택",
   "saveFailedShort": "저장하지 못했습니다",
   "savedTo": "{p}에 저장됨",
+  "zoShare": "공유",
   "saveDialogFail": "저장 대화상자를 열 수 없습니다",
   "duplicating": "복제 중…",
   "tooLarge": "파일이 너무 커서 복제할 수 없습니다(최대 20MB)",

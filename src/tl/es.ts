@@ -144,6 +144,7 @@ const P: Record<string, string> = {
   "chooseSave": "Elige dónde guardar",
   "saveFailedShort": "Error al guardar",
   "savedTo": "Guardado en {p}",
+  "zoShare": "Compartir",
   "saveDialogFail": "No se pudo abrir el cuadro de guardado",
   "duplicating": "Duplicando…",
   "tooLarge": "El archivo es demasiado grande para duplicarlo (máx. 20 MB)",

@@ -144,6 +144,7 @@ const P: Record<string, string> = {
   "chooseSave": "Choisissez où enregistrer",
   "saveFailedShort": "Échec de l’enregistrement",
   "savedTo": "Enregistré dans {p}",
+  "zoShare": "Partager",
   "saveDialogFail": "Impossible d’ouvrir la boîte de dialogue d’enregistrement",
   "duplicating": "Duplication…",
   "tooLarge": "Fichier trop volumineux pour être dupliqué (max. 20 Mo)",
