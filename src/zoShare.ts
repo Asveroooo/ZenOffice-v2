@@ -12,10 +12,36 @@ export async function zoShareFile(name: string, buffer: ArrayBuffer): Promise<vo
   await c.nativePromise('FileSave', 'share', { name, data: btoa(s) })
 }
 
-// ZO-SHD: dialog Share buatan sendiri (pilih format, lalu kirim lewat zoShareFile)
+// ZO-SHD2: dialog Share versi besar (chip format, cari aplikasi, terakhir dipakai, aksen per format)
 const ZO_X = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'
-const ZO_FILE = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>'
-const ZO_CHEV = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>'
+const ZO_SEARCH = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>'
+const ZO_ACC: Record<string, string> = {
+  docx: '#3b82f6', dotx: '#3b82f6', odt: '#3b82f6', ott: '#3b82f6', rtf: '#3b82f6',
+  txt: '#64748b', html: '#64748b',
+  xlsx: '#16a34a', xltx: '#16a34a', ods: '#16a34a', ots: '#16a34a', csv: '#16a34a',
+  pptx: '#f97316', potx: '#f97316', odp: '#f97316', otp: '#f97316',
+  pdf: '#e5484d',
+}
+const ZO_RK = 'oo-web-local-share-recent'
+
+function zoAcc(e: string): string {
+  return ZO_ACC[e] || '#3b82f6'
+}
+function zoRgb(h: string): string {
+  return [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)].join(',')
+}
+function zoRecentGet(): string[] {
+  try {
+    const a = JSON.parse(localStorage.getItem(ZO_RK) || '[]')
+    return Array.isArray(a) ? a.filter((x) => typeof x === 'string').slice(0, 4) : []
+  } catch { return [] }
+}
+function zoRecentPut(pkg: string): void {
+  try {
+    const a = [pkg, ...zoRecentGet().filter((x) => x !== pkg)].slice(0, 4)
+    localStorage.setItem(ZO_RK, JSON.stringify(a))
+  } catch {}
+}
 
 export function zoShareDialog(o: {
   name: string
@@ -30,17 +56,24 @@ export function zoShareDialog(o: {
   let sel = types.some((t) => t.ext === o.ext) ? o.ext : types[0].ext
   let busy = false
   let closed = false
+  let items: ZoTarget[] = []
+  let query = ''
+  let seq = 0
+  const cache = new Map<string, ZoTarget[]>()
   const el = (tag: string, cls: string, html?: string): HTMLElement => {
     const e = document.createElement(tag)
     e.className = cls
     if (html) e.innerHTML = html
     return e
   }
+  const buzz = (n: number) => { try { navigator.vibrate(n) } catch {} }
 
   const root = el('div', 'zo-shd')
   root.setAttribute('role', 'dialog')
   root.setAttribute('aria-modal', 'true')
   const card = el('div', 'zo-shd-card')
+  const glow = el('div', 'zo-shd-glow')
+
   const head = el('div', 'zo-shd-head')
   const title = el('h2', 'zo-shd-title')
   title.textContent = tr('zoShare')
@@ -50,117 +83,178 @@ export function zoShareDialog(o: {
   head.append(title, x)
 
   const file = el('div', 'zo-shd-file')
+  const badge = el('div', 'zo-shd-badge')
+  const meta = el('div', 'zo-shd-meta')
   const fn = el('div', 'zo-shd-fn')
-  file.append(el('div', 'zo-shd-ico', ZO_FILE), fn)
+  const fl = el('div', 'zo-shd-fl')
+  meta.append(fn, fl)
+  file.append(badge, meta)
 
   const lab = el('div', 'zo-shd-lab')
   lab.textContent = tr('zoShareFormat')
-  const wrap = el('div', 'zo-shd-wrap')
-  const trig = el('button', 'zo-shd-sel') as HTMLButtonElement
-  trig.type = 'button'
-  const tlab = el('span', 'zo-shd-tl')
-  trig.append(tlab, el('span', 'zo-shd-chev', ZO_CHEV))
-  const list = el('div', 'zo-shd-list')
-  list.setAttribute('role', 'listbox')
-  wrap.append(trig, list)
+  const chips = el('div', 'zo-shd-chips')
+  chips.setAttribute('role', 'listbox')
 
-  const err = el('div', 'zo-shd-err')
+  const sw = el('label', 'zo-shd-search')
+  const sico = el('span', 'zo-shd-sico', ZO_SEARCH)
+  const inp = document.createElement('input')
+  inp.type = 'search'
+  inp.className = 'zo-shd-inp'
+  inp.placeholder = tr('zoShareSearch')
+  inp.setAttribute('aria-label', tr('zoShareSearch'))
+  inp.autocomplete = 'off'
+  sw.append(sico, inp)
+
   const apps = el('div', 'zo-shd-apps')
-  card.append(head, file, lab, wrap, apps, err)
+  const err = el('div', 'zo-shd-err')
+  card.append(glow, head, file, lab, chips, sw, apps, err)
   root.appendChild(card)
 
   const cur = () => types.find((t) => t.ext === sel) || types[0]
   const refresh = () => {
+    const acc = zoAcc(sel)
+    card.style.setProperty('--acc', acc)
+    card.style.setProperty('--rgb', zoRgb(acc))
+    badge.textContent = sel.toUpperCase()
     fn.textContent = base + '.' + sel
-    tlab.textContent = cur().label
-    list.querySelectorAll('.zo-shd-opt').forEach((n) => n.classList.toggle('sel', (n as HTMLElement).dataset.ext === sel))
+    fl.textContent = cur().label
+    chips.querySelectorAll('.zo-shd-chip').forEach((n) => n.classList.toggle('sel', (n as HTMLElement).dataset.ext === sel))
   }
+
   types.forEach((t) => {
-    const op = el('div', 'zo-shd-opt')
-    op.dataset.ext = t.ext
-    op.setAttribute('role', 'option')
-    op.textContent = t.label
-    op.onclick = () => {
-      const ch = sel !== t.ext
+    const c = el('button', 'zo-shd-chip') as HTMLButtonElement
+    c.type = 'button'
+    c.dataset.ext = t.ext
+    c.textContent = t.ext.toUpperCase()
+    c.title = t.label
+    c.setAttribute('role', 'option')
+    c.onclick = () => {
+      if (busy || sel === t.ext) return
       sel = t.ext
-      wrap.classList.remove('open')
+      buzz(8)
       refresh()
-      if (ch) void loadApps()
+      try { badge.animate([{ transform: 'scale(.85) rotate(-6deg)' }, { transform: 'none' }], { duration: 240, easing: 'cubic-bezier(.2,.9,.3,1.3)' }) } catch {}
+      void loadApps()
     }
-    list.appendChild(op)
+    chips.appendChild(c)
   })
 
-  function onKey(e: KeyboardEvent) {
-    if (e.key !== 'Escape') return
-    if (wrap.classList.contains('open')) wrap.classList.remove('open')
-    else close()
-  }
-  function close() {
-    if (closed) return
-    closed = true
-    document.removeEventListener('keydown', onKey)
-    root.classList.remove('in')
-    setTimeout(() => root.remove(), 240)
+  const sec = (s: string): HTMLElement => {
+    const e = el('div', 'zo-shd-sec')
+    e.textContent = s
+    return e
   }
 
-  x.onclick = close
-  trig.onclick = () => wrap.classList.toggle('open')
-  root.onclick = (e) => {
-    const t = e.target as HTMLElement
-    if (t === root) { close(); return }
-    if (!t.closest('.zo-shd-wrap')) wrap.classList.remove('open')
+  function tile(t: ZoTarget, i: number): HTMLElement {
+    const b = el('button', 'zo-shd-app') as HTMLButtonElement
+    b.type = 'button'
+    b.style.animationDelay = Math.min(i, 14) * 16 + 'ms'
+    const ic = el('span', 'zo-shd-aico')
+    if (t.icon) {
+      const img = document.createElement('img')
+      img.src = 'data:image/png;base64,' + t.icon
+      img.alt = ''
+      ic.appendChild(img)
+    } else {
+      ic.textContent = (t.label || '?').slice(0, 1).toUpperCase()
+      ic.classList.add('zo-shd-noic')
+    }
+    ic.appendChild(el('span', 'zo-shd-spin'))
+    const lb = el('span', 'zo-shd-alab')
+    lb.textContent = t.label
+    b.append(ic, lb)
+    b.onclick = () => { void sendTo(t, b) }
+    return b
   }
-  let seq = 0
-  async function loadApps() {
-    const my = ++seq
+
+  function skeleton() {
+    apps.innerHTML = ''
+    const g = el('div', 'zo-shd-grid')
+    for (let i = 0; i < 12; i++) g.appendChild(el('div', 'zo-shd-sk'))
+    apps.appendChild(g)
+  }
+
+  function render() {
     apps.innerHTML = ''
     err.textContent = ''
-    apps.appendChild(el('div', 'zo-shd-load'))
+    const q = query.trim().toLowerCase()
+    const list = q ? items.filter((t) => t.label.toLowerCase().indexOf(q) >= 0) : items
+    if (!list.length) {
+      const e = el('div', 'zo-shd-empty')
+      e.textContent = tr('zoShareNoApps')
+      apps.appendChild(e)
+      return
+    }
+    let k = 0
+    if (!q) {
+      const rec = zoRecentGet().map((p) => list.find((t) => t.pkg === p)).filter((t): t is ZoTarget => !!t)
+      if (rec.length) {
+        apps.appendChild(sec(tr('zoShareRecent')))
+        const g = el('div', 'zo-shd-grid')
+        rec.forEach((t) => g.appendChild(tile(t, k++)))
+        apps.appendChild(g)
+        apps.appendChild(sec(tr('zoShareAll')))
+      }
+    }
+    const g = el('div', 'zo-shd-grid')
+    list.forEach((t) => g.appendChild(tile(t, k++)))
+    apps.appendChild(g)
+  }
+
+  async function loadApps() {
+    const my = ++seq
+    const hit = cache.get(sel)
+    if (hit) { items = hit; render(); return }
+    skeleton()
     try {
-      const items = await zoShareTargets(sel)
+      const r = await zoShareTargets(sel)
       if (my !== seq || closed) return
-      apps.innerHTML = ''
-      if (!items.length) { err.textContent = tr('zoShareNoApps'); return }
-      items.forEach((t, i) => {
-        const b = el('button', 'zo-shd-app') as HTMLButtonElement
-        b.type = 'button'
-        b.style.animationDelay = Math.min(i, 12) * 18 + 'ms'
-        const ic = el('span', 'zo-shd-aico')
-        const img = document.createElement('img')
-        img.src = 'data:image/png;base64,' + t.icon
-        img.alt = ''
-        ic.appendChild(img)
-        const lb = el('span', 'zo-shd-alab')
-        lb.textContent = t.label
-        b.append(ic, lb)
-        b.onclick = () => { void sendTo(t, b) }
-        apps.appendChild(b)
-      })
+      cache.set(sel, r)
+      items = r
+      render()
     } catch (e) {
-      if (my !== seq) return
+      if (my !== seq || closed) return
       apps.innerHTML = ''
       err.textContent = String((e as Error)?.message || e)
     }
   }
+
   async function sendTo(t: ZoTarget, b: HTMLButtonElement) {
     if (busy) return
     busy = true
     card.classList.add('zo-busy')
     b.classList.add('zo-sending')
     err.textContent = ''
-    wrap.classList.remove('open')
+    buzz(12)
     try {
       const buf = await o.getBuffer(sel)
       await zoShareTo(base + '.' + sel, buf, t.pkg, t.cls)
+      zoRecentPut(t.pkg)
       close()
     } catch (e) {
       err.textContent = String((e as Error)?.message || e)
+      try { card.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-9px)' }, { transform: 'translateX(9px)' }, { transform: 'translateX(0)' }], { duration: 280 }) } catch {}
     } finally {
       busy = false
       card.classList.remove('zo-busy')
       b.classList.remove('zo-sending')
     }
   }
+
+  function onKey(e: KeyboardEvent) {
+    if (e.key === 'Escape') close()
+  }
+  function close() {
+    if (closed) return
+    closed = true
+    document.removeEventListener('keydown', onKey)
+    root.classList.remove('in')
+    setTimeout(() => root.remove(), 320)
+  }
+
+  inp.oninput = () => { query = inp.value; render() }
+  x.onclick = close
+  root.onclick = (e) => { if (e.target === root) close() }
 
   document.body.appendChild(root)
   refresh()
