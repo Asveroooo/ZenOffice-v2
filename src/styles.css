@@ -1630,3 +1630,7 @@ aside.zs-panel{animation-delay:.09s}
 .zo-shd-chips::-webkit-scrollbar{display:none}
 .zo-shd-chip{flex:none}
 .zo-shd-apps{min-height:0}
+
+/* ZO-SHF: bagian atas dialog Share tidak menyusut, hanya daftar aplikasi yang menggulir */
+.zo-shd-file,.zo-shd-lab,.zo-shd-chips,.zo-shd-search,.zo-shd-err{flex:none}
+.zo-shd-apps{flex:1 1 0}
