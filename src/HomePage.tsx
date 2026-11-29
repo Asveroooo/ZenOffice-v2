@@ -5,6 +5,8 @@ import { NATIVE_DIR as ZS_NDIR } from './nativeFiles'
 import { zsToast } from './zsToast'
 import { loadRecentPaths, touchRecentPath, forgetRecentPath, type RecentPathItem } from './recentPath'
 import { readPath as zsReadPath } from './nativeFiles'
+import { zoWatchIncoming } from './zoIncoming'
+import { useEffect as zoUseEffect, useRef as zoUseRef } from 'react'
 import { loadRecentLog, touchRecent, forgetRecent, renameRecent, seedRecentLog, type RecentLogItem } from './recentLog'
 import type { CSSProperties as ZsCSS } from 'react'
 import { ZenFileMenu, menuColors, type MenuTarget } from './ZenFileMenu'
@@ -104,6 +106,9 @@ function loadStars(): string[] {
 // ZS-V2
 export function HomePage(props: { navigate: (to: string) => void }) {
   const { navigate } = props
+  const zoNavRef = zoUseRef(navigate)
+  zoNavRef.current = navigate
+  zoUseEffect(() => zoWatchIncoming((to: string) => zoNavRef.current(to)), [])
   const { t } = useLocale()
   useTx()
   const [profile, setProf] = useState(getProfile)
