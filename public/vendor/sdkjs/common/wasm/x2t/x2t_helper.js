@@ -839,6 +839,19 @@
                     var inputPath = workspace + sanitizedName + fileExt;
                     var outputPath = workspace + sanitizedName + targetExt;
 
+                    if (fileExt.toLowerCase() === '.csv') { // csvNormalisasi: CRLF/CR -> LF, x2t abort pada CRLF
+                        var csvOut = new Uint8Array(uint8Array.length), csvN = 0;
+                        for (var csvI = 0; csvI < uint8Array.length; csvI++) {
+                            var csvC = uint8Array[csvI];
+                            if (csvC === 13) {
+                                csvOut[csvN++] = 10;
+                                if (uint8Array[csvI + 1] === 10) csvI++;
+                            } else {
+                                csvOut[csvN++] = csvC;
+                            }
+                        }
+                        uint8Array = csvOut.subarray(0, csvN);
+                    }
                     self.x2tModule.FS.writeFile(inputPath, uint8Array);
                     var pdfData = '';
                     if (targetExt.toLowerCase() === '.pdf') {
