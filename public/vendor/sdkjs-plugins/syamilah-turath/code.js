@@ -1,4 +1,4 @@
-// SYT2
+// SYT3
 (function (window) {
   var API = 'https://api.turath.io/';
   var cache = {}, names = {};
@@ -7,13 +7,18 @@
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
   function msg(t) { stopTick(); el('msg').textContent = t || ''; }
   function http() {
+    var list = [];
+    try { list.push(window.top); } catch (e) { }
     var w = window;
     for (var i = 0; i < 6 && w; i++) {
-      try {
-        var c = w.Capacitor;
-        if (c && c.Plugins && c.Plugins.CapacitorHttp) return c.Plugins.CapacitorHttp;
-      } catch (e) { }
+      list.push(w);
       try { if (w === w.parent) break; w = w.parent; } catch (e2) { break; }
+    }
+    for (var j = 0; j < list.length; j++) {
+      try {
+        var c = list[j].Capacitor;
+        if (c && c.Plugins && c.Plugins.CapacitorHttp) return c.Plugins.CapacitorHttp;
+      } catch (e3) { }
     }
     return null;
   }
@@ -46,7 +51,14 @@
         return r.json();
       });
     }
-    return wait(p, 20000);
+    var t0 = Date.now();
+    return wait(p, 20000).then(function (d) {
+      console.log('SYT3 ok', path.substring(0, 30), Date.now() - t0, 'ms');
+      return d;
+    }, function (e) {
+      console.log('SYT3 err', e.message, Date.now() - t0, 'ms');
+      throw e;
+    });
   }
   function get(path) {
     if (cache[path]) return Promise.resolve(cache[path]);
@@ -165,7 +177,7 @@
     el('ins').onclick = insert;
     el('fn').onclick = footnote;
     if (!http()) msg('Peringatan: HTTP native tidak ditemukan, memakai fetch (mungkin diblokir CORS)');
-    console.log('SYT1 init', !!http());
+    console.log('SYT3 init', !!http());
   };
   window.Asc.plugin.button = function () {};
 })(window);
