@@ -75,9 +75,21 @@ function installConvertDocsShim(host: HTMLElement): void {
               for (const d of docs) {
                 let src: Uint8Array | null = d.data || null
                 if (!src && d.url) {
-                  const rr = await fetch(d.url)
-                  if (!rr.ok) throw new Error('http ' + rr.status)
-                  src = new Uint8Array(await rr.arrayBuffer())
+                  // ooCDhttp: CapacitorHttp (native) menghindari CORS WebView
+                  const cap: any = (window as any).Capacitor
+                  const http: any = cap && cap.Plugins && cap.Plugins.CapacitorHttp
+                  if (http && typeof http.request === 'function') {
+                    const hr = await http.request({ url: d.url, method: 'GET', responseType: 'arraybuffer' })
+                    if (!hr || hr.status < 200 || hr.status >= 300) throw new Error('http ' + (hr && hr.status))
+                    const bin = atob(String(hr.data))
+                    const u8 = new Uint8Array(bin.length)
+                    for (let k = 0; k < bin.length; k++) u8[k] = bin.charCodeAt(k)
+                    src = u8
+                  } else {
+                    const rr = await fetch(d.url)
+                    if (!rr.ok) throw new Error('http ' + rr.status)
+                    src = new Uint8Array(await rr.arrayBuffer())
+                  }
                 }
                 if (!src) throw new Error('kosong')
                 const fmt = String(d.format || 'docx').toLowerCase().replace(/^\./, '')
