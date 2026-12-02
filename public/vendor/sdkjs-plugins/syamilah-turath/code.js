@@ -1,11 +1,11 @@
-// SYT1
+// SYT2
 (function (window) {
   var API = 'https://api.turath.io/';
   var cache = {}, names = {};
   var S = { bid: 0, info: null, pg: 1, meta: null, text: '' };
   function el(id) { return document.getElementById(id); }
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
-  function msg(t) { el('msg').textContent = t || ''; }
+  function msg(t) { stopTick(); el('msg').textContent = t || ''; }
   function http() {
     var w = window;
     for (var i = 0; i < 6 && w; i++) {
@@ -17,12 +17,26 @@
     }
     return null;
   }
-  function get(path) {
-    if (cache[path]) return Promise.resolve(cache[path]);
-    var h = http();
-    var p;
+  var TK = null;
+  function stopTick() { if (TK) { clearInterval(TK); TK = null; } }
+  function tick(t) {
+    stopTick();
+    var s0 = Date.now();
+    el('msg').textContent = t + '...';
+    TK = setInterval(function () {
+      el('msg').textContent = t + '... ' + Math.round((Date.now() - s0) / 1000) + ' dtk';
+    }, 1000);
+  }
+  function wait(p, ms) {
+    return new Promise(function (ok, no) {
+      var t = setTimeout(function () { no(new Error('timeout')); }, ms);
+      p.then(function (v) { clearTimeout(t); ok(v); }, function (e) { clearTimeout(t); no(e); });
+    });
+  }
+  function once(path) {
+    var h = http(), p;
     if (h) {
-      p = h.request({ url: API + path, method: 'GET' }).then(function (r) {
+      p = h.request({ url: API + path, method: 'GET', connectTimeout: 8000, readTimeout: 18000 }).then(function (r) {
         if (!r || r.status < 200 || r.status >= 300) throw new Error('http ' + (r && r.status));
         return typeof r.data === 'string' ? JSON.parse(r.data) : r.data;
       });
@@ -32,7 +46,11 @@
         return r.json();
       });
     }
-    return p.then(function (d) { cache[path] = d; return d; });
+    return wait(p, 20000);
+  }
+  function get(path) {
+    if (cache[path]) return Promise.resolve(cache[path]);
+    return once(path).catch(function () { return once(path); }).then(function (d) { cache[path] = d; return d; });
   }
   function pm(m) {
     if (m && typeof m === 'object') return m;
@@ -53,7 +71,7 @@
   function search() {
     var q = el('q').value.trim();
     if (!q) return;
-    msg('Mencari...');
+    tick('Mencari');
     el('view').style.display = 'none';
     el('res').style.display = 'block';
     get('search?q=' + encodeURIComponent(q)).then(function (d) {
@@ -71,10 +89,10 @@
         bookName(r.book_id).then(function (n) { b.querySelector('.rb').textContent = n; }).catch(function () { });
       });
       msg(rows.length ? ('Menampilkan ' + rows.length + ' dari ' + d.count + ' hasil') : 'Tidak ada hasil');
-    }).catch(function (e) { msg('Error: ' + e.message); });
+    }).catch(function (e) { msg('Error: ' + (e.message === 'timeout' ? 'server lama merespons, coba lagi' : e.message)); });
   }
   function openBook(id, pg) {
-    msg('Membuka kitab...');
+    tick('Membuka kitab');
     get('book?id=' + id + '&include=indexes').then(function (d) {
       S.bid = id;
       S.info = d;
@@ -91,10 +109,10 @@
       el('view').style.display = 'flex';
       el('view').style.flexDirection = 'column';
       loadPage(pg || (hs[0] && hs[0].page) || 1);
-    }).catch(function (e) { msg('Error: ' + e.message); });
+    }).catch(function (e) { msg('Error: ' + (e.message === 'timeout' ? 'server lama merespons, coba lagi' : e.message)); });
   }
   function loadPage(pg) {
-    msg('Memuat halaman...');
+    tick('Memuat halaman');
     get('page?book_id=' + S.bid + '&pg=' + pg).then(function (d) {
       var m = pm(d.meta);
       S.pg = pg;
@@ -105,7 +123,7 @@
       el('view').scrollTop = 0;
       el('phead').textContent = (m.book_name || '') + ' | ' + (m.author_name || '') + ' | juz ' + (m.vol || '-') + ' hlm. ' + (m.page || '-');
       msg('');
-    }).catch(function (e) { msg('Error: ' + e.message); });
+    }).catch(function (e) { msg('Error: ' + (e.message === 'timeout' ? 'server lama merespons, coba lagi' : e.message)); });
   }
   function chosen() {
     var s = '';
