@@ -88,6 +88,8 @@ function installConvertDocsShim(host: HTMLElement): void {
               }
             } catch (err) {
               console.error('[cd]', err)
+              try { self.endInsertDocumentUrls() } catch (e2) { /* ooCDclean */ }
+              self.insertDocumentUrlsData = null
               self.sendEvent('asc_onError', useDirect ? E.ID.DirectUrl : E.ID.Unknown, E.Level.NoCritical)
             }
             done(self)
