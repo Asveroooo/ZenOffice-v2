@@ -56,6 +56,53 @@ function installMailMergeShim(host: HTMLElement): void {
   if (f && f.contentWindow) hook(f.contentWindow, 0)
 }
 
+function installConvertDocsShim(host: HTMLElement): void {
+  const hook = (w: any, depth: number): void => {
+    try {
+      if (!w || depth > 4) return
+      const ed = w.Asc && w.Asc.editor
+      if (ed && !ed.__ooCD && typeof ed._ConvertDocuments === 'function') {
+        ed.__ooCD = true
+        ed._ConvertDocuments = function (this: any, docs: any[], useDirect: boolean, fEach: any, fEnd: any) {
+          const self = this
+          const E = w.Asc.c_oAscError
+          const done = fEnd || function () {}
+          self.insertDocumentUrlsData = { imageMap: null, documents: [], convertCallback: function () {}, endCallback: done }
+          ;(async () => {
+            try {
+              const x2t = w.AscCommon && w.AscCommon.x2t
+              if (!x2t || typeof x2t.convertToBin !== 'function') throw new Error('x2t belum siap')
+              for (const d of docs) {
+                let src: Uint8Array | null = d.data || null
+                if (!src && d.url) {
+                  const rr = await fetch(d.url)
+                  if (!rr.ok) throw new Error('http ' + rr.status)
+                  src = new Uint8Array(await rr.arrayBuffer())
+                }
+                if (!src) throw new Error('kosong')
+                const fmt = String(d.format || 'docx').toLowerCase().replace(/^\./, '')
+                if (fmt === 'pdf') throw new Error('pdf tidak didukung')
+                const r = await x2t.convertToBin(src, 'insert', fmt)
+                if (!r || !r.binary) throw new Error('x2t tanpa hasil')
+                fEach(r.binary, r.media || {})
+              }
+            } catch (err) {
+              console.error('[cd]', err)
+              self.sendEvent('asc_onError', useDirect ? E.ID.DirectUrl : E.ID.Unknown, E.Level.NoCritical)
+            }
+            done(self)
+          })()
+        }
+      }
+      for (let i = 0; i < w.frames.length; i++) hook(w.frames[i], depth + 1)
+    } catch {
+      /* frame lintas origin diabaikan */
+    }
+  }
+  const f = host.querySelector('iframe') as HTMLIFrameElement | null
+  if (f && f.contentWindow) hook(f.contentWindow, 0)
+}
+
 function installFileInterceptHost(host: HTMLElement): void {
   const inst = (window as any).__ooInstallFI
   if (typeof inst !== 'function') return
@@ -74,6 +121,7 @@ function installFileInterceptHost(host: HTMLElement): void {
 
 function installUploadShim(host: HTMLElement): void {
   installMailMergeShim(host)
+  installConvertDocsShim(host)
   installFileInterceptHost(host)
   const patch = (w: any, depth: number): void => {
     try {
