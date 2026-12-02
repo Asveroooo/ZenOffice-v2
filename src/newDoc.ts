@@ -35,6 +35,7 @@ export function pickLocalFileSystem(navigate: (to: string) => void) {
     if (f) void openFileObject(f, navigate)
   }
   (inp as any).__ooBypass = true
+  ;(window as any).__zoSysAt = Date.now()
   inp.click()
 }
 

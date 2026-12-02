@@ -8,6 +8,7 @@ export function installFileIntercept(w: any): void {
     const viaSystem = (inp: any): void => {
       inp.__ooBypass = true
       try {
+        ;(window as any).__zoSysAt = Date.now()
         orig.call(inp)
       } finally {
         inp.__ooBypass = false
