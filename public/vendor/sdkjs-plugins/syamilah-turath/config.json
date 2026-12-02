@@ -1,0 +1,21 @@
+{
+  "name": "Syamilah",
+  "guid": "asc.{8C3F1A52-6D47-4B9E-A2E8-5F1D7B09C3A4}",
+  "version": "1.0.0",
+  "variations": [
+    {
+      "description": "Turath library search and insert (online)",
+      "url": "index.html",
+      "type": "panel",
+      "icons": ["icon.png", "icon@2x.png"],
+      "EditorsSupport": ["word"],
+      "isVisual": true,
+      "isModal": false,
+      "isInsideMode": true,
+      "isSystem": false,
+      "initDataType": "none",
+      "initData": "",
+      "buttons": []
+    }
+  ]
+}
