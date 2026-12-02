@@ -63,6 +63,30 @@ function installConvertDocsShim(host: HTMLElement): void {
       const ed = w.Asc && w.Asc.editor
       if (ed && !ed.__ooCD && typeof ed._ConvertDocuments === 'function') {
         ed.__ooCD = true
+        // ooCDpdf: dialog Text from file menerima PDF
+        try {
+          const AC: any = w.AscCommon
+          if (AC && typeof AC.ShowDocumentFileDialog === 'function' && !AC.__ooCDdlg) {
+            AC.__ooCDdlg = true
+            AC.ShowDocumentFileDialog = function (cb: any, multi: boolean) {
+              const doc = w.document
+              const inp = doc.createElement('input')
+              inp.type = 'file'
+              inp.accept = '.docx,.doc,.docm,.dot,.dotm,.dotx,.epub,.fodt,.odt,.ott,.rtf,.wps,.pdf'
+              inp.multiple = !!multi
+              inp.style.display = 'none'
+              inp.addEventListener('change', () => {
+                const fl = Array.prototype.slice.call(inp.files || [])
+                inp.remove()
+                if (fl.length) cb(w.Asc.c_oAscError.ID.No, fl)
+              })
+              doc.body.appendChild(inp)
+              inp.click()
+            }
+          }
+        } catch {
+          /* dialog bawaan tetap dipakai */
+        }
         ed._ConvertDocuments = function (this: any, docs: any[], useDirect: boolean, fEach: any, fEnd: any) {
           const self = this
           const E = w.Asc.c_oAscError
@@ -93,8 +117,15 @@ function installConvertDocsShim(host: HTMLElement): void {
                 }
                 if (!src) throw new Error('kosong')
                 src = new w.Uint8Array(src) // ooCDrealm: X2T memeriksa instanceof di realm iframe
-                const fmt = String(d.format || 'docx').toLowerCase().replace(/^\./, '')
-                if (fmt === 'pdf') throw new Error('pdf tidak didukung')
+                let fmt = String(d.format || 'docx').toLowerCase().replace(/^\./, '')
+                const sb: any = src // ooCDpdf
+                const magicPdf = sb[0] === 0x25 && sb[1] === 0x50 && sb[2] === 0x44 && sb[3] === 0x46
+                if (fmt === 'pdf' || magicPdf) {
+                  const rp = await x2t._convertDocument({ binary: src, fileName: 'insert', fileExt: 'pdf', targetExt: 'docx' })
+                  if (!rp || !rp.binary) throw new Error('pdf gagal')
+                  src = new w.Uint8Array(rp.binary)
+                  fmt = 'docx'
+                }
                 const r = await x2t.convertToBin(src, 'insert', fmt)
                 if (!r || !r.binary) throw new Error('x2t tanpa hasil')
                 fEach(r.binary, r.media || {})
