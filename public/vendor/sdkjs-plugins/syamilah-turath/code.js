@@ -1,4 +1,4 @@
-// SYT4
+// SYT4 style-editor
 (function (window) {
   var API = 'https://api.turath.io/';
   var cache = {}, names = {};
@@ -103,7 +103,7 @@
       d.className = 'di';
       d.setAttribute('data-v', String(it.v));
       d.textContent = it.t;
-      if (it.pad) d.style[ar ? 'paddingRight' : 'paddingLeft'] = (10 + it.pad * 12) + 'px';
+      if (it.pad) d.style[ar ? 'paddingRight' : 'paddingLeft'] = (20 + it.pad * 12) + 'px';
       d.onclick = function (e) { e.stopPropagation(); set(it.v); root.classList.remove('open'); onPick(it.v); };
       l.appendChild(d);
     });
@@ -273,7 +273,7 @@
     var t = chosen();
     if (!t) { msg('Belum ada teks'); return; }
     var h = t.split('\n').map(function (l) {
-      return '<p dir="rtl" style="text-align:right;direction:rtl">' + esc(l) + '</p>';
+      return '<p dir="rtl" style="text-align:right;direction:rtl;font-family:Amiri">' + esc(l) + '</p>';
     }).join('');
     window.Asc.plugin.executeMethod('PasteHtml', [h]);
   }
@@ -285,16 +285,23 @@
       try {
         var fn = Api.GetDocument().AddFootnote();
         if (!fn) return false;
-        fn.AddText(Asc.scope.text);
+        fn.AddText(Asc.scope.text); var fo = 1; try { var el0 = fn.GetElement(0); if (el0 && el0.SetFontFamily) { el0.SetFontFamily('Amiri'); } else { fo = 2; } } catch (e5) { fo = 2; }
         fn.MoveCursorToNoteReference(false);
-        return true;
+        return fo;
       } catch (e) { return false; }
-    }, false, true, function (ok) { msg(ok ? '' : 'Footnote gagal'); });
+    }, false, true, function (ok) { msg(ok === 2 ? 'Footnote masuk, font Amiri belum terpasang' : (ok ? '' : 'Footnote gagal')); });
   }
-  function theme(t) { document.documentElement.classList.toggle('dk', !!(t && t.type === 'dark')); }
+  function sync() {
+    try {
+      var P = window.parent, cs = P.getComputedStyle(P.document.documentElement), rs = document.documentElement.style;
+      var M = [['--bg', '--background-normal'], ['--fg', '--text-normal'], ['--mut', '--text-secondary'], ['--bd', '--border-regular-control'], ['--dv', '--border-divider'], ['--hov', '--highlight-button-hover'], ['--sel', '--highlight-button-pressed'], ['--pri', '--background-primary-dialog-button'], ['--prih', '--highlight-primary-dialog-button-hover']];
+      M.forEach(function (m) { var v = cs.getPropertyValue(m[1]).trim(); if (v) rs.setProperty(m[0], v); });
+    } catch (e) { }
+  }
+  function theme() { sync(); setTimeout(sync, 100); setTimeout(sync, 500); }
   window.Asc.plugin.onThemeChanged = theme;
   window.Asc.plugin.init = function () {
-    if (window.Asc.plugin.theme) theme(window.Asc.plugin.theme);
+    theme();
     var vd = mkdd('ddv', VIEWS, function (v) { SR.view = v; render(); }, false);
     vd.set('rel');
     el('go').onclick = function () { doSearch(false); };
@@ -308,5 +315,5 @@
     if (!http()) msg('Peringatan: HTTP native tidak ditemukan, memakai fetch (mungkin diblokir CORS)');
     console.log('SYT4 init', !!http());
   };
-  window.Asc.plugin.button = function () {};
+  window.Asc.plugin.button = function () { window.Asc.plugin.executeCommand('close', ''); };
 })(window);
