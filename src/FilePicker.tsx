@@ -68,7 +68,8 @@ function Ic(props: { d: string }) {
 
 export type PickOpts = {
   accept?: string
-  onPick?: (f: File) => void
+  onPick?: (f: File, path?: string) => void
+  onCancel?: () => void
   onSystem?: () => void
   save?: { name: string; ext: string; types?: { ext: string; label: string }[]; onSave: (dir: string, name: string, ext?: string) => Promise<void> }
 }
@@ -705,7 +706,7 @@ function Picker(props: { navigate: (to: string) => void; onDone: () => void; opt
     try {
       const buf = await readPath(join(name))
       const file = new File([buf], name, { type: mimeOf(name) })
-      if (opts && opts.onPick) opts.onPick(file)
+      if (opts && opts.onPick) opts.onPick(file, join(name))
       else await openFileObject(file, navigate, join(name))
       close()
     } catch (e) {
@@ -1214,9 +1215,22 @@ export function showFilePicker(navigate: (to: string) => void, opts?: PickOpts):
   const host = document.createElement('div')
   document.body.appendChild(host)
   const root = createRoot(host)
+  let handled = false
+  const oc = opts && opts.onCancel
+  const op = opts && opts.onPick
+  const os = opts && opts.onSystem
+  const wrapped: PickOpts | undefined =
+    opts && oc
+      ? {
+          ...opts,
+          onPick: op ? (f: File, p?: string) => { handled = true; op(f, p) } : undefined,
+          onSystem: os ? () => { handled = true; os() } : undefined
+        }
+      : opts
   const done = () => {
     root.unmount()
     host.remove()
+    if (oc && !handled) oc()
   }
-  root.render(<Picker navigate={navigate} onDone={done} opts={opts} />)
+  root.render(<Picker navigate={navigate} onDone={done} opts={wrapped} />)
 }
