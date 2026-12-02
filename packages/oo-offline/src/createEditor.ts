@@ -92,6 +92,7 @@ function installConvertDocsShim(host: HTMLElement): void {
                   }
                 }
                 if (!src) throw new Error('kosong')
+                src = new w.Uint8Array(src) // ooCDrealm: X2T memeriksa instanceof di realm iframe
                 const fmt = String(d.format || 'docx').toLowerCase().replace(/^\./, '')
                 if (fmt === 'pdf') throw new Error('pdf tidak didukung')
                 const r = await x2t.convertToBin(src, 'insert', fmt)
