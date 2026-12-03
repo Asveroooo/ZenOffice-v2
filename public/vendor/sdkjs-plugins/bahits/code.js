@@ -252,7 +252,7 @@
   function listSrc(box, s, a) {
     var id = D.st[s - 1] + a, d = document.createElement('div'), c = 0;
     put(box, 'hd', 'Semua tafsir | ' + D.suwar[s - 1][1] + ' ' + s + ':' + a + '. Ketuk nama untuk membuka');
-    d.style.cssText = 'direction:rtl;text-align:right;padding:6px 0';
+    d.className = 'sl'; d.style.cssText = 'direction:rtl;text-align:right;padding:6px 0';
     D.src.forEach(function (o) {
       if (KM[o.k]) return;
       var has = true;
