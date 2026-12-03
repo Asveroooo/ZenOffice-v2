@@ -1,4 +1,4 @@
-// BHQ2
+// BHQ3
 (function (window) {
   var BASE = 'https://tafsir.app', REV = '?json_rev=20261013a';
   var UA = 'Mozilla/5.0 (Linux; Android 14; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Mobile Safari/537.36';
@@ -382,7 +382,7 @@
     var B = [];
     DD.w = mkdd('ddw', [{ v: "", t: 'Pilih sumber kamus' }].concat(A.concat(B).map(function (o) { return { v: o.k, t: o.t }; })), function (v) { ST.wsrc = v; if (el('wq').value.trim()) doWord(); });
     DD.w.set("");
-    DD.m = mkdd('ddm', D.suwar.map(function (x, i) { return { v: i + 1, t: (i + 1) + '. ' + x[1] }; }), function (v) { if (rd()) showPage(pageOf(D.st[v - 1] + 1)); });
+    DD.m = mkdd('ddm', D.suwar.map(function (x, i) { return { v: i + 1, t: (i + 1) + '. ' + x[1] }; }), function (v) { if (!rd()) return; var p = pageOf(D.st[v - 1] + 1); if (ST.img) scan(p); else showPage(p); });
     DD.m.set(1);
   }
   function rd() { return D.suwar && D.src && DD.s; }
@@ -400,7 +400,7 @@
     el('t1').onclick = function () { setTab(1); if (rd()) showAyah(); };
     el('t2').onclick = function () { setTab(2); };
     el('t3').onclick = function () { setTab(3); };
-    el('t4').onclick = function () { setTab(4); if (rd()) showPage(null); };
+    el('t4').onclick = function () { ST.img = false; el('mi').textContent = 'Gambar'; setTab(4); if (rd()) showPage(null); };
     el('ap').onclick = function () { if (rd()) step(-1); };
     el('ax').onclick = function () { if (rd()) step(1); };
     function go() { if (!rd()) return; ST.a = +el('an').value || 1; ST.a2 = +el('an2').value || 0; showAyah(); }
@@ -408,9 +408,30 @@
     el('an').onkeydown = function (e) { if (e.key === 'Enter') go(); };
     el('an2').onkeydown = function (e) { if (e.key === 'Enter') go(); };
     el('wgo').onclick = doWord;
-    el('mp').onclick = function () { if (rd()) showPage((ST.pg || 1) - 1); };
-    el('mx').onclick = function () { if (rd()) showPage((ST.pg || 1) + 1); };
-    function mg() { if (rd()) showPage(+el('mn').value || 1); }
+    el('mp').onclick = function () { if (rd()) mv(-1); };
+    el('mx').onclick = function () { if (rd()) mv(1); };
+    function mg() { var p = +el('mn').value || 1; if (!rd()) return; if (ST.img) scan(p); else showPage(p); }
+    function mv(d) { if (!rd()) return; var p = (ST.pg || 1) + d; if (ST.img) scan(p); else showPage(p); }
+    function scan(p) {
+      p = Math.max(1, Math.min(604, p));
+      ST.pg = p; ST.img = true; ST.t = ""; ST.q = ""; SN++;
+      var box = el('out');
+      box.innerHTML = "";
+      put(box, 'hd', 'Mushaf Madinah (gambar) | hlm. ' + p + ' dari 604');
+      var im = document.createElement('img');
+      im.style.cssText = 'width:100%;height:auto;background:#fff;border-radius:4px';
+      im.onerror = function () { msg('Gambar gagal dimuat'); };
+      im.src = BASE + '/scans/m-madinah/' + p + '.png';
+      box.appendChild(im);
+      el('mn').value = p;
+      el('mi').textContent = 'Teks';
+      msg("");
+    }
+    el('mi').onclick = function () {
+      if (!rd()) return;
+      if (ST.img) { ST.img = false; el('mi').textContent = 'Gambar'; showPage(ST.pg || 1); }
+      else scan(ST.pg || 1);
+    };
     el('mgo').onclick = mg;
     el('mn').onkeydown = function (e) { if (e.key === 'Enter') mg(); };
     el('wq').onkeydown = function (e) { if (e.key === 'Enter') doWord(); };

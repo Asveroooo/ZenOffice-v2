@@ -55,6 +55,7 @@ button.pri:active{background:var(--prih)}
 .hit{padding:8px 0;border-bottom:.571429px solid var(--dv);cursor:pointer}
 .hit .r{font-size:11px;color:var(--mut);direction:rtl;text-align:right}
 .hit .t{direction:rtl;text-align:right;font-size:17px;line-height:2}
+.nav{flex-wrap:wrap}.nav button{flex:1 1 auto!important;white-space:nowrap;min-width:0}
 .sn{text-align:center;font-size:18px;font-weight:600;padding:6px 0;margin:6px 0;border:.571429px solid var(--dv);border-radius:4px}
 button.tab.on{color:#fff;background:var(--pri);border-color:var(--pri)}
 </style>
@@ -72,7 +73,7 @@ button.tab.on{color:#fff;background:var(--pri);border-color:var(--pri)}
 <div class="row"><div class="dd ar" id="ddw"></div></div>
 </div>
 <div id="p4" style="display:none">
-<div class="row"><div class="dd ar" id="ddm"></div></div>
+<div class="row"><div class="dd ar" id="ddm"></div><button type="button" id="mi" style="flex:none">Gambar</button></div>
 <div class="row"><button type="button" id="mp">&lsaquo;</button><input class="field" id="mn" type="number" min="1" max="604" placeholder="halaman" style="flex:1"><button type="button" id="mx">&rsaquo;</button><button type="button" class="pri" id="mgo">Buka</button></div>
 </div>
 <div id="p3" style="display:none">
