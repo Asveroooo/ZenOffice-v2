@@ -1,4 +1,4 @@
-// BHQ7
+// BHQ9
 (function (window) {
   var BASE = 'https://tafsir.app', REV = '?json_rev=20261013a';
   var UA = 'Mozilla/5.0 (Linux; Android 14; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Mobile Safari/537.36';
@@ -84,6 +84,61 @@
     return q.then(function (t) { cache[path] = t; return t; });
   }
   function q2(o) { return Object.keys(o).map(function (k) { return encodeURIComponent(k) + '=' + encodeURIComponent(o[k]); }).join('&'); }
+  function parseMeta(h) {
+    var M = {}, g = "", re = /<h3[^>]*>([^<]*)<\/h3>|<a [^>]*data-src=([A-Za-z0-9_\-]+)[^>]*>([\s\S]*?)<\/a>/g, m, k, b, t, a;
+    while ((m = re.exec(h))) {
+      if (m[1] !== undefined) { g = m[1].trim(); continue; }
+      k = m[2]; b = m[3];
+      if (M[k]) continue;
+      t = b.match(/class=src-title>([^<]*)</);
+      a = b.match(/class=author>([^<]*)</);
+      M[k] = { g: g, t: t ? t[1].trim() : "", a: a ? a[1].trim() : "" };
+    }
+    D.meta = M;
+  }
+  function cardFill(b, title, author) {
+    b.classList.add('sc');
+    b.textContent = "";
+    var t = document.createElement('div');
+    t.className = 'sct';
+    t.textContent = title;
+    b.appendChild(t);
+    if (author) {
+      var u = document.createElement('div');
+      u.className = 'scs';
+      u.textContent = author;
+      b.appendChild(u);
+    }
+  }
+  function listSrcOld(box, s, a) {
+    var id = D.st[s - 1] + a, M = D.meta || {}, G = {}, order = [], seen = {};
+    put(box, 'hd', 'Semua tafsir | ' + D.suwar[s - 1][1] + ' ' + s + ':' + a + '. Ketuk nama untuk membuka');
+    function add(o) {
+      if (!o || KM[o.k] || seen[o.k]) return;
+      seen[o.k] = 1;
+      var g = (M[o.k] && M[o.k].g) || '\u0623\u062e\u0631\u0649';
+      if (!G[g]) { G[g] = []; order.push(g); }
+      G[g].push(o);
+    }
+    Object.keys(M).forEach(function (k) { add(srcOf(k)); });
+    D.src.forEach(add);
+    order.forEach(function (g) {
+      put(box, 'gh', g);
+      var w = document.createElement('div');
+      w.className = 'sg';
+      G[g].forEach(function (o) {
+        var m = M[o.k] || {}, has = true, b = document.createElement('button');
+        if (o.kk && o.kk.length) has = (o.kf === -1) ? o.kk.indexOf(id) < 0 : o.kk.indexOf(id) >= 0;
+        b.type = 'button';
+        cardFill(b, m.t || o.t, m.a || o.a);
+        if (!has) b.style.opacity = '.45';
+        b.onclick = function () { ST.src = o.k; ST.bk = true; DD.t.set(o.k); showAyah(); };
+        w.appendChild(b);
+      });
+      box.appendChild(w);
+    });
+    return order.length;
+  }
   function loadSuwar() {
     if (D.suwar) return Promise.resolve();
     return srv('/').then(function (h) {
@@ -95,6 +150,7 @@
       var st = [0];
       L.forEach(function (x, i) { st[i + 1] = st[i] + x[0]; });
       D.suwar = L; D.st = st; var pm = h.match(/mushaf_pgs:\[([\d,]+)\]/); D.pgs = pm ? pm[1].split(',').map(Number) : null;
+      parseMeta(h);
       var bm = h.match(/books:\[((?:"[^"]*",?)+)\]/);
       D.bk = bm ? JSON.parse('[' + bm[1] + ']') : ['alsihah', 'basair-tamyeez', 'ishtiqaqi', 'lisan', 'maqayees', 'mufradat-ragheb', 'qamoos', 'quran-roots', 'umdah-alhufadh'];
     });
@@ -249,7 +305,7 @@
       });
     }).catch(function (x) { if (my === SN) msg(errtxt(x)); });
   }
-  function listSrc(box, s, a) {
+  function listSrcOld(box, s, a) {
     var id = D.st[s - 1] + a, d = document.createElement('div'), c = 0;
     put(box, 'hd', 'Semua tafsir | ' + D.suwar[s - 1][1] + ' ' + s + ':' + a + '. Ketuk nama untuk membuka');
     d.className = 'sl'; d.style.cssText = 'direction:rtl;text-align:right;padding:6px 0';
@@ -353,7 +409,7 @@
           seen[key] = 1;
           var o = srcOf(key), b = document.createElement('button');
           b.type = 'button';
-          b.textContent = (o && o.t) || key;
+          cardFill(b, (o && o.t) || key, ((D.meta && D.meta[key]) || {}).a || (o && o.a) || "");
           b.style.cssText = 'margin:4px 4px 0 0;flex:none';
           b.onclick = function (ev) {
             ev.stopPropagation();
