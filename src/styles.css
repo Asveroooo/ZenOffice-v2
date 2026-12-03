@@ -1389,7 +1389,7 @@ aside.zs-panel{animation-delay:.09s}
 @media(prefers-reduced-motion:reduce){.zpk *{animation:none!important;transition:none!important}}
 
 /* ZS53: dialog Settings lebih besar */
-.zs-modal{width:min(1120px,100%);height:min(780px,100%)}
+.zs-modal{width:min(1060px,100%);height:min(630px,100%)}
 @media(min-width:681px){.zs-modal{grid-template-columns:220px minmax(0,1fr)}}
 .zs-modal-scroll{padding:20px 30px 30px}
 .zpk-view{max-width:760px}
