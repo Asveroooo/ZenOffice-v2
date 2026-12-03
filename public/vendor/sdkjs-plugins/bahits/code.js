@@ -1,4 +1,4 @@
-// BHQ6
+// BHQ7
 (function (window) {
   var BASE = 'https://tafsir.app', REV = '?json_rev=20261013a';
   var UA = 'Mozilla/5.0 (Linux; Android 14; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Mobile Safari/537.36';
@@ -267,6 +267,42 @@
     });
     box.appendChild(d);
     return c;
+  }
+  var AQN = 0, AQT = null;
+  function acHide() { el('aqr').style.display = 'none'; }
+  function acFind() {
+    var q = norm(el('aq').value), my = ++AQN, box = el('aqr');
+    if (q.length < 2) { acHide(); return; }
+    loadQuran().then(function () {
+      if (my !== AQN) return;
+      var T = q.split(' '), n = 0, tot = 0, i, j, x, ok;
+      box.innerHTML = "";
+      var hd = put(box, 'hd', "");
+      for (i = 0; i < D.nq.length; i++) {
+        x = D.nq[i]; ok = true;
+        for (j = 0; j < T.length; j++) if (x.indexOf(T[j]) < 0) { ok = false; break; }
+        if (!ok) continue;
+        tot++;
+        if (n < 40) { n++; acAdd(box, i + 1, el('aq').value); }
+      }
+      hd.textContent = tot ? (tot + ' ayat ditemukan' + (tot > 40 ? ', menampilkan 40 pertama' : "") + '. Ketuk ayat untuk melihat daftar tafsir') : 'Tidak ketemu';
+      box.style.display = 'block';
+    }).catch(function (e) { if (my === AQN) msg(errtxt(e)); });
+  }
+  function acAdd(box, id, q) {
+    var p = sa(id), d = document.createElement('div');
+    d.className = 'hit';
+    put(d, 'r', D.suwar[p[0] - 1][1] + ' : ' + ar(p[1]));
+    hl(put(d, 't', ""), D.quran[id - 1][1], q);
+    d.onclick = function () {
+      if (!rd()) return;
+      acHide();
+      el('hf').value = el('aq').value;
+      ST.s = p[0]; ST.a = p[1]; ST.a2 = 0; ST.src = '*'; ST.bk = false;
+      DD.s.set(ST.s); DD.t.set('*');
+      showAyah();
+    };
+    box.appendChild(d);
   }
   function step(d) {
     var n = D.suwar[ST.s - 1][0];
@@ -539,6 +575,12 @@
     el('an').onkeydown = function (e) { if (e.key === 'Enter') go(); };
     el('an2').onkeydown = function (e) { if (e.key === 'Enter') go(); };
     el('wgo').onclick = doWord;
+    el('aq').oninput = function () { clearTimeout(AQT); AQT = setTimeout(acFind, 250); };
+    el('aq').onfocus = function () { if (el('aqr').children.length && norm(el('aq').value).length > 1) el('aqr').style.display = 'block'; };
+    document.addEventListener('click', function (e) {
+      var t = e.target;
+      if (t && t.id !== 'aq' && !el('aqr').contains(t)) acHide();
+    });
     el('mp').onclick = function () { if (rd()) mv(-1); };
     el('mx').onclick = function () { if (rd()) mv(1); };
     function mg() { var p = +el('mn').value || 1; if (!rd()) return; if (ST.img) scan(p); else showPage(p); }
