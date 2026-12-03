@@ -402,7 +402,7 @@
       R.slice(0, 60).forEach(function (r) {
         var e = r[1], d = document.createElement('div'), seen = {};
         d.className = 'hit';
-        hl(put(d, 't', ""), e[0], w);
+        d.classList.add('wg'); hl(put(d, 't', ""), e[0], w);
         e[2].split("").forEach(function (ch) {
           var key = D.bk[+ch];
           if (!key || seen[key]) return;
