@@ -1,11 +1,11 @@
-// BHQ1
+// BHQ2
 (function (window) {
   var BASE = 'https://tafsir.app', REV = '?json_rev=20261013a';
   var UA = 'Mozilla/5.0 (Linux; Android 14; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Mobile Safari/537.36';
   var D = { suwar: null, st: null, quran: null, nq: null, src: null };
   var ST = { tab: 1, s: 1, a: 1, a2: 0, src: "", wsrc: "", q: "", ref: "", rg: "", t: "", wd: "" };
   var cache = {}, chain = Promise.resolve(), lastT = 0, GAP = 500, TK = null, SN = 0, DD = {};
-  var MJ = /معجم|مفردات|لسان|الصحاح|القاموس|مقاييس|عمدة الحفاظ|بصائر|جذور|الاشتقاقي/;
+  var KM = { 'ishtiqaqi': 1, 'quran-roots': 1, 'mufradat-ragheb': 1, 'umdah-alhufadh': 1, 'basair-tamyeez': 1, 'lisan': 1, 'qamoos': 1, 'maqayees': 1, 'alsihah': 1 };
   function el(id) { return document.getElementById(id); }
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
   function ar(n) { return String(n).replace(/\d/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.charAt(d); }); }
@@ -94,7 +94,7 @@
       if (L.length !== 114) throw new Error('daftar surah tidak lengkap');
       var st = [0];
       L.forEach(function (x, i) { st[i + 1] = st[i] + x[0]; });
-      D.suwar = L; D.st = st;
+      D.suwar = L; D.st = st; var pm = h.match(/mushaf_pgs:\[([\d,]+)\]/); D.pgs = pm ? pm[1].split(',').map(Number) : null;
     });
   }
   function loadSources() {
@@ -193,7 +193,7 @@
         if (my !== SN) return;
         var d = parseRes(t);
         ST.t = d;
-        tf.textContent = d || '(kosong untuk ayat ini)';
+        if (ST.src === 'iraab-graphs') { svgShow(tf, t); ST.t = ""; } else tf.textContent = d || '(kosong untuk ayat ini)';
         msg("");
       });
     }).catch(function (x) { if (my === SN) msg(errtxt(x)); });
@@ -211,6 +211,15 @@
       else return;
     }
     showAyah();
+  }
+  function svgShow(box, t) {
+    var d = JSON.parse(t), s = String((d && d.data) || "");
+    if (s.indexOf('<svg') < 0) { box.textContent = '(kosong untuk ayat ini)'; return; }
+    box.textContent = "";
+    var im = document.createElement('img');
+    im.style.cssText = 'max-width:100%;height:auto;background:#fff;border-radius:4px';
+    im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s);
+    box.appendChild(im);
   }
   function doWord() {
     var w = el('wq').value.trim();
@@ -266,6 +275,44 @@
       msg(tot ? ('Ditemukan ' + tot + ' ayat' + (tot > 100 ? ', menampilkan 100 pertama' : "") + ', ketuk untuk membuka') : 'Tidak ketemu');
     }).catch(function (x) { if (my === SN) msg(errtxt(x)); });
   }
+  function pageOf(id) {
+    var p = 1;
+    while (p < 604 && D.pgs[p] <= id) p++;
+    return p;
+  }
+  function showPage(p) {
+    var my = ++SN, fromAyah = (p === null);
+    tick('Memuat halaman mushaf');
+    loadQuran().then(function () {
+      if (my !== SN) return;
+      if (!D.pgs || D.pgs.length !== 604) throw new Error('data halaman mushaf tidak sesuai');
+      if (fromAyah) p = pageOf(D.st[ST.s - 1] + ST.a);
+      p = Math.max(1, Math.min(604, p));
+      var a0 = D.pgs[p - 1], a1 = p < 604 ? D.pgs[p] : 6237;
+      var box = el('out'), cur = "", L = [], i, x, sn, bas = D.quran[0][1];
+      box.innerHTML = "";
+      put(box, 'hd', 'Mushaf Madinah | hlm. ' + p + ' dari 604');
+      function flush() { if (cur) { put(box, 'q', cur); L.push(cur); cur = ""; } }
+      for (i = a0; i < a1; i++) {
+        x = sa(i);
+        if (x[1] === 1) {
+          flush();
+          sn = 'سورة ' + D.suwar[x[0] - 1][1];
+          put(box, 'sn', sn); L.push(sn);
+          if (x[0] !== 1 && x[0] !== 9) { put(box, 'q', bas); L.push(bas); }
+        }
+        cur += (cur ? ' ' : "") + D.quran[i - 1][1] + ' \uFD3F' + ar(x[1]) + '\uFD3E';
+      }
+      flush();
+      ST.pg = p; ST.t = L.join('\n'); ST.q = "";
+      var f = sa(a0);
+      if (!fromAyah) { ST.s = f[0]; ST.a = f[1]; ST.a2 = 0; DD.s.set(f[0]); }
+      DD.m.set(f[0]);
+      el('mn').value = p;
+      el('out').scrollTop = 0;
+      msg("");
+    }).catch(function (e) { if (my === SN) msg(errtxt(e)); });
+  }
   function setTab(n) {
     ST.tab = n; SN++;
     [1, 2, 3].forEach(function (i) {
@@ -273,6 +320,9 @@
       el('t' + i).classList.toggle('on', i === n);
     });
     el('nv').style.display = n === 3 ? 'none' : "";
+    el('p4').style.display = n === 4 ? 'block' : 'none';
+    el('t4').classList.toggle('on', n === 4);
+    el('out').innerHTML = ""; ST.t = "";
     el('ia').style.display = n === 1 ? "" : 'none';
     closeDD();
     msg("");
@@ -298,7 +348,10 @@
   }
   function foot() {
     var t, o;
-    if (ST.tab === 2) {
+    if (ST.tab === 4) {
+      if (!ST.pg) { msg('Belum ada halaman'); return; }
+      t = 'Mushaf Madinah, hlm. ' + ST.pg + '.';
+    } else if (ST.tab === 2) {
       o = srcOf(ST.wsrc);
       if (!o || !ST.wd) { msg('Belum ada hasil'); return; }
       t = (o.a ? o.a + ', ' : "") + (o.n || o.t) + ', entri: ' + ST.wd + '.';
@@ -322,13 +375,15 @@
   function build() {
     DD.s = mkdd('dds', D.suwar.map(function (x, i) { return { v: i + 1, t: (i + 1) + '. ' + x[1] }; }), function (v) { ST.s = v; ST.a = 1; ST.a2 = 0; showAyah(); });
     DD.s.set(1);
-    var all = D.src.map(function (o) { return { v: o.k, t: o.t }; });
+    var all = D.src.filter(function (o) { return !KM[o.k]; }).map(function (o) { return { v: o.k, t: o.t }; });
     DD.t = mkdd('ddt', [{ v: "", t: "Teks Al-Qur'an saja" }].concat(all), function (v) { ST.src = v; showAyah(); });
     DD.t.set("");
-    var A = D.src.filter(function (o) { return MJ.test(o.n + ' ' + o.t); });
-    var B = D.src.filter(function (o) { return !MJ.test(o.n + ' ' + o.t); });
+    var A = D.src.filter(function (o) { return KM[o.k]; });
+    var B = [];
     DD.w = mkdd('ddw', [{ v: "", t: 'Pilih sumber kamus' }].concat(A.concat(B).map(function (o) { return { v: o.k, t: o.t }; })), function (v) { ST.wsrc = v; if (el('wq').value.trim()) doWord(); });
     DD.w.set("");
+    DD.m = mkdd('ddm', D.suwar.map(function (x, i) { return { v: i + 1, t: (i + 1) + '. ' + x[1] }; }), function (v) { if (rd()) showPage(pageOf(D.st[v - 1] + 1)); });
+    DD.m.set(1);
   }
   function rd() { return D.suwar && D.src && DD.s; }
   function sync() {
@@ -342,9 +397,10 @@
   window.Asc.plugin.onThemeChanged = theme;
   window.Asc.plugin.init = function () {
     theme();
-    el('t1').onclick = function () { setTab(1); };
+    el('t1').onclick = function () { setTab(1); if (rd()) showAyah(); };
     el('t2').onclick = function () { setTab(2); };
     el('t3').onclick = function () { setTab(3); };
+    el('t4').onclick = function () { setTab(4); if (rd()) showPage(null); };
     el('ap').onclick = function () { if (rd()) step(-1); };
     el('ax').onclick = function () { if (rd()) step(1); };
     function go() { if (!rd()) return; ST.a = +el('an').value || 1; ST.a2 = +el('an2').value || 0; showAyah(); }
@@ -352,6 +408,11 @@
     el('an').onkeydown = function (e) { if (e.key === 'Enter') go(); };
     el('an2').onkeydown = function (e) { if (e.key === 'Enter') go(); };
     el('wgo').onclick = doWord;
+    el('mp').onclick = function () { if (rd()) showPage((ST.pg || 1) - 1); };
+    el('mx').onclick = function () { if (rd()) showPage((ST.pg || 1) + 1); };
+    function mg() { if (rd()) showPage(+el('mn').value || 1); }
+    el('mgo').onclick = mg;
+    el('mn').onkeydown = function (e) { if (e.key === 'Enter') mg(); };
     el('wq').onkeydown = function (e) { if (e.key === 'Enter') doWord(); };
     el('sgo').onclick = doFind;
     el('sq').onkeydown = function (e) { if (e.key === 'Enter') doFind(); };

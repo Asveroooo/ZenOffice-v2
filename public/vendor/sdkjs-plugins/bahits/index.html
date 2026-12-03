@@ -55,12 +55,13 @@ button.pri:active{background:var(--prih)}
 .hit{padding:8px 0;border-bottom:.571429px solid var(--dv);cursor:pointer}
 .hit .r{font-size:11px;color:var(--mut);direction:rtl;text-align:right}
 .hit .t{direction:rtl;text-align:right;font-size:17px;line-height:2}
+.sn{text-align:center;font-size:18px;font-weight:600;padding:6px 0;margin:6px 0;border:.571429px solid var(--dv);border-radius:4px}
 button.tab.on{color:#fff;background:var(--pri);border-color:var(--pri)}
 </style>
 <script src="plugins.js"></script><script src="code.js"></script></head>
 <body>
 <div class="top" id="top">
-<div class="row"><button type="button" class="tab on" id="t1" style="flex:1">Ayat</button><button type="button" class="tab" id="t2" style="flex:1">Kata</button><button type="button" class="tab" id="t3" style="flex:1">Cari</button></div>
+<div class="row"><button type="button" class="tab on" id="t1" style="flex:1">Ayat</button><button type="button" class="tab" id="t2" style="flex:1">Kata</button><button type="button" class="tab" id="t3" style="flex:1">Cari</button><button type="button" class="tab" id="t4" style="flex:1">Mushaf</button></div>
 <div id="p1">
 <div class="row"><div class="dd ar" id="dds"></div></div>
 <div class="row"><button type="button" id="ap">&lsaquo;</button><input class="field" id="an" type="number" min="1" placeholder="ayat" style="flex:1"><input class="field" id="an2" type="number" min="1" placeholder="s/d" style="flex:1"><button type="button" id="ax">&rsaquo;</button><button type="button" class="pri" id="ago">Tampil</button></div>
@@ -69,6 +70,10 @@ button.tab.on{color:#fff;background:var(--pri);border-color:var(--pri)}
 <div id="p2" style="display:none">
 <div class="row"><input class="field" id="wq" type="search" placeholder="Kata atau akar kata"><button type="button" class="pri" id="wgo">Cari</button></div>
 <div class="row"><div class="dd ar" id="ddw"></div></div>
+</div>
+<div id="p4" style="display:none">
+<div class="row"><div class="dd ar" id="ddm"></div></div>
+<div class="row"><button type="button" id="mp">&lsaquo;</button><input class="field" id="mn" type="number" min="1" max="604" placeholder="halaman" style="flex:1"><button type="button" id="mx">&rsaquo;</button><button type="button" class="pri" id="mgo">Buka</button></div>
 </div>
 <div id="p3" style="display:none">
 <div class="row"><input class="field" id="sq" type="search" placeholder="Cari kata di ayat Al-Qur'an"><button type="button" class="pri" id="sgo">Cari</button></div>
