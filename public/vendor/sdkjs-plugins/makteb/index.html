@@ -49,8 +49,10 @@ button.pri:active{background:var(--prih)}
 #prev,#next{flex:0 0 auto!important}
 @keyframes fin{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
 </style>
-<script src="plugins.js"></script><script src="code.js"></script></head>
+<script src="plugins.js"></script><script src="code.js"></script><style>.bh{display:none;align-items:center;gap:8px;margin:0 0 8px}.bh img{width:28px;height:28px;border-radius:7px;flex:none}.bh span{font-size:15px;font-weight:600;color:var(--fg)}@media (min-width:600px){.bh{display:flex}}</style>
+</head>
 <body>
+<div class="bh"><img src="icon@2x.png" alt=""><span>Makteb</span></div>
 <div class="top" id="top">
 <div class="row"><input class="field" id="q" type="search" placeholder="Cari judul kitab atau penulis"><button type="button" class="pri" id="go">Cari</button></div>
 <div class="row"><div class="dd" id="ddv"></div></div>
