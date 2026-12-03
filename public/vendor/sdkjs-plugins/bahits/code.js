@@ -110,7 +110,7 @@
       b.appendChild(u);
     }
   }
-  function listSrcOld(box, s, a) {
+  function listSrc(box, s, a) {
     var id = D.st[s - 1] + a, M = D.meta || {}, G = {}, order = [], seen = {};
     put(box, 'hd', 'Semua tafsir | ' + D.suwar[s - 1][1] + ' ' + s + ':' + a + '. Ketuk nama untuk membuka');
     function add(o) {
