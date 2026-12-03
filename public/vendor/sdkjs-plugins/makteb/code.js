@@ -1,4 +1,4 @@
-// MKT3
+// MKT4
 (function (window) {
   var API = 'https://api.makteb.org/mcp';
   var UA = 'Mozilla/5.0 (Linux; Android 14; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Mobile Safari/537.36';
@@ -400,7 +400,7 @@
     }
   }
   function startVolume() {
-    S.P = {}; S.last = 0; S.off = null; S.cur = 1;
+    FT++; S.P = {}; S.last = 0; S.off = null; S.cur = 1;
     tick('Memuat halaman');
     ensure(1).then(function () { return ensure(11); }).then(function () { calibrate(); show(1); }).catch(function (e) { msg(errtxt(e)); });
   }
@@ -429,6 +429,51 @@
       if (S.tocdd) S.tocdd.set(ix);
       msg('');
     }).catch(function (e) { msg(errtxt(e)); });
+  }
+  var FT = 0;
+  function locate(t, nq) {
+    var s = '', ix = [], i, ch;
+    for (i = 0; i < t.length; i++) {
+      ch = t.charAt(i);
+      if (!/[\u064b-\u0652\u0670\s]/.test(ch)) { s += ch; ix.push(i); }
+    }
+    var p = s.indexOf(nq);
+    return p < 0 ? -1 : ix[p];
+  }
+  function addHit(p, pos) {
+    var d = document.createElement('div');
+    d.className = 'hit';
+    d.style.cssText = 'padding:8px 0;border-bottom:.571429px solid var(--dv);cursor:pointer';
+    d.innerHTML = '<div style="font-size:11px;color:var(--mut);direction:ltr;text-align:left">hlm. ' + esc(p.page) + ' | unit ' + p.k + '</div><div>' + esc(p.text.substr(Math.max(0, pos - 40), 150)) + '</div>';
+    d.onclick = function () { show(p.k); };
+    el('ptxt').appendChild(d);
+  }
+  function findText() {
+    var q = el('fq').value.trim(), nq = ndn(q);
+    if (nq.length < 2) { msg('Kata terlalu pendek'); return; }
+    if (!S.slug) return;
+    var my = ++FT, n = 0;
+    el('ptxt').innerHTML = '';
+    el('phead').textContent = S.title + ' | ' + (S.vol || '') + ' | hasil cari: ' + q;
+    function step(a) {
+      if (my !== FT) return;
+      msg('Mencari "' + q + '": unit ' + a + (S.last ? ' dari ' + S.last : '') + ', ' + n + ' hasil');
+      ensure(a).then(function () {
+        if (my !== FT) return;
+        for (var k = a; k < a + 10; k++) {
+          var p = S.P[k];
+          if (!p || n >= 50) continue;
+          var pos = locate(p.text, nq);
+          if (pos >= 0) { n++; addHit(p, pos); }
+        }
+        if (n >= 50 || !S.P[a] || (S.last && a + 10 > S.last)) {
+          msg(n ? ('Selesai: ' + n + ' hasil' + (n >= 50 ? ' (maksimum 50)' : '') + ', ketuk untuk membuka') : 'Tidak ketemu di jilid ini');
+          return;
+        }
+        step(a + 10);
+      }).catch(function (e) { if (my === FT) msg(errtxt(e)); });
+    }
+    step(1);
   }
   function curPassage() {
     var p = null;
@@ -494,13 +539,19 @@
     mkdd('ddv', [{ v: '', t: 'Semua tradisi' }, { v: 'sunni', t: 'Sunni' }, { v: 'shia', t: 'Syiah' }], function (v) { SR.trad = v; }, false).set('');
     el('go').onclick = doSearch;
     el('q').onkeydown = function (e) { if (e.key === 'Enter') doSearch(); };
-    el('back').onclick = function () { showView(false); };
+    el('back').onclick = function () { FT++; showView(false); };
     el('prev').onclick = function () { if (S.cur > 1) show(S.cur - 10); };
     el('next').onclick = function () {
       if (S.last && S.cur + 10 > S.last) { msg('Akhir jilid' + (S.vols.length > 1 ? ', pilih jilid lain' : '')); return; }
       show(S.cur + 10);
     };
     el('ins').onclick = insert;
+    var fr = document.createElement('div');
+    fr.className = 'row';
+    fr.innerHTML = '<input class="field" id="fq" type="search" placeholder="Cari kata di jilid ini"><button type="button" id="fgo">Cari</button>';
+    el('phead').parentNode.insertBefore(fr, el('phead'));
+    el('fgo').onclick = findText;
+    el('fq').onkeydown = function (e) { if (e.key === 'Enter') findText(); };
     el('fn').onclick = footnote;
     document.addEventListener('click', closeDD);
     if (!http()) msg('Peringatan: HTTP native tidak ditemukan, API Makteb kemungkinan diblokir CORS');
