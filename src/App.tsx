@@ -81,6 +81,12 @@ export default function App() {
     return () => window.removeEventListener('zs-open-new', f)
   }, [])
   const handles = useRef<Record<string, EditorHandle>>({})
+  useEffect(() => {
+    const w = window as any
+    const ok = ['system', 'light', 'classic-light', 'dark', 'contrast-dark', 'gray', 'modern-light', 'modern-dark', 'zen-light', 'zen-dark']
+    w.__zenSetTheme = (v: string) => { if (ok.includes(v)) setTheme(v as Theme) }
+    return () => { delete w.__zenSetTheme }
+  }, [])
 
   useEffect(() => {
     applyTheme(theme)

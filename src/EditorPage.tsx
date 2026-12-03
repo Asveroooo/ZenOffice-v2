@@ -79,7 +79,7 @@ export function EditorPage(props: Props) {
     const tid = editorThemeId(theme)
     try { localStorage.setItem('ui-theme-id', tid) } catch {}
     const frame = mountRef.current?.querySelector('iframe') as HTMLIFrameElement | null
-    try { (frame?.contentWindow as any)?.Common?.UI?.Themes?.setTheme?.(tid) } catch {}
+    try { const cw = frame?.contentWindow as any; if (cw) cw.__zenPush = 1; try { cw?.Common?.UI?.Themes?.setTheme?.(tid) } finally { if (cw) cw.__zenPush = 0 } } catch {}
     try { applyZen(frame, theme) } catch {}
   }
 
