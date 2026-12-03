@@ -1,10 +1,10 @@
 {
   "name": "Kucing",
   "guid": "asc.{3E9B2D7A-5C14-4F68-9A0D-7B6E1C8F2A53}",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "variations": [
     {
-      "description": "Kucing lucu beranimasi untuk menghibur",
+      "description": "Kucing 3D beranimasi untuk menghibur",
       "url": "index.html",
       "type": "panel",
       "icons": ["icon.png", "icon@2x.png"],
@@ -15,6 +15,7 @@
       "isSystem": false,
       "initDataType": "none",
       "initData": "",
+      "events": ["onTargetPositionChanged"],
       "buttons": []
     }
   ]
