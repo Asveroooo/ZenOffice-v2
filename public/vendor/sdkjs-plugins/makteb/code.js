@@ -1,4 +1,4 @@
-// MKT1
+// MKT2
 (function (window) {
   var API = 'https://api.makteb.org/mcp';
   var UA = 'Mozilla/5.0 (Linux; Android 14; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Mobile Safari/537.36';
@@ -107,7 +107,7 @@
       var d = document.createElement('div');
       d.className = 'di';
       d.setAttribute('data-v', String(it.v));
-      d.textContent = it.t;
+      d.textContent = it.t; if (it.pad) d.style[ar ? 'paddingRight' : 'paddingLeft'] = (20 + it.pad * 12) + 'px';
       d.onclick = function (e) { e.stopPropagation(); set(it.v); root.classList.remove('open'); onPick(it.v); };
       l.appendChild(d);
     });
@@ -130,8 +130,8 @@
     closeDD();
   }
   function parseSearch(t) {
-    var re = /- \*\*\[(.+?)\]\((.+?)\)\*\* \((.*?)\)\s*\n\s*- Author: (.*?)\s*\n\s*- Slug: `([^`]+)`/g, m, o = [];
-    while ((m = re.exec(t))) o.push({ en: m[1], ar: m[3], author: m[4], slug: m[5] });
+    var re = /- \*\*\[(.+?)\]\((.+?)\)\*\* \((.*?)\)\s*\n\s*- Author: (.*?)\s*\n\s*- Slug: `([^`]+)`(?: \| Public: `([^`]+)`)?/g, m, o = [];
+    while ((m = re.exec(t))) o.push({ en: m[1], ar: m[3], author: m[4], slug: m[5], pub: m[6] || m[5] });
     return o;
   }
   function parseToc(t) {
@@ -140,7 +140,7 @@
     var ch = [], L = t.split('\n'), i, m;
     for (i = 0; i < L.length; i++) {
       m = L[i].match(/^\d+\. \*\*(.+?)\*\*\s+\(Unit #(\d+)\)/);
-      if (m) ch.push({ t: m[1].replace(/\s+/g, ' ').trim(), u: parseInt(m[2], 10) });
+      if (m) ch.push({ t: m[1].replace(/\s+/g, ' ').trim(), k: parseInt(m[2], 10), pad: 0 });
     }
     var tm = t.match(/and (\d+) more chapters/);
     return { vols: vols, ch: ch, trunc: tm ? parseInt(tm[1], 10) : 0 };
@@ -181,6 +181,68 @@
       box.appendChild(c);
     });
   }
+  var AID = null, PAGE = 'https://makteb.org/book/';
+  function hget(u) {
+    var p = http().request({ url: u, method: 'GET', headers: { 'User-Agent': UA }, responseType: 'text', connectTimeout: 10000, readTimeout: 30000 }).then(function (r) {
+      if (!r || r.status < 200 || r.status >= 300) throw new Error('http ' + (r && r.status));
+      return typeof r.data === 'string' ? r.data : JSON.stringify(r.data);
+    });
+    return wait(p, 35000);
+  }
+  function hpost(u, body, id) {
+    var p = http().request({ url: u, method: 'POST', headers: { 'User-Agent': UA, 'Next-Action': id, 'Content-Type': 'text/plain;charset=UTF-8', 'Accept': 'text/x-component' }, data: body, responseType: 'text', connectTimeout: 10000, readTimeout: 40000 }).then(function (r) {
+      if (!r || r.status < 200 || r.status >= 300) throw new Error('http ' + (r && r.status));
+      return typeof r.data === 'string' ? r.data : JSON.stringify(r.data);
+    });
+    return wait(p, 45000);
+  }
+  function getAid() {
+    if (AID) return Promise.resolve(AID);
+    return hget(PAGE + S.pub).then(function (h) {
+      var js = [], re = /src="([^"]+\.js[^"]*)"/g, m, i = 0;
+      while ((m = re.exec(h))) js.push(m[1]);
+      js.sort(function (a, b) { return (b.indexOf('%5Bslug%5D') >= 0) - (a.indexOf('%5Bslug%5D') >= 0); });
+      function next() {
+        if (i >= js.length) throw new Error('ID aksi daftar bab tidak ketemu');
+        var s = js[i++];
+        return hget(s.charAt(0) === '/' ? 'https://makteb.org' + s : s).then(function (t) {
+          var m2 = t.match(/"([0-9a-f]{32,64})",[a-z]\.callServer,void 0,[a-z]\.findSourceMapURL,"fetchTocAction"/);
+          if (m2) { AID = m2[1]; return AID; }
+          return next();
+        }, function () { return next(); });
+      }
+      return next();
+    });
+  }
+  function parseRsc(t) {
+    var i = t.indexOf('\n1:'), out = [];
+    if (i < 0) return out;
+    var line = t.substring(i + 3), j = line.indexOf('\n');
+    if (j >= 0) line = line.substring(0, j);
+    var d = JSON.parse(line), L = (d && d.chapters) || [];
+    L.forEach(function (c) {
+      if (c && typeof c.pageIndex === 'number' && c.title) out.push({ t: String(c.title).replace(/\s+/g, ' ').trim(), k: c.pageIndex, pad: Math.max(0, (c.level || 1) - 1) });
+    });
+    return out;
+  }
+  function fullToc(vol) {
+    if (!http()) return Promise.reject(new Error('tanpa HTTP native'));
+    var tried = false;
+    function go() {
+      return getAid().then(function (id) {
+        return hpost(PAGE + S.pub, JSON.stringify([S.pub, vol || null]), id);
+      }).then(function (t) {
+        var ch = parseRsc(t);
+        if (!ch.length) throw new Error('daftar bab kosong');
+        return ch;
+      }).catch(function (e) {
+        if (tried) throw e;
+        tried = true; AID = null;
+        return go();
+      });
+    }
+    return go();
+  }
   function loadToc(vol) {
     var a = { slug: S.slug };
     if (vol) a.volume = vol;
@@ -189,20 +251,20 @@
   function applyToc(p) {
     S.toc = p.ch;
     S.note = p.trunc ? (' | daftar isi dipotong server, ' + p.trunc + ' bab lainnya tidak tampil') : '';
-    var items = p.ch.map(function (c, i) { return { v: i, t: c.t }; });
+    var items = p.ch.map(function (c, i) { return { v: i, t: c.t, pad: c.pad || 0 }; });
     if (!items.length) items = [{ v: 0, t: '(tanpa daftar isi)' }];
     S.tocdd = mkdd('ddt', items, function (v) {
       var c = S.toc[v];
       if (!c) return;
       if (S.off === null) { msg('Posisi bab belum bisa dihitung untuk jilid ini'); return; }
-      show(c.u + S.off);
+      show(c.k + S.off);
     }, true);
     S.tocdd.set(0);
   }
   function openBook(r) {
-    S.slug = r.slug; S.title = r.en; S.author = r.author; S.vols = []; S.vol = null;
+    S.slug = r.slug; S.pub = r.pub || r.slug; S.title = r.en; S.author = r.author; S.vols = []; S.vol = null;
     tick('Membuka kitab');
-    loadToc(null).then(function (p) {
+    loadToc(null).then(function (p0) { return fullToc(p0.vols.length ? p0.vols[0] : null).then(function (ch) { return { vols: p0.vols, ch: ch, trunc: 0 }; }, function () { return p0; }); }).then(function (p) {
       S.vols = p.vols;
       S.vol = S.vols.length ? S.vols[0] : null;
       applyToc(p);
@@ -211,7 +273,7 @@
         vr.style.display = 'flex';
         mkdd('ddj', S.vols.map(function (v) { return { v: v, t: v }; }), function (v) {
           tick('Membuka ' + v);
-          loadToc(v).then(function (p2) { S.vol = v; applyToc(p2); startVolume(); }).catch(function (e) { msg(errtxt(e)); });
+          fullToc(v).then(function (ch) { return { ch: ch, trunc: 0 }; }, function () { return loadToc(v); }).then(function (p2) { S.vol = v; applyToc(p2); startVolume(); }).catch(function (e) { msg(errtxt(e)); });
         }, false).set(S.vol);
       } else {
         vr.style.display = 'none';
@@ -248,6 +310,18 @@
   }
   function calibrate() {
     S.off = null;
+    var ks = Object.keys(S.P).map(Number).sort(function (a, b) { return a - b; });
+    for (var n = 0; n < S.toc.length && n < 6; n++) {
+      var c = S.toc[n];
+      var t = ndn(c.t.replace(/^(\([^)]*\)|[\d\u0660-\u0669]+\s*-)\s*/, '')).slice(0, 16);
+      if (t.length < 6) continue;
+      for (var i = 0; i < ks.length; i++) {
+        if (ndn(S.P[ks[i]].text).indexOf(t) >= 0) { S.off = ks[i] - c.k; return; }
+      }
+    }
+  }
+  function calibOld() {
+    S.off = null;
     var c = S.toc[0];
     if (!c) return;
     var t = ndn(c.t.replace(/^(\([^)]*\)|[\d\u0660-\u0669]+\s*-)\s*/, '')).slice(0, 16);
@@ -283,7 +357,7 @@
       var f = ps[0], l = ps[ps.length - 1];
       el('phead').textContent = S.title + ' | ' + S.author + ' | juz ' + f.vol + ' hlm. ' + f.page + (l.page !== f.page ? ('-' + l.page) : '') + S.note;
       var ix = 0;
-      if (S.off !== null) for (var i = 0; i < S.toc.length; i++) if (S.toc[i].u + S.off <= a) ix = i;
+      if (S.off !== null) for (var i = 0; i < S.toc.length; i++) if (S.toc[i].k + S.off <= a) ix = i;
       if (S.tocdd) S.tocdd.set(ix);
       msg('');
     }).catch(function (e) { msg(errtxt(e)); });
