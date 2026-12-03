@@ -1,0 +1,368 @@
+// BHQ1
+(function (window) {
+  var BASE = 'https://tafsir.app', REV = '?json_rev=20261013a';
+  var UA = 'Mozilla/5.0 (Linux; Android 14; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Mobile Safari/537.36';
+  var D = { suwar: null, st: null, quran: null, nq: null, src: null };
+  var ST = { tab: 1, s: 1, a: 1, a2: 0, src: "", wsrc: "", q: "", ref: "", rg: "", t: "", wd: "" };
+  var cache = {}, chain = Promise.resolve(), lastT = 0, GAP = 500, TK = null, SN = 0, DD = {};
+  var MJ = /معجم|مفردات|لسان|الصحاح|القاموس|مقاييس|عمدة الحفاظ|بصائر|جذور|الاشتقاقي/;
+  function el(id) { return document.getElementById(id); }
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  function ar(n) { return String(n).replace(/\d/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.charAt(d); }); }
+  function norm(s) { return String(s || '').replace(/[\u0640\u064b-\u065f\u0670\u06d6-\u06ed]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/\s+/g, ' ').trim(); }
+  function stopTick() { if (TK) { clearInterval(TK); TK = null; } }
+  function msg(t) { stopTick(); el('msg').textContent = t || ""; }
+  function tick(t) {
+    stopTick();
+    var s0 = Date.now();
+    el('msg').textContent = t + '...';
+    TK = setInterval(function () { el('msg').textContent = t + '... ' + Math.round((Date.now() - s0) / 1000) + ' dtk'; }, 1000);
+  }
+  function errtxt(e) {
+    var m = String((e && e.message) || e);
+    if (m === 'timeout') return 'Error: server lama merespons, coba lagi';
+    return 'Error: ' + m;
+  }
+  function plain(h) {
+    var s = String(h || "").replace(/<br\s*\/?>/gi, '\n').replace(/<\/(p|div|h\d|li)>/gi, '\n');
+    var d = new DOMParser().parseFromString(s, 'text/html');
+    return (d.body.textContent || "").split('\n').map(function (x) { return x.trim(); }).filter(Boolean).join('\n');
+  }
+  function parseRes(t) {
+    var d;
+    try { d = JSON.parse(t); } catch (e) { return plain(t); }
+    if (d && d.error && !d.data) throw new Error(String(d.error));
+    var x = (d && d.data !== undefined) ? d.data : d;
+    return plain(typeof x === 'string' ? x : JSON.stringify(x, null, 1));
+  }
+  function http() {
+    var list = [];
+    try { list.push(window.top); } catch (e) { }
+    var w = window;
+    for (var i = 0; i < 6 && w; i++) {
+      list.push(w);
+      try { if (w === w.parent) break; w = w.parent; } catch (e2) { break; }
+    }
+    for (var j = 0; j < list.length; j++) {
+      try {
+        var c = list[j].Capacitor;
+        if (c && c.Plugins && c.Plugins.CapacitorHttp) return c.Plugins.CapacitorHttp;
+      } catch (e3) { }
+    }
+    return null;
+  }
+  function wait(p, ms) {
+    return new Promise(function (ok, no) {
+      var t = setTimeout(function () { no(new Error('timeout')); }, ms);
+      p.then(function (v) { clearTimeout(t); ok(v); }, function (e) { clearTimeout(t); no(e); });
+    });
+  }
+  function rget(u) {
+    var h = http(), p;
+    if (h) {
+      p = h.request({ url: u, method: 'GET', headers: { 'User-Agent': UA }, responseType: 'text', connectTimeout: 10000, readTimeout: 40000 }).then(function (r) {
+        if (!r || r.status < 200 || r.status >= 300) throw new Error('http ' + (r && r.status));
+        return typeof r.data === 'string' ? r.data : JSON.stringify(r.data);
+      });
+    } else {
+      p = fetch(u).then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.text(); });
+    }
+    return wait(p, 60000);
+  }
+  function srv(path) {
+    if (cache[path]) return Promise.resolve(cache[path]);
+    var run = function () {
+      var w = Math.max(0, lastT + GAP - Date.now());
+      return new Promise(function (ok) { setTimeout(ok, w); }).then(function () {
+        lastT = Date.now();
+        var t0 = Date.now();
+        return rget(BASE + path).then(function (t) { console.log('BHQ1 ok', path.slice(0, 70), Date.now() - t0, 'ms'); return t; }, function (e) { console.log('BHQ1 err', path.slice(0, 70), e.message); throw e; });
+      });
+    };
+    var q = chain.then(run, run);
+    chain = q.then(function () { }, function () { });
+    return q.then(function (t) { cache[path] = t; return t; });
+  }
+  function q2(o) { return Object.keys(o).map(function (k) { return encodeURIComponent(k) + '=' + encodeURIComponent(o[k]); }).join('&'); }
+  function loadSuwar() {
+    if (D.suwar) return Promise.resolve();
+    return srv('/').then(function (h) {
+      delete cache['/'];
+      var m = h.match(/suwar:(\[(?:\[\d+,"[^"]*"\],?)+\])/);
+      if (!m) throw new Error('daftar surah tidak terbaca dari halaman');
+      var L = JSON.parse(m[1]);
+      if (L.length !== 114) throw new Error('daftar surah tidak lengkap');
+      var st = [0];
+      L.forEach(function (x, i) { st[i + 1] = st[i] + x[0]; });
+      D.suwar = L; D.st = st;
+    });
+  }
+  function loadSources() {
+    if (D.src) return Promise.resolve();
+    return srv('/sources/sources.json' + REV).then(function (t) {
+      delete cache['/sources/sources.json' + REV];
+      var d = JSON.parse(t), L = [];
+      Object.keys(d).forEach(function (k) {
+        var o = d[k] || {};
+        L.push({ k: k, t: o.short_name || o['الاسم'] || k, n: o['الاسم'] || "", a: o['المؤلف'] || "", o: (typeof o.order === 'number') ? o.order : 9999 });
+      });
+      L.sort(function (x, y) { return x.o - y.o; });
+      D.src = L;
+    });
+  }
+  function loadQuran() {
+    if (D.quran) return Promise.resolve();
+    return loadSuwar().then(function () { return srv('/sources/quran.json' + REV); }).then(function (t) {
+      delete cache['/sources/quran.json' + REV];
+      var q = JSON.parse(t);
+      if (!q || q.length !== 6236) throw new Error('quran.json tidak sesuai (' + (q && q.length) + ')');
+      D.quran = q;
+      D.nq = q.map(function (x) { return norm(x[1]); });
+    });
+  }
+  function srcOf(k) {
+    if (!k || !D.src) return null;
+    for (var i = 0; i < D.src.length; i++) if (D.src[i].k === k) return D.src[i];
+    return null;
+  }
+  function closeDD() {
+    var a = document.querySelectorAll('.dd.open');
+    for (var i = 0; i < a.length; i++) a[i].classList.remove('open');
+  }
+  function mkdd(id, items, onPick) {
+    var root = el(id);
+    root.innerHTML = '<button type="button" class="ddb"><span></span><svg class="chev" viewBox="0 0 12 12"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="ddl"></div>';
+    var b = root.children[0], l = root.children[1], tx = b.children[0];
+    function set(v) {
+      var cur = String(v);
+      for (var i = 0; i < l.children.length; i++) {
+        var on = l.children[i].getAttribute('data-v') === cur;
+        l.children[i].classList.toggle('sel', on);
+        if (on) tx.textContent = items[i].t;
+      }
+    }
+    items.forEach(function (it) {
+      var d = document.createElement('div');
+      d.className = 'di';
+      d.setAttribute('data-v', String(it.v));
+      d.textContent = it.t;
+      d.onclick = function (e) { e.stopPropagation(); set(it.v); root.classList.remove('open'); onPick(it.v); };
+      l.appendChild(d);
+    });
+    b.onclick = function (e) {
+      e.stopPropagation();
+      var o = !root.classList.contains('open');
+      closeDD();
+      if (o) {
+        root.classList.add('open');
+        var s = l.querySelector('.sel');
+        if (s) l.scrollTop = Math.max(0, s.offsetTop - 60);
+      }
+    };
+    return { set: set };
+  }
+  function put(box, cls, txt) {
+    var d = document.createElement('div');
+    d.className = cls;
+    d.textContent = txt;
+    box.appendChild(d);
+    return d;
+  }
+  function showAyah() {
+    var s = ST.s, n = D.suwar[s - 1][0], a = Math.max(1, Math.min(ST.a, n));
+    var e = ST.a2 > a ? Math.min(ST.a2, n, a + 29) : a, my = ++SN;
+    ST.a = a; ST.a2 = e > a ? e : 0;
+    el('an').value = a; el('an2').value = e > a ? e : "";
+    tick('Memuat ayat');
+    loadQuran().then(function () {
+      if (my !== SN) return;
+      var L = [], k, nm = D.suwar[s - 1][1];
+      for (k = a; k <= e; k++) L.push(D.quran[D.st[s - 1] + k - 1][1] + ' \uFD3F' + ar(k) + '\uFD3E');
+      ST.q = L.join(' ');
+      ST.rg = a + (e > a ? '-' + e : "");
+      ST.ref = nm + ': ' + ar(a) + (e > a ? '-' + ar(e) : "");
+      ST.t = "";
+      var box = el('out');
+      box.innerHTML = "";
+      put(box, 'hd', nm + ' (' + s + '), ayat ' + ST.rg + ' dari ' + n);
+      put(box, 'q', ST.q);
+      if (!ST.src) { msg(""); return; }
+      var tf = put(box, 'tf', 'Memuat...');
+      tick('Memuat ' + ((srcOf(ST.src) || {}).t || ST.src));
+      return srv('/get.php?' + q2({ src: ST.src, s: s, a: a, ver: 1 })).then(function (t) {
+        if (my !== SN) return;
+        var d = parseRes(t);
+        ST.t = d;
+        tf.textContent = d || '(kosong untuk ayat ini)';
+        msg("");
+      });
+    }).catch(function (x) { if (my === SN) msg(errtxt(x)); });
+  }
+  function step(d) {
+    var n = D.suwar[ST.s - 1][0];
+    ST.a2 = 0;
+    if (d > 0) {
+      if (ST.a < n) ST.a++;
+      else if (ST.s < 114) { ST.s++; ST.a = 1; DD.s.set(ST.s); }
+      else return;
+    } else {
+      if (ST.a > 1) ST.a--;
+      else if (ST.s > 1) { ST.s--; ST.a = D.suwar[ST.s - 1][0]; DD.s.set(ST.s); }
+      else return;
+    }
+    showAyah();
+  }
+  function doWord() {
+    var w = el('wq').value.trim();
+    if (!w) return;
+    if (!ST.wsrc) { msg('Pilih sumber kamus dulu'); return; }
+    var my = ++SN;
+    tick('Mencari kata');
+    srv('/get_word.php?' + q2({ src: ST.wsrc, w: w })).then(function (t) {
+      if (my !== SN) return;
+      var d = parseRes(t), box = el('out'), o = srcOf(ST.wsrc);
+      box.innerHTML = "";
+      put(box, 'hd', ((o && o.t) || ST.wsrc) + ' | ' + w);
+      put(box, 'tf', d || '(tidak ada hasil)');
+      ST.t = d; ST.wd = w;
+      msg(d ? "" : 'Tidak ada hasil');
+    }).catch(function (x) { if (my === SN) msg(errtxt(x)); });
+  }
+  function sa(id) {
+    var s = 1;
+    while (s < 114 && D.st[s] < id) s++;
+    return [s, id - D.st[s - 1]];
+  }
+  function addHit(id) {
+    var p = sa(id), box = el('out');
+    var d = document.createElement('div');
+    d.className = 'hit';
+    put(d, 'r', D.suwar[p[0] - 1][1] + ' : ' + ar(p[1]));
+    put(d, 't', D.quran[id - 1][1]);
+    d.onclick = function () {
+      ST.s = p[0]; ST.a = p[1]; ST.a2 = 0;
+      setTab(1);
+      DD.s.set(ST.s);
+      showAyah();
+    };
+    box.appendChild(d);
+  }
+  function doFind() {
+    var q = norm(el('sq').value);
+    if (q.length < 2) { msg('Kata terlalu pendek'); return; }
+    var my = ++SN;
+    tick('Mencari');
+    loadQuran().then(function () {
+      if (my !== SN) return;
+      var T = q.split(' '), n = 0, tot = 0, box = el('out');
+      box.innerHTML = "";
+      for (var i = 0; i < D.nq.length; i++) {
+        var x = D.nq[i], ok = true;
+        for (var j = 0; j < T.length; j++) if (x.indexOf(T[j]) < 0) { ok = false; break; }
+        if (!ok) continue;
+        tot++;
+        if (n < 100) { n++; addHit(i + 1); }
+      }
+      msg(tot ? ('Ditemukan ' + tot + ' ayat' + (tot > 100 ? ', menampilkan 100 pertama' : "") + ', ketuk untuk membuka') : 'Tidak ketemu');
+    }).catch(function (x) { if (my === SN) msg(errtxt(x)); });
+  }
+  function setTab(n) {
+    ST.tab = n; SN++;
+    [1, 2, 3].forEach(function (i) {
+      el('p' + i).style.display = i === n ? 'block' : 'none';
+      el('t' + i).classList.toggle('on', i === n);
+    });
+    el('nv').style.display = n === 3 ? 'none' : "";
+    el('ia').style.display = n === 1 ? "" : 'none';
+    closeDD();
+    msg("");
+  }
+  function sel() {
+    try { return String(window.getSelection().toString() || "").trim(); } catch (e) { return ""; }
+  }
+  function paste(t) {
+    var h = t.split('\n').filter(function (l) { return l.trim(); }).map(function (l) {
+      return '<p dir="rtl" style="text-align:right;direction:rtl;font-family:Amiri">' + esc(l) + '</p>';
+    }).join("");
+    window.Asc.plugin.executeMethod('PasteHtml', [h]);
+  }
+  function insAyah() {
+    var t = sel() || (ST.q ? ST.q + ' [' + ST.ref + ']' : "");
+    if (!t) { msg('Belum ada ayat'); return; }
+    paste(t);
+  }
+  function insText() {
+    var t = sel() || ST.t;
+    if (!t) { msg('Belum ada teks'); return; }
+    paste(t);
+  }
+  function foot() {
+    var t, o;
+    if (ST.tab === 2) {
+      o = srcOf(ST.wsrc);
+      if (!o || !ST.wd) { msg('Belum ada hasil'); return; }
+      t = (o.a ? o.a + ', ' : "") + (o.n || o.t) + ', entri: ' + ST.wd + '.';
+    } else {
+      if (!ST.q) { msg('Belum ada ayat'); return; }
+      o = srcOf(ST.src);
+      var qs = 'QS. ' + D.suwar[ST.s - 1][1] + ' (' + ST.s + '): ' + ST.rg + '.';
+      t = o ? ((o.a ? o.a + ', ' : "") + (o.n || o.t) + ', ' + qs) : qs;
+    }
+    window.Asc.scope = { text: t };
+    window.Asc.plugin.callCommand(function () {
+      try {
+        var fn = Api.GetDocument().AddFootnote();
+        if (!fn) return false;
+        fn.AddText(Asc.scope.text);
+        fn.MoveCursorToNoteReference(false);
+        return true;
+      } catch (e) { return false; }
+    }, false, true, function (ok) { msg(ok ? "" : 'Footnote gagal'); });
+  }
+  function build() {
+    DD.s = mkdd('dds', D.suwar.map(function (x, i) { return { v: i + 1, t: (i + 1) + '. ' + x[1] }; }), function (v) { ST.s = v; ST.a = 1; ST.a2 = 0; showAyah(); });
+    DD.s.set(1);
+    var all = D.src.map(function (o) { return { v: o.k, t: o.t }; });
+    DD.t = mkdd('ddt', [{ v: "", t: "Teks Al-Qur'an saja" }].concat(all), function (v) { ST.src = v; showAyah(); });
+    DD.t.set("");
+    var A = D.src.filter(function (o) { return MJ.test(o.n + ' ' + o.t); });
+    var B = D.src.filter(function (o) { return !MJ.test(o.n + ' ' + o.t); });
+    DD.w = mkdd('ddw', [{ v: "", t: 'Pilih sumber kamus' }].concat(A.concat(B).map(function (o) { return { v: o.k, t: o.t }; })), function (v) { ST.wsrc = v; if (el('wq').value.trim()) doWord(); });
+    DD.w.set("");
+  }
+  function rd() { return D.suwar && D.src && DD.s; }
+  function sync() {
+    try {
+      var P = window.parent, cs = P.getComputedStyle(P.document.documentElement), rs = document.documentElement.style;
+      var M = [['--bg', '--background-normal'], ['--fg', '--text-normal'], ['--mut', '--text-secondary'], ['--bd', '--border-regular-control'], ['--dv', '--border-divider'], ['--hov', '--highlight-button-hover'], ['--sel', '--highlight-button-pressed'], ['--pri', '--background-primary-dialog-button'], ['--prih', '--highlight-primary-dialog-button-hover']];
+      M.forEach(function (m) { var v = cs.getPropertyValue(m[1]).trim(); if (v) rs.setProperty(m[0], v); });
+    } catch (e) { }
+  }
+  function theme() { sync(); setTimeout(sync, 100); setTimeout(sync, 500); }
+  window.Asc.plugin.onThemeChanged = theme;
+  window.Asc.plugin.init = function () {
+    theme();
+    el('t1').onclick = function () { setTab(1); };
+    el('t2').onclick = function () { setTab(2); };
+    el('t3').onclick = function () { setTab(3); };
+    el('ap').onclick = function () { if (rd()) step(-1); };
+    el('ax').onclick = function () { if (rd()) step(1); };
+    function go() { if (!rd()) return; ST.a = +el('an').value || 1; ST.a2 = +el('an2').value || 0; showAyah(); }
+    el('ago').onclick = go;
+    el('an').onkeydown = function (e) { if (e.key === 'Enter') go(); };
+    el('an2').onkeydown = function (e) { if (e.key === 'Enter') go(); };
+    el('wgo').onclick = doWord;
+    el('wq').onkeydown = function (e) { if (e.key === 'Enter') doWord(); };
+    el('sgo').onclick = doFind;
+    el('sq').onkeydown = function (e) { if (e.key === 'Enter') doFind(); };
+    el('ia').onclick = insAyah;
+    el('it').onclick = insText;
+    el('fn').onclick = foot;
+    document.addEventListener('click', closeDD);
+    if (!http()) msg('Peringatan: HTTP native tidak ditemukan, tafsir.app kemungkinan diblokir CORS');
+    console.log('BHQ1 init', !!http());
+    tick('Memuat daftar surah dan sumber');
+    loadSuwar().then(loadSources).then(function () { build(); showAyah(); }).catch(function (e) { msg(errtxt(e)); });
+  };
+  window.Asc.plugin.button = function () { window.Asc.plugin.executeCommand('close', ""); };
+})(window);
