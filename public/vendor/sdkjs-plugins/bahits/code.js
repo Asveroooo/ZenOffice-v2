@@ -1,4 +1,4 @@
-// BHQ3
+// BHQ4
 (function (window) {
   var BASE = 'https://tafsir.app', REV = '?json_rev=20261013a';
   var UA = 'Mozilla/5.0 (Linux; Android 14; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Mobile Safari/537.36';
@@ -95,6 +95,8 @@
       var st = [0];
       L.forEach(function (x, i) { st[i + 1] = st[i] + x[0]; });
       D.suwar = L; D.st = st; var pm = h.match(/mushaf_pgs:\[([\d,]+)\]/); D.pgs = pm ? pm[1].split(',').map(Number) : null;
+      var bm = h.match(/books:\[((?:"[^"]*",?)+)\]/);
+      D.bk = bm ? JSON.parse('[' + bm[1] + ']') : ['alsihah', 'basair-tamyeez', 'ishtiqaqi', 'lisan', 'maqayees', 'mufradat-ragheb', 'qamoos', 'quran-roots', 'umdah-alhufadh'];
     });
   }
   function loadSources() {
@@ -161,6 +163,46 @@
     };
     return { set: set };
   }
+  function hl(node, txt, q) {
+    txt = String(txt || ""); node.textContent = "";
+    var T = norm(q).split(' ').filter(function (x) { return x; });
+    var DI = /[\u0640\u064b-\u065f\u0670\u06d6-\u06ed]/;
+    if (!T.length) { node.textContent = txt; return 0; }
+    var n = "", mp = [], mk = [], i, j, c, p, s, e, cnt = 0, t, m;
+    for (i = 0; i < txt.length; i++) {
+      c = txt.charAt(i);
+      if (DI.test(c)) continue;
+      n += c.replace(/[أإآٱ]/, 'ا').replace('ى', 'ي').replace('ة', 'ه');
+      mp.push(i);
+    }
+    for (j = 0; j < T.length; j++) {
+      t = T[j]; p = n.indexOf(t);
+      while (p >= 0) {
+        s = mp[p]; e = mp[p + t.length - 1] + 1;
+        while (e < txt.length && DI.test(txt.charAt(e))) e++;
+        for (i = s; i < e; i++) mk[i] = 1;
+        cnt++;
+        p = n.indexOf(t, p + t.length);
+      }
+    }
+    if (!cnt) { node.textContent = txt; return 0; }
+    i = 0;
+    while (i < txt.length) {
+      s = i; c = mk[i] ? 1 : 0;
+      while (i < txt.length && (mk[i] ? 1 : 0) === c) i++;
+      if (c) { m = document.createElement('mark'); m.textContent = txt.slice(s, i); node.appendChild(m); }
+      else node.appendChild(document.createTextNode(txt.slice(s, i)));
+    }
+    return cnt;
+  }
+  function applyHL() {
+    var q = el('hf').value, a = el('out').querySelectorAll('.q,.tf,.sn'), i, c = 0;
+    for (i = 0; i < a.length; i++) {
+      if (a[i].querySelector('img')) continue;
+      c += hl(a[i], a[i].textContent, q);
+    }
+    return c;
+  }
   function put(box, cls, txt) {
     var d = document.createElement('div');
     d.className = cls;
@@ -185,7 +227,7 @@
       var box = el('out');
       box.innerHTML = "";
       put(box, 'hd', nm + ' (' + s + '), ayat ' + ST.rg + ' dari ' + n);
-      put(box, 'q', ST.q);
+      put(box, 'q', ST.q); applyHL();
       if (!ST.src) { msg(""); return; }
       var tf = put(box, 'tf', 'Memuat...');
       tick('Memuat ' + ((srcOf(ST.src) || {}).t || ST.src));
@@ -193,7 +235,7 @@
         if (my !== SN) return;
         var d = parseRes(t);
         ST.t = d;
-        if (ST.src === 'iraab-graphs') { svgShow(tf, t); ST.t = ""; } else tf.textContent = d || '(kosong untuk ayat ini)';
+        if (ST.src === 'iraab-graphs') { svgShow(tf, t); ST.t = ""; } else tf.textContent = d || '(kosong untuk ayat ini)'; applyHL();
         msg("");
       });
     }).catch(function (x) { if (my === SN) msg(errtxt(x)); });
@@ -212,6 +254,56 @@
     }
     showAyah();
   }
+  function loadWords() {
+    if (D.aw) return Promise.resolve();
+    var u = '/sources/arabic_words.json' + REV;
+    return srv(u).then(function (t) {
+      delete cache[u];
+      var d = JSON.parse(t), L = [];
+      Object.keys(d).forEach(function (k) { L.push([k, norm(k), String(d[k])]); });
+      D.aw = L;
+    });
+  }
+  function allWords(w) {
+    var q = norm(w), my = ++SN;
+    ST.hw = "";
+    tick('Mencari di indeks kamus');
+    loadWords().then(function () {
+      if (my !== SN) return;
+      var R = [], i, x, p, box = el('out');
+      for (i = 0; i < D.aw.length; i++) {
+        x = D.aw[i]; p = x[1].indexOf(q);
+        if (p < 0) continue;
+        R.push([x[1] === q ? 0 : (p === 0 ? 1 : 2), x]);
+      }
+      R.sort(function (a, b) { return a[0] - b[0] || a[1][1].length - b[1][1].length; });
+      box.innerHTML = "";
+      put(box, 'hd', 'Semua kamus | ' + w);
+      R.slice(0, 60).forEach(function (r) {
+        var e = r[1], d = document.createElement('div'), seen = {};
+        d.className = 'hit';
+        hl(put(d, 't', ""), e[0], w);
+        e[2].split("").forEach(function (ch) {
+          var key = D.bk[+ch];
+          if (!key || seen[key]) return;
+          seen[key] = 1;
+          var o = srcOf(key), b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = (o && o.t) || key;
+          b.style.cssText = 'margin:4px 4px 0 0;flex:none';
+          b.onclick = function (ev) {
+            ev.stopPropagation();
+            ST.hw = w; ST.wsrc = key; DD.w.set(key);
+            el('wq').value = e[0];
+            doWord();
+          };
+          d.appendChild(b);
+        });
+        box.appendChild(d);
+      });
+      msg(R.length ? ('Ditemukan ' + R.length + ' entri' + (R.length > 60 ? ', menampilkan 60 pertama' : "") + '. Ketuk nama kamus untuk membuka') : 'Tidak ketemu di judul entri');
+    }).catch(function (x) { if (my === SN) msg(errtxt(x)); });
+  }
   function svgShow(box, t) {
     var d = JSON.parse(t), s = String((d && d.data) || "");
     if (s.indexOf('<svg') < 0) { box.textContent = '(kosong untuk ayat ini)'; return; }
@@ -225,6 +317,7 @@
     var w = el('wq').value.trim();
     if (!w) return;
     if (!ST.wsrc) { msg('Pilih sumber kamus dulu'); return; }
+    if (ST.wsrc === '*') { allWords(w); return; }
     var my = ++SN;
     tick('Mencari kata');
     srv('/get_word.php?' + q2({ src: ST.wsrc, w: w })).then(function (t) {
@@ -233,7 +326,7 @@
       box.innerHTML = "";
       put(box, 'hd', ((o && o.t) || ST.wsrc) + ' | ' + w);
       put(box, 'tf', d || '(tidak ada hasil)');
-      ST.t = d; ST.wd = w;
+      ST.t = d; ST.wd = w; el('hf').value = ST.hw || w; ST.hw = ""; applyHL();
       msg(d ? "" : 'Tidak ada hasil');
     }).catch(function (x) { if (my === SN) msg(errtxt(x)); });
   }
@@ -247,9 +340,9 @@
     var d = document.createElement('div');
     d.className = 'hit';
     put(d, 'r', D.suwar[p[0] - 1][1] + ' : ' + ar(p[1]));
-    put(d, 't', D.quran[id - 1][1]);
+    hl(put(d, 't', ""), D.quran[id - 1][1], el('sq').value);
     d.onclick = function () {
-      ST.s = p[0]; ST.a = p[1]; ST.a2 = 0;
+      el('hf').value = el('sq').value; ST.s = p[0]; ST.a = p[1]; ST.a2 = 0;
       setTab(1);
       DD.s.set(ST.s);
       showAyah();
@@ -304,7 +397,7 @@
         cur += (cur ? ' ' : "") + D.quran[i - 1][1] + ' \uFD3F' + ar(x[1]) + '\uFD3E';
       }
       flush();
-      ST.pg = p; ST.t = L.join('\n'); ST.q = "";
+      ST.pg = p; ST.t = L.join('\n'); ST.q = ""; applyHL();
       var f = sa(a0);
       if (!fromAyah) { ST.s = f[0]; ST.a = f[1]; ST.a2 = 0; DD.s.set(f[0]); }
       DD.m.set(f[0]);
@@ -321,6 +414,7 @@
     });
     el('nv').style.display = n === 3 ? 'none' : "";
     el('p4').style.display = n === 4 ? 'block' : 'none';
+    el('hr').style.display = n === 3 ? 'none' : "";
     el('t4').classList.toggle('on', n === 4);
     el('out').innerHTML = ""; ST.t = "";
     el('ia').style.display = n === 1 ? "" : 'none';
@@ -380,7 +474,7 @@
     DD.t.set("");
     var A = D.src.filter(function (o) { return KM[o.k]; });
     var B = [];
-    DD.w = mkdd('ddw', [{ v: "", t: 'Pilih sumber kamus' }].concat(A.concat(B).map(function (o) { return { v: o.k, t: o.t }; })), function (v) { ST.wsrc = v; if (el('wq').value.trim()) doWord(); });
+    DD.w = mkdd('ddw', [{ v: "", t: 'Pilih sumber kamus' }, { v: "*", t: 'Semua kamus (cari judul entri)' }].concat(A.concat(B).map(function (o) { return { v: o.k, t: o.t }; })), function (v) { ST.wsrc = v; if (el('wq').value.trim()) doWord(); });
     DD.w.set("");
     DD.m = mkdd('ddm', D.suwar.map(function (x, i) { return { v: i + 1, t: (i + 1) + '. ' + x[1] }; }), function (v) { if (!rd()) return; var p = pageOf(D.st[v - 1] + 1); if (ST.img) scan(p); else showPage(p); });
     DD.m.set(1);
@@ -436,6 +530,10 @@
     el('mn').onkeydown = function (e) { if (e.key === 'Enter') mg(); };
     el('wq').onkeydown = function (e) { if (e.key === 'Enter') doWord(); };
     el('sgo').onclick = doFind;
+    el('hf').oninput = function () {
+      var c = applyHL(), q = el('hf').value.trim();
+      msg(q ? (c ? c + ' kecocokan' : 'Tidak ada kecocokan') : "");
+    };
     el('sq').onkeydown = function (e) { if (e.key === 'Enter') doFind(); };
     el('ia').onclick = insAyah;
     el('it').onclick = insText;
