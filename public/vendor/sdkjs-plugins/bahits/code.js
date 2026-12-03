@@ -1,4 +1,4 @@
-// BHQ4
+// BHQ5
 (function (window) {
   var BASE = 'https://tafsir.app', REV = '?json_rev=20261013a';
   var UA = 'Mozilla/5.0 (Linux; Android 14; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Mobile Safari/537.36';
@@ -293,7 +293,7 @@
           b.style.cssText = 'margin:4px 4px 0 0;flex:none';
           b.onclick = function (ev) {
             ev.stopPropagation();
-            ST.hw = w; ST.wsrc = key; DD.w.set(key);
+            ST.hw = w; ST.bw = w; ST.wsrc = key; DD.w.set(key);
             el('wq').value = e[0];
             doWord();
           };
@@ -318,6 +318,7 @@
     if (!w) return;
     if (!ST.wsrc) { msg('Pilih sumber kamus dulu'); return; }
     if (ST.wsrc === '*') { allWords(w); return; }
+    var bw = ST.bw; ST.bw = "";
     var my = ++SN;
     tick('Mencari kata');
     srv('/get_word.php?' + q2({ src: ST.wsrc, w: w })).then(function (t) {
@@ -325,6 +326,14 @@
       var d = parseRes(t), box = el('out'), o = srcOf(ST.wsrc);
       box.innerHTML = "";
       put(box, 'hd', ((o && o.t) || ST.wsrc) + ' | ' + w);
+      if (bw) {
+        var bb = document.createElement('button');
+        bb.type = 'button';
+        bb.textContent = '\u2190 Kembali ke daftar';
+        bb.style.cssText = 'margin:4px 0 8px;flex:none';
+        bb.onclick = function () { el('wq').value = bw; el('hf').value = bw; ST.wsrc = '*'; DD.w.set('*'); allWords(bw); };
+        box.appendChild(bb);
+      }
       put(box, 'tf', d || '(tidak ada hasil)');
       ST.t = d; ST.wd = w; el('hf').value = ST.hw || w; ST.hw = ""; applyHL();
       msg(d ? "" : 'Tidak ada hasil');
