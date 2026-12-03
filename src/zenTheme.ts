@@ -74,6 +74,7 @@ export function applyZen(frame: HTMLIFrameElement | null, theme: Theme) {
 }
 
 const ANIM_CSS =
+  `.tooltip{z-index:100001 !important;}` +
   `@keyframes zenTabIn{from{opacity:0;transform:translateX(var(--zen-from,-18px))}to{opacity:1;transform:none}}` +
   `.toolbar .box-controls .panel.active,.toolbar .box-controls > .active{animation:zenTabIn .24s cubic-bezier(.2,.8,.2,1) backwards;}` +
   `@media (prefers-reduced-motion:reduce){.toolbar .box-controls .panel.active,.toolbar .box-controls > .active{animation:none;}}`
