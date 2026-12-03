@@ -13,7 +13,7 @@ body{display:flex;flex-direction:column;padding:8px 10px;overflow:hidden;backgro
 .field::placeholder{color:var(--mut)}
 button{height:24px;padding:0 10px;font:12px AmiriAr,system-ui,sans-serif;color:var(--fg);background:var(--bg);border:.571429px solid var(--bd);border-radius:4px;cursor:pointer}
 button:active{background:var(--sel)}
-button.pri{color:#fff;background:var(--pri);border-color:var(--pri)}
+button.pri{color:var(--prit,#fff);background:var(--pri);border-color:var(--pri)}
 button.pri:active{background:var(--prih)}
 @media (hover:hover){button:hover{background:var(--hov)}button.pri:hover{background:var(--prih)}}
 .dd{position:relative;flex:1;min-width:0}
@@ -69,7 +69,7 @@ button.sc{display:inline-flex!important;flex-direction:column;align-items:flex-s
 .hit.wg button.sc{margin:0!important;width:100%}
 mark{background:#ffe066;color:#000;border-radius:2px;padding:0}
 .sn{text-align:center;font-size:18px;font-weight:600;padding:6px 0;margin:6px 0;border:.571429px solid var(--dv);border-radius:4px}
-button.tab.on{color:#fff;background:var(--pri);border-color:var(--pri)}
+button.tab.on{color:var(--prit,#fff);background:var(--pri);border-color:var(--pri)}
 </style>
 <script src="plugins.js"></script><script src="code.js"></script><script src="titleicon.js"></script>
 </head>

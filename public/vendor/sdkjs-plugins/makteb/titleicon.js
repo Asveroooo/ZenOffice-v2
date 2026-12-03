@@ -1,13 +1,13 @@
 (function () {
   if (window.innerWidth < 600) return;
   var done = false;
-  function find(doc, fr) {
+  function find(doc, fr) { if (!fr.offsetWidth || !fr.offsetHeight) return null;
     var r = fr.getBoundingClientRect(), w = doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT), n, best = null, bg = 1e9;
     while ((n = w.nextNode())) {
       var t = n.nodeValue.trim();
       if (!t || t.length > 40) continue;
       var e = n.parentElement;
-      if (!e || /^(SCRIPT|STYLE)$/.test(e.tagName)) continue;
+      if (!e || /^(SCRIPT|STYLE)$/.test(e.tagName)) continue; if (e.closest && e.closest('.toolbar,.dropdown-menu,.menu-item,.btn-toolbar,.btn-slot')) continue;
       var rg = doc.createRange(); rg.selectNodeContents(n);
       var b = rg.getBoundingClientRect();
       if (!b.width) continue;

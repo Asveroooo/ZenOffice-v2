@@ -611,9 +611,9 @@
   function rd() { return D.suwar && D.src && DD.s; }
   function sync() {
     try {
-      var P = window.parent, cs = P.getComputedStyle(P.document.documentElement), rs = document.documentElement.style;
+      var P = window.parent, cs = P.getComputedStyle(P.document.body), rs = document.documentElement.style;
       var M = [['--bg', '--background-normal'], ['--fg', '--text-normal'], ['--mut', '--text-secondary'], ['--bd', '--border-regular-control'], ['--dv', '--border-divider'], ['--hov', '--highlight-button-hover'], ['--sel', '--highlight-button-pressed'], ['--pri', '--background-primary-dialog-button'], ['--prih', '--highlight-primary-dialog-button-hover']];
-      M.forEach(function (m) { var v = cs.getPropertyValue(m[1]).trim(); if (v) rs.setProperty(m[0], v); });
+      M.forEach(function (m) { var v = cs.getPropertyValue(m[1]).trim(); if (v) rs.setProperty(m[0], v); }); try { var pv = rs.getPropertyValue('--pri').trim(), mm = pv.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i), rgb = null; if (mm) { var hx = mm[1]; if (hx.length == 3) hx = hx.replace(/(.)/g, '$1$1'); rgb = [parseInt(hx.substr(0, 2), 16), parseInt(hx.substr(2, 2), 16), parseInt(hx.substr(4, 2), 16)]; } else { var m2 = pv.match(/[0-9.]+/g); if (m2 && m2.length >= 3) rgb = [+m2[0], +m2[1], +m2[2]]; } if (rgb) rs.setProperty('--prit', (0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2]) > 160 ? '#1f2328' : '#fff'); } catch (e2) { }
     } catch (e) { }
   }
   function theme() { sync(); setTimeout(sync, 100); setTimeout(sync, 500); }
