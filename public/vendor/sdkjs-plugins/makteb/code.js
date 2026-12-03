@@ -1,4 +1,4 @@
-// MKT2
+// MKT3
 (function (window) {
   var API = 'https://api.makteb.org/mcp';
   var UA = 'Mozilla/5.0 (Linux; Android 14; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Mobile Safari/537.36';
@@ -181,7 +181,7 @@
       box.appendChild(c);
     });
   }
-  var AID = null, PAGE = 'https://makteb.org/book/';
+  var AID = null, AIDP = null, PAGE = 'https://makteb.org/book/';
   function hget(u) {
     var p = http().request({ url: u, method: 'GET', headers: { 'User-Agent': UA }, responseType: 'text', connectTimeout: 10000, readTimeout: 30000 }).then(function (r) {
       if (!r || r.status < 200 || r.status >= 300) throw new Error('http ' + (r && r.status));
@@ -206,8 +206,8 @@
         if (i >= js.length) throw new Error('ID aksi daftar bab tidak ketemu');
         var s = js[i++];
         return hget(s.charAt(0) === '/' ? 'https://makteb.org' + s : s).then(function (t) {
-          var m2 = t.match(/"([0-9a-f]{32,64})",[a-z]\.callServer,void 0,[a-z]\.findSourceMapURL,"fetchTocAction"/);
-          if (m2) { AID = m2[1]; return AID; }
+          var m2, re2 = /"([0-9a-f]{32,64})",[a-z]\.callServer,void 0,[a-z]\.findSourceMapURL,"(fetchTocAction|fetchPageRangeAction)"/g; while ((m2 = re2.exec(t))) { if (m2[2] === 'fetchTocAction') AID = m2[1]; else AIDP = m2[1]; }
+          if (AID && AIDP) return AID;
           return next();
         }, function () { return next(); });
       }
@@ -299,7 +299,75 @@
       throw e;
     });
   }
+  var SBAD = 0, GAPS = 600, lastS = 0;
+  function rsc(str) {
+    var raw = new TextEncoder().encode(str), dec = new TextDecoder('utf-8'), pos = 0, rows = {};
+    while (pos < raw.length) {
+      var s = pos;
+      while (pos < raw.length && raw[pos] !== 58) pos++;
+      if (pos >= raw.length) break;
+      var k = dec.decode(raw.subarray(s, pos));
+      if (!/^[0-9a-f]+$/.test(k)) break;
+      pos++;
+      if (raw[pos] === 84) {
+        var c = pos + 1;
+        while (c < raw.length && raw[c] !== 44) c++;
+        var n = parseInt(dec.decode(raw.subarray(pos + 1, c)), 16);
+        rows[k] = dec.decode(raw.subarray(c + 1, c + 1 + n));
+        pos = c + 1 + n;
+      } else {
+        var e = pos;
+        while (e < raw.length && raw[e] !== 10) e++;
+        var t = dec.decode(raw.subarray(pos, e));
+        try { rows[k] = JSON.parse(t); } catch (x) { rows[k] = t; }
+        pos = e + 1;
+      }
+    }
+    return rows;
+  }
+  function siteRead(st) {
+    function go(tried) {
+      return getAid().then(function () {
+        var w = Math.max(0, lastS + GAPS - Date.now());
+        return new Promise(function (ok) { setTimeout(ok, w); });
+      }).then(function () {
+        lastS = Date.now();
+        return hpost(PAGE + S.pub, JSON.stringify([S.pub, st + '-' + (st + 9), S.vol || null]), AIDP);
+      }).then(function (t) {
+        var rows = rsc(t), d = rows['1'];
+        if (!d || typeof d !== 'object' || !d.units) throw new Error('balasan aksi baca tidak terbaca');
+        var out = [];
+        d.units.forEach(function (u) {
+          var tx = u.text;
+          if (typeof tx === 'string' && /^\$[0-9a-f]+$/.test(tx)) tx = rows[tx.substring(1)];
+          out.push({ vol: String(u.vol), page: String(u.page), k: Number(u.index), text: String(tx || '').replace(/^\s+|\s+$/g, '') });
+        });
+        return { ps: out, total: Number(d.totalUnits) || 0 };
+      }).catch(function (e) {
+        if (tried) throw e;
+        AID = null; AIDP = null;
+        return go(true);
+      });
+    }
+    return go(false);
+  }
   function ensure(a) {
+    var k = missing(a);
+    if (!k) return Promise.resolve();
+    if (!http() || Date.now() < SBAD) return ensureMcp(a);
+    var st = 10 * Math.floor((k - 1) / 10) + 1;
+    return siteRead(st).then(function (r) {
+      r.ps.forEach(function (x) { S.P[x.k] = x; });
+      if (r.total) S.last = r.total; else if (!r.ps.length) S.last = k - 1;
+      var k2 = missing(a);
+      return (k2 && k2 !== k) ? ensure(a) : undefined;
+    }, function (e) {
+      console.log('MKT3 situs gagal', e.message);
+      SBAD = Date.now() + 120000;
+      return ensureMcp(a);
+    });
+  }
+  function ensureMcp(a) {
     var k = missing(a);
     if (!k) return Promise.resolve();
     return fetchR(k, 20).then(function (r) {
@@ -334,7 +402,7 @@
   function startVolume() {
     S.P = {}; S.last = 0; S.off = null; S.cur = 1;
     tick('Memuat halaman');
-    ensure(1).then(function () { calibrate(); show(1); }).catch(function (e) { msg(errtxt(e)); });
+    ensure(1).then(function () { return ensure(11); }).then(function () { calibrate(); show(1); }).catch(function (e) { msg(errtxt(e)); });
   }
   function show(a) {
     a = Math.max(1, a);
