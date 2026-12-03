@@ -1,4 +1,4 @@
-// BHQ5
+// BHQ6
 (function (window) {
   var BASE = 'https://tafsir.app', REV = '?json_rev=20261013a';
   var UA = 'Mozilla/5.0 (Linux; Android 14; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Mobile Safari/537.36';
@@ -106,7 +106,7 @@
       var d = JSON.parse(t), L = [];
       Object.keys(d).forEach(function (k) {
         var o = d[k] || {};
-        L.push({ k: k, t: o.short_name || o['الاسم'] || k, n: o['الاسم'] || "", a: o['المؤلف'] || "", o: (typeof o.order === 'number') ? o.order : 9999 });
+        L.push({ k: k, t: o.short_name || o['الاسم'] || k, n: o['الاسم'] || "", a: o['المؤلف'] || "", o: (typeof o.order === 'number') ? o.order : 9999, kk: Array.isArray(o.keys) ? o.keys : null, kf: o.keys_flag });
       });
       L.sort(function (x, y) { return x.o - y.o; });
       D.src = L;
@@ -229,6 +229,15 @@
       put(box, 'hd', nm + ' (' + s + '), ayat ' + ST.rg + ' dari ' + n);
       put(box, 'q', ST.q); applyHL();
       if (!ST.src) { msg(""); return; }
+      if (ST.src === '*') { listSrc(box, s, a); msg(""); return; }
+      if (ST.bk) {
+        var bb = document.createElement('button');
+        bb.type = 'button';
+        bb.textContent = '\u2190 Kembali ke daftar';
+        bb.style.cssText = 'margin:4px 0 8px;flex:none';
+        bb.onclick = function () { ST.src = '*'; ST.bk = false; DD.t.set('*'); showAyah(); };
+        box.appendChild(bb);
+      }
       var tf = put(box, 'tf', 'Memuat...');
       tick('Memuat ' + ((srcOf(ST.src) || {}).t || ST.src));
       return srv('/get.php?' + q2({ src: ST.src, s: s, a: a, ver: 1 })).then(function (t) {
@@ -239,6 +248,25 @@
         msg("");
       });
     }).catch(function (x) { if (my === SN) msg(errtxt(x)); });
+  }
+  function listSrc(box, s, a) {
+    var id = D.st[s - 1] + a, d = document.createElement('div'), c = 0;
+    put(box, 'hd', 'Semua tafsir | ' + D.suwar[s - 1][1] + ' ' + s + ':' + a + '. Ketuk nama untuk membuka');
+    d.style.cssText = 'direction:rtl;text-align:right;padding:6px 0';
+    D.src.forEach(function (o) {
+      if (KM[o.k]) return;
+      var has = true;
+      if (o.kk && o.kk.length) has = (o.kf === -1) ? o.kk.indexOf(id) < 0 : o.kk.indexOf(id) >= 0;
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = o.t;
+      b.style.cssText = 'margin:4px 0 0 4px;flex:none' + (has ? '' : ';opacity:.45');
+      b.onclick = function () { ST.src = o.k; ST.bk = true; DD.t.set(o.k); showAyah(); };
+      d.appendChild(b);
+      c++;
+    });
+    box.appendChild(d);
+    return c;
   }
   function step(d) {
     var n = D.suwar[ST.s - 1][0];
@@ -479,7 +507,7 @@
     DD.s = mkdd('dds', D.suwar.map(function (x, i) { return { v: i + 1, t: (i + 1) + '. ' + x[1] }; }), function (v) { ST.s = v; ST.a = 1; ST.a2 = 0; showAyah(); });
     DD.s.set(1);
     var all = D.src.filter(function (o) { return !KM[o.k]; }).map(function (o) { return { v: o.k, t: o.t }; });
-    DD.t = mkdd('ddt', [{ v: "", t: "Teks Al-Qur'an saja" }].concat(all), function (v) { ST.src = v; showAyah(); });
+    DD.t = mkdd('ddt', [{ v: "", t: "Teks Al-Qur'an saja" }, { v: "*", t: 'Semua tafsir (daftar untuk ayat ini)' }].concat(all), function (v) { ST.src = v; ST.bk = false; showAyah(); });
     DD.t.set("");
     var A = D.src.filter(function (o) { return KM[o.k]; });
     var B = [];
