@@ -200,6 +200,10 @@ button.p:active{background:var(--highlight-accent-button-pressed,#293f59);border
 /* ZREF-SLIDE */
 #zf-btn,#zf-btn:hover,#zf-btn:active,#zf-btn:focus{border:0;border-radius:0;background:transparent;box-shadow:none;outline:none}
 </style>
+<style>
+/* ZREF-EMPTY */
+.dd #lib.zf-keep:empty{display:block}
+</style>
 </head>
 <body>
 <input id="lib_q" autocomplete="off"><div id="lib" class="lib"></div>
@@ -467,20 +471,24 @@ button.p:active{background:var(--highlight-accent-button-pressed,#293f59);border
     lib.classList.remove("zf-enter"); lib.classList.add("zf-leave");
     apply.t = setTimeout(function () {
       clearTimeout(apply.v);
+      var CL = ["transition", "height", "boxSizing", "maxHeight", "overflow", "marginTop", "paddingTop", "paddingBottom", "borderWidth"]; // ZREF-EMPTY
+      function clr() { CL.forEach(function (s) { lib.style[s] = ""; }); lib.classList.remove("zf-keep"); }
       var h0 = lib.offsetHeight;
-      ["transition", "height", "boxSizing", "maxHeight", "overflow"].forEach(function (s) { lib.style[s] = ""; }); // ZREF-SLIDE
+      clr();
       window.zrDraw();
       lib.scrollTop = 0;
-      var h1 = lib.offsetHeight;
-      if (h0 && h1 && h0 !== h1) {
+      var e1 = !lib.children.length, h1 = e1 ? 0 : lib.offsetHeight;
+      if (h0 !== h1) {
         lib.style.boxSizing = "border-box"; lib.style.maxHeight = "none"; lib.style.overflow = "hidden";
+        if (e1) lib.classList.add("zf-keep");
         lib.style.height = h0 + "px";
+        if (!h0) { lib.style.marginTop = "0"; lib.style.paddingTop = "0"; lib.style.paddingBottom = "0"; lib.style.borderWidth = "0"; }
         void lib.offsetHeight;
-        lib.style.transition = "height .32s ease";
+        lib.style.transition = "height .32s ease, margin-top .32s ease, padding-top .32s ease, padding-bottom .32s ease, border-width .32s ease";
         lib.style.height = h1 + "px";
-        apply.v = setTimeout(function () {
-          ["transition", "height", "boxSizing", "maxHeight", "overflow"].forEach(function (s) { lib.style[s] = ""; });
-        }, 360);
+        if (e1) { lib.style.marginTop = "0"; lib.style.paddingTop = "0"; lib.style.paddingBottom = "0"; lib.style.borderWidth = "0"; }
+        else if (!h0) { lib.style.marginTop = ""; lib.style.paddingTop = ""; lib.style.paddingBottom = ""; lib.style.borderWidth = ""; }
+        apply.v = setTimeout(clr, 360);
       }
       var k = lib.children;
       for (var i = 0; i < k.length; i++) k[i].style.animationDelay = Math.min(i, 9) * 28 + "ms";
