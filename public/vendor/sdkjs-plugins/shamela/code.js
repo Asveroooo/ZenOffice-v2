@@ -909,6 +909,10 @@
     if (!window.ZENMAP) { msg('Galat: pemetaan ZenRef belum termuat. Muat ulang plugin, lalu coba lagi.'); return; }
     var it;
     try { it = ZRCSL.mk(hit); } catch (e1) { msg('Galat: konversi item ZenRef gagal. Footnote tidak dibuat.'); return; }
+    if (!it.issued) { // ZHJ-1: cadangan tahun hijriah, hanya di footnote
+      var hj = /Hijri year:\s*([0-9]{3,4})/.exec(String((hit.fields && hit.fields.extra) || ''));
+      if (hj) it.issued = { literal: hj[1] + ' H' };
+    }
     var loc = String(ST.pnum || '').trim(), juz = '';
     try { juz = String(el('juz').value || '').trim(); } catch (e2) { juz = ''; }
     var want = ''; // ZRFN-4: halaman di kolom harus sudah dibuka
