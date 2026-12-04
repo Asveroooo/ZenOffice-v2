@@ -449,7 +449,10 @@
     var r = P.send(d);
     if (!r.ok) { say(r.errors.join('; ')); return; }
     closeDlg();
-    say('Terkirim ke ZenRef. Item muncul beberapa detik setelah tab ZenRef terbuka.');
+    var alive = 0; // ZALIVE-1: cek aplikasi ZenRef terbuka
+    try { alive = Number(window.localStorage.getItem('oo-web-local-zr-alive') || 0); } catch (e9) { alive = 0; }
+    if (!alive || Date.now() - alive > 15000) say('Kitab masuk antrean, tapi aplikasi ZenRef belum terbuka. Buka ZenRef dulu supaya tersimpan, baru tekan Footnote.');
+    else say('Terkirim ke ZenRef. Tunggu beberapa detik, lalu tekan Footnote.');
   }
   function show(h) { show0(h); try { zFill(); } catch (e) {} } // P4g
     function zDeath() { // P4i

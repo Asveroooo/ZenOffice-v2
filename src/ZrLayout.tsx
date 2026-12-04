@@ -575,6 +575,9 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
       }
     }
     const tick = async () => {
+      if (metaOk.current) { // ZALIVE-1
+        try { window.localStorage.setItem('oo-web-local-zr-alive', String(Date.now())) } catch { /* dibiarkan */ }
+      }
       if (busy || !metaOk.current) return
       busy = true
       try {
