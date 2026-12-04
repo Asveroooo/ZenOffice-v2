@@ -547,7 +547,7 @@
     sel.parentNode.insertBefore(btn, sel);
     sel.style.display = 'none';
     document.body.appendChild(mn);
-    function lab() { var o = sel.options[sel.selectedIndex]; btn.textContent = o ? o.textContent : ""; }
+    function lab() { var o = sel.options[sel.selectedIndex], t = o ? o.textContent : ""; btn.textContent = t; btn.classList.toggle('dar', /[\u0600-\u06FF]/.test(t)); }
     function close() { op = false; mn.classList.remove('open'); }
     function open() {
       var r, i;
@@ -557,7 +557,10 @@
         (function (o) {
           var li = document.createElement('li');
           li.textContent = o.textContent;
-          if (o.value === sel.value) li.className = 'on';
+          var cl = [];
+          if (/[\u0600-\u06FF]/.test(o.textContent)) cl.push('dar');
+          if (o.value === sel.value) cl.push('on');
+          li.className = cl.join(' ');
           li.onclick = function (e) { e.stopPropagation(); sel.value = o.value; sel.dispatchEvent(new Event('change')); lab(); close(); };
           mn.appendChild(li);
         })(sel.options[i]);
