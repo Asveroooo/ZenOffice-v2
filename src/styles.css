@@ -1926,3 +1926,7 @@ aside.zs-panel{animation-delay:.09s}
 .trash-acts{display:flex;gap:8px;flex-wrap:wrap}
 .trash-empty{text-align:center;padding:60px 10px;color:var(--muted,#6b7280)}
 @keyframes zo-trash-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* ZO-TRASH2 */
+.trash-page{margin:0 0 24px;padding:28px 28px 32px;border-radius:28px;background:var(--card-bg,#fff);border:1px solid rgba(0,0,0,.06);box-shadow:0 8px 28px rgba(15,23,42,.08);animation-fill-mode:backwards}
+.trash-item{background:var(--soft,#f3f5fa)}

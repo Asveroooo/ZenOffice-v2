@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { tr, useTx } from './tx'
 import { Dialog } from './Dialog'
 import type { DialogSpec } from './Dialog'
@@ -120,7 +121,7 @@ export function TrashPage() {
           ))}
         </ul>
       )}
-      <Dialog spec={spec} onDismiss={() => setSpec(null)} />
+      {createPortal(<Dialog spec={spec} onDismiss={() => setSpec(null)} />, document.body)}
     </section>
   )
 }
