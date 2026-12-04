@@ -797,6 +797,41 @@
     };
     r.appendChild(tg); r.appendChild(wrap);
   }
+  var ZF = { sel: false, year: "", coll: "", cset: null }; w.zrZF = ZF; // ZREF-TRAY
+  function zrTray() {
+    var tr = el("zt-tray"), chips = el("zt-chips"), cnt = el("zt-cnt");
+    if (!tr || !chips || !cnt || !w.zrTx) return;
+    chips.textContent = "";
+    PICK.forEach(function (v) {
+      var c = document.createElement("span"); c.className = "zt-chip";
+      var t = document.createElement("span"); t.className = "zt-t"; t.dir = "auto";
+      t.textContent = (v.author || v.title || "?") + (v.year ? ", " + v.year : "");
+      var b = document.createElement("button"); b.type = "button"; b.className = "zt-x";
+      b.innerHTML = '<svg width="9" height="9" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7"/></svg>';
+      b.onclick = function (ev) {
+        ev.stopPropagation();
+        var k = PICK.indexOf(v);
+        if (k >= 0) PICK.splice(k, 1);
+        zrPickSync();
+      };
+      c.appendChild(t); c.appendChild(b); chips.appendChild(c);
+    });
+    cnt.textContent = w.zrTx("sel", PICK.length);
+    el("zt-can").textContent = w.zrTx("can", 0);
+    tr.dir = w.zrDir();
+    tr.classList.toggle("show", PICK.length > 0);
+  }
+  function zrPickSync() {
+    var one = PICK.length === 1 ? PICK[0] : null;
+    SEL = one;
+    el("a").value = one ? one.author || "" : "";
+    el("t").value = one ? one.title || "" : "";
+    el("y").value = one ? one.year || "" : "";
+    el("p").value = "";
+    if (w.zrDraw) w.zrDraw();
+    zrTray();
+  }
+  w.zrClear = function () { PICK.length = 0; zrPickSync(); };
   var PICK = []; // ZREF-PICK
   function zrPicked(page) {
     var ci = [], tx = [];
@@ -820,6 +855,9 @@
       items.forEach(function (x) {
         var hay = [x.title, x.author, x.year].join(" ").toLowerCase();
         if (ql && hay.indexOf(ql) < 0) return;
+        if (ZF.sel && !PICK.some(function (z) { return z.id === x.id; })) return;
+        if (ZF.year && String(x.year || "") !== ZF.year) return;
+        if (ZF.coll && !(ZF.cset && ZF.cset[x.id])) return;
         if (n++ >= 50) return;
         var r = document.createElement("div");
         r.className = "li zr-ck" + (PICK.some(function (z) { return z.id === x.id; }) ? " on" : "");
@@ -837,11 +875,12 @@
           el("y").value = one ? one.year || "" : "";
           el("p").value = "";
           r.classList.toggle("on", k < 0);
+          zrTray(); if (ZF.sel && w.zrDraw) w.zrDraw();
         };
         box.appendChild(r);
       });
     }
-    q.oninput = draw;
+    q.oninput = draw; w.zrDraw = draw; w.zrItems = items;
     draw();
   }
   var IX = null, IXP = null; // REF6

@@ -150,6 +150,27 @@ button.p:active{background:var(--highlight-accent-button-pressed,#293f59);border
 .zm-wrap.open{grid-template-rows:1fr;opacity:1;visibility:visible;transition:grid-template-rows .2s ease,opacity .2s ease}
 .zm-in{min-height:0;overflow:hidden;padding:0 2px}
 </style>
+<style>
+/* ZREF-TRAY */
+.zf-box{position:relative}
+.zf-box #lib_q{box-sizing:border-box;width:100%;padding-inline-end:34px}
+#zf-btn{position:absolute;top:0;inset-inline-end:0;z-index:2;width:32px;min-width:0;padding:0;border:0;background:transparent;color:var(--mu);display:flex;align-items:center;justify-content:center;transition:color .2s ease}
+#zf-btn.on{color:var(--ac)}
+#zf-menu{position:absolute;inset-inline-end:0;z-index:30;min-width:190px;max-width:260px;max-height:240px;overflow-y:auto;padding:4px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);opacity:0;visibility:hidden;transform:translateY(-4px);transition:opacity .18s ease,transform .18s ease,visibility 0s linear .18s}
+#zf-menu.open{opacity:1;visibility:visible;transform:none;transition:opacity .18s ease,transform .18s ease}
+.zf-op{padding:7px 10px;border-radius:5px;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.zf-op.on{background:var(--ac);color:var(--text-inverse,#fff)}
+.zf-h{padding:6px 10px 2px;font-size:11px;color:var(--mu)}
+#zt-tray{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;transition:grid-template-rows .2s ease,opacity .2s ease,visibility 0s linear .2s}
+#zt-tray.show{grid-template-rows:1fr;opacity:1;visibility:visible;transition:grid-template-rows .2s ease,opacity .2s ease}
+.zt-in{min-height:0;overflow:hidden}
+#zt-chips{display:flex;flex-wrap:wrap;gap:6px;max-height:84px;overflow-y:auto;margin-top:8px}
+.zt-chip{display:inline-flex;align-items:center;gap:4px;max-width:100%;padding:2px 4px;padding-inline-start:8px;border:1px solid var(--bd);border-radius:12px}
+.zt-t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:150px}
+.zt-x{display:flex;align-items:center;justify-content:center;width:18px;min-width:0;height:18px;padding:0;border:0;background:transparent;color:inherit}
+.zt-foot{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+#zt-can{min-width:0;padding:0;border:0;background:transparent;text-decoration:underline;color:var(--mu)}
+</style>
 </head>
 <body>
 <input id="lib_q" autocomplete="off"><div id="lib" class="lib"></div>
@@ -361,6 +382,119 @@ button.p:active{background:var(--highlight-accent-button-pressed,#293f59);border
   var n = la;
   while (n && n !== row) { var nx = n.nextSibling; inn.appendChild(n); n = nx; }
   tg.onclick = function () { tg.classList.toggle("open", wrap.classList.toggle("open")); };
+})();
+</script>
+<script>
+/* ZREF-TRAY */
+(function () {
+  var T = {
+    en: { sel: "{n} selected", can: "Cancel selection", all: "All references", only: "Selected only", yr: "Year", col: "Collection", flt: "Filter" },
+    id: { sel: "{n} dipilih", can: "Batalkan pilihan", all: "Semua referensi", only: "Hanya yang dipilih", yr: "Tahun", col: "Koleksi", flt: "Filter" },
+    zh: { sel: "已选 {n} 项", can: "取消选择", all: "所有参考文献", only: "仅已选", yr: "年份", col: "分类", flt: "筛选" },
+    "zh-TW": { sel: "已選 {n} 項", can: "取消選取", all: "所有參考文獻", only: "僅顯示已選", yr: "年份", col: "分類", flt: "篩選" },
+    ms: { sel: "{n} dipilih", can: "Batal pilihan", all: "Semua rujukan", only: "Dipilih sahaja", yr: "Tahun", col: "Koleksi", flt: "Tapis" },
+    ar: { sel: "تم تحديد {n}", can: "إلغاء التحديد", all: "كل المراجع", only: "المحدد فقط", yr: "السنة", col: "المجموعة", flt: "تصفية" },
+    es: { sel: "{n} seleccionados", can: "Cancelar selección", all: "Todas las referencias", only: "Solo seleccionadas", yr: "Año", col: "Colección", flt: "Filtrar" },
+    fr: { sel: "{n} sélectionnés", can: "Annuler la sélection", all: "Toutes les références", only: "Sélection uniquement", yr: "Année", col: "Collection", flt: "Filtrer" },
+    de: { sel: "{n} ausgewählt", can: "Auswahl aufheben", all: "Alle Quellen", only: "Nur Ausgewählte", yr: "Jahr", col: "Sammlung", flt: "Filtern" },
+    pt: { sel: "{n} selecionadas", can: "Cancelar seleção", all: "Todas as referências", only: "Somente selecionadas", yr: "Ano", col: "Coleção", flt: "Filtrar" },
+    ru: { sel: "Выбрано: {n}", can: "Отменить выбор", all: "Все источники", only: "Только выбранные", yr: "Год", col: "Коллекция", flt: "Фильтр" },
+    ja: { sel: "{n} 件選択中", can: "選択を解除", all: "すべての文献", only: "選択済みのみ", yr: "年", col: "コレクション", flt: "フィルター" },
+    ko: { sel: "{n}개 선택됨", can: "선택 취소", all: "모든 참고문헌", only: "선택한 항목만", yr: "연도", col: "컬렉션", flt: "필터" },
+    tr: { sel: "{n} seçili", can: "Seçimi iptal et", all: "Tüm kaynaklar", only: "Yalnızca seçilenler", yr: "Yıl", col: "Koleksiyon", flt: "Filtrele" }
+  };
+  var q = document.getElementById("lib_q"), lib = document.getElementById("lib");
+  if (!q || !lib) return;
+  function lang() {
+    var v = "en";
+    try { v = String(window.Asc.plugin.info.lang || "en"); } catch (e) {}
+    if (/^zh.*(tw|hk|hant)/i.test(v)) return "zh-TW";
+    v = v.slice(0, 2).toLowerCase();
+    return T[v] ? v : "en";
+  }
+  window.zrTx = function (k, n) { return String(T[lang()][k]).replace("{n}", n); };
+  window.zrDir = function () { return lang() === "ar" ? "rtl" : "ltr"; };
+  function node(tag, cls, id) { var n = document.createElement(tag); if (cls) n.className = cls; if (id) n.id = id; return n; }
+  var par = q.parentNode;
+  var tr = node("div", "", "zt-tray"), inn = node("div", "zt-in"), chips = node("div", "", "zt-chips");
+  var foot = node("div", "zt-foot"), cnt = node("span", "", "zt-cnt"), can = node("button", "", "zt-can");
+  can.type = "button";
+  can.onclick = function () { if (window.zrClear) window.zrClear(); };
+  foot.appendChild(cnt); foot.appendChild(can);
+  inn.appendChild(chips); inn.appendChild(foot); tr.appendChild(inn);
+  par.insertBefore(tr, lib.nextSibling);
+  var box = node("div", "zf-box"), btn = node("button", "", "zf-btn"), menu = node("div", "", "zf-menu");
+  btn.type = "button";
+  btn.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M3 4h18l-7 8.5V20l-4-2v-5.5z"/></svg>';
+  par.insertBefore(box, q);
+  box.appendChild(q); box.appendChild(btn); box.appendChild(menu);
+  function zf() { return window.zrZF || { sel: false, year: "", coll: "", cset: null }; }
+  function apply() {
+    var z = zf();
+    btn.classList.toggle("on", !!(z.sel || z.year || z.coll));
+    if (window.zrDraw) window.zrDraw();
+  }
+  function op(text, on, fn, auto) {
+    var n = node("div", "zf-op" + (on ? " on" : ""));
+    n.textContent = text;
+    if (auto) n.dir = "auto";
+    n.onclick = function () { fn(); menu.classList.remove("open"); apply(); };
+    menu.appendChild(n);
+  }
+  function head(text) { var hd = node("div", "zf-h"); hd.textContent = text; menu.appendChild(hd); }
+  function readMeta() {
+    try { return JSON.parse(localStorage.getItem("oo-web-local-ref-meta") || "null"); } catch (e) { return null; }
+  }
+  function build() {
+    var z = zf(), years = {}, list = [], meta = readMeta();
+    menu.textContent = "";
+    menu.dir = window.zrDir();
+    op(window.zrTx("all", 0), !z.sel && !z.year && !z.coll, function () { z.sel = false; z.year = ""; z.coll = ""; z.cset = null; });
+    op(window.zrTx("only", 0), z.sel, function () { z.sel = !z.sel; });
+    var cols = ((meta && meta.collections) || []).filter(function (c) { return c && c.id && !c.deleted; });
+    cols.sort(function (a, b) { return String(a.name || "").localeCompare(String(b.name || "")); });
+    if (cols.length) {
+      head(window.zrTx("col", 0));
+      cols.forEach(function (c) {
+        op(c.name || "?", z.coll === c.id, function () {
+          if (z.coll === c.id) { z.coll = ""; z.cset = null; return; }
+          var set = {}, im = (meta && meta.items) || {};
+          Object.keys(im).forEach(function (k) {
+            var cc = im[k] && im[k].colls;
+            if (cc && cc.indexOf(c.id) >= 0) set[k] = 1;
+          });
+          z.coll = c.id; z.cset = set;
+        }, true);
+      });
+    }
+    (window.zrItems || []).forEach(function (it) {
+      var y = String(it.year || "").trim();
+      if (y && !years[y]) { years[y] = 1; list.push(y); }
+    });
+    list.sort(function (a, b) { return a < b ? 1 : a > b ? -1 : 0; });
+    if (list.length) {
+      head(window.zrTx("yr", 0));
+      list.forEach(function (y) { op(y, z.year === y, function () { z.year = z.year === y ? "" : y; }); });
+    }
+  }
+  function place() {
+    var hgt = q.offsetHeight || 30;
+    btn.style.height = hgt + "px";
+    menu.style.top = (hgt + 4) + "px";
+  }
+  btn.title = window.zrTx("flt", 0);
+  btn.onclick = function () {
+    place();
+    if (menu.classList.contains("open")) { menu.classList.remove("open"); return; }
+    btn.title = window.zrTx("flt", 0);
+    build();
+    menu.classList.add("open");
+  };
+  document.addEventListener("pointerdown", function (e) {
+    if (!menu.contains(e.target) && !btn.contains(e.target)) menu.classList.remove("open");
+  });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") menu.classList.remove("open"); });
+  setTimeout(place, 400);
 })();
 </script>
 </body>
