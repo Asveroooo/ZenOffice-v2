@@ -543,6 +543,7 @@
     if (!t) { msg('Belum ada teks'); return; }
     paste(t);
   }
+  window.__zsx = { srv: function () { return srv.apply(null, arguments); }, msg: function (t) { msg(t); } }; // ZSAVE-1
   function foot() {
     if (!ST.bk || !ST.t) { msg('Belum ada halaman'); return; }
     var t = [ST.author, ST.title, ST.ref].filter(Boolean).join(', ') + '.';
