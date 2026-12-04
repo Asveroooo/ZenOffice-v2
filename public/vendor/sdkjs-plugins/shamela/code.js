@@ -238,7 +238,7 @@
       box.className = 'fs';
       box.onclick = function (e) { e.stopPropagation(); };
       walk(new DOMParser().parseFromString('<div>' + body + '</div>', 'text/html').body, box);
-      d.appendChild(box);
+      d.insertBefore(box, b);
       x.fb = box;
       b.textContent = 'Sembunyikan';
       msg("");
