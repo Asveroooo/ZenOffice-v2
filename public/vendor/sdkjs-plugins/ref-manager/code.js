@@ -260,6 +260,7 @@
     } catch (e) { return null; }
   }
   function refresh(note, insBib) {
+    var zrOnly = ZR.only, zrNoBib = ZR.noBib; ZR.only = ""; ZR.noBib = false;
     scan(function (r) {
       scanFields(function (fl) {
         var cl = [], used = {};
@@ -288,13 +289,14 @@
             var sg = segs(out[n]), pl = sg.map(function (s) { return s.t; }).join("");
             if (!pl) return;
             lines.push((lines.length + 1) + ". " + pl);
+            if (zrOnly && (k.kind !== "f" || k.val.indexOf(zrOnly) < 0)) return;
             if (k.kind === "f") {
               fup.push({ FieldId: k.fid, Value: k.val, Content: pl });
               if (k.i >= 0) fields.push({ text: pl, segs: sg });
             } else legacy.push({ i: k.i, tag: k.tag, text: pl });
           });
           el("out").textContent = lines.join("\n");
-          w.Asc.scope = { updates: legacy, fields: fields, bib: { title: BIBT[cslLang()] || "Bibliography", entries: rr.bib, ins: !!insBib } };
+          w.Asc.scope = { updates: legacy, fields: fields, bib: { title: BIBT[cslLang()] || "Bibliography", entries: zrNoBib ? [] : rr.bib, ins: !!insBib } };
           var go = function () {
             w.Asc.plugin.callCommand(function () {
               var out = { n: 0, it: 0, err: [] };
@@ -377,7 +379,7 @@
               var s = (note ? note + " | " : "") + (o ? o.n : 0) + " " + T("upd");
               if (o && o.it) s += " (miring:" + o.it + ")";
               if (o && o.bib) s += " | bib: " + o.bib;
-              setTimeout(function () { zbib(!!(o && o.bib === "updated"), fl, rr.bib, insBib, s); }, 400); /* REF11-6c */
+              setTimeout(function () { zbib(!!(o && o.bib === "updated"), fl, zrNoBib ? [] : rr.bib, insBib, s); }, 400); /* REF11-6c */
               if (o && o.err && o.err.length) s += " / " + o.err.join(" | ");
               msg(s);
             });
@@ -660,6 +662,20 @@
       step();
     });
   }
+  var ZR = { only: "", noBib: false }; // ZREF-PREF
+  function zrOn(k) { try { return w.localStorage.getItem("oo-web-local-ref-auto-" + k) !== "0"; } catch (e) { return true; } }
+  function zrAfter(cid) {
+    ZR.only = zrOn("others") ? "" : cid;
+    ZR.noBib = !zrOn("bib");
+    refresh(T("ok"));
+  }
+  w.zrPreview = function (done) {
+    var a = { id: "pv1", type: "book", title: "The Art of Scientific Writing", author: [{ family: "Miller", given: "Alan" }], publisher: "North Star Press", "publisher-place": "New York", issued: { "date-parts": [[2022]] } };
+    var b = { id: "pv2", type: "article-journal", title: "Designing Better Research Workflows", author: [{ family: "Giannis", given: "Dara" }], "container-title": "Journal of Computational Biology", volume: "14", issue: "2", page: "101-118", issued: { "date-parts": [[2023]] } };
+    loadAll().then(function (res) {
+      done(render([{ c: { item: a }, i: 0 }, { c: { item: b }, i: 1 }], res).bib);
+    }).catch(function (e) { console.log("ZREF-PREF", e); done([]); });
+  };
   function insert() { // REF8
     var d = { a: el("a").value.trim(), t: el("t").value.trim(), y: el("y").value.trim(), p: el("p").value.trim() };
     if (PICK.length < 1 && (!d.a || !d.t)) { msg(T("need")); return; }
@@ -680,7 +696,7 @@
       if (e && e[3] === "i") {
         w.Asc.plugin.executeMethod("AddAddinField", fld, function (r) {
           console.log("REF8 inline", JSON.stringify(r));
-          if (r) refresh(T("ok")); else msg(T("fail") + ": field");
+          if (r) zrAfter(cid); else msg(T("fail") + ": field");
         });
         return;
       }
@@ -693,7 +709,7 @@
           if (!r) { msg(T("fail") + ": field"); return; }
           w.Asc.plugin.callCommand(function () {
             try { var fn = Api.__zrFn; Api.__zrFn = null; if (!fn) return "nofn"; fn.MoveCursorToNoteReference(false); return "ok"; } catch (e2) { return "err:" + e2; }
-          }, false, true, function (c) { console.log("REF8 cursor", c); refresh(T("ok")); });
+          }, false, true, function (c) { console.log("REF8 cursor", c); zrAfter(cid); });
         });
       });
     });

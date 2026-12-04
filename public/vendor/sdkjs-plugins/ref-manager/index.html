@@ -131,6 +131,16 @@ button.p:active{background:var(--highlight-accent-button-pressed,#293f59);border
 #zr-gear{width:28px;padding:0;display:flex;align-items:center;justify-content:center}
 #zr-done{width:100%;margin-top:14px}
 </style>
+<style>
+/* ZREF-PREF */
+.zr-opt{display:flex;align-items:flex-start;gap:8px;margin-top:12px;cursor:pointer}
+.zr-opt::before{content:"";flex:none;width:12px;height:12px;margin-top:1px;border:1px solid var(--bd);border-radius:3px;box-shadow:inset 0 0 0 2px var(--bg);transition:background-color .2s ease}
+.zr-opt.on::before{background:var(--ac);border-color:var(--ac)}
+#zr-prev{margin-top:14px;padding:8px;max-height:170px;overflow-y:auto;border:1px solid var(--bd);border-radius:6px;transition:opacity .2s ease}
+#zr-prev.wait{opacity:.35}
+#zr-prev p{margin:6px 0 0;word-break:break-word}
+#zr-cancel{width:100%;margin-top:6px}
+</style>
 </head>
 <body>
 <input id="lib_q" autocomplete="off"><div id="lib" class="lib"></div>
@@ -210,6 +220,113 @@ button.p:active{background:var(--highlight-accent-button-pressed,#293f59);border
   };
   gear.title = T[lang()][2];
   done.onclick = function () { swap(set, main); };
+})();
+</script>
+<script>
+/* ZREF-PREF */
+(function () {
+  var T = {
+    en: ["Cancel", "Update other citations when inserting a new one", "Update the bibliography when inserting a citation", "Bibliography preview"],
+    id: ["Batal", "Perbarui sitasi lain saat menyisipkan yang baru", "Perbarui daftar pustaka saat menyisipkan sitasi", "Pratinjau daftar pustaka"],
+    zh: ["取消", "插入新引文时更新其他引文", "插入引文时更新参考文献表", "参考文献预览"],
+    "zh-TW": ["取消", "插入新引文時更新其他引文", "插入引文時更新參考文獻表", "參考文獻預覽"],
+    ms: ["Batal", "Kemas kini petikan lain apabila menyisipkan yang baharu", "Kemas kini bibliografi apabila menyisipkan petikan", "Pratonton bibliografi"],
+    ar: ["إلغاء", "تحديث الاستشهادات الأخرى عند إدراج استشهاد جديد", "تحديث قائمة المراجع عند إدراج استشهاد", "معاينة قائمة المراجع"],
+    es: ["Cancelar", "Actualizar las demás citas al insertar una nueva", "Actualizar la bibliografía al insertar una cita", "Vista previa de la bibliografía"],
+    fr: ["Annuler", "Mettre à jour les autres citations lors d’une insertion", "Mettre à jour la bibliographie lors d’une insertion", "Aperçu de la bibliographie"],
+    de: ["Abbrechen", "Andere Zitate beim Einfügen aktualisieren", "Literaturverzeichnis beim Einfügen aktualisieren", "Vorschau des Literaturverzeichnisses"],
+    pt: ["Cancelar", "Atualizar outras citações ao inserir uma nova", "Atualizar a bibliografia ao inserir uma citação", "Prévia da bibliografia"],
+    ru: ["Отмена", "Обновлять другие цитаты при вставке новой", "Обновлять библиографию при вставке цитаты", "Предпросмотр библиографии"],
+    ja: ["キャンセル", "新しい引用の挿入時に他の引用を更新", "引用の挿入時に参考文献を更新", "参考文献のプレビュー"],
+    ko: ["취소", "새 인용 삽입 시 다른 인용 업데이트", "인용 삽입 시 참고문헌 업데이트", "참고문헌 미리보기"],
+    tr: ["İptal", "Yeni atıf eklerken diğer atıfları güncelle", "Atıf eklerken kaynakçayı güncelle", "Kaynakça önizlemesi"]
+  };
+  var done = document.getElementById("zr-done"), gear = document.getElementById("zr-gear");
+  var st = document.getElementById("st"), c = document.getElementById("c");
+  if (!done || !gear || !st || !c) return;
+  var page = done.parentNode, open = false, old = null, seq = 0;
+  function lang() {
+    var v = "en";
+    try { v = String(window.Asc.plugin.info.lang || "en"); } catch (e) {}
+    if (/^zh.*(tw|hk|hant)/i.test(v)) return "zh-TW";
+    v = v.slice(0, 2).toLowerCase();
+    return T[v] ? v : "en";
+  }
+  function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function put(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
+  function node(tag, cls, id) { var n = document.createElement(tag); n.className = cls || ""; if (id) n.id = id; return n; }
+  function option(key) {
+    var k = "oo-web-local-ref-auto-" + key, n = node("div", "zr-opt" + (get(k) === "0" ? "" : " on"));
+    n.onclick = function () { var on = !n.classList.contains("on"); n.classList.toggle("on", on); put(k, on ? "1" : "0"); };
+    n.key = k;
+    return n;
+  }
+  var o1 = option("others"), o2 = option("bib"), prev = node("div", "", "zr-prev"), cancel = node("button", "", "zr-cancel");
+  cancel.type = "button";
+  [o1, o2, prev].forEach(function (n) { page.insertBefore(n, done); });
+  page.appendChild(cancel);
+  function preview() {
+    if (!window.zrPreview) return;
+    var mine = ++seq;
+    prev.classList.add("wait");
+    put("ref-style", st.value); put("ref-lang", c.value);
+    window.zrPreview(function (list) {
+      if (!open || mine !== seq) return;
+      put("ref-style", old.ks); put("ref-lang", old.kl);
+      prev.textContent = "";
+      var head = node("b"); head.textContent = T[lang()][3]; prev.appendChild(head);
+      list.forEach(function (segs) {
+        var p = node("p"); p.dir = "auto";
+        segs.forEach(function (g) {
+          var sp = node("span"); sp.textContent = g.t;
+          if (g.i) sp.style.fontStyle = "italic";
+          if (g.b) sp.style.fontWeight = "bold";
+          p.appendChild(sp);
+        });
+        prev.appendChild(p);
+      });
+      prev.classList.remove("wait");
+    });
+  }
+  function show(sel) {
+    var btn = sel.parentNode.querySelector(".ddb"), o = sel.options[sel.selectedIndex];
+    if (btn && o) btn.textContent = o.textContent;
+  }
+  function restore(sel, value, text) {
+    sel.value = value;
+    if (sel.value !== value) { var o = node("option"); o.value = value; o.textContent = text; sel.appendChild(o); sel.value = value; }
+    show(sel);
+  }
+  function text(sel) { var o = sel.options[sel.selectedIndex]; return o ? o.textContent : ""; }
+  document.addEventListener("change", function (e) {
+    if (open && (e.target === st || e.target === c)) { e.stopPropagation(); preview(); }
+  }, true);
+  var openPage = gear.onclick, closePage = done.onclick;
+  gear.onclick = function () {
+    var t = T[lang()];
+    old = { s: st.value, st: text(st), c: c.value, ct: text(c), ks: get("ref-style"), kl: get("ref-lang") };
+    cancel.textContent = t[0]; o1.textContent = t[1]; o2.textContent = t[2];
+    prev.textContent = t[3];
+    open = true;
+    openPage();
+    preview();
+  };
+  done.onclick = function () {
+    if (!open) return;
+    open = false;
+    put("ref-style", old.ks); put("ref-lang", old.kl);
+    var newStyle = st.value !== old.s, newLang = c.value !== old.c;
+    if (newStyle) { if (newLang) put("ref-lang", c.value); st.dispatchEvent(new Event("change")); }
+    else if (newLang) c.dispatchEvent(new Event("change"));
+    closePage();
+  };
+  cancel.onclick = function () {
+    if (!open) return;
+    open = false;
+    restore(st, old.s, old.st); restore(c, old.c, old.ct);
+    put("ref-style", old.ks); put("ref-lang", old.kl);
+    closePage();
+  };
 })();
 </script>
 </body>
