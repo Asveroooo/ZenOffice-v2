@@ -535,6 +535,46 @@
     } catch (e) { }
   }
   function theme() { sync(); setTimeout(sync, 100); setTimeout(sync, 500); }
+  // SHM5 dropdown
+  var DDC = [];
+  function ddify(id) {
+    var sel = el(id), btn = document.createElement('button'), mn = document.createElement('ul'), op = false, ref = el('sq'), cs = window.getComputedStyle(ref);
+    btn.type = 'button';
+    btn.className = 'field ddb';
+    mn.className = 'ddm';
+    if (cs.height && cs.height !== 'auto' && cs.height !== '0px') btn.style.height = cs.height;
+    if (cs.fontSize) btn.style.fontSize = cs.fontSize;
+    sel.parentNode.insertBefore(btn, sel);
+    sel.style.display = 'none';
+    document.body.appendChild(mn);
+    function lab() { var o = sel.options[sel.selectedIndex]; btn.textContent = o ? o.textContent : ""; }
+    function close() { op = false; mn.classList.remove('open'); }
+    function open() {
+      var r, i;
+      DDC.forEach(function (f) { f(); });
+      mn.innerHTML = "";
+      for (i = 0; i < sel.options.length; i++) {
+        (function (o) {
+          var li = document.createElement('li');
+          li.textContent = o.textContent;
+          if (o.value === sel.value) li.className = 'on';
+          li.onclick = function (e) { e.stopPropagation(); sel.value = o.value; sel.dispatchEvent(new Event('change')); lab(); close(); };
+          mn.appendChild(li);
+        })(sel.options[i]);
+      }
+      r = btn.getBoundingClientRect();
+      mn.style.left = r.left + 'px';
+      mn.style.top = (r.bottom + 2) + 'px';
+      mn.style.width = r.width + 'px';
+      mn.style.maxHeight = Math.max(120, window.innerHeight - r.bottom - 12) + 'px';
+      op = true;
+      mn.classList.add('open');
+    }
+    btn.onclick = function (e) { e.stopPropagation(); if (op) close(); else open(); };
+    document.addEventListener('click', function () { if (op) close(); });
+    DDC.push(close);
+    lab();
+  }
   window.Asc.plugin.onThemeChanged = theme;
   window.Asc.plugin.init = function () {
     theme();
@@ -573,6 +613,9 @@
     console.log('SHM3 init', !!http());
     chips();
     setTab(1);
+    ddify('fa');
+    ddify('fd');
+    el('flt').addEventListener('toggle', function () { DDC.forEach(function (f) { f(); }); });
     loadFilters();
   };
   window.Asc.plugin.button = function () { window.Asc.plugin.executeCommand('close', ""); };
