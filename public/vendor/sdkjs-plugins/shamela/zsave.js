@@ -28,7 +28,7 @@
   function defScheme() {
     var l = '';
     try { l = window.localStorage.getItem('ref-lang') || ''; } catch (e) {}
-    return /^id/i.test(l) ? 'id' : 'alalc';
+    return 'alalc'; // ZSAVE-ALALC: default ejaan ALA-LC
   }
   function css() {
     if (document.getElementById('zs-css')) return;
