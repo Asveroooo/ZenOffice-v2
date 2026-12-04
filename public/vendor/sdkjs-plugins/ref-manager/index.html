@@ -141,6 +141,15 @@ button.p:active{background:var(--highlight-accent-button-pressed,#293f59);border
 #zr-prev p{margin:6px 0 0;word-break:break-word}
 #zr-cancel{width:100%;margin-top:6px}
 </style>
+<style>
+/* ZREF-MAN */
+#zm-tg{display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:10px;text-align:start}
+#zm-tg::after{content:"";width:5px;height:5px;margin-inline-end:4px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg);transition:transform .2s ease}
+#zm-tg.open::after{transform:translateY(1px) rotate(225deg)}
+.zm-wrap{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;transition:grid-template-rows .2s ease,opacity .2s ease,visibility 0s linear .2s}
+.zm-wrap.open{grid-template-rows:1fr;opacity:1;visibility:visible;transition:grid-template-rows .2s ease,opacity .2s ease}
+.zm-in{min-height:0;overflow:hidden;padding:0 2px}
+</style>
 </head>
 <body>
 <input id="lib_q" autocomplete="off"><div id="lib" class="lib"></div>
@@ -327,6 +336,31 @@ button.p:active{background:var(--highlight-accent-button-pressed,#293f59);border
     put("ref-style", old.ks); put("ref-lang", old.kl);
     closePage();
   };
+})();
+</script>
+<script>
+/* ZREF-MAN */
+(function () {
+  var T = {
+    en: "Add manually", id: "Tambah manual", zh: "手动添加", "zh-TW": "手動新增", ms: "Tambah secara manual",
+    ar: "إضافة يدويًا", es: "Añadir manualmente", fr: "Ajouter manuellement", de: "Manuell hinzufügen",
+    pt: "Adicionar manualmente", ru: "Добавить вручную", ja: "手動で追加", ko: "직접 추가", tr: "Elle ekle"
+  };
+  var la = document.querySelector('label[for="a"]'), ins = document.getElementById("ins");
+  if (!la || !ins) return;
+  var row = ins.parentNode, par = la.parentNode;
+  if (par !== row.parentNode) return;
+  var v = "en";
+  try { v = String(window.Asc.plugin.info.lang || "en"); } catch (e) {}
+  if (/^zh.*(tw|hk|hant)/i.test(v)) v = "zh-TW"; else v = v.slice(0, 2).toLowerCase();
+  if (!T[v]) v = "en";
+  var tg = document.createElement("button"), wrap = document.createElement("div"), inn = document.createElement("div");
+  tg.type = "button"; tg.id = "zm-tg"; tg.textContent = T[v];
+  wrap.className = "zm-wrap"; inn.className = "zm-in"; wrap.appendChild(inn);
+  par.insertBefore(tg, la); par.insertBefore(wrap, la);
+  var n = la;
+  while (n && n !== row) { var nx = n.nextSibling; inn.appendChild(n); n = nx; }
+  tg.onclick = function () { tg.classList.toggle("open", wrap.classList.toggle("open")); };
 })();
 </script>
 </body>
