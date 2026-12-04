@@ -662,8 +662,8 @@
   }
   function insert() { // REF8
     var d = { a: el("a").value.trim(), t: el("t").value.trim(), y: el("y").value.trim(), p: el("p").value.trim() };
-    if (PICK.length < 2 && (!d.a || !d.t)) { msg(T("need")); return; }
-    var many = PICK.length > 1 ? zrPicked() : null;
+    if (PICK.length < 1 && (!d.a || !d.t)) { msg(T("need")); return; }
+    var many = PICK.length > 0 ? zrPicked(d.p) : null;
     var item = mkItem(d);
     var cid = "r" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
     var ci = { id: item.id || cid, uris: ["http://zotero.org/users/local/zenref01/items/" + zkey(item.id || cid)], itemData: item };
@@ -718,14 +718,78 @@
       });
     });
   }
+  var EX = {}; // ZREF-EXP
+  var ZT = {"en": {"zq": "Search by author, title or year", "zpre": "Prefix", "zsuf": "Suffix", "zom": "Omit author", "appendix": "Appendix", "book": "Book", "chapter": "Chapter", "column": "Column", "figure": "Figure", "folio": "Folio", "issue": "Issue", "line": "Line", "note": "Note", "page": "Page", "paragraph": "Paragraph", "part": "Part", "section": "Section", "verse": "Verse", "volume": "Volume"}, "id": {"zq": "Cari penulis, judul, atau tahun", "zpre": "Awalan", "zsuf": "Akhiran", "zom": "Sembunyikan penulis", "appendix": "Lampiran", "book": "Buku", "chapter": "Bab", "column": "Kolom", "figure": "Gambar", "folio": "Folio", "issue": "Nomor", "line": "Baris", "note": "Catatan", "page": "Halaman", "paragraph": "Paragraf", "part": "Bagian", "section": "Seksi", "verse": "Ayat", "volume": "Jilid"}, "zh": {"zq": "按作者、标题或年份搜索", "zpre": "前缀", "zsuf": "后缀", "zom": "省略作者", "appendix": "附录", "book": "册", "chapter": "章", "column": "栏", "figure": "图", "folio": "对开页", "issue": "期", "line": "行", "note": "注", "page": "页", "paragraph": "段落", "part": "部分", "section": "节", "verse": "节（诗句）", "volume": "卷"}, "zh-TW": {"zq": "依作者、標題或年份搜尋", "zpre": "前綴", "zsuf": "後綴", "zom": "省略作者", "appendix": "附錄", "book": "冊", "chapter": "章", "column": "欄", "figure": "圖", "folio": "對開頁", "issue": "期", "line": "行", "note": "註", "page": "頁", "paragraph": "段落", "part": "部分", "section": "節", "verse": "節（詩句）", "volume": "卷"}, "ms": {"zq": "Cari pengarang, tajuk atau tahun", "zpre": "Awalan", "zsuf": "Akhiran", "zom": "Tinggalkan pengarang", "appendix": "Lampiran", "book": "Buku", "chapter": "Bab", "column": "Lajur", "figure": "Rajah", "folio": "Folio", "issue": "Keluaran", "line": "Baris", "note": "Nota", "page": "Halaman", "paragraph": "Perenggan", "part": "Bahagian", "section": "Seksyen", "verse": "Ayat", "volume": "Jilid"}, "ar": {"zq": "ابحث بالمؤلف أو العنوان أو السنة", "zpre": "بادئة", "zsuf": "لاحقة", "zom": "حذف المؤلف", "appendix": "ملحق", "book": "كتاب", "chapter": "فصل", "column": "عمود", "figure": "شكل", "folio": "ورقة", "issue": "عدد", "line": "سطر", "note": "حاشية", "page": "صفحة", "paragraph": "فقرة", "part": "جزء", "section": "قسم", "verse": "آية", "volume": "مجلد"}, "es": {"zq": "Buscar por autor, título o año", "zpre": "Prefijo", "zsuf": "Sufijo", "zom": "Omitir autor", "appendix": "Apéndice", "book": "Libro", "chapter": "Capítulo", "column": "Columna", "figure": "Figura", "folio": "Folio", "issue": "Número", "line": "Línea", "note": "Nota", "page": "Página", "paragraph": "Párrafo", "part": "Parte", "section": "Sección", "verse": "Versículo", "volume": "Volumen"}, "fr": {"zq": "Rechercher par auteur, titre ou année", "zpre": "Préfixe", "zsuf": "Suffixe", "zom": "Omettre l’auteur", "appendix": "Annexe", "book": "Livre", "chapter": "Chapitre", "column": "Colonne", "figure": "Figure", "folio": "Folio", "issue": "Numéro", "line": "Ligne", "note": "Note", "page": "Page", "paragraph": "Paragraphe", "part": "Partie", "section": "Section", "verse": "Verset", "volume": "Volume"}, "de": {"zq": "Nach Autor, Titel oder Jahr suchen", "zpre": "Präfix", "zsuf": "Suffix", "zom": "Autor weglassen", "appendix": "Anhang", "book": "Buch", "chapter": "Kapitel", "column": "Spalte", "figure": "Abbildung", "folio": "Folio", "issue": "Heft", "line": "Zeile", "note": "Anmerkung", "page": "Seite", "paragraph": "Absatz", "part": "Teil", "section": "Abschnitt", "verse": "Vers", "volume": "Band"}, "pt": {"zq": "Pesquisar por autor, título ou ano", "zpre": "Prefixo", "zsuf": "Sufixo", "zom": "Omitir autor", "appendix": "Apêndice", "book": "Livro", "chapter": "Capítulo", "column": "Coluna", "figure": "Figura", "folio": "Fólio", "issue": "Número", "line": "Linha", "note": "Nota", "page": "Página", "paragraph": "Parágrafo", "part": "Parte", "section": "Seção", "verse": "Versículo", "volume": "Volume"}, "ru": {"zq": "Поиск по автору, названию или году", "zpre": "Префикс", "zsuf": "Суффикс", "zom": "Без автора", "appendix": "Приложение", "book": "Книга", "chapter": "Глава", "column": "Колонка", "figure": "Рисунок", "folio": "Лист", "issue": "Выпуск", "line": "Строка", "note": "Примечание", "page": "Страница", "paragraph": "Абзац", "part": "Часть", "section": "Раздел", "verse": "Стих", "volume": "Том"}, "ja": {"zq": "著者、タイトル、年で検索", "zpre": "接頭辞", "zsuf": "接尾辞", "zom": "著者を省略", "appendix": "付録", "book": "巻（Book）", "chapter": "章", "column": "段", "figure": "図", "folio": "フォリオ", "issue": "号", "line": "行", "note": "注", "page": "ページ", "paragraph": "段落", "part": "部", "section": "節", "verse": "節（詩句）", "volume": "巻"}, "ko": {"zq": "저자, 제목, 연도로 검색", "zpre": "접두어", "zsuf": "접미어", "zom": "저자 생략", "appendix": "부록", "book": "책", "chapter": "장", "column": "단", "figure": "그림", "folio": "폴리오", "issue": "호", "line": "행", "note": "주", "page": "쪽", "paragraph": "단락", "part": "부", "section": "절", "verse": "구절", "volume": "권"}, "tr": {"zq": "Yazar, başlık veya yıla göre ara", "zpre": "Önek", "zsuf": "Sonek", "zom": "Yazarı gizle", "appendix": "Ek", "book": "Kitap", "chapter": "Bölüm", "column": "Sütun", "figure": "Şekil", "folio": "Yaprak", "issue": "Sayı", "line": "Satır", "note": "Not", "page": "Sayfa", "paragraph": "Paragraf", "part": "Kısım", "section": "Kesim", "verse": "Ayet", "volume": "Cilt"}};
+  var ZLOC = ["appendix", "book", "chapter", "column", "figure", "folio", "issue", "line", "note", "page", "paragraph", "part", "section", "verse", "volume"];
+  function zt(k) {
+    var c = L;
+    try { if (c === "zh" && /tw|hk|hant/i.test(String(w.Asc.plugin.info.lang))) c = "zh-TW"; } catch (e) {}
+    return (ZT[c] || ZT.en)[k] || ZT.en[k];
+  }
+  function zrExtra(c, id, page) {
+    var e = EX[id] || {}, loc = String(e.locator || "").trim() || page;
+    if (loc) { c.locator = loc; c.label = e.label || "page"; }
+    if (e.prefix) c.prefix = e.prefix;
+    if (e.suffix) c.suffix = e.suffix;
+    if (e.omit) c["suppress-author"] = true;
+  }
+  function zrNode(tag, cls, text) {
+    var n = document.createElement(tag);
+    n.className = cls;
+    if (text) n.textContent = text;
+    return n;
+  }
+  function zrDetail(r, x) {
+    var e = EX[x.id] || (EX[x.id] = { label: "page" });
+    if (L === "ar") el("lib").setAttribute("dir", "rtl");
+    el("lib_q").placeholder = zt("zq");
+    var tg = zrNode("button", "zx-tg"); tg.type = "button";
+    var wrap = zrNode("div", "zx-wrap"), inner = zrNode("div", "zx-in"), grid = zrNode("div", "zx-grid");
+    function input(key, ph) {
+      var i = zrNode("input", "zx-i");
+      i.placeholder = ph; i.value = e[key] || ""; i.autocomplete = "off";
+      i.oninput = function () { e[key] = i.value; };
+      return i;
+    }
+    var dd = zrNode("div", "zx-dd"), btn = zrNode("button", "zx-btn", zt(e.label)); btn.type = "button";
+    var menu = zrNode("div", "zx-menu"), list = zrNode("div", "zx-list");
+    ZLOC.forEach(function (k) {
+      var o = zrNode("div", "zx-op" + (k === e.label ? " on" : ""), zt(k));
+      o.onclick = function () {
+        e.label = k; btn.textContent = zt(k); loc.placeholder = zt(k);
+        var all = list.children;
+        for (var i = 0; i < all.length; i++) all[i].classList.toggle("on", all[i] === o);
+        dd.classList.remove("open");
+      };
+      list.appendChild(o);
+    });
+    menu.appendChild(list);
+    btn.onclick = function () { dd.classList.toggle("open"); };
+    dd.appendChild(btn); dd.appendChild(menu);
+    var loc = input("locator", zt(e.label));
+    var om = zrNode("div", "zx-om" + (e.omit ? " on" : ""), zt("zom"));
+    om.onclick = function () { e.omit = !e.omit; om.classList.toggle("on", e.omit); };
+    [input("prefix", zt("zpre")), input("suffix", zt("zsuf")), dd, loc, om].forEach(function (n) { grid.appendChild(n); });
+    inner.appendChild(grid); wrap.appendChild(inner);
+    wrap.onclick = function (ev) { ev.stopPropagation(); };
+    if (e.open) r.classList.add("zx-open");
+    tg.onclick = function (ev) {
+      ev.stopPropagation();
+      e.open = !e.open;
+      r.classList.toggle("zx-open", e.open);
+      if (!e.open) dd.classList.remove("open");
+    };
+    r.appendChild(tg); r.appendChild(wrap);
+  }
   var PICK = []; // ZREF-PICK
-  function zrPicked() {
+  function zrPicked(page) {
     var ci = [], tx = [];
     PICK.forEach(function (v) {
       var d = { a: v.author || "", t: v.title || "", y: String(v.year || ""), p: "" };
       SEL = v;
       var it = mkItem(d);
       ci.push({ id: it.id, uris: ["http://zotero.org/users/local/zenref01/items/" + zkey(it.id)], itemData: it });
+      zrExtra(ci[ci.length - 1], v.id, PICK.length === 1 ? page : "");
       tx.push(fmt(d));
     });
     SEL = null;
@@ -745,7 +809,7 @@
         r.className = "li zr-ck" + (PICK.some(function (z) { return z.id === x.id; }) ? " on" : "");
         var a = document.createElement("b"); a.textContent = x.title || "?";
         var b = document.createElement("span"); b.textContent = [x.author, x.year].filter(Boolean).join(" \u00b7 ");
-        r.appendChild(a); r.appendChild(b);
+        r.appendChild(a); r.appendChild(b); zrDetail(r, x);
         r.onclick = function () {
           var k = -1;
           PICK.forEach(function (z, i) { if (z.id === x.id) k = i; });
