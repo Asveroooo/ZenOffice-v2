@@ -7,6 +7,7 @@ export interface ConnIn {
   zin: ZotIn
   uri: string
   sessionID: string
+  collId?: string // P7: koleksi tujuan dari dialog plugin
 }
 
 function cap(): any {
@@ -76,7 +77,7 @@ export function parseSaveItems(raw: string): ConnIn[] {
     d.dateModified = now
     if (d.accessDate === 'CURRENT_TIMESTAMP') d.accessDate = now
     const zin = zotToRef(d, newId())
-    if (zin) out.push({ zin, uri: String(j.uri || ''), sessionID: String(j.sessionID || '') })
+    if (zin) out.push({ zin, uri: String(j.uri || ''), sessionID: String(j.sessionID || ''), collId: String(j.collId || '') })
   }
   return out
 }

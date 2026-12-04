@@ -49,7 +49,7 @@
       if (k !== 'itemType' && k !== 'creators' && BOOK.indexOf(k) < 0) errors.push('field tidak ada di skema book: ' + k);
     });
     cr.forEach(function (c) { if (CT.indexOf(c.creatorType) < 0) errors.push('tipe kreator tidak valid: ' + c.creatorType); });
-    return { ok: errors.length === 0, errors: errors, payload: { items: [it], uri: it.url || '', sessionID: '' } };
+    return { ok: errors.length === 0, errors: errors, payload: { items: [it], uri: it.url || '', sessionID: '', collId: t(d.collId) } };
   }
   function send(d) {
     var r = build(d);

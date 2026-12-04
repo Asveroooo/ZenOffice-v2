@@ -492,7 +492,7 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
       const prevM = metaRef.current
       const im: Record<string, any> = { ...prevM.items }
       batch.forEach((b) => {
-        im[b.zin.item.id] = { tags: b.zin.tags, colls: connCollRef.current ? [connCollRef.current] : [], related: [], lastRead: 0, pub: false, modified: 0 }
+        im[b.zin.item.id] = { tags: b.zin.tags, colls: (() => { const pc = b.collId && prevM.collections.some((c) => c.id === b.collId && !c.deleted) ? b.collId : connCollRef.current; return pc ? [pc] : [] })(), related: [], lastRead: 0, pub: false, modified: 0 }
       })
       const nm: Meta = { ...prevM, items: im }
       const ni = batch.map((b) => b.zin.item).concat(prevI)
