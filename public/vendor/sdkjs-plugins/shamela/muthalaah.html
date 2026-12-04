@@ -50,6 +50,46 @@ button.red{color:#b42318}
 </style>
 <script src="plugins.js"></script>
 <script>window.Asc.plugin.init=function(){};window.Asc.plugin.button=function(){};</script>
+<style id="mt5">
+:root{--bg:#ffffff;--fg:#1f2328;--mut:#6b7280;--bd:#d5d8dd;--dv:#e3e5e8;--hov:#eef0f3;--sel:#e1e5ea;--pri:#1f70e5;--prih:#3b82ee}
+html,body{background:var(--bg);color:var(--fg);font:12px AmiriAr,system-ui,sans-serif}
+button,input{font:12px AmiriAr,system-ui,sans-serif;color:var(--fg)}
+button{height:24px;padding:0 10px;background:var(--bg);border:.571429px solid var(--bd);border-radius:4px}
+button:active{background:var(--sel)}
+button.pri{color:var(--prit,#fff);background:var(--pri);border-color:var(--pri)}
+button.pri:active{background:var(--prih)}
+button.red{color:var(--fg)}
+@media (hover:hover){button:hover{background:var(--hov)}button.pri:hover{background:var(--prih)}}
+#side{border-color:var(--dv)}
+#side,#main{background:var(--bg)}
+.it{height:auto;padding:6px 10px;flex:none}
+.it.on{border-color:var(--pri);background:var(--sel)}
+.it small,#kind,#st,#empty{color:var(--mut) !important}
+#err{color:var(--fg) !important}
+#title{font-size:14px}
+#cards>button{flex:none}
+.card{border:.571429px solid var(--dv);border-radius:4px;background:var(--bg)}
+.card textarea,.card input,.box input{color:var(--fg);background:var(--bg);border:.571429px solid var(--bd);border-radius:4px;outline:0}
+.card textarea:focus,.card input:focus,.box input:focus{border-color:var(--pri)}
+.card textarea::placeholder,.card input::placeholder,.box input::placeholder{color:var(--mut)}
+.box{background:var(--bg);color:var(--fg);border:.571429px solid var(--bd);box-shadow:rgba(0,0,0,.176) 0 6px 12px 0}
+</style>
+<script>
+// MT5: tema, disalin dari bahits
+(function(){
+  function sync() {
+    try {
+      var P = window.parent, cs = P.getComputedStyle(P.document.body), rs = document.documentElement.style;
+      var M = [['--bg', '--background-normal'], ['--fg', '--text-normal'], ['--mut', '--text-secondary'], ['--bd', '--border-regular-control'], ['--dv', '--border-divider'], ['--hov', '--highlight-button-hover'], ['--sel', '--highlight-button-pressed'], ['--pri', '--background-primary-dialog-button'], ['--prih', '--highlight-primary-dialog-button-hover']];
+      M.forEach(function (m) { var v = cs.getPropertyValue(m[1]).trim(); if (v) rs.setProperty(m[0], v); }); try { var pv = rs.getPropertyValue('--pri').trim(), mm = pv.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i), rgb = null; if (mm) { var hx = mm[1]; if (hx.length == 3) hx = hx.replace(/(.)/g, '$1$1'); rgb = [parseInt(hx.substr(0, 2), 16), parseInt(hx.substr(2, 2), 16), parseInt(hx.substr(4, 2), 16)]; } else { var m2 = pv.match(/[0-9.]+/g); if (m2 && m2.length >= 3) rgb = [+m2[0], +m2[1], +m2[2]]; } if (rgb) rs.setProperty('--prit', (0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2]) > 160 ? '#1f2328' : '#fff'); } catch (e2) { }
+    } catch (e) { }
+  }
+  function theme() { sync(); setTimeout(sync, 100); setTimeout(sync, 500); }
+  window.Asc.plugin.onThemeChanged = theme;
+  window.Asc.plugin.init = theme;
+  theme();
+})();
+</script>
 </head>
 <body>
 <div id="app">
