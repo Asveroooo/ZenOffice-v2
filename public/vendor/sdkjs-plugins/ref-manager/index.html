@@ -204,6 +204,16 @@ button.p:active{background:var(--highlight-accent-button-pressed,#293f59);border
 /* ZREF-EMPTY */
 .dd #lib.zf-keep:empty{display:block}
 </style>
+<style>
+/* ZREF-POP: menu filter memakai kelas dd/ddp/li milik dropdown Style */
+.zf-dd{position:absolute;top:0;inset-inline-end:0;width:34px}
+.zf-dd .ddp{left:auto;right:0;width:230px;max-width:calc(100vw - 24px);transform-origin:100% 0;overflow-y:auto}
+.zf-dd .ddp[dir="rtl"]{left:0;right:auto;transform-origin:0 0}
+.dd.up.zf-dd .ddp{transform-origin:100% 100%}
+.zr-fi{position:relative;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.zr-fi.zf-par{padding-inline-end:34px}
+.zf-pop .zf-h{padding:6px 20px 2px}
+</style>
 </head>
 <body>
 <input id="lib_q" autocomplete="off"><div id="lib" class="lib"></div>
@@ -457,11 +467,11 @@ button.p:active{background:var(--highlight-accent-button-pressed,#293f59);border
   foot.appendChild(cnt); foot.appendChild(can);
   inn.appendChild(chips); inn.appendChild(foot); tr.appendChild(inn);
   par.insertBefore(tr, lib.nextSibling);
-  var box = node("div", "zf-box"), btn = node("button", "", "zf-btn"), menu = node("div", "", "zf-menu");
+  var box = node("div", "zf-box"), dd = node("div", "dd zf-dd"), btn = node("button", "", "zf-btn"), menu = node("div", "ddp zf-pop", "zf-pop");
   btn.type = "button";
   btn.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M3 4h18l-7 8.5V20l-4-2v-5.5z"/></svg>';
   par.insertBefore(box, q);
-  box.appendChild(q); box.appendChild(btn); box.appendChild(menu);
+  box.appendChild(q); dd.appendChild(btn); dd.appendChild(menu); box.appendChild(dd);
   function zf() { return window.zrZF || { sel: false, year: "", coll: "", cset: null }; }
   function apply() {
     var z = zf();
@@ -497,9 +507,9 @@ button.p:active{background:var(--highlight-accent-button-pressed,#293f59);border
     }, 170);
   }
   function op(text, on, fn) {
-    var n = node("div", "zf-op" + (on ? " on" : ""));
+    var n = node("div", "li zr-fi" + (on ? " on" : ""));
     n.textContent = text;
-    n.onclick = function () { fn(); menu.classList.remove("open"); apply(); };
+    n.onclick = function () { fn(); dd.classList.remove("open"); apply(); };
     menu.appendChild(n);
   }
   function head(text) { var hd = node("div", "zf-h"); hd.textContent = text; menu.appendChild(hd); }
@@ -539,11 +549,11 @@ button.p:active{background:var(--highlight-accent-button-pressed,#293f59);border
         if (seen[c.id]) return;
         seen[c.id] = 1;
         var kids = byP[c.id] || [];
-        var row = node("div", "zf-op" + (z.coll === c.id ? " on" : "") + (kids.length ? " zf-par" : ""));
+        var row = node("div", "li zr-fi" + (z.coll === c.id ? " on" : "") + (kids.length ? " zf-par" : ""));
         row.textContent = c.name || "?";
         row.dir = "auto";
-        row.style.paddingInlineStart = (10 + d * 16) + "px";
-        row.onclick = function () { pick(c); menu.classList.remove("open"); apply(); };
+        row.style.paddingInlineStart = (20 + d * 16) + "px";
+        row.onclick = function () { pick(c); dd.classList.remove("open"); apply(); };
         host.appendChild(row);
         if (kids.length) {
           var open = !!z.exp[c.id];
@@ -572,21 +582,22 @@ button.p:active{background:var(--highlight-accent-button-pressed,#293f59);border
   }
   function place() {
     var hgt = q.offsetHeight || 30;
-    btn.style.height = hgt + "px";
-    menu.style.top = (hgt + 4) + "px";
+    btn.style.height = hgt + "px"; dd.style.height = hgt + "px";
   }
   btn.title = window.zrTx("flt", 0);
   btn.onclick = function () {
     place();
-    if (menu.classList.contains("open")) { menu.classList.remove("open"); return; }
+    if (dd.classList.contains("open")) { dd.classList.remove("open"); return; }
     btn.title = window.zrTx("flt", 0);
     build();
-    menu.classList.add("open");
+    var rc = dd.getBoundingClientRect(), hh = Math.min(menu.scrollHeight, 220) + 12, bl = (window.innerHeight || 600) - rc.bottom;
+    if (bl < hh && rc.top > bl) dd.classList.add("up"); else dd.classList.remove("up");
+    dd.classList.add("open");
   };
   document.addEventListener("pointerdown", function (e) {
-    if (!menu.contains(e.target) && !btn.contains(e.target)) menu.classList.remove("open");
+    if (!menu.contains(e.target) && !btn.contains(e.target)) dd.classList.remove("open");
   });
-  document.addEventListener("keydown", function (e) { if (e.key === "Escape") menu.classList.remove("open"); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") dd.classList.remove("open"); });
   setTimeout(place, 400);
 })();
 </script>
