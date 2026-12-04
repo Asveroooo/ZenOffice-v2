@@ -221,10 +221,35 @@
     }
     return { items: items, more: more };
   }
+  // SHM9 animasi buka-tutup (0.2s ease, sama dengan dropdown global)
+  function slide(w, show, done) {
+    var hidden = w.style.display === 'none';
+    var cur = hidden ? 0 : w.getBoundingClientRect().height;
+    var op = hidden ? '0' : window.getComputedStyle(w).opacity;
+    if (w._h) { w.removeEventListener('transitionend', w._h); w._h = null; }
+    w.style.transition = 'none';
+    w.style.overflow = 'hidden';
+    w.style.display = '';
+    w.style.height = cur + 'px';
+    w.style.opacity = op;
+    void w.offsetHeight;
+    w.style.transition = 'height .2s ease,opacity .2s ease';
+    w.style.height = show ? w.scrollHeight + 'px' : '0px';
+    w.style.opacity = show ? '1' : '0';
+    w._h = function (e) {
+      if (e.target !== w || e.propertyName !== 'height') return;
+      w.removeEventListener('transitionend', w._h);
+      w._h = null;
+      if (show) { w.style.height = 'auto'; w.style.overflow = ""; }
+      else { w.style.display = 'none'; if (done) done(); }
+    };
+    w.addEventListener('transitionend', w._h);
+  }
   function toggleFull(d, b, x, term) {
     if (x.fb) {
-      var hid = x.fb.style.display === 'none';
-      x.fb.style.display = hid ? '' : 'none';
+      var hid = !x.fo;
+      x.fo = hid;
+      slide(x.fb, hid);
       b.textContent = hid ? 'Sembunyikan' : 'Teks penuh';
       return;
     }
@@ -234,12 +259,16 @@
       b.disabled = false;
       var j = JSON.parse(t), body = (j && typeof j.body_snip === 'string') ? j.body_snip : "";
       if (!body) throw new Error('teks penuh kosong');
-      var box = document.createElement('div');
+      var wrap = document.createElement('div'), box = document.createElement('div');
       box.className = 'fs';
-      box.onclick = function (e) { e.stopPropagation(); };
+      wrap.onclick = function (e) { e.stopPropagation(); };
       walk(new DOMParser().parseFromString('<div>' + body + '</div>', 'text/html').body, box);
-      d.insertBefore(box, b);
-      x.fb = box;
+      wrap.appendChild(box);
+      wrap.style.display = 'none';
+      d.insertBefore(wrap, b);
+      x.fb = wrap;
+      x.fo = true;
+      slide(wrap, true);
       b.textContent = 'Sembunyikan';
       msg("");
     }).catch(function (e) { b.disabled = false; msg(errtxt(e)); });
@@ -619,6 +648,18 @@
     ddify('fa');
     ddify('fd');
     el('flt').addEventListener('toggle', function () { DDC.forEach(function (f) { f(); }); });
+    (function () {
+      var dt = el('flt'), sm = el('fs'), w = document.createElement('div');
+      w.style.display = 'none';
+      while (sm.nextSibling) w.appendChild(sm.nextSibling);
+      dt.appendChild(w);
+      sm.onclick = function (e) {
+        e.preventDefault();
+        DDC.forEach(function (f) { f(); });
+        if (dt.open) slide(w, false, function () { dt.open = false; });
+        else { dt.open = true; slide(w, true); }
+      };
+    })();
     loadFilters();
   };
   window.Asc.plugin.button = function () { window.Asc.plugin.executeCommand('close', ""); };
