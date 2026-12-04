@@ -94,21 +94,35 @@
     if (k === 'lit') return nameMode === 'single';
     return true;
   }
-    function splitPub(p) { // P4g
-    var n = String((p && p.name) || '').trim(), c = String((p && p.city) || '').trim(), m;
-    var rx = /^(.*?)\s*[(\uFF08]([^)\uFF09]*)[)\uFF09]\s*$/;
-    var first = function (x) { return String(x || '').split(/\s+[-\u2013]\s+|[\u060C,]/)[0].trim(); };
-    var strip = function (x) { return x.replace(/\s*[(\uFF08][^)\uFF09]*[)\uFF09]\s*$/, '').trim(); };
+    function splitPub(p) { // P4k
+    var cl = function (x) { return String(x || '').replace(/[\u200B-\u200F\u202A-\u202E\u2066-\u2069\u061C\uFEFF\u00A0]/g, ' ').replace(/\s+/g, ' ').trim(); };
+    var SEP = /\s+[-\u2013\u2014]\s+|\s*[\u060C,;\u061B\/]\s*/;
+    var rx = /^(.*?)\s*[(\uFF08]([^)\uFF09]*)[)\uFF09]?\s*$/;
     var known = function (x) {
       try { return !!x && T2.convert(x, 'id', { dict: dict, mode: 'place' }).guess.length === 0; } catch (e) { return false; }
     };
-    if (c && (m = c.match(rx))) {
-      var nm = [m[1].trim(), strip(n)].filter(function (v, i, a) { return v && a.indexOf(v) === i; });
-      return { n: nm.join(' / '), c: first(m[2]) };
+    var names = [], city = '', m, seg, k, fnd;
+    var add = function (v) { v = cl(v); if (v && names.indexOf(v) < 0) names.push(v); };
+    var pick = function (x) {
+      var sg = cl(x).split(SEP).map(cl).filter(Boolean), i;
+      for (i = 0; i < sg.length; i++) if (known(sg[i])) return sg[i];
+      return sg[0] || '';
+    };
+    var c = cl(p && p.city), n = cl(p && p.name);
+    if (c) {
+      if ((m = c.match(rx))) { add(m[1]); city = pick(m[2]); } else city = pick(c);
     }
-    if (!c && (m = n.match(rx))) return { n: m[1].trim(), c: first(m[2]) };
-    if (!c && (m = n.match(/^(.+?)\s+[-\u2013]\s+([^-\u2013]+)$/)) && known(m[2].trim())) return { n: m[1].trim(), c: m[2].trim() };
-    return { n: n, c: c };
+    if (n) {
+      if ((m = n.match(rx))) { add(m[1]); if (!city) city = pick(m[2]); }
+      else {
+        seg = n.split(/\s+[-\u2013\u2014]\s+/); k = seg.length; fnd = '';
+        while (k > 1 && known(seg[k - 1])) { fnd = seg[k - 1]; k--; }
+        add(seg.slice(0, k).join(' - '));
+        if (!city) city = fnd;
+      }
+    }
+    if (!names.length) add(n);
+    return { n: names.join(' / '), c: city };
   }
   function trimNasab(a) {
     var c = 0, i;
