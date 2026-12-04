@@ -27,6 +27,7 @@ import { planPush } from './zotPush'
 import { sendPush } from './zotSend'
 import { getApiKey } from './zotApi'
 import { saveSync } from './zotSync'
+import { takeInbox, inboxAck } from './zrInbox' // ZINB-1
 import type { ApplyOut } from './zotApply'
 import { NtEditor } from './NtEditor'
 import { NtAttInfo } from './NtAttInfo'
@@ -577,13 +578,16 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
       if (busy || !metaOk.current) return
       busy = true
       try {
-        const raws = await takeConnectorRaw()
+        const raws = (await takeConnectorRaw()).concat(takeInbox()) // ZINB-1
         raws.forEach((r) => {
           pending = pending.concat(parseSaveItems(r))
         })
         if (pending.length > 0) {
           const ok = await addBatch(pending)
-          if (ok) pending = []
+          if (ok) {
+            pending = []
+            inboxAck() // ZINB-1
+          }
         }
         await applyUpdates()
       } finally {
