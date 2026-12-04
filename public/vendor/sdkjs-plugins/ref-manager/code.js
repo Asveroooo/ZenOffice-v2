@@ -768,20 +768,11 @@
       return i;
     }
     var dd = zrNode("div", "zx-dd"), btn = zrNode("button", "zx-btn", zt(e.label)); btn.type = "button";
-    var menu = zrNode("div", "zx-menu"), list = zrNode("div", "zx-list");
-    ZLOC.forEach(function (k) {
-      var o = zrNode("div", "zx-op" + (k === e.label ? " on" : ""), zt(k));
-      o.onclick = function () {
-        e.label = k; btn.textContent = zt(k); loc.placeholder = zt(k);
-        var all = list.children;
-        for (var i = 0; i < all.length; i++) all[i].classList.toggle("on", all[i] === o);
-        dd.classList.remove("open");
-      };
-      list.appendChild(o);
-    });
-    menu.appendChild(list);
-    btn.onclick = function () { dd.classList.toggle("open"); };
-    dd.appendChild(btn); dd.appendChild(menu);
+    btn.addEventListener("pointerdown", function () { btn._was = !!(ZLH && ZLH.owner === btn && ZLH.h.classList.contains("open")); }, true);
+    btn.onclick = function () {
+      zrLocPop(btn, e.label, function (k) { e.label = k; btn.textContent = zt(k); loc.placeholder = zt(k); });
+    };
+    dd.appendChild(btn);
     var loc = input("locator", zt(e.label));
     var om = zrNode("div", "zx-om" + (e.omit ? " on" : ""), zt("zom"));
     om.onclick = function () { e.omit = !e.omit; om.classList.toggle("on", e.omit); };
@@ -793,7 +784,7 @@
       ev.stopPropagation();
       e.open = !e.open;
       r.classList.toggle("zx-open", e.open);
-      if (!e.open) dd.classList.remove("open");
+      if (!e.open) { dd.classList.remove("open"); if (ZLH && ZLH.owner === btn) ZLH.h.classList.remove("open"); }
     };
     r.appendChild(tg); r.appendChild(wrap);
   }
@@ -832,6 +823,42 @@
     zrTray();
   }
   w.zrClear = function () { PICK.length = 0; zrPickSync(); };
+  var ZLH = null; // ZREF-LOC
+  function zrLocPop(btn, cur, pick) {
+    if (!ZLH) {
+      var hh0 = document.createElement("div"); hh0.className = "dd zx-float";
+      var pp = document.createElement("div"); pp.className = "ddp";
+      hh0.appendChild(pp); document.body.appendChild(hh0);
+      ZLH = { h: hh0, p: pp, owner: null };
+      document.addEventListener("scroll", function (ev) { if (!pp.contains(ev.target)) hh0.classList.remove("open"); }, true);
+      w.addEventListener("resize", function () { hh0.classList.remove("open"); });
+      new MutationObserver(function () {
+        var o = ZLH.owner;
+        if (o && o.parentNode) o.parentNode.classList.toggle("open", hh0.classList.contains("open"));
+      }).observe(hh0, { attributes: true, attributeFilter: ["class"] });
+    }
+    var H = ZLH;
+    if (btn._was) { btn._was = false; H.h.classList.remove("open"); return; }
+    if (H.owner && H.owner !== btn && H.owner.parentNode) H.owner.parentNode.classList.remove("open");
+    H.owner = btn;
+    H.p.textContent = "";
+    H.p.dir = L === "ar" ? "rtl" : "ltr";
+    ZLOC.forEach(function (k) {
+      var o = document.createElement("div");
+      o.className = "li" + (k === cur ? " on" : "");
+      o.textContent = zt(k);
+      o.onclick = function () { H.h.classList.remove("open"); pick(k); };
+      H.p.appendChild(o);
+    });
+    var r = btn.getBoundingClientRect();
+    H.h.style.left = r.left + "px"; H.h.style.top = r.top + "px";
+    H.h.style.width = r.width + "px"; H.h.style.height = r.height + "px";
+    var need = Math.min(H.p.scrollHeight, 220) + 12, below = (w.innerHeight || 600) - r.bottom;
+    if (below < need && r.top > below) H.h.classList.add("up"); else H.h.classList.remove("up");
+    var on = H.p.querySelector(".on");
+    if (on) H.p.scrollTop = on.offsetTop - 40;
+    H.h.classList.add("open");
+  }
   var PICK = []; // ZREF-PICK
   function zrPicked(page) {
     var ci = [], tx = [];
