@@ -190,6 +190,12 @@ button.p:active{background:var(--highlight-accent-button-pressed,#293f59);border
 .zf-sub.open{grid-template-rows:1fr;opacity:1;visibility:visible;transition:grid-template-rows .24s ease,opacity .2s ease}
 .zf-in{min-height:0;overflow:hidden}
 </style>
+<style>
+/* ZREF-ANIM */
+#lib.zf-leave,.dd #lib.zf-leave{opacity:0;transform:translateY(-6px);transition:opacity .17s ease,transform .17s ease}
+.dd #lib.zf-enter .li,#lib.zf-enter .li{animation:zfli .26s ease both}
+@keyframes zfli{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+</style>
 </head>
 <body>
 <input id="lib_q" autocomplete="off"><div id="lib" class="lib"></div>
@@ -358,7 +364,7 @@ button.p:active{background:var(--highlight-accent-button-pressed,#293f59);border
     prev.textContent = t[3];
     open = true;
     openPage();
-    preview();
+    setTimeout(function () { if (open) requestAnimationFrame(preview); }, 450);
   };
   done.onclick = function () {
     if (!open) return;
@@ -453,9 +459,16 @@ button.p:active{background:var(--highlight-accent-button-pressed,#293f59);border
     var z = zf();
     btn.classList.toggle("on", !!(z.sel || z.year || z.coll));
     if (!window.zrDraw) return;
-    lib.style.transition = "opacity .15s ease";
-    lib.style.opacity = "0.35";
-    setTimeout(function () { window.zrDraw(); lib.style.opacity = "1"; }, 130);
+    if (apply.t) { clearTimeout(apply.t); clearTimeout(apply.u); }
+    lib.classList.remove("zf-enter"); lib.classList.add("zf-leave");
+    apply.t = setTimeout(function () {
+      window.zrDraw();
+      lib.scrollTop = 0;
+      var k = lib.children;
+      for (var i = 0; i < k.length; i++) k[i].style.animationDelay = Math.min(i, 9) * 28 + "ms";
+      lib.classList.remove("zf-leave"); lib.classList.add("zf-enter");
+      apply.u = setTimeout(function () { lib.classList.remove("zf-enter"); }, 700);
+    }, 170);
   }
   function op(text, on, fn) {
     var n = node("div", "zf-op" + (on ? " on" : ""));
