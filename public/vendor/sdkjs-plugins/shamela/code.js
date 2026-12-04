@@ -812,9 +812,10 @@
       var m = /Shamela book:\s*([0-9]+)/.exec(String((x && x.fields && x.fields.extra) || ''));
       if (m && m[1] === String(ST.bk)) hit = x;
     });
-    if (!hit || !window.ZENMAP) { footPlain('Kitab ini belum ada di ZenRef. Footnote teks biasa. Simpan lewat tombol ZenRef dulu.'); return; }
+    if (!hit) { msg('Galat: kitab ini belum tersimpan di ZenRef. Simpan lewat tombol ZenRef dulu, lalu tekan Footnote.'); return; } // ZRFN-5
+    if (!window.ZENMAP) { msg('Galat: pemetaan ZenRef belum termuat. Muat ulang plugin, lalu coba lagi.'); return; }
     var it;
-    try { it = ZRCSL.mk(hit); } catch (e1) { footPlain('Konversi item gagal. Footnote teks biasa.'); return; }
+    try { it = ZRCSL.mk(hit); } catch (e1) { msg('Galat: konversi item ZenRef gagal. Footnote tidak dibuat.'); return; }
     var loc = String(ST.pnum || '').trim(), juz = '';
     try { juz = String(el('juz').value || '').trim(); } catch (e2) { juz = ''; }
     var want = ''; // ZRFN-4: halaman di kolom harus sudah dibuka
@@ -834,7 +835,7 @@
         if (!pl) throw new Error('hasil kosong');
         zrPut([{ FieldId: 'f' + cid, Value: val, Content: pl }], pl, sg, note);
       }).catch(function (e6) {
-        footPlain('Chicago gagal dirender (' + String((e6 && e6.message) || e6).slice(0, 80) + '). Footnote teks biasa.');
+        msg('Galat: Chicago gagal dirender (' + String((e6 && e6.message) || e6).slice(0, 80) + '). Footnote tidak dibuat.');
       });
     });
   }
