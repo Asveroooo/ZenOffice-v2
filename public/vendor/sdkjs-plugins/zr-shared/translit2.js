@@ -264,7 +264,7 @@
 
   var IDM = { sh: 'sy', th: 'ts', dh: 'dz', ay: 'ai', aw: 'au', '\u0101': 'a', '\u016B': 'u', '\u012B': 'i', '\u1E25': 'h', '\u1E63': 'sh', '\u1E0D': 'dl', '\u1E6D': 'th', '\u1E93': 'dz', '\u02BB': "'", '\u02BC': "'", '\u00E1': 'a' };
   function toId(s) {
-    return s.replace(/sh|th|dh|ay|aw|[\u0101\u016B\u012B\u1E25\u1E63\u1E0D\u1E6D\u1E93\u02BB\u02BC\u00E1]/gi, function (m) {
+    return s.replace(/sh|th|dh|(?:ay|aw)(?![aeiou\u0101\u012B\u016B])|[\u0101\u016B\u012B\u1E25\u1E63\u1E0D\u1E6D\u1E93\u02BB\u02BC\u00E1]/gi, function (m) {
       var l = m.toLowerCase(), r = IDM[l];
       return m !== l ? r.charAt(0).toUpperCase() + r.slice(1) : r;
     });
@@ -355,6 +355,15 @@
         if (r === null && mode !== 'place' && key.length > 4 && key.indexOf('\u0644\u0644') === 0 && LEX['\u0627\u0644' + key.slice(2)] !== undefined) {
           r = 'lil-' + lex(LEX['\u0627\u0644' + key.slice(2)], S).replace(/^al-/i, '');
         }
+        if (r === null && mode !== 'place' && key.length > 4 && key.indexOf('\u0628\u0627\u0644') === 0 && PLACE['\u0627\u0644' + key.slice(3)] !== undefined) { // P4o
+          r = 'bi-' + PLACE['\u0627\u0644' + key.slice(3)].split('|')[S];
+        }
+        if (r === null && mode === 'title' && seg.length > 4 && seg.charAt(0) === '\u0648' && !/[\u064B-\u0652\u0670]/.test(seg)) { // P4o
+          var rw = seg.slice(1), rg = guess(rw);
+          r = (S ? 'wa-' : 'wa ') + (S ? rg.replace(/'/g, '\u02BC') : toId(rg));
+          how = 'guess';
+          gw.push(rw);
+        }
         if (r === null && /[\u064B-\u0652\u0670]/.test(seg)) {
           r = T.convert(seg, scheme, { dict: {}, noCase: true }).text;
           how = 'rule';
@@ -387,7 +396,23 @@
     return { text: out.replace(/\s+/g, ' ').replace(/^ | $/g, ''), words: words, guess: gw };
   }
 
-  var api = { version: 'ZRTL2', convert: convert, toId: toId };
+  function places() {
+    var out = [], seen = {};
+    [PLACETXT, XL && XL.place].forEach(function (tx) {
+      if (!tx) return;
+      String(tx).split('\n').forEach(function (ln) {
+        ln = ln.replace(/^\s+|\s+$/g, '');
+        var i = ln.indexOf('=');
+        if (i < 1) return;
+        var ar = ln.slice(0, i), v = ln.slice(i + 1).split('|');
+        if (seen[ar]) return;
+        seen[ar] = 1;
+        out.push({ ar: ar, id: v[0], alalc: v[1] || v[0] });
+      });
+    });
+    return out;
+  }
+  var api = { version: 'ZRTL2', convert: convert, toId: toId, places: places };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.ZrTranslit2 = api;
 })(typeof window !== 'undefined' ? window : this);
