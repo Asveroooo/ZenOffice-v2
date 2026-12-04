@@ -258,6 +258,9 @@
   }
   load(LEXTXT, LEX);
   load(PLACETXT, PLACE);
+  var XL = root.ZrLexExtra;
+  if (!XL && typeof module !== 'undefined' && module.exports) { try { XL = require('./lexicon-extra.js'); } catch (e) { XL = null; } }
+  if (XL) { load(XL.lex, LEX); load(XL.place, PLACE); }
 
   var IDM = { sh: 'sy', th: 'ts', dh: 'dz', ay: 'ai', aw: 'au', '\u0101': 'a', '\u016B': 'u', '\u012B': 'i', '\u1E25': 'h', '\u1E63': 'sh', '\u1E0D': 'dl', '\u1E6D': 'th', '\u1E93': 'dz', '\u02BB': "'", '\u02BC': "'", '\u00E1': 'a' };
   function toId(s) {
@@ -303,7 +306,7 @@
 
   var PART = { ibn: 1, bin: 1, bint: 1, wa: 1, min: 1, 'f\u012B': 1, fi: 1, '\u02BBal\u00E1': 1, "'ala": 1, 'il\u00E1': 1, ila: 1, '\u02BBan': 1, "'an": 1 };
   function capTok(s) {
-    return s.replace(/^((?:wa-)?(?:al-)?[\u02BB\u02BC']*)([^\s])/, function (m, a, b) { return a + b.toUpperCase(); });
+    return s.replace(/^((?:(?:wa|bi|li|lil)-)?(?:al-)?[\u02BB\u02BC']*)([^\s])/, function (m, a, b) { return a + b.toUpperCase(); });
   }
   function other(s) {
     return s.replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x660); })
@@ -344,6 +347,12 @@
         how = 'lex';
         if (r === null && mode !== 'place' && key.length > 2 && key.charAt(0) === '\u0648' && LEX[key.slice(1)] !== undefined) {
           r = S ? 'wa-' + lex(LEX[key.slice(1)], 1) : 'wa ' + lex(LEX[key.slice(1)], 0);
+        }
+        if (r === null && mode !== 'place' && key.length > 4 && key.indexOf('\u0628\u0627\u0644') === 0 && LEX['\u0627\u0644' + key.slice(3)] !== undefined) {
+          r = 'bi-' + lex(LEX['\u0627\u0644' + key.slice(3)], S);
+        }
+        if (r === null && mode !== 'place' && key.length > 4 && key.indexOf('\u0644\u0644') === 0 && LEX['\u0627\u0644' + key.slice(2)] !== undefined) {
+          r = 'lil-' + lex(LEX['\u0627\u0644' + key.slice(2)], S).replace(/^al-/i, '');
         }
         if (r === null && /[\u064B-\u0652\u0670]/.test(seg)) {
           r = T.convert(seg, scheme, { dict: {}, noCase: true }).text;
