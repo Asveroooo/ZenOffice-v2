@@ -652,7 +652,159 @@
       key: zkey
     };
   })();
-  function foot() { // ZRFN-1: footnote lewat field sitasi ZenRef (CSL_CITATION, kompatibel Zotero)
+  // ZRFN-3: render Chicago di Syamilah. Fungsi gaya disalin otomatis dari ref-manager/code.js
+  var ZRR = (function () {
+    var w = window, cache = {}, IX = null, IXP = null;
+  var DEF_STYLE = "chicago-notes-bibliography";
+  function cslLang() {
+    var v = "en-US";
+    try { v = w.localStorage.getItem("ref-lang") || "en-US"; } catch (e) {}
+    return /^[a-z]{2,3}(-[A-Z]{2})?$/.test(v) ? v : "en-US";
+  }
+  function styleId() {
+    var v = DEF_STYLE;
+    try { v = w.localStorage.getItem("ref-style") || DEF_STYLE; } catch (e) {}
+    return v;
+  }
+  function loadIndex() {
+    if (IXP) return IXP;
+    IXP = getText("../ref-manager/csl/index.json").then(function (t) {
+      var d = JSON.parse(t), m = {};
+      d.s.forEach(function (r) { m[r[0]] = r; });
+      IX = { s: d.s, l: d.l, m: m };
+      return IX;
+    }).catch(function (e) { console.log("REF6 index", e); IXP = null; return null; });
+    return IXP;
+  }
+  function styleFile(ix) {
+    var id = styleId(), e = ix && ix.m[id];
+    return e ? (e[2] || id) : DEF_STYLE;
+  }
+  function getText(u) {
+    if (cache[u]) return Promise.resolve(cache[u]);
+    return fetch(u).then(function (r) {
+      if (!r.ok) throw new Error(u + " " + r.status);
+      return r.text();
+    }).then(function (t) { cache[u] = t; return t; });
+  }
+  function loadAll() {
+    return loadIndex().then(function (ix) {
+      var lang = cslLang(), sf = styleFile(ix);
+      return Promise.all([
+        getText("../ref-manager/csl/styles/" + sf + ".csl"),
+        getText("../ref-manager/csl/locales/locales-en-US.xml"),
+        lang === "en-US" ? "" : getText("../ref-manager/csl/locales/locales-" + lang + ".xml").catch(function () { return ""; })
+      ]).then(function (a) {
+        var loc = { "en-US": a[1] };
+        if (a[2]) loc[lang] = a[2];
+        return { style: a[0], loc: loc };
+      });
+    });
+  }
+  function unent(s) {
+    return String(s).replace(/&#38;|&amp;/g, "&").replace(/&#60;|&lt;/g, "<").replace(/&#62;|&gt;/g, ">").replace(/&quot;|&#34;/g, "\"").replace(/&#160;|&nbsp;/g, " ").replace(/&#39;|&apos;/g, "\u0027");
+  }
+  function segs(html) {
+    var out = [], st = { i: 0, b: 0, sup: 0, sub: 0 }, re = /<(\/?)([a-zA-Z]+)[^>]*>|([^<]+)/g, m;
+    while ((m = re.exec(html))) {
+      if (m[3] !== undefined) {
+        var tx = unent(m[3]);
+        if (tx) out.push({ t: tx, i: st.i > 0, b: st.b > 0, sup: st.sup > 0, sub: st.sub > 0 });
+        continue;
+      }
+      var tag = m[2].toLowerCase(), d = m[1] ? -1 : 1;
+      if (tag === "i" || tag === "em") st.i = Math.max(0, st.i + d);
+      else if (tag === "b" || tag === "strong") st.b = Math.max(0, st.b + d);
+      else if (tag === "sup") st.sup = Math.max(0, st.sup + d);
+      else if (tag === "sub") st.sub = Math.max(0, st.sub + d);
+    }
+    return out;
+  }
+    function loadCiteproc() {
+      if (w.CSL && w.CSL.Engine) return Promise.resolve();
+      return new Promise(function (ok, no) {
+        var sc = document.createElement('script');
+        sc.src = '../ref-manager/citeproc.browser.js';
+        sc.onload = function () { if (w.CSL && w.CSL.Engine) ok(); else no(new Error('citeproc tidak termuat')); };
+        sc.onerror = function () { no(new Error('citeproc gagal dimuat')); };
+        document.head.appendChild(sc);
+      });
+    }
+    function renderOne(res, it, ci, nPrior) {
+      var items = {};
+      items[it.id] = it;
+      var sys = {
+        retrieveLocale: function (l) { return res.loc[l] || res.loc['en-US']; },
+        retrieveItem: function (id) { return items[id]; }
+      };
+      var eng = new w.CSL.Engine(sys, res.style, cslLang(), true);
+      try { eng.setOutputFormat('html'); } catch (e) {}
+      var pre = [], out = [], n, u;
+      for (n = 0; n <= nPrior; n++) {
+        var li = { id: it.id };
+        if (n === nPrior && ci && ci.locator) { li.locator = ci.locator; li.label = ci.label || 'page'; }
+        var cit = { citationID: 'z' + n, citationItems: [li], properties: { noteIndex: n + 1 } };
+        var rr = eng.processCitationCluster(cit, pre.slice(), []);
+        var ups = (rr && rr[1]) || [];
+        for (u = 0; u < ups.length; u++) out[ups[u][0]] = String(ups[u][1] || '');
+        pre.push([cit.citationID, n + 1]);
+      }
+      return out[nPrior] || '';
+    }
+    return { loadAll: loadAll, segs: segs, renderOne: renderOne, loadCiteproc: loadCiteproc };
+  })();
+  function zrPrior(id, cb) {
+    var done = false, fin = function (n) { if (done) return; done = true; cb(n); };
+    setTimeout(function () { fin(0); }, 4000);
+    try {
+      window.Asc.plugin.executeMethod('GetAllAddinFields', [], function (fl) {
+        var n = 0;
+        (Array.isArray(fl) ? fl : []).forEach(function (f) {
+          try {
+            var v = String((f && (f.Value !== undefined ? f.Value : f.value)) || ''), p = v.indexOf('CSL_CITATION');
+            if (p < 0) return;
+            var cit = JSON.parse(v.slice(p + 12).trim());
+            (cit.citationItems || []).forEach(function (x) { if (x && x.id === id) n++; });
+          } catch (e) { }
+        });
+        fin(n);
+      });
+    } catch (e2) { fin(0); }
+  }
+  function zrPut(fld, pl, sg, note) {
+    var P = window.Asc.plugin;
+    P.callCommand(function () {
+      try { var fn = Api.GetDocument().AddFootnote(); Api.__zrFn = fn; return !!fn; } catch (e3) { return false; }
+    }, false, true, function (ok) {
+      if (!ok) { msg('Footnote gagal'); return; }
+      P.executeMethod('AddAddinField', fld, function (rr) {
+        if (!rr) { msg('Footnote gagal: field'); return; }
+        window.Asc.scope = { text: pl, segs: sg };
+        P.callCommand(function () {
+          var res = 'ok';
+          try {
+            var fn = Api.__zrFn; Api.__zrFn = null;
+            if (!fn) return 'nofn';
+            var p = null;
+            try { p = fn.GetElement(0); } catch (e4) { p = null; }
+            if (p && p.Search) {
+              var S = Asc.scope, whole = p.Search(S.text);
+              if (whole && whole.length) { whole[0].SetItalic(false); whole[0].SetBold(false); }
+              for (var i = 0; i < S.segs.length; i++) {
+                var g = S.segs[i];
+                if (!(g.i || g.b)) continue;
+                var rs = p.Search(g.t);
+                if (rs && rs.length) { if (g.i) rs[0].SetItalic(true); if (g.b) rs[0].SetBold(true); }
+              }
+            } else res = 'nosearch';
+            fn.MoveCursorToNoteReference(false);
+          } catch (e5) { return 'err:' + e5; }
+          return res;
+        }, false, true, function (c) { msg(note || (c === 'ok' ? '' : 'Footnote masuk, miring belum terpasang (' + c + ')')); });
+      });
+    });
+  }
+  function foot() { // ZRFN-3: footnote Chicago langsung jadi, judul miring
     if (!ST.bk || !ST.t) { msg('Belum ada halaman'); return; }
     var lib = [], hit = null;
     try { lib = JSON.parse(window.localStorage.getItem('oo-web-local-ref-library') || '{}').items || []; } catch (e0) { lib = []; }
@@ -664,25 +816,22 @@
     var it;
     try { it = ZRCSL.mk(hit); } catch (e1) { footPlain('Konversi item gagal. Footnote teks biasa.'); return; }
     var loc = String(ST.pnum || '').trim(), juz = '';
-    if (/^0*$/.test(loc)) loc = ''; // ZRFN-2: halaman 0 = kartu kitab, bukan halaman cetak
     try { juz = String(el('juz').value || '').trim(); } catch (e2) { juz = ''; }
+    if (/^0*$/.test(loc)) loc = '';
     if (loc && juz) loc = juz + ':' + loc;
     var cid = 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
     var ci = { id: it.id, uris: ['http://zotero.org/users/local/zenref01/items/' + ZRCSL.key(it.id)], itemData: it };
     if (loc) { ci.locator = loc; ci.label = 'page'; }
     var val = 'ZOTERO_ITEM CSL_CITATION ' + JSON.stringify({ citationID: cid, properties: { noteIndex: 0 }, citationItems: [ci], schema: 'https://github.com/citation-style-language/schema/raw/master/csl-citation.json' });
-    var fld = [{ FieldId: 'f' + cid, Value: val, Content: [hit.author, hit.title].filter(Boolean).join(', ') + (loc ? ', ' + loc : '') + '.' }];
     var note = loc ? '' : 'Footnote dibuat tanpa halaman (nomor halaman tidak terbaca)';
-    var P = window.Asc.plugin;
-    P.callCommand(function () {
-      try { var fn = Api.GetDocument().AddFootnote(); Api.__zrFn = fn; return !!fn; } catch (e3) { return false; }
-    }, false, true, function (ok) {
-      if (!ok) { msg('Footnote gagal'); return; }
-      P.executeMethod('AddAddinField', fld, function (rr) {
-        if (!rr) { msg('Footnote gagal: field'); return; }
-        P.callCommand(function () {
-          try { var f2 = Api.__zrFn; Api.__zrFn = null; if (f2) f2.MoveCursorToNoteReference(false); return true; } catch (e4) { return false; }
-        }, false, true, function () { msg(note); });
+    msg('Menyusun footnote...');
+    zrPrior(it.id, function (np) {
+      ZRR.loadCiteproc().then(function () { return ZRR.loadAll(); }).then(function (res) {
+        var sg = ZRR.segs(ZRR.renderOne(res, it, ci, np)), pl = sg.map(function (x) { return x.t; }).join('');
+        if (!pl) throw new Error('hasil kosong');
+        zrPut([{ FieldId: 'f' + cid, Value: val, Content: pl }], pl, sg, note);
+      }).catch(function (e6) {
+        footPlain('Chicago gagal dirender (' + String((e6 && e6.message) || e6).slice(0, 80) + '). Footnote teks biasa.');
       });
     });
   }
