@@ -37,6 +37,9 @@ function keysOf(it: RefItem): string[] {
   if (doi) k.push('d:' + doi)
   const url = nz(it.url || '').replace(/^https?:\/\//, '').replace(/\/+$/, '')
   if (url) k.push('u:' + url)
+  const ex = String((it.fields && it.fields.extra) || (it as any).extra || '') // ZSHM-DUP
+  const sh = /Shamela book:\s*(\d+)/.exec(ex)
+  if (sh) k.push('s:' + sh[1])
   const t = nz(it.title || '')
   if (t && it.year) k.push('t:' + t + '|' + it.year)
   return k
