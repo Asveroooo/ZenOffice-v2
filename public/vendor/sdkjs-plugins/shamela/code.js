@@ -545,7 +545,147 @@
     paste(t);
   }
   window.__zsx = { srv: function () { return srv.apply(null, arguments); }, msg: function (t) { msg(t); } }; // ZSAVE-1
-  function foot() {
+  // ZRCSL-1: item library -> itemData CSL, salinan otomatis dari ref-manager/code.js
+  var ZRCSL = (function () {
+    var w = window, SEL = null;
+  function hash(s) {
+    var h = 5381;
+    for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0;
+    return (h >>> 0).toString(36);
+  }
+  function authors(a) {
+    return String(a || "").split(";").map(function (x) { return x.trim(); }).filter(Boolean).map(function (n) {
+      var i = n.indexOf(",");
+      if (i < 0) return { literal: n };
+      return { family: n.slice(0, i).trim(), given: n.slice(i + 1).trim() };
+    });
+  }
+  // REF11-5a: item CSL lengkap dari item pustaka, memakai pemetaan skema Zotero (refmap.js)
+  var TOZ = { "article-journal": "journalArticle", chapter: "bookSection" };
+  var CORE_V = { title: 1, "container-title": 1, publisher: 1, volume: 1, issue: 1, page: 1, URL: 1 };
+  function zres(zt, fl, id) {
+    for (var k in zt.f) {
+      if (!Object.prototype.hasOwnProperty.call(zt.f, k)) continue;
+      if ((k === id || zt.f[k] === id) && fl[k]) return String(fl[k]).trim();
+    }
+    return "";
+  }
+  function dparts(s) {
+    var m = /^(\d{4})(?:[\/-](\d{1,2}))?(?:[\/-](\d{1,2}))?/.exec(String(s || "").trim());
+    if (!m) return null;
+    var o = [parseInt(m[1], 10)];
+    if (m[2]) { o.push(parseInt(m[2], 10)); if (m[3]) o.push(parseInt(m[3], 10)); }
+    return o;
+  }
+  function fromSel(it, d) {
+    var Z = w.ZENMAP, zid = TOZ[SEL.type] || SEL.type, zt = Z && Z.ty && Z.ty[zid];
+    if (!zt) return false;
+    var fl = SEL.fields || {}, cr = SEL.creators || {}, i, j, l;
+    it.type = Z.types[zid] || "document";
+    var k0 = Z.names[zt.cr[0]] || "contributor";
+    if (k0 !== "author") { delete it.author; it[k0] = authors(d.a); }
+    for (i = 1; i < zt.cr.length; i++) {
+      l = authors(cr[zt.cr[i]]);
+      if (!l.length) continue;
+      var kk = Z.names[zt.cr[i]] || "contributor";
+      it[kk] = (it[kk] || []).concat(l);
+    }
+    if (SEL.container) it["container-title"] = SEL.container;
+    if (SEL.publisher) it.publisher = SEL.publisher;
+    if (SEL.volume) it.volume = SEL.volume;
+    if (SEL.issue) it.issue = SEL.issue;
+    if (SEL.pages) it.page = String(SEL.pages).replace(/\s*[\u2013\u2014]\s*/g, "-");
+    if (SEL.url) it.URL = SEL.url;
+    for (var v in Z.date) {
+      if (!Object.prototype.hasOwnProperty.call(Z.date, v)) continue;
+      var ids = [].concat(Z.date[v]);
+      for (j = 0; j < ids.length; j++) {
+        var s = zres(zt, fl, ids[j]);
+        if (!s && ids[j] === "date") s = SEL.year;
+        var p = dparts(s);
+        if (p) { it[v] = { "date-parts": [p] }; break; }
+      }
+    }
+    for (var tv in Z.text) {
+      if (!Object.prototype.hasOwnProperty.call(Z.text, tv)) continue;
+      if (CORE_V[tv] || it[tv]) continue;
+      var cands = [].concat(Z.text[tv]);
+      for (j = 0; j < cands.length; j++) {
+        var val = zres(zt, fl, cands[j]);
+        if (val) { it[tv] = val; break; }
+      }
+    }
+    if (!it.DOI && SEL.url) {
+      var dm = /^https?:\/\/(?:dx\.)?doi\.org\/(10\.\d{4,9}\/\S+)$/i.exec(String(SEL.url).trim());
+      if (dm) it.DOI = dm[1];
+    }
+    return true;
+  }
+  function mkItem(d) {
+    var key = [d.a, d.t, d.y].join("|").toLowerCase();
+    var it = { id: "r" + hash(key), type: "book", title: d.t, author: authors(d.a) };
+    if (SEL && SEL.title === d.t && SEL.author === d.a && String(SEL.year || "") === (d.y || "")) {
+      if (!fromSel(it, d)) {
+        if (SEL.type) it.type = SEL.type;
+        if (SEL.container) it["container-title"] = SEL.container;
+        if (SEL.publisher) it.publisher = SEL.publisher;
+        if (SEL.volume) it.volume = SEL.volume;
+        if (SEL.issue) it.issue = SEL.issue;
+        if (SEL.pages) it.page = SEL.pages;
+        if (SEL.url) it.URL = SEL.url;
+      }
+    }
+    if (!it.issued && /^[0-9]{4}$/.test(d.y || "")) it.issued = { "date-parts": [[parseInt(d.y, 10)]] };
+    return it;
+  }
+  function zkey(s) { // REF5e
+    var C = "23456789ABCDEFGHIJKLMNPQRSTUVWXYZ", h = 5381, k = "";
+    s = String(s);
+    for (var i = 0; i < 8; i++) {
+      for (var j = 0; j < s.length; j++) h = ((h << 5) + h + s.charCodeAt(j) + i) | 0;
+      k += C.charAt((h >>> 0) % C.length);
+    }
+    return k;
+  }
+    return {
+      mk: function (sel) { SEL = sel; try { return mkItem({ a: sel.author || '', t: sel.title || '', y: String(sel.year || '') }); } finally { SEL = null; } },
+      key: zkey
+    };
+  })();
+  function foot() { // ZRFN-1: footnote lewat field sitasi ZenRef (CSL_CITATION, kompatibel Zotero)
+    if (!ST.bk || !ST.t) { msg('Belum ada halaman'); return; }
+    var lib = [], hit = null;
+    try { lib = JSON.parse(window.localStorage.getItem('oo-web-local-ref-library') || '{}').items || []; } catch (e0) { lib = []; }
+    lib.forEach(function (x) {
+      var m = /Shamela book:\s*([0-9]+)/.exec(String((x && x.fields && x.fields.extra) || ''));
+      if (m && m[1] === String(ST.bk)) hit = x;
+    });
+    if (!hit || !window.ZENMAP) { footPlain('Kitab ini belum ada di ZenRef. Footnote teks biasa. Simpan lewat tombol ZenRef dulu.'); return; }
+    var it;
+    try { it = ZRCSL.mk(hit); } catch (e1) { footPlain('Konversi item gagal. Footnote teks biasa.'); return; }
+    var loc = String(ST.pnum || '').trim(), juz = '';
+    try { juz = String(el('juz').value || '').trim(); } catch (e2) { juz = ''; }
+    if (loc && juz) loc = juz + ':' + loc;
+    var cid = 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    var ci = { id: it.id, uris: ['http://zotero.org/users/local/zenref01/items/' + ZRCSL.key(it.id)], itemData: it };
+    if (loc) { ci.locator = loc; ci.label = 'page'; }
+    var val = 'ZOTERO_ITEM CSL_CITATION ' + JSON.stringify({ citationID: cid, properties: { noteIndex: 0 }, citationItems: [ci], schema: 'https://github.com/citation-style-language/schema/raw/master/csl-citation.json' });
+    var fld = [{ FieldId: 'f' + cid, Value: val, Content: [hit.author, hit.title].filter(Boolean).join(', ') + (loc ? ', ' + loc : '') + '.' }];
+    var note = loc ? '' : 'Footnote dibuat tanpa halaman (nomor halaman tidak terbaca)';
+    var P = window.Asc.plugin;
+    P.callCommand(function () {
+      try { var fn = Api.GetDocument().AddFootnote(); Api.__zrFn = fn; return !!fn; } catch (e3) { return false; }
+    }, false, true, function (ok) {
+      if (!ok) { msg('Footnote gagal'); return; }
+      P.executeMethod('AddAddinField', fld, function (rr) {
+        if (!rr) { msg('Footnote gagal: field'); return; }
+        P.callCommand(function () {
+          try { var f2 = Api.__zrFn; Api.__zrFn = null; if (f2) f2.MoveCursorToNoteReference(false); return true; } catch (e4) { return false; }
+        }, false, true, function () { msg(note); });
+      });
+    });
+  }
+  function footPlain(note) {
     if (!ST.bk || !ST.t) { msg('Belum ada halaman'); return; }
     var t = [ST.author, ST.title, ST.ref].filter(Boolean).join(', ') + '.';
     window.Asc.scope = { text: t };
@@ -557,7 +697,7 @@
         fn.MoveCursorToNoteReference(false);
         return true;
       } catch (e) { return false; }
-    }, false, true, function (ok) { msg(ok ? "" : 'Footnote gagal'); });
+    }, false, true, function (ok) { msg(ok ? (note || "") : 'Footnote gagal'); });
   }
   function sync() {
     try {
