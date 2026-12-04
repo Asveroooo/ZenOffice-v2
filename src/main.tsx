@@ -3,6 +3,7 @@ import { installFileIntercept } from './fileIntercept'
 import { installSaveAs } from './saveAs'
 import { installNoAutoKbd } from './zoNoAutoKbd'
 import { installNativePick } from './zoNativePick'
+import { installPluginClean } from './zoPluginClean'
 import { createRoot } from 'react-dom/client'
 import App from './App'
 import { LocaleProvider } from './i18n'
@@ -19,3 +20,4 @@ installFileIntercept(window)
 installSaveAs(window)
 installNoAutoKbd(window)
 installNativePick(window)
+installPluginClean(window)
