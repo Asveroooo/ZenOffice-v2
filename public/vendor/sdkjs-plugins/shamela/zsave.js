@@ -94,6 +94,22 @@
     if (k === 'lit') return nameMode === 'single';
     return true;
   }
+    function splitPub(p) { // P4g
+    var n = String((p && p.name) || '').trim(), c = String((p && p.city) || '').trim(), m;
+    var rx = /^(.*?)\s*[(\uFF08]([^)\uFF09]*)[)\uFF09]\s*$/;
+    var first = function (x) { return String(x || '').split(/\s+[-\u2013]\s+|[\u060C,]/)[0].trim(); };
+    var strip = function (x) { return x.replace(/\s*[(\uFF08][^)\uFF09]*[)\uFF09]\s*$/, '').trim(); };
+    var known = function (x) {
+      try { return !!x && T2.convert(x, 'id', { dict: dict, mode: 'place' }).guess.length === 0; } catch (e) { return false; }
+    };
+    if (c && (m = c.match(rx))) {
+      var nm = [m[1].trim(), strip(n)].filter(function (v, i, a) { return v && a.indexOf(v) === i; });
+      return { n: nm.join(' / '), c: first(m[2]) };
+    }
+    if (!c && (m = n.match(rx))) return { n: m[1].trim(), c: first(m[2]) };
+    if (!c && (m = n.match(/^(.+?)\s+[-\u2013]\s+([^-\u2013]+)$/)) && known(m[2].trim())) return { n: m[1].trim(), c: m[2].trim() };
+    return { n: n, c: c };
+  }
   function trimNasab(a) {
     var c = 0, i;
     for (i = 0; i < a.length; i++) {
@@ -202,7 +218,35 @@
     closeDlg();
     say('Terkirim ke ZenRef. Item muncul beberapa detik setelah tab ZenRef terbuka.');
   }
-  function show(h) {
+  function show(h) { show0(h); try { zFill(); } catch (e) {} } // P4g
+    function zDeath() { // P4i
+    var nm = B && B.author && B.author.name ? String(B.author.name) : '';
+    var m = nm.match(/[\[(]\s*\u062A\s*(?:\u0646\u062D\u0648\s*)?([0-9\u0660-\u0669]{2,4})/);
+    return m ? m[1].replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 1632); }) : '';
+  }
+  function zFill() { // P4g
+    var nm = B && B.author && B.author.name ? String(B.author.name) : '';
+    var m = nm.match(/[\[(]\s*\u062A\s*(?:\u0646\u062D\u0648\s*)?([0-9\u0660-\u0669]{2,4})/);
+    if (!m || !ov) return;
+    var y = m[1].replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 1632); });
+    var all = ov.getElementsByTagName('*'), i, inp, ins, nx;
+    for (i = 0; i < all.length; i++) {
+      if (all[i].textContent.trim() !== 'Wafat penulis (H)') continue;
+      inp = all[i].querySelector('input');
+      nx = all[i].nextElementSibling;
+      if (!inp && nx && nx.tagName === 'INPUT') inp = nx;
+      if (!inp && all[i].parentNode) { ins = all[i].parentNode.querySelectorAll('input'); if (ins.length === 1) inp = ins[0]; }
+      if (inp) {
+        if (!inp.value) {
+          inp.value = y;
+          inp.dispatchEvent(new Event('input', { bubbles: true }));
+          inp.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+        return;
+      }
+    }
+  }
+  function show0(h) {
     h = String(h == null ? '' : h);
     var txt = C.fromHtml(h);
     if (!txt) { say('Kartu kitab tidak ditemukan (respons ' + h.length + ' byte)'); return; }
@@ -228,8 +272,8 @@
     F.title.ar = B.title || '';
     F.fam.ar = A.fam; F.giv.ar = A.giv; F.lit.ar = A.lit;
     F.editor.ar = B.editor || '';
-    F.pub.ar = B.publisher ? B.publisher.name : '';
-    F.city.ar = B.publisher ? B.publisher.city : '';
+    var PC = splitPub(B.publisher); F.pub.ar = PC.n; // P4g
+    F.city.ar = PC.c;
 
     css();
     ov = el('div', 'zs-ov');
@@ -294,7 +338,7 @@
     bd.appendChild(el('div', 'zs-sec', 'Rincian'));
     var g = el('div', 'zs-g');
     [['ed', 'Edisi (angka)', B.edition && B.edition.no ? String(B.edition.no) : ''], ['vol', 'Jumlah juz', B.volumes],
-     ['yg', 'Tahun masehi', B.yearG], ['yh', 'Tahun hijriah (ke Extra)', B.yearH], ['dh', 'Wafat penulis (H)', B.author ? B.author.deathH : '']].forEach(function (r) {
+     ['yg', 'Tahun masehi', B.yearG], ['yh', 'Tahun hijriah (ke Extra)', B.yearH], ['dh', 'Wafat penulis (H)', B.author ? (B.author.deathH || zDeath()) : '']].forEach(function (r) {
       var c = el('div', 'zs-f'), i = el('input', 'zs-in');
       c.appendChild(el('div', 'zs-l', r[1]));
       i.type = 'text';
