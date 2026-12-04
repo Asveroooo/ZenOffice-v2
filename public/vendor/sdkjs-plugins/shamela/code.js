@@ -1,10 +1,11 @@
-// SHM1
+// SHM3
 (function (window) {
   var BASE = 'https://shamela.ws/';
   var UA = 'Mozilla/5.0 (Linux; Android 14; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Mobile Safari/537.36';
-  var ST = { tab: 1, bk: "", title: "", author: "", pid: "", pnum: "", prev: "", next: "", ref: "", t: "", more: null };
-  var chain = Promise.resolve(), lastT = 0, GAP = 800, TK = null, SN = 0;
+  var ST = { tab: 1, bk: "", title: "", author: "", pid: "", pnum: "", prev: "", next: "", ref: "", t: "", more: null, toc: null, kind: 'books', sc: {}, f: { aqsam: "", decades: "", authors: [], books: [] } };
+  var V = {}, chain = Promise.resolve(), lastT = 0, GAP = 800, TK = null, SN = 0, LN = 0, LT = null, FL = false;
   function el(id) { return document.getElementById(id); }
+  function out() { return el('out'); }
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
   function norm(s) { return String(s || "").replace(/[\u0640\u064b-\u065f\u0670\u06d6-\u06ed]/g, "").replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/\s+/g, ' ').trim(); }
   function stopTick() { if (TK) { clearInterval(TK); TK = null; } }
@@ -48,9 +49,10 @@
     });
   }
   var FORM = 'application/x-www-form-urlencoded; charset=UTF-8';
-  function rreq(m, u, body) {
+  function rreq(m, u, body, json) {
     var h = http(), p, hd = { 'X-Requested-With': 'XMLHttpRequest' };
     if (body) hd['Content-Type'] = FORM;
+    if (json) hd['Accept'] = 'application/json';
     if (h) {
       hd['User-Agent'] = UA;
       p = h.request({ url: u, method: m, headers: hd, data: body || undefined, responseType: 'text', connectTimeout: 10000, readTimeout: 40000 }).then(function (r) {
@@ -72,13 +74,13 @@
     });
     return p.join('&');
   }
-  function srv(m, path, body) {
+  function srv(m, path, body, json) {
     var run = function () {
       var w = Math.max(0, lastT + GAP - Date.now());
       return new Promise(function (ok) { setTimeout(ok, w); }).then(function () {
         lastT = Date.now();
         var t0 = Date.now();
-        return rreq(m, BASE + path, body).then(function (t) { console.log('SHM1 ok', m, path.slice(0, 60), Date.now() - t0, 'ms', t.length); return t; }, function (e) { console.log('SHM1 err', m, path.slice(0, 60), e.message); throw e; });
+        return rreq(m, BASE + path, body, json).then(function (t) { console.log('SHM3 ok', m, path.slice(0, 60), Date.now() - t0, 'ms', t.length); return t; }, function (e) { console.log('SHM3 err', m, path.slice(0, 60), e.message); throw e; });
       });
     };
     var q = chain.then(run, run);
@@ -91,6 +93,13 @@
     d.textContent = txt;
     box.appendChild(d);
     return d;
+  }
+  function btn(txt, cls) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = txt;
+    if (cls) b.className = cls;
+    return b;
   }
   function hl(node, txt, q) {
     txt = String(txt || ""); node.textContent = "";
@@ -125,22 +134,84 @@
     return cnt;
   }
   function applyHL() {
-    var q = el('hf').value, a = el('out').querySelectorAll('.nt'), i, c = 0;
+    var q = el('hf').value, a = out().querySelectorAll('.nt'), i, c = 0;
     for (i = 0; i < a.length; i++) c += hl(a[i], a[i].textContent, q);
     return c;
+  }
+  function walk(n, box) {
+    n.childNodes.forEach(function (c) {
+      if (c.nodeType === 3) box.appendChild(document.createTextNode(c.nodeValue));
+      else if (c.nodeType === 1) {
+        var t = c.tagName;
+        if (t === 'EM' || t === 'MARK') { var m = document.createElement('mark'); m.textContent = c.textContent; box.appendChild(m); }
+        else if (t === 'BR') box.appendChild(document.createTextNode('\n'));
+        else if (t === 'SCRIPT' || t === 'STYLE') { }
+        else { walk(c, box); if (t === 'P' || t === 'DIV') box.appendChild(document.createTextNode('\n')); }
+      }
+    });
+  }
+  function chips() {
+    var b = el('chips'), n;
+    b.innerHTML = "";
+    [['authors', 'Penulis: '], ['books', 'Kitab: ']].forEach(function (p) {
+      ST.f[p[0]].forEach(function (x, i) {
+        var c = btn('\u00d7 ' + p[1] + x.t, 'chip');
+        c.onclick = function () { ST.f[p[0]].splice(i, 1); chips(); };
+        b.appendChild(c);
+      });
+    });
+    n = ST.f.authors.length + ST.f.books.length + (ST.f.aqsam ? 1 : 0) + (ST.f.decades ? 1 : 0);
+    el('fs').textContent = 'Filter' + (n ? ' (' + n + ')' : "");
+  }
+  function addFilter(k, id, t) {
+    id = String(id);
+    var dup = ST.f[k].some(function (x) { return x.id === id; });
+    if (!dup) ST.f[k].push({ id: id, t: t || id });
+    chips();
+    setTab(1);
+    msg(dup ? 'Filter sudah ada' : 'Filter ditambahkan. Ketik kata lalu Cari');
+  }
+  function crit(term) {
+    var o = { term: term };
+    if (ST.f.aqsam) o.aqsam = [ST.f.aqsam];
+    if (ST.f.decades) o.decades = [ST.f.decades];
+    if (ST.f.authors.length) o.authors = ST.f.authors.map(function (x) { return x.id; });
+    if (ST.f.books.length) o.books = ST.f.books.map(function (x) { return x.id; });
+    return o;
+  }
+  function loadFilters() {
+    if (FL) return;
+    FL = true;
+    srv('GET', 'search').then(function (h) {
+      var d = new DOMParser().parseFromString(h, 'text/html'), n = 0;
+      [['sel_aqsam', 'fa'], ['sel_decades', 'fd']].forEach(function (p) {
+        var s = d.getElementById(p[0]), t = el(p[1]);
+        if (!s) return;
+        [].forEach.call(s.options, function (o) {
+          var v = o.value;
+          if (v === "" || v === '-1') return;
+          var op = document.createElement('option');
+          op.value = v; op.textContent = o.textContent.trim();
+          t.appendChild(op); n++;
+        });
+      });
+      console.log('SHM3 filter opsi', n);
+    }).catch(function () { FL = false; });
   }
   function parseRes(h) {
     var d = new DOMParser().parseFromString(h, 'text/html'), items = [], more = null;
     d.querySelectorAll('article.srch-result').forEach(function (a) {
       var lk = a.querySelector('.srch-result-title a'), m = lk && (lk.getAttribute('href') || "").match(/book\/(\d+)\/(\d+)/);
       if (!m) return;
-      var t = a.querySelector('.text-primaryy'), au = lk.querySelector('.text-gray'), rf = a.querySelector('.srch-page-ref'), sn = a.querySelector('.srch-snippet-text');
+      var t = a.querySelector('.text-primaryy'), au = lk.querySelector('.text-gray'), rf = a.querySelector('.srch-page-ref'), sn = a.querySelector('.srch-snippet-text'), tg = a.querySelector('.srch-full-toggle');
       items.push({
         bk: m[1], pid: m[2],
         t: t ? t.textContent.trim() : "",
         a: au ? au.textContent.trim().replace(/^\[|\]$/g, "") : "",
         r: rf ? rf.textContent.trim().replace(/^\(|\)$/g, "") : "",
-        sn: sn
+        sn: sn,
+        cid: tg ? tg.getAttribute('data-cid') : "",
+        tm: tg ? tg.getAttribute('data-term') : ""
       });
     });
     var mb = d.querySelector('#bu_srch_more');
@@ -150,20 +221,40 @@
     }
     return { items: items, more: more };
   }
+  function toggleFull(d, b, x, term) {
+    if (x.fb) {
+      var hid = x.fb.style.display === 'none';
+      x.fb.style.display = hid ? '' : 'none';
+      b.textContent = hid ? 'Sembunyikan' : 'Teks penuh';
+      return;
+    }
+    tick('Memuat teks penuh');
+    b.disabled = true;
+    srv('POST', 'ajax/searchFullSnippet', enc({ cid: x.cid, term: x.tm || term }), true).then(function (t) {
+      b.disabled = false;
+      var j = JSON.parse(t), body = (j && typeof j.body_snip === 'string') ? j.body_snip : "";
+      if (!body) throw new Error('teks penuh kosong');
+      var box = document.createElement('div');
+      box.className = 'fs';
+      box.onclick = function (e) { e.stopPropagation(); };
+      walk(new DOMParser().parseFromString('<div>' + body + '</div>', 'text/html').body, box);
+      d.appendChild(box);
+      x.fb = box;
+      b.textContent = 'Sembunyikan';
+      msg("");
+    }).catch(function (e) { b.disabled = false; msg(errtxt(e)); });
+  }
   function addCard(box, x, term) {
     var d = document.createElement('div');
     d.className = 'hit';
     put(d, 'rt', x.t);
     put(d, 'r', (x.a ? x.a : "") + (x.r ? (x.a ? ' | ' : "") + x.r : ""));
     var s = put(d, 't', "");
-    if (x.sn) {
-      x.sn.childNodes.forEach(function (n) {
-        if (n.nodeType === 1 && n.tagName === 'EM') {
-          var m = document.createElement('mark');
-          m.textContent = n.textContent;
-          s.appendChild(m);
-        } else s.appendChild(document.createTextNode(n.textContent));
-      });
+    if (x.sn) walk(x.sn, s);
+    if (x.cid) {
+      var fb = btn('Teks penuh', 'fb');
+      fb.onclick = function (e) { e.stopPropagation(); toggleFull(d, fb, x, term); };
+      d.appendChild(fb);
     }
     d.onclick = function () { openPage(x.bk, x.pid, { t: x.t, a: x.a, r: x.r, term: term }); };
     box.appendChild(d);
@@ -174,23 +265,22 @@
       o = { term: ST.more.term, page: ST.more.page };
       ['aqsam', 'decades', 'authors', 'books'].forEach(function (k) { if (ST.more[k] && ST.more[k].length) o[k] = ST.more[k]; });
     } else {
-      var term = el('sq').value.trim(), b = el('sb').value.trim();
+      var term = el('sq').value.trim();
       if (term.length < 2) { msg('Kata terlalu pendek'); return; }
-      o = { term: term };
-      if (b) o.books = [b];
+      o = crit(term);
     }
     my = ++SN;
     tick('Mencari');
     srv('POST', 'ajax/search', enc(o)).then(function (h) {
       if (my !== SN) return;
-      var r = parseRes(h), box = el('out'), old, i;
-      if (!more) { box.innerHTML = ""; put(box, 'hd', 'Cari: ' + o.term + (o.books ? ' | kitab ' + o.books[0] : "")); }
+      var r = parseRes(h), box = out(), old, i;
+      if (!more) { box.innerHTML = ""; put(box, 'hd', 'Cari: ' + o.term + (o.books || o.authors || o.aqsam || o.decades ? ' | dengan filter' : "")); }
       else { old = el('mrb'); if (old) old.remove(); }
       for (i = 0; i < r.items.length; i++) addCard(box, r.items[i], o.term);
       ST.more = r.more;
       if (r.more) {
-        var b2 = document.createElement('button');
-        b2.type = 'button'; b2.id = 'mrb'; b2.textContent = 'Muat lagi';
+        var b2 = btn('Muat lagi');
+        b2.id = 'mrb';
         b2.style.cssText = 'margin:8px 0;flex:none';
         b2.onclick = function () { doFind(true); };
         box.appendChild(b2);
@@ -198,8 +288,125 @@
       msg(r.items.length ? "" : 'Tidak ketemu');
     }).catch(function (x) { if (my === SN) msg(errtxt(x)); });
   }
+  function lookup() {
+    var q = el('lq').value.trim(), my = ++LN;
+    if (q.length < 3) { msg('Ketik minimal 3 huruf'); return; }
+    tick('Mencari');
+    srv('GET', 'ajax/' + ST.kind + '/?' + enc({ term: q }), null, true).then(function (t) {
+      if (my !== LN || ST.tab !== 2) return;
+      var d = JSON.parse(t), r = d && d.results, items = Array.isArray(r) ? r : ((r && r.items) || []), box = out(), n = 0;
+      console.log('SHM3 lookup', ST.kind, items.length, JSON.stringify(items[0] || {}).slice(0, 220));
+      box.innerHTML = "";
+      put(box, 'hd', (ST.kind === 'books' ? 'Kitab' : 'Penulis') + ': ' + q);
+      items.slice(0, 50).forEach(function (it) {
+        var id = (it.id !== undefined && it.id !== null) ? it.id : (it.book_id !== undefined ? it.book_id : it.author_id);
+        if (id === undefined || id === null || id === "") return;
+        var tx = plain(it.text || it.title || it.name || ""), sub = plain(it.author || it.sub || "");
+        var c = document.createElement('div');
+        c.className = 'hit';
+        put(c, 'rt', tx);
+        if (sub) put(c, 'r', sub);
+        if (ST.kind === 'books') {
+          var b = btn('Cari di kitab ini', 'fb');
+          b.onclick = function (e) { e.stopPropagation(); addFilter('books', id, tx); };
+          c.appendChild(b);
+          c.onclick = function () { openPage(String(id), "", { t: tx }); };
+        } else {
+          c.onclick = function () { addFilter('authors', id, tx); };
+        }
+        box.appendChild(c); n++;
+      });
+      if (!n && items.length) throw new Error('bentuk hasil tidak dikenal, lihat SHM3 lookup di Eruda');
+      msg(n ? (ST.kind === 'books' ? 'Ketuk kitab untuk membaca' : 'Ketuk penulis untuk dijadikan filter') : 'Tidak ketemu');
+    }).catch(function (x) { if (my === LN) msg(errtxt(x)); });
+  }
+  function parseUl(ul) {
+    var L = [];
+    [].forEach.call(ul.children, function (li) {
+      if (li.tagName !== 'LI') return;
+      var a = null, b = null, u = null, i, c;
+      for (i = 0; i < li.children.length; i++) {
+        c = li.children[i];
+        if (c.tagName === 'A' && !a) a = c;
+        else if (c.tagName === 'BUTTON' && !b) b = c;
+        else if (c.tagName === 'UL' && !u) u = c;
+      }
+      if (!a) return;
+      var m = (a.getAttribute('href') || "").match(/book\/(\d+)\/(\d+)/);
+      L.push({ t: a.textContent.trim(), pid: m ? m[2] : "", id: b ? b.getAttribute('data-id') : "", kids: u ? parseUl(u) : null, exp: !!b, ld: false });
+    });
+    return L;
+  }
+  function findToc(d) {
+    var b = d.querySelector('button.exp_bu');
+    if (!b) return null;
+    var u = b.closest('ul'), p;
+    while (u && u.parentElement && (p = u.parentElement.closest('ul'))) u = p;
+    return u ? parseUl(u) : null;
+  }
+  function tocNodes(box, list, depth) {
+    list.forEach(function (n) {
+      var row = document.createElement('div'), kb = null;
+      row.className = 'tc';
+      row.style.paddingRight = (depth * 16) + 'px';
+      if (n.exp || (n.kids && n.kids.length)) {
+        kb = btn(n.kids && n.kids.length ? '\u2212' : '+', 'tx');
+        row.appendChild(kb);
+      }
+      var tb = btn(n.t, 'tt');
+      tb.onclick = function () { if (n.pid) openPage(ST.bk, n.pid, null); };
+      row.appendChild(tb);
+      box.appendChild(row);
+      var sub = document.createElement('div');
+      box.appendChild(sub);
+      if (n.kids) tocNodes(sub, n.kids, depth + 1);
+      if (kb) kb.onclick = function () {
+        if (n.kids && n.kids.length) {
+          var hid = sub.style.display === 'none';
+          sub.style.display = hid ? '' : 'none';
+          kb.textContent = hid ? '\u2212' : '+';
+          return;
+        }
+        if (n.ld) return;
+        tick('Memuat sub bab');
+        srv('GET', 'ajax/titlechilds/' + ST.bk + '/' + n.id).then(function (h) {
+          var u = new DOMParser().parseFromString(h, 'text/html').body.querySelector('ul');
+          n.kids = u ? parseUl(u) : [];
+          n.ld = true;
+          sub.innerHTML = "";
+          tocNodes(sub, n.kids, depth + 1);
+          kb.textContent = n.kids.length ? '\u2212' : '\u00b7';
+          msg("");
+        }).catch(function (e) { msg(errtxt(e)); });
+      };
+    });
+  }
+  function showToc() {
+    if (!ST.bk) { msg('Belum ada kitab'); return; }
+    var my = ++SN;
+    function go() {
+      var box = out();
+      box.innerHTML = "";
+      var back = btn('\u2190 Kembali ke halaman');
+      back.style.cssText = 'margin:4px 0 8px;flex:none';
+      back.onclick = function () { openPage(ST.bk, ST.pid, null); };
+      box.appendChild(back);
+      put(box, 'hd', 'Daftar isi | ' + (ST.title || ('kitab ' + ST.bk)));
+      tocNodes(box, ST.toc, 0);
+      box.scrollTop = 0;
+      msg("");
+    }
+    if (ST.toc) { go(); return; }
+    tick('Memuat daftar isi');
+    srv('GET', 'book/' + ST.bk).then(function (h) {
+      if (my !== SN) return;
+      ST.toc = findToc(new DOMParser().parseFromString(h, 'text/html'));
+      if (!ST.toc || !ST.toc.length) { ST.toc = null; throw new Error('daftar isi tidak ditemukan'); }
+      go();
+    }).catch(function (x) { if (my === SN) msg(errtxt(x)); });
+  }
   function render(text, hd) {
-    var box = el('out');
+    var box = out();
     box.innerHTML = "";
     put(box, 'hd', hd);
     put(box, 'nt', text);
@@ -211,7 +418,7 @@
     return (ST.title || ('kitab ' + ST.bk)) + (ST.author ? ' | ' + ST.author : "") + ' | ص ' + ST.pnum + (chap ? ' | ' + chap : "");
   }
   function openPage(bk, pid, meta) {
-    setTab(2);
+    setTab(3);
     var my = ++SN;
     meta = meta || {};
     el('bkid').value = bk;
@@ -222,7 +429,9 @@
       var d = new DOMParser().parseFromString(h, 'text/html'), ns = d.querySelectorAll('.nass'), i, L = [];
       if (!ns.length) throw new Error('teks halaman tidak ditemukan');
       for (i = 0; i < ns.length; i++) L.push(plain(ns[i].innerHTML));
-      var h1 = d.querySelector('h1'), au = d.querySelector('a[href*="/author/"]');
+      var h1 = d.querySelector('h1'), au = d.querySelector('a[href*="/author/"]'), tc = findToc(d);
+      if (ST.bk !== bk) ST.toc = null;
+      if (tc && tc.length) ST.toc = tc;
       ST.bk = bk;
       ST.title = meta.t || (h1 ? h1.textContent.replace(/^\s*كتاب\s+/, "").trim() : "");
       ST.author = meta.a || (au ? au.textContent.trim() : "");
@@ -268,13 +477,27 @@
       openPage(bk, id, null);
     }).catch(function (x) { if (my === SN) msg(errtxt(x)); });
   }
+  function stash(n) {
+    var f = document.createDocumentFragment(), o = out();
+    ST.sc[n] = o.scrollTop;
+    while (o.firstChild) f.appendChild(o.firstChild);
+    V[n] = f;
+  }
+  function unstash(n) {
+    var o = out();
+    o.innerHTML = "";
+    if (V[n]) { o.appendChild(V[n]); V[n] = null; }
+    o.scrollTop = ST.sc[n] || 0;
+  }
   function setTab(n) {
-    ST.tab = n;
-    [1, 2].forEach(function (i) {
+    if (n !== ST.tab) { stash(ST.tab); ST.tab = n; unstash(n); }
+    SN++;
+    [1, 2, 3].forEach(function (i) {
       el('p' + i).style.display = i === n ? 'block' : 'none';
       el('t' + i).classList.toggle('on', i === n);
     });
-    el('nv').style.display = n === 2 ? "" : 'none';
+    el('nv').style.display = n === 3 ? "" : 'none';
+    msg("");
   }
   function sel() {
     try { return String(window.getSelection().toString() || "").trim(); } catch (e) { return ""; }
@@ -317,15 +540,29 @@
     theme();
     el('t1').onclick = function () { setTab(1); };
     el('t2').onclick = function () { setTab(2); };
+    el('t3').onclick = function () { setTab(3); };
     el('sgo').onclick = function () { doFind(false); };
     el('sq').onkeydown = function (e) { if (e.key === 'Enter') doFind(false); };
-    el('sb').onkeydown = function (e) { if (e.key === 'Enter') doFind(false); };
+    el('fa').onchange = function () { ST.f.aqsam = this.value; chips(); };
+    el('fd').onchange = function () { ST.f.decades = this.value; chips(); };
+    el('lq').oninput = function () { clearTimeout(LT); LT = setTimeout(lookup, 450); };
+    el('lq').onkeydown = function (e) { if (e.key === 'Enter') { clearTimeout(LT); lookup(); } };
+    el('lk').onclick = function () {
+      ST.kind = ST.kind === 'books' ? 'authors' : 'books';
+      el('lk').textContent = ST.kind === 'books' ? 'Kitab' : 'Penulis';
+      if (el('lq').value.trim().length >= 3) lookup();
+    };
     el('bgo').onclick = openBook;
     el('bkid').onkeydown = function (e) { if (e.key === 'Enter') openBook(); };
     el('pgn').onkeydown = function (e) { if (e.key === 'Enter') openBook(); };
     el('bp').onclick = function () { step(-1); };
     el('bx').onclick = function () { step(1); };
-    el('bs').onclick = function () { setTab(1); if (ST.bk) el('sb').value = ST.bk; el('sq').focus(); };
+    el('btoc').onclick = showToc;
+    el('bs').onclick = function () {
+      if (!ST.bk) { msg('Belum ada kitab'); return; }
+      addFilter('books', ST.bk, ST.title || ('kitab ' + ST.bk));
+      el('sq').focus();
+    };
     el('hf').oninput = function () {
       var c = applyHL(), q = el('hf').value.trim();
       msg(q ? (c ? c + ' kecocokan' : 'Tidak ada kecocokan') : "");
@@ -333,8 +570,10 @@
     el('it').onclick = insText;
     el('fn').onclick = foot;
     if (!http()) msg('Peringatan: HTTP native tidak ditemukan, shamela.ws kemungkinan diblokir CORS');
-    console.log('SHM1 init', !!http());
+    console.log('SHM3 init', !!http());
+    chips();
     setTab(1);
+    loadFilters();
   };
   window.Asc.plugin.button = function () { window.Asc.plugin.executeCommand('close', ""); };
 })(window);
