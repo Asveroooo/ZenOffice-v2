@@ -664,6 +664,7 @@
     var it;
     try { it = ZRCSL.mk(hit); } catch (e1) { footPlain('Konversi item gagal. Footnote teks biasa.'); return; }
     var loc = String(ST.pnum || '').trim(), juz = '';
+    if (/^0*$/.test(loc)) loc = ''; // ZRFN-2: halaman 0 = kartu kitab, bukan halaman cetak
     try { juz = String(el('juz').value || '').trim(); } catch (e2) { juz = ''; }
     if (loc && juz) loc = juz + ':' + loc;
     var cid = 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
