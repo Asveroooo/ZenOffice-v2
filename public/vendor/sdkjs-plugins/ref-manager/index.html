@@ -120,6 +120,17 @@ button.p:active{background:var(--highlight-accent-button-pressed,#293f59);border
 #lib .zx-btn::after{content:"";position:absolute;inset-inline-end:9px;top:9px;width:5px;height:5px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);transition:transform .2s ease}
 #lib .zx-dd.open .zx-btn::after{transform:translateY(3px) rotate(225deg)}
 </style>
+<style>
+/* ZREF-GEAR */
+#lib .zx-wrap{margin-inline-start:-26px;margin-inline-end:-24px}
+#lib .zx-grid{padding:8px 2px 2px}
+.zr-pg{transition:opacity .18s ease,transform .18s ease}
+.zr-pg.zr-out{opacity:0;transform:translateX(12px)}
+.zr-hide{display:none!important}
+#ins{flex:1}
+#zr-gear{width:28px;padding:0;display:flex;align-items:center;justify-content:center}
+#zr-done{width:100%;margin-top:14px}
+</style>
 </head>
 <body>
 <input id="lib_q" autocomplete="off"><div id="lib" class="lib"></div>
@@ -134,5 +145,72 @@ button.p:active{background:var(--highlight-accent-button-pressed,#293f59);border
 <div id="msg"></div>
 <pre id="out"></pre>
 
+<script>
+/* ZREF-GEAR */
+(function () {
+  var T = {
+    en: ["Configure how citations are formatted in your document.", "Done", "Citation settings"],
+    id: ["Atur format sitasi di dokumen.", "Selesai", "Pengaturan sitasi"],
+    zh: ["设置文档中引文的格式。", "完成", "引文设置"],
+    "zh-TW": ["設定文件中引文的格式。", "完成", "引文設定"],
+    ms: ["Tetapkan format petikan dalam dokumen.", "Selesai", "Tetapan petikan"],
+    ar: ["حدّد تنسيق الاستشهادات في المستند.", "تم", "إعدادات الاستشهاد"],
+    es: ["Configure el formato de las citas del documento.", "Listo", "Ajustes de citas"],
+    fr: ["Configurez le format des citations du document.", "Terminé", "Réglages des citations"],
+    de: ["Legen Sie das Format der Zitate im Dokument fest.", "Fertig", "Zitateinstellungen"],
+    pt: ["Configure o formato das citações no documento.", "Concluído", "Configurações de citação"],
+    ru: ["Настройте формат цитат в документе.", "Готово", "Настройки цитирования"],
+    ja: ["文書内の引用の書式を設定します。", "完了", "引用の設定"],
+    ko: ["문서의 인용 서식을 설정합니다.", "완료", "인용 설정"],
+    tr: ["Belgedeki atıfların biçimini ayarlayın.", "Bitti", "Atıf ayarları"]
+  };
+  function lang() {
+    var v = "en";
+    try { v = String(window.Asc.plugin.info.lang || "en"); } catch (e) {}
+    if (/^zh.*(tw|hk|hant)/i.test(v)) return "zh-TW";
+    v = v.slice(0, 2).toLowerCase();
+    return T[v] ? v : "en";
+  }
+  function node(tag, cls) { var n = document.createElement(tag); n.className = cls || ""; return n; }
+  var ins = document.getElementById("ins"), msg = document.getElementById("msg");
+  var st = document.querySelector('label[for="st_q"]');
+  if (!ins || !msg || !st) return;
+  var row = ins.parentNode, main = node("div", "zr-pg"), set = node("div", "zr-pg zr-out zr-hide");
+  var info = node("div"), done = node("button", "p"), gear = node("button");
+  done.type = "button"; done.id = "zr-done";
+  gear.type = "button"; gear.id = "zr-gear";
+  gear.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3.5"/><circle cx="12" cy="12" r="7.5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></svg>';
+  set.appendChild(info);
+  while (st.nextSibling && st.nextSibling !== row) set.appendChild(st.nextSibling);
+  set.insertBefore(st, info.nextSibling);
+  set.appendChild(done);
+  row.appendChild(gear);
+  while (document.body.firstChild && document.body.firstChild !== msg) main.appendChild(document.body.firstChild);
+  document.body.insertBefore(main, msg);
+  document.body.insertBefore(set, msg);
+  var busy = false;
+  function swap(from, to) {
+    if (busy) return;
+    busy = true;
+    from.classList.add("zr-out");
+    setTimeout(function () {
+      from.classList.add("zr-hide");
+      to.classList.remove("zr-hide");
+      document.body.scrollTop = 0;
+      void to.offsetWidth;
+      to.classList.remove("zr-out");
+      busy = false;
+    }, 180);
+  }
+  gear.onclick = function () {
+    var l = lang();
+    info.textContent = T[l][0]; done.textContent = T[l][1];
+    set.dir = l === "ar" ? "rtl" : "ltr";
+    swap(main, set);
+  };
+  gear.title = T[lang()][2];
+  done.onclick = function () { swap(set, main); };
+})();
+</script>
 </body>
 </html>
