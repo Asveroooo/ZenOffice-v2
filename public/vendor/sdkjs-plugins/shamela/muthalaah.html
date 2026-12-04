@@ -4,37 +4,223 @@
 <meta charset="utf-8">
 <style>
 @font-face{font-family:AmiriAr;src:url(Amiri-Regular.ttf);unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF}
-html,body{margin:0;height:100%;background:#fff}
-body{box-sizing:border-box;padding:10px}
-textarea{box-sizing:border-box;width:100%;height:100%;resize:none;padding:10px;border:1px solid #d0d5dd;border-radius:8px;font:16px/1.8 AmiriAr,system-ui,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#fff;color:#1d2939;font:13px system-ui,sans-serif;overflow:hidden}
+button,input,textarea{font:inherit;color:inherit}
+button{border:1px solid #d0d5dd;background:#fff;border-radius:8px;padding:7px 12px;cursor:pointer}
+button.pri{background:#1f6fe5;border-color:#1f6fe5;color:#fff}
+button.red{color:#b42318}
+#app{display:flex;height:100%}
+#side{width:210px;display:flex;flex-direction:column;border-inline-end:1px solid #e4e7ec;padding:10px;gap:8px}
+#main{flex:1;min-width:0;display:flex;flex-direction:column;padding:10px;gap:8px}
+#list{flex:1;overflow:auto}
+.it{display:block;width:100%;text-align:start;margin-bottom:6px;overflow-wrap:anywhere}
+.it small{display:block;color:#667085;font-size:11px}
+.it.on{border-color:#1f6fe5;background:#eff6ff}
+.new{animation:in .2s ease}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+#title{flex:1;min-width:0;font-weight:600;font-size:15px;overflow-wrap:anywhere}
+#body{flex:1;min-height:0;width:100%;resize:none;padding:10px;border:1px solid #d0d5dd;border-radius:8px;font:16px/1.8 AmiriAr,system-ui,sans-serif}
+#st{color:#667085;font-size:12px;min-height:16px}
+#back{display:none}
+#empty{margin:auto;color:#667085}
+[hidden]{display:none !important}
+@media (max-width:539px){
+ #app{display:block;position:relative}
+ #side,#main{position:absolute;inset:0;width:auto;border:0;background:#fff;transition:transform .2s ease,opacity .2s ease,visibility .2s}
+ #main{transform:translateX(30px);opacity:0;visibility:hidden}
+ #app.open #main{transform:none;opacity:1;visibility:visible}
+ #app.open #side{transform:translateX(-30px);opacity:0;visibility:hidden}
+ #back{display:inline-block}
+}
+.ov{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.25);animation:fade .2s ease}
+.box{width:100%;max-width:340px;max-height:100%;overflow:auto;background:#fff;border-radius:12px;box-shadow:0 6px 12px rgba(0,0,0,.18);padding:14px;display:flex;flex-direction:column;gap:10px;animation:in .2s ease}
+.box input{width:100%;padding:8px;border:1px solid #d0d5dd;border-radius:8px}
+.box .end{justify-content:flex-end}
+.ov.out{animation:fade .2s ease reverse forwards}
+.ov.out .box{animation:out .2s ease forwards}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes in{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:scale(1)}}
+@keyframes out{from{opacity:1;transform:scale(1)}to{opacity:0;transform:scale(.9)}}
 </style>
 <script src="plugins.js"></script>
 <script>window.Asc.plugin.init=function(){};window.Asc.plugin.button=function(){};</script>
 </head>
-<body style="display:flex;flex-direction:column"><textarea dir="auto" placeholder="Tulis catatan muthalaah" style="flex:1;min-height:0"></textarea><div id="st" style="font:12px/18px system-ui,sans-serif;color:#667085;min-height:18px"></div><script>
-// MT2: simpan otomatis
+<body>
+<div id="app">
+<div id="side"><button type="button" class="pri" id="add">+ Bahasan baru</button><div id="list"></div><div id="err" style="color:#b42318"></div><button type="button" id="trash">Tempat sampah</button></div>
+<div id="main"><div id="empty">Pilih atau buat bahasan.</div><div id="detail" hidden style="display:flex;flex-direction:column;flex:1;min-height:0;gap:8px"><div class="row"><button type="button" id="back">Kembali</button><div id="title"></div></div><div class="row"><small id="kind" style="flex:1;color:#667085"></small><button type="button" id="edit">Ubah</button><button type="button" class="red" id="del">Hapus</button></div><textarea id="body" dir="auto" placeholder="Tulis catatan muthalaah"></textarea><div id="st"></div></div></div>
+</div>
+<script>
+// MT3: bahasan
 (function(){
   var KEY = 'oo-web-local-zr-notes';
-  var t = document.querySelector('textarea'), st = document.getElementById('st');
+  var KINDS = {banding:'Banding pendapat', ringkas:'Ringkas kitab', tulisan:'Bahan tulisan'};
+  var data = null, cur = null, fresh = null;
+  function $(id){ return document.getElementById(id); }
+  function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+  function make(title, kind, body){ return {id:uid(), title:title, kind:kind, body:body || '', at:Date.now(), del:0}; }
   function read(){
     var raw = localStorage.getItem(KEY);
-    var o = raw ? JSON.parse(raw) : {v:1, draft:''};
-    if (!o || typeof o !== 'object') throw new Error('format');
-    return o;
+    if (!raw) return {v:2, items:[]};
+    var o = JSON.parse(raw);
+    if (o && o.v === 2 && Array.isArray(o.items)) return o;
+    if (o && o.v === 1) {
+      if (!localStorage.getItem(KEY + '-v1')) localStorage.setItem(KEY + '-v1', raw);
+      var n = {v:2, items: o.draft ? [make('Draf awal', 'tulisan', o.draft)] : []};
+      localStorage.setItem(KEY, JSON.stringify(n));
+      return n;
+    }
+    throw new Error('format');
   }
-  function load(){
-    try { t.value = read().draft || ''; t.readOnly = false; }
-    catch (e) { t.readOnly = true; st.textContent = 'Catatan tersimpan tidak terbaca. Tidak ditimpa.'; }
-  }
-  t.addEventListener('input', function(){
+  function find(o, id){ return o.items.filter(function(x){ return x.id === id; })[0]; }
+  function change(fn){
     try {
-      var o = read(); o.draft = t.value; o.at = Date.now();
+      var o = read(); fn(o);
       localStorage.setItem(KEY, JSON.stringify(o));
-      st.textContent = 'Tersimpan';
-    } catch (e) { st.textContent = 'GAGAL menyimpan. Salin teksnya dulu.'; }
+      data = o; $('st').textContent = 'Tersimpan';
+      return true;
+    } catch (e) { say('GAGAL menyimpan. Salin teksnya dulu.'); return false; }
+  }
+  function say(t){ $('st').textContent = t; $('err').textContent = t; }
+  function el(tag, cls, text){
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text) e.textContent = text;
+    return e;
+  }
+  function render(){
+    var list = $('list'); list.textContent = '';
+    var live = data.items.filter(function(x){ return !x.del; });
+    live.forEach(function(x){
+      var b = el('button', 'it' + (x.id === cur ? ' on' : '') + (x.id === fresh ? ' new' : ''));
+      b.type = 'button';
+      var t = el('span', '', x.title); t.dir = 'auto';
+      b.appendChild(t); b.appendChild(el('small', '', KINDS[x.kind]));
+      b.onclick = function(){ show(x.id); };
+      list.appendChild(b);
+    });
+    fresh = null;
+    if (!live.length) list.appendChild(el('div', '', 'Belum ada bahasan.'));
+    var n = data.items.length - live.length;
+    $('trash').textContent = 'Tempat sampah (' + n + ')';
+    var x = cur && find(data, cur);
+    if (!x || x.del) { cur = null; $('app').classList.remove('open'); }
+    $('detail').hidden = !cur; $('empty').hidden = !!cur;
+    if (!cur) return;
+    $('title').textContent = x.title; $('title').dir = 'auto';
+    $('kind').textContent = KINDS[x.kind];
+    if ($('body').value !== x.body) $('body').value = x.body;
+  }
+  function show(id){ cur = id; $('st').textContent = ''; render(); $('app').classList.add('open'); }
+  function modal(build){
+    var ov = el('div', 'ov'), box = el('div', 'box'), closed = false;
+    function close(){
+      if (closed) return;
+      closed = true; ov.classList.add('out');
+      setTimeout(function(){ ov.remove(); }, 200);
+    }
+    ov.onclick = function(e){ if (e.target === ov) close(); };
+    build(box, close);
+    ov.appendChild(box); document.body.appendChild(ov);
+  }
+  function btn(text, cls, fn){ var b = el('button', cls, text); b.type = 'button'; b.onclick = fn; return b; }
+  function form(head, value, kind, ok){
+    modal(function(box, close){
+      box.appendChild(el('b', '', head));
+      var input = null, pick = kind;
+      if (value !== null) {
+        input = el('input'); input.value = value; input.dir = 'auto';
+        input.placeholder = 'Judul bahasan'; box.appendChild(input);
+      }
+      if (kind) {
+        var row = el('div', 'row');
+        Object.keys(KINDS).forEach(function(k){
+          var b = btn(KINDS[k], k === pick ? 'pri' : '', function(){
+            pick = k;
+            Array.prototype.forEach.call(row.children, function(c){ c.className = c === b ? 'pri' : ''; });
+          });
+          row.appendChild(b);
+        });
+        box.appendChild(row);
+      }
+      var end = el('div', 'row end');
+      end.appendChild(btn('Batal', '', close));
+      end.appendChild(btn('Simpan', 'pri', function(){
+        var v = input ? input.value.trim() : '';
+        if (input && !v) { input.focus(); return; }
+        close(); ok(v, pick);
+      }));
+      box.appendChild(end);
+      if (input) setTimeout(function(){ input.focus(); }, 50);
+    });
+  }
+  function add(){
+    form('Bahasan baru', '', 'banding', function(title, kind){
+      var x = make(title, kind);
+      if (change(function(o){ o.items.unshift(x); })) { fresh = x.id; show(x.id); }
+    });
+  }
+  function edit(){
+    var x = find(data, cur);
+    form('Ubah bahasan', x.title, x.kind, function(title, kind){
+      if (change(function(o){ var y = find(o, x.id); y.title = title; y.kind = kind; y.at = Date.now(); })) render();
+    });
+  }
+  function remove(){
+    var x = find(data, cur);
+    modal(function(box, close){
+      var p = el('div', '', 'Pindahkan "' + x.title + '" ke tempat sampah?'); p.dir = 'auto';
+      var end = el('div', 'row end');
+      end.appendChild(btn('Batal', '', close));
+      end.appendChild(btn('Hapus', 'red', function(){
+        close();
+        if (change(function(o){ find(o, x.id).del = Date.now(); })) render();
+      }));
+      box.appendChild(p); box.appendChild(end);
+    });
+  }
+  function trash(){
+    modal(function(box, close){
+      box.appendChild(el('b', '', 'Tempat sampah'));
+      var gone = data.items.filter(function(x){ return x.del; });
+      if (!gone.length) box.appendChild(el('div', '', 'Kosong.'));
+      gone.forEach(function(x){
+        var row = el('div', 'row'), t = el('span', '', x.title);
+        t.style.flex = '1'; t.dir = 'auto';
+        row.appendChild(t);
+        row.appendChild(btn('Pulihkan', '', function(){
+          close();
+          if (change(function(o){ find(o, x.id).del = 0; })) { fresh = x.id; render(); }
+        }));
+        box.appendChild(row);
+      });
+      var end = el('div', 'row end');
+      end.appendChild(btn('Tutup', '', close));
+      box.appendChild(end);
+    });
+  }
+  $('add').onclick = add; $('edit').onclick = edit; $('del').onclick = remove; $('trash').onclick = trash;
+  $('back').onclick = function(){ $('app').classList.remove('open'); };
+  $('body').addEventListener('input', function(){
+    var v = $('body').value;
+    change(function(o){ var x = find(o, cur); x.body = v; x.at = Date.now(); });
   });
-  window.addEventListener('storage', function(e){ if (e.key === KEY) load(); });
-  load();
+  window.addEventListener('storage', function(e){
+    if (e.key !== KEY) return;
+    try { data = read(); render(); } catch (x) { say('Catatan tidak terbaca.'); }
+  });
+  try {
+    data = read();
+    var first = data.items.filter(function(x){ return !x.del; })[0];
+    cur = first ? first.id : null;
+    render();
+  } catch (e) {
+    $('add').disabled = $('trash').disabled = true;
+    $('detail').hidden = true;
+    say('Catatan tersimpan tidak terbaca. Tidak ditimpa.');
+  }
 })();
-</script></body>
+</script>
+</body>
 </html>
