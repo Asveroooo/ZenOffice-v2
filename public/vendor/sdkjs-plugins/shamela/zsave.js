@@ -103,7 +103,7 @@
     var cl = function (x) { return String(x || '').replace(/[\u200B-\u200F\u202A-\u202E\u2066-\u2069\u061C\uFEFF\u00A0]/g, ' ').replace(/\s+/g, ' ').trim(); };
     var SEP = /\s+[-\u2013\u2014]\s+|\s*[\u060C,;\u061B\/]\s*/;
     var rx = /^(.*?)\s*[(\uFF08]([^)\uFF09]*)[)\uFF09]?\s*$/;
-    var known = function (x) {
+    var known = function (x) { if (/^(ناشرون|شركاه|وشركاه|وأولاده)$/.test(cl(x))) return false; // P4m
       try { return !!x && T2.convert(x, 'id', { dict: dict, mode: 'place' }).guess.length === 0; } catch (e) { return false; }
     };
     var names = [], city = '', m, seg, k, fnd;
@@ -141,7 +141,7 @@
     full = cl(full); shortN = cl(shortN);
     var t = String(full || '').split(' ').filter(Boolean), r = { mode: 'single', fam: '', giv: '', lit: '' };
     if (!t.length) { r.lit = shortN || ''; return r; }
-    var last = t[t.length - 1];
+    var last = t[t.length - 1]; if (t.length > 1 && /^(عبد|عبيد)$/.test(String(T.key(t[t.length - 2])).replace(/[ً-ْـ]/g, ''))) { r.giv = trimNasab(t).join(' '); r.lit = (KUNYA[T.key(t[0])] && shortN) ? shortN : r.giv; r.mode = 'single'; return r; } // P4m
     if (t.length > 1) { r.fam = last; r.giv = trimNasab(t.slice(0, -1)).join(' '); }
     r.lit = (KUNYA[T.key(t[0])] && shortN) ? shortN : trimNasab(t).join(' ');
     if (!KUNYA[T.key(t[0])] && t.length > 1 && /\u064A$/.test(last)) r.mode = 'split';
