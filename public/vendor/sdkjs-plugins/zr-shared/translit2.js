@@ -261,9 +261,17 @@
   var XL = root.ZrLexExtra;
   if (!XL && typeof module !== 'undefined' && module.exports) { try { XL = require('./lexicon-extra.js'); } catch (e) { XL = null; } }
   if (XL) { load(XL.lex, LEX); load(XL.place, PLACE); }
+  var ZRFIX = [
+    '\u062A\u0633\u0647\u064A\u0644=Tas\u02B9h\u012Bl',
+    '\u0627\u0644\u0643\u062A\u0627\u0628=al-Kit\u0101b',
+    '\u0648\u0627\u0644\u0646\u0634\u0631=wa-al-Nashr',
+    '\u0627\u0644\u0643\u0627\u062A\u0628=al-K\u0101tib'
+  ].join('\n');
+  load(ZRFIX, LEX); // P4p
 
   var IDM = { sh: 'sy', th: 'ts', dh: 'dz', ay: 'ai', aw: 'au', '\u0101': 'a', '\u016B': 'u', '\u012B': 'i', '\u1E25': 'h', '\u1E63': 'sh', '\u1E0D': 'dl', '\u1E6D': 'th', '\u1E93': 'dz', '\u02BB': "'", '\u02BC': "'", '\u00E1': 'a' };
-  function toId(s) {
+  function toId(s) { return toId0(s.replace(/([stdk])\u02B9(?=h)/gi, '$1\u0001')).replace(/\u0001/g, ''); } // P4p
+  function toId0(s) {
     return s.replace(/sh|th|dh|(?:ay|aw)(?![aeiou\u0101\u012B\u016B])|[\u0101\u016B\u012B\u1E25\u1E63\u1E0D\u1E6D\u1E93\u02BB\u02BC\u00E1]/gi, function (m) {
       var l = m.toLowerCase(), r = IDM[l];
       return m !== l ? r.charAt(0).toUpperCase() + r.slice(1) : r;

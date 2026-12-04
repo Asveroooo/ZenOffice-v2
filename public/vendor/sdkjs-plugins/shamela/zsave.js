@@ -134,7 +134,7 @@
         if (!city) city = fnd;
       }
     }
-    if (!names.length) add(n);
+    if (!names.length) add(n); if (!city && names.length) { var ws = names[names.length - 1].split(' '), lw = ws[ws.length - 1]; if (ws.length > 1 && lw.length > 3 && lw.charAt(0) === '\u0628' && known(lw.slice(1))) { city = lw.slice(1); names[names.length - 1] = ws.slice(0, -1).join(' '); } } // P4p
     return { n: names.join(' / '), c: city };
   }
   function trimNasab(a) {
@@ -304,9 +304,149 @@
     });
     saveDict();
   }
+  // ZCP-1: dialog pilih koleksi sebelum kirim ke ZenRef
+  function pickColl(done) {
+    var LSK = 'oo-web-local-ref-meta', LAST = 'oo-web-local-zr-last-coll';
+    var cols = [];
+    try {
+      var mm = JSON.parse(window.localStorage.getItem(LSK) || '{}');
+      cols = (mm.collections || []).filter(function (c) { return c && c.id && !c.deleted; });
+    } catch (e) { cols = []; }
+    if (!cols.length) { done(''); return; }
+    var byId = {}, kids = {}, rows = [], sel = '', q = '', els = {}, closed = false, first = true;
+    cols.forEach(function (c) { byId[c.id] = c; });
+    cols.forEach(function (c) {
+      var p = c.parent && byId[c.parent] ? c.parent : '';
+      (kids[p] = kids[p] || []).push(c);
+    });
+    Object.keys(kids).forEach(function (k) {
+      kids[k].sort(function (a, b) { return String(a.name).localeCompare(String(b.name)); });
+    });
+    (function walk(p, d) {
+      (kids[p] || []).forEach(function (c) {
+        rows.push({ id: c.id, name: String(c.name || ''), depth: d });
+        walk(c.id, d + 1);
+      });
+    })('', 0);
+    try { var lc = window.localStorage.getItem(LAST); if (lc && byId[lc]) sel = lc; } catch (e) {}
+    function pathOf(id) {
+      var s = [], g = 0;
+      while (id && byId[id] && g++ < 20) { s.unshift(byId[id].name); id = byId[id].parent; }
+      return s.length ? s.join(' \u203A ') : 'My Library';
+    }
+    if (!document.getElementById('zs-cp-css')) {
+      var st = document.createElement('style');
+      st.id = 'zs-cp-css';
+      st.textContent = [
+        '.zcp-ov{position:fixed;left:0;top:0;right:0;bottom:0;z-index:10000;display:flex;align-items:center;justify-content:center;padding:12px;box-sizing:border-box;background:rgba(0,0,0,0);transition:background .22s ease}',
+        '.zcp-ov.on{background:rgba(0,0,0,.4)}',
+        '.zcp-box{box-sizing:border-box;width:100%;max-width:360px;max-height:80%;display:flex;flex-direction:column;background:var(--bg);color:var(--fg);font:12px AmiriAr,system-ui,sans-serif;border:.571429px solid var(--bd);border-radius:8px;box-shadow:0 8px 28px rgba(0,0,0,.3);opacity:0;transform:translateY(16px) scale(.96);transition:opacity .22s ease,transform .22s cubic-bezier(.2,.8,.2,1)}',
+        '.zcp-ov.on .zcp-box{opacity:1;transform:none}',
+        '.zcp-h{padding:10px 12px 6px;font-weight:600;font-size:13px}',
+        '.zcp-s{padding:0 12px 6px}',
+        '.zcp-list{flex:1;min-height:80px;overflow-y:auto;margin:0 6px;padding:2px 0}',
+        '.zcp-r{display:flex;align-items:center;gap:6px;min-height:28px;padding-right:8px;border-radius:4px;cursor:pointer;transition:background .15s ease,color .15s ease}',
+        '.zcp-r:hover{background:var(--hov)}',
+        '.zcp-r.sel{background:var(--hov);color:var(--pri);font-weight:600}',
+        '.zcp-i{display:flex;flex:none;opacity:.8}',
+        '.zcp-n{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+        '.zcp-ck{display:flex;flex:none;opacity:0;transform:scale(.4);transition:opacity .18s ease,transform .22s cubic-bezier(.2,.8,.2,1)}',
+        '.zcp-r.sel .zcp-ck{opacity:1;transform:none}',
+        '.zcp-em{padding:12px;text-align:center;color:var(--mut)}',
+        '.zcp-ft{padding:6px 12px 10px;border-top:.571429px solid var(--dv)}',
+        '.zcp-pth{font-size:11px;color:var(--mut);margin-bottom:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+        '.zcp-row{display:flex;gap:6px}',
+        '@keyframes zcpIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}'
+      ].join('');
+      document.head.appendChild(st);
+    }
+    var FOLDER = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';
+    var CHECK = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>';
+    var ov = document.createElement('div'); ov.className = 'zcp-ov';
+    var box = document.createElement('div'); box.className = 'zcp-box';
+    var hd = document.createElement('div'); hd.className = 'zcp-h'; hd.textContent = 'Simpan ke koleksi';
+    var sw = document.createElement('div'); sw.className = 'zcp-s';
+    var sin = document.createElement('input'); sin.type = 'text'; sin.className = 'zs-in'; sin.placeholder = 'Cari koleksi';
+    sw.appendChild(sin);
+    var list = document.createElement('div'); list.className = 'zcp-list';
+    var ft = document.createElement('div'); ft.className = 'zcp-ft';
+    var pth = document.createElement('div'); pth.className = 'zcp-pth';
+    var rw = document.createElement('div'); rw.className = 'zcp-row';
+    var bc = document.createElement('button'); bc.type = 'button'; bc.className = 'zs-b'; bc.textContent = 'Batal';
+    var bo = document.createElement('button'); bo.type = 'button'; bo.className = 'zs-b zs-p'; bo.textContent = 'Simpan';
+    rw.appendChild(bc); rw.appendChild(bo); ft.appendChild(pth); ft.appendChild(rw);
+    box.appendChild(hd); box.appendChild(sw); box.appendChild(list); box.appendChild(ft); ov.appendChild(box);
+    function mark() {
+      Object.keys(els).forEach(function (k) { els[k].className = 'zcp-r' + (k === sel ? ' sel' : ''); });
+      pth.textContent = 'Simpan di: ' + pathOf(sel);
+    }
+    function confirmPick() {
+      try { window.localStorage.setItem(LAST, sel); } catch (e) {}
+      close();
+      done(sel);
+    }
+    function render() {
+      list.innerHTML = ''; els = {};
+      var show = null;
+      if (q) {
+        show = {};
+        rows.forEach(function (r) {
+          if (r.name.toLowerCase().indexOf(q) >= 0) {
+            var i = r.id, g = 0;
+            while (i && byId[i] && g++ < 20) { show[i] = 1; i = byId[i].parent; }
+          }
+        });
+      }
+      var all = (q ? [] : [{ id: '', name: 'My Library', depth: 0, root: true }]).concat(rows.filter(function (r) { return !show || show[r.id]; }));
+      if (!all.length) {
+        var em = document.createElement('div'); em.className = 'zcp-em'; em.textContent = 'Tidak ada koleksi yang cocok';
+        list.appendChild(em);
+      }
+      all.forEach(function (r, n) {
+        var d = document.createElement('div');
+        d.style.paddingLeft = (8 + (r.depth + (r.root ? 0 : 1)) * 16) + 'px';
+        if (first) d.style.animation = 'zcpIn .24s ease ' + (Math.min(n, 12) * 16) + 'ms both';
+        var ic = document.createElement('span'); ic.className = 'zcp-i'; ic.innerHTML = FOLDER;
+        var nm = document.createElement('span'); nm.className = 'zcp-n'; nm.textContent = r.name;
+        var ck = document.createElement('span'); ck.className = 'zcp-ck'; ck.innerHTML = CHECK;
+        d.appendChild(ic); d.appendChild(nm); d.appendChild(ck);
+        d.onclick = function () { sel = r.id; mark(); };
+        d.ondblclick = confirmPick;
+        els[r.id] = d;
+        list.appendChild(d);
+      });
+      first = false;
+      mark();
+    }
+    function onKey(e) {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); }
+      else if (e.key === 'Enter' && e.target !== sin) { e.preventDefault(); e.stopPropagation(); confirmPick(); }
+    }
+    function close() {
+      if (closed) return;
+      closed = true;
+      ov.className = 'zcp-ov';
+      document.removeEventListener('keydown', onKey, true);
+      setTimeout(function () { if (ov.parentNode) ov.parentNode.removeChild(ov); }, 260);
+    }
+    sin.oninput = function () { q = sin.value.replace(/^\s+|\s+$/g, '').toLowerCase(); render(); };
+    bc.onclick = close;
+    bo.onclick = confirmPick;
+    ov.onclick = function (e) { if (e.target === ov) close(); };
+    document.addEventListener('keydown', onKey, true);
+    render();
+    document.body.appendChild(ov);
+    void ov.offsetWidth;
+    ov.className = 'zcp-ov on';
+  }
   function doSave() {
+    pickColl(doSaveGo);
+  }
+  function doSaveGo(cid) {
     learn();
-    var r = P.send(collect());
+    var d = collect();
+    d.collId = cid || '';
+    var r = P.send(d);
     if (!r.ok) { say(r.errors.join('; ')); return; }
     closeDlg();
     say('Terkirim ke ZenRef. Item muncul beberapa detik setelah tab ZenRef terbuka.');
