@@ -25,6 +25,11 @@ button.red{color:#b42318}
 #back{display:none}
 #empty{margin:auto;color:#667085}
 [hidden]{display:none !important}
+#cards{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:8px}
+.card{border:1px solid #d0d5dd;border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:6px;flex:none}
+.card textarea,.card input{width:100%;border:1px solid #e4e7ec;border-radius:8px;padding:8px}
+.card textarea{resize:none;overflow:hidden;min-height:70px;font:16px/1.8 AmiriAr,system-ui,sans-serif}
+
 @media (max-width:539px){
  #app{display:block;position:relative}
  #side,#main{position:absolute;inset:0;width:auto;border:0;background:#fff;transition:transform .2s ease,opacity .2s ease,visibility .2s}
@@ -49,7 +54,7 @@ button.red{color:#b42318}
 <body>
 <div id="app">
 <div id="side"><button type="button" class="pri" id="add">+ Bahasan baru</button><div id="list"></div><div id="err" style="color:#b42318"></div><button type="button" id="trash">Tempat sampah</button></div>
-<div id="main"><div id="empty">Pilih atau buat bahasan.</div><div id="detail" hidden style="display:flex;flex-direction:column;flex:1;min-height:0;gap:8px"><div class="row"><button type="button" id="back">Kembali</button><div id="title"></div></div><div class="row"><small id="kind" style="flex:1;color:#667085"></small><button type="button" id="edit">Ubah</button><button type="button" class="red" id="del">Hapus</button></div><textarea id="body" dir="auto" placeholder="Tulis catatan muthalaah"></textarea><div id="st"></div></div></div>
+<div id="main"><div id="empty">Pilih atau buat bahasan.</div><div id="detail" hidden style="display:flex;flex-direction:column;flex:1;min-height:0;gap:8px"><div class="row"><button type="button" id="back">Kembali</button><div id="title"></div></div><div class="row"><small id="kind" style="flex:1;color:#667085"></small><button type="button" id="edit">Ubah</button><button type="button" class="red" id="del">Hapus</button></div><div id="cards"></div><div class="row" id="tools"></div><div id="st"></div></div></div>
 </div>
 <script>
 // MT3: bahasan
@@ -110,7 +115,7 @@ button.red{color:#b42318}
     if (!cur) return;
     $('title').textContent = x.title; $('title').dir = 'auto';
     $('kind').textContent = KINDS[x.kind];
-    if ($('body').value !== x.body) $('body').value = x.body;
+    cards(x);
   }
   function show(id){ cur = id; $('st').textContent = ''; render(); $('app').classList.add('open'); }
   function modal(build){
@@ -202,9 +207,66 @@ button.red{color:#b42318}
   }
   $('add').onclick = add; $('edit').onclick = edit; $('del').onclick = remove; $('trash').onclick = trash;
   $('back').onclick = function(){ $('app').classList.remove('open'); };
-  $('body').addEventListener('input', function(){
-    var v = $('body').value;
-    change(function(o){ var x = find(o, cur); x.body = v; x.at = Date.now(); });
+  // MT4: kartu
+  var TYPES = {kutipan:'Kutipan', catatan:'Catatan', tanya:'Pertanyaan', simpul:'Kesimpulan'};
+  function listOf(x){
+    return x.cards || (x.body ? [{id:'b' + x.id, type:'catatan', text:x.body, src:'', del:0}] : []);
+  }
+  function setCard(cid, fn){
+    return change(function(o){
+      var y = find(o, cur); y.cards = listOf(y);
+      fn(y.cards.filter(function(c){ return c.id === cid; })[0], y);
+      y.at = Date.now();
+    });
+  }
+  function grow(t){ t.style.height = 'auto'; t.style.height = (t.scrollHeight + 2) + 'px'; }
+  function cards(x){
+    var box = $('cards');
+    if (box.getAttribute('data-id') === x.id && box.contains(document.activeElement)) return;
+    box.setAttribute('data-id', x.id); box.textContent = '';
+    var all = listOf(x), areas = [];
+    all.filter(function(c){ return !c.del; }).forEach(function(c){
+      var card = el('div', 'card' + (c.id === fresh ? ' new' : ''));
+      var head = el('div', 'row'), name = el('b', '', TYPES[c.type]);
+      name.style.flex = '1'; head.appendChild(name);
+      head.appendChild(btn('Hapus', 'red', function(){ dropCard(c.id); }));
+      var t = el('textarea'); t.dir = 'auto'; t.value = c.text; t.placeholder = 'Tulis di sini';
+      t.oninput = function(){ grow(t); setCard(c.id, function(k){ k.text = t.value; }); };
+      card.appendChild(head); card.appendChild(t); areas.push(t);
+      if (c.type === 'kutipan') {
+        var s = el('input'); s.dir = 'auto'; s.value = c.src || '';
+        s.placeholder = 'Sumber: kitab, juz, halaman';
+        s.oninput = function(){ setCard(c.id, function(k){ k.src = s.value; }); };
+        card.appendChild(s);
+      }
+      box.appendChild(card);
+    });
+    areas.forEach(grow);
+    var gone = all.filter(function(c){ return c.del; });
+    if (gone.length) box.appendChild(btn('Pulihkan kartu terhapus (' + gone.length + ')', '', function(){
+      var last = gone.slice().sort(function(a, b){ return b.del - a.del; })[0];
+      if (setCard(last.id, function(k){ k.del = 0; })) { fresh = last.id; render(); }
+    }));
+  }
+  function dropCard(cid){
+    modal(function(box, close){
+      var end = el('div', 'row end');
+      end.appendChild(btn('Batal', '', close));
+      end.appendChild(btn('Hapus', 'red', function(){
+        close();
+        if (setCard(cid, function(k){ k.del = Date.now(); })) render();
+      }));
+      box.appendChild(el('div', '', 'Hapus kartu ini?')); box.appendChild(end);
+    });
+  }
+  Object.keys(TYPES).forEach(function(type){
+    $('tools').appendChild(btn('+ ' + TYPES[type], '', function(){
+      var c = {id:uid(), type:type, text:'', src:'', del:0};
+      if (change(function(o){ var y = find(o, cur); y.cards = listOf(y).concat(c); y.at = Date.now(); })) {
+        fresh = c.id; render(); $('cards').lastChild.scrollIntoView({block:'nearest'});
+        var n = $('cards').querySelector('.card.new textarea'); if (n) n.scrollIntoView({block:'nearest'});
+      }
+    }));
   });
   window.addEventListener('storage', function(e){
     if (e.key !== KEY) return;
