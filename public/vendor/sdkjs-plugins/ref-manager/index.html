@@ -436,6 +436,7 @@ button.p:active{background:var(--highlight-accent-button-pressed,#293f59);border
   }
   function op(text, on, fn, auto) {
     var n = node("div", "zf-op" + (on ? " on" : ""));
+    if (op.d) n.style.paddingInlineStart = (10 + op.d * 16) + "px"; // ZREF-TREE
     n.textContent = text;
     if (auto) n.dir = "auto";
     n.onclick = function () { fn(); menu.classList.remove("open"); apply(); };
@@ -452,10 +453,22 @@ button.p:active{background:var(--highlight-accent-button-pressed,#293f59);border
     op(window.zrTx("all", 0), !z.sel && !z.year && !z.coll, function () { z.sel = false; z.year = ""; z.coll = ""; z.cset = null; });
     op(window.zrTx("only", 0), z.sel, function () { z.sel = !z.sel; });
     var cols = ((meta && meta.collections) || []).filter(function (c) { return c && c.id && !c.deleted; });
-    cols.sort(function (a, b) { return String(a.name || "").localeCompare(String(b.name || "")); });
+    var ids = {}, byP = {}, ordered = [];
+    cols.forEach(function (c) { ids[c.id] = 1; });
+    cols.forEach(function (c) { var k = c.parent && ids[c.parent] ? c.parent : ""; (byP[k] = byP[k] || []).push(c); });
+    var seen = {};
+    function walk(k, d) {
+      (byP[k] || []).sort(function (a, b) { return String(a.name || "").localeCompare(String(b.name || "")); }).forEach(function (c) {
+        if (seen[c.id]) return;
+        seen[c.id] = 1; c._d = d; ordered.push(c); walk(c.id, d + 1);
+      });
+    }
+    walk("", 0);
+    cols = ordered;
     if (cols.length) {
       head(window.zrTx("col", 0));
       cols.forEach(function (c) {
+        op.d = c._d || 0;
         op(c.name || "?", z.coll === c.id, function () {
           if (z.coll === c.id) { z.coll = ""; z.cset = null; return; }
           var set = {}, im = (meta && meta.items) || {};
@@ -467,6 +480,7 @@ button.p:active{background:var(--highlight-accent-button-pressed,#293f59);border
         }, true);
       });
     }
+    op.d = 0;
     (window.zrItems || []).forEach(function (it) {
       var y = String(it.year || "").trim();
       if (y && !years[y]) { years[y] = 1; list.push(y); }
