@@ -34,12 +34,12 @@
       if (!/^[0-9]{4}$/.test(t(d.yearG))) errors.push('tahun masehi harus 4 digit');
       else it.date = t(d.yearG);
     }
-    if (t(d.url)) it.url = t(d.url);
     var x = [];
     if (t(d.bookId)) x.push('Shamela book: ' + t(d.bookId));
     if (t(d.authorId)) x.push('Shamela author: ' + t(d.authorId));
     if (t(d.yearH)) x.push('Hijri year: ' + t(d.yearH));
     if (t(d.deathH)) x.push('Author died (H): ' + t(d.deathH));
+    if (t(d.url)) x.push('Shamela URL: ' + t(d.url));
     var ar = d.arabic || {};
     ['title', 'author', 'editor', 'publisher', 'place'].forEach(function (k) {
       if (t(ar[k])) x.push('Arabic ' + k + ': ' + t(ar[k]));
