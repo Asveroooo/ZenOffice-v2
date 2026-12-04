@@ -817,6 +817,9 @@
     try { it = ZRCSL.mk(hit); } catch (e1) { footPlain('Konversi item gagal. Footnote teks biasa.'); return; }
     var loc = String(ST.pnum || '').trim(), juz = '';
     try { juz = String(el('juz').value || '').trim(); } catch (e2) { juz = ''; }
+    var want = ''; // ZRFN-4: halaman di kolom harus sudah dibuka
+    try { want = String(el('pgn').value || '').trim(); } catch (e7) { want = ''; }
+    if (want && want !== String(ST.pnum || '').trim()) { msg('Halaman ' + want + ' belum dibuka. Tekan Buka dulu, lalu Footnote.'); return; }
     if (/^0*$/.test(loc)) loc = '';
     if (loc && juz) loc = juz + ':' + loc;
     var cid = 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
