@@ -855,7 +855,7 @@
     }
     q.addEventListener("focus", function () { openDD(dd0, lib); });
     q.addEventListener("input", function () { openDD(dd0, lib); });
-    lib.addEventListener("click", function () { dd0.classList.remove("open"); });
+    /* ZREF-STAY: daftar tetap terbuka saat item dicentang */
     document.addEventListener("pointerdown", function (e) {
       var a = document.querySelectorAll(".dd.open");
       for (var i = 0; i < a.length; i++) if (!a[i].contains(e.target)) a[i].classList.remove("open");
