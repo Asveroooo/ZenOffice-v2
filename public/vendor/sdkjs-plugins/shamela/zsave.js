@@ -339,7 +339,7 @@
       st.id = 'zs-cp-css';
       st.textContent = [
         '.zcp-ov{position:fixed;left:0;top:0;right:0;bottom:0;z-index:10000;display:flex;align-items:center;justify-content:center;padding:12px;box-sizing:border-box;background:rgba(0,0,0,0);transition:background .22s ease}',
-        '.zcp-ov.on{background:rgba(0,0,0,.4)}',
+        '.zcp-ov.on{background:rgba(0,0,0,0)}',
         '.zcp-box{box-sizing:border-box;width:100%;max-width:360px;max-height:80%;display:flex;flex-direction:column;background:var(--bg);color:var(--fg);font:12px AmiriAr,system-ui,sans-serif;border:.571429px solid var(--bd);border-radius:8px;box-shadow:0 8px 28px rgba(0,0,0,.3);opacity:0;transform:translateY(16px) scale(.96);transition:opacity .22s ease,transform .22s cubic-bezier(.2,.8,.2,1)}',
         '.zcp-ov.on .zcp-box{opacity:1;transform:none}',
         '.zcp-h{padding:10px 12px 6px;font-weight:600;font-size:13px}',
