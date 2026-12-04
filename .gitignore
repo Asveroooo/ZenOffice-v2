@@ -13,3 +13,4 @@ Thumbs.db
 *.local
 .vscode/
 .idea/
+!public/vendor/sdkjs-plugins/mendeley/dist/
