@@ -102,6 +102,8 @@
     return a;
   }
   function autoAuthor(full, shortN) {
+    var cl = function (v) { return String(v || '').replace(/\s*[\[\(][^\]\)]*[0-9\u0660-\u0669][^\]\)]*[\]\)]\s*/g, ' ').replace(/\s+/g, ' ').trim(); }; // P4f
+    full = cl(full); shortN = cl(shortN);
     var t = String(full || '').split(' ').filter(Boolean), r = { mode: 'single', fam: '', giv: '', lit: '' };
     if (!t.length) { r.lit = shortN || ''; return r; }
     var last = t[t.length - 1];
