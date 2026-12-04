@@ -662,7 +662,8 @@
   }
   function insert() { // REF8
     var d = { a: el("a").value.trim(), t: el("t").value.trim(), y: el("y").value.trim(), p: el("p").value.trim() };
-    if (!d.a || !d.t) { msg(T("need")); return; }
+    if (PICK.length < 2 && (!d.a || !d.t)) { msg(T("need")); return; }
+    var many = PICK.length > 1 ? zrPicked() : null;
     var item = mkItem(d);
     var cid = "r" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
     var ci = { id: item.id || cid, uris: ["http://zotero.org/users/local/zenref01/items/" + zkey(item.id || cid)], itemData: item };
@@ -670,10 +671,10 @@
     var val = "ZOTERO_ITEM CSL_CITATION " + JSON.stringify({
       citationID: cid,
       properties: { noteIndex: 0 },
-      citationItems: [ci],
+      citationItems: many ? many.ci : [ci],
       schema: "https://github.com/citation-style-language/schema/raw/master/csl-citation.json"
     });
-    var fld = [{ FieldId: "f" + cid, Value: val, Content: fmt(d) }];
+    var fld = [{ FieldId: "f" + cid, Value: val, Content: many ? many.text : fmt(d) }];
     loadIndex().then(function (ix) {
       var e = ix && ix.m[styleId()];
       if (e && e[3] === "i") {
@@ -717,6 +718,19 @@
       });
     });
   }
+  var PICK = []; // ZREF-PICK
+  function zrPicked() {
+    var ci = [], tx = [];
+    PICK.forEach(function (v) {
+      var d = { a: v.author || "", t: v.title || "", y: String(v.year || ""), p: "" };
+      SEL = v;
+      var it = mkItem(d);
+      ci.push({ id: it.id, uris: ["http://zotero.org/users/local/zenref01/items/" + zkey(it.id)], itemData: it });
+      tx.push(fmt(d));
+    });
+    SEL = null;
+    return { ci: ci, text: tx.join(" ") };
+  }
   function fillLib() { // REF7
     var box = el("lib"), q = el("lib_q"), items = [];
     try { items = JSON.parse(w.localStorage.getItem("oo-web-local-ref-library") || "{}").items || []; } catch (e) {}
@@ -728,14 +742,21 @@
         if (ql && hay.indexOf(ql) < 0) return;
         if (n++ >= 50) return;
         var r = document.createElement("div");
-        r.className = "li" + (SEL && SEL.id === x.id ? " on" : "");
+        r.className = "li zr-ck" + (PICK.some(function (z) { return z.id === x.id; }) ? " on" : "");
         var a = document.createElement("b"); a.textContent = x.title || "?";
         var b = document.createElement("span"); b.textContent = [x.author, x.year].filter(Boolean).join(" \u00b7 ");
         r.appendChild(a); r.appendChild(b);
         r.onclick = function () {
-          SEL = x;
-          el("a").value = x.author || ""; el("t").value = x.title || ""; el("y").value = x.year || ""; el("p").value = "";
-          draw();
+          var k = -1;
+          PICK.forEach(function (z, i) { if (z.id === x.id) k = i; });
+          if (k < 0) PICK.push(x); else PICK.splice(k, 1);
+          var one = PICK.length === 1 ? PICK[0] : null;
+          SEL = one;
+          el("a").value = one ? one.author || "" : "";
+          el("t").value = one ? one.title || "" : "";
+          el("y").value = one ? one.year || "" : "";
+          el("p").value = "";
+          r.classList.toggle("on", k < 0);
         };
         box.appendChild(r);
       });

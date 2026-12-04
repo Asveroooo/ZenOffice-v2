@@ -72,6 +72,16 @@ button.p:active{background:var(--highlight-accent-button-pressed,#293f59);border
 .dd.sel::after{content:"";right:5px;top:50%;width:6px;height:4px;margin-top:-2px;border:0;background:currentColor;opacity:.6;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 6 4'%3E%3Cpath d='M.6.9L3 3.1 5.4.9' fill='none' stroke='%23000' stroke-width='1.2'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 6 4'%3E%3Cpath d='M.6.9L3 3.1 5.4.9' fill='none' stroke='%23000' stroke-width='1.2'/%3E%3C/svg%3E") center/contain no-repeat;transform:none;transition:transform .2s ease}
 .dd.sel.open::after{transform:rotate(180deg)}
 </style>
+<style>
+/* ZREF-PICK: kotak centang di daftar library */
+.lib .li.zr-ck{position:relative;padding-left:32px;transition:background-color .2s ease,color .2s ease}
+.lib .li.zr-ck::before{content:"";position:absolute;left:10px;top:50%;width:12px;height:12px;margin-top:-7px;border:1px solid var(--bd);border-radius:3px;background:var(--bg)}
+.lib .li.zr-ck::after{content:"";position:absolute;left:15px;top:50%;width:3px;height:7px;margin-top:-6px;border:solid var(--ac);border-width:0 2px 2px 0;transform:rotate(45deg) scale(0);transition:transform .2s ease}
+.lib .li.zr-ck.on::after{transform:rotate(45deg) scale(1)}
+[dir="rtl"] .lib .li.zr-ck{padding-left:20px;padding-right:32px}
+[dir="rtl"] .lib .li.zr-ck::before{left:auto;right:10px}
+[dir="rtl"] .lib .li.zr-ck::after{left:auto;right:15px}
+</style>
 </head>
 <body>
 <label for="lib_q">ZenRef</label><input id="lib_q" autocomplete="off"><div id="lib" class="lib"></div>
