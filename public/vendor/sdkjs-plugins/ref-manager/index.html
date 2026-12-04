@@ -196,6 +196,10 @@ button.p:active{background:var(--highlight-accent-button-pressed,#293f59);border
 .dd #lib.zf-enter .li,#lib.zf-enter .li{animation:zfli .26s ease both}
 @keyframes zfli{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 </style>
+<style>
+/* ZREF-SLIDE */
+#zf-btn,#zf-btn:hover,#zf-btn:active,#zf-btn:focus{border:0;border-radius:0;background:transparent;box-shadow:none;outline:none}
+</style>
 </head>
 <body>
 <input id="lib_q" autocomplete="off"><div id="lib" class="lib"></div>
@@ -462,8 +466,22 @@ button.p:active{background:var(--highlight-accent-button-pressed,#293f59);border
     if (apply.t) { clearTimeout(apply.t); clearTimeout(apply.u); }
     lib.classList.remove("zf-enter"); lib.classList.add("zf-leave");
     apply.t = setTimeout(function () {
+      clearTimeout(apply.v);
+      var h0 = lib.offsetHeight;
+      ["transition", "height", "boxSizing", "maxHeight", "overflow"].forEach(function (s) { lib.style[s] = ""; }); // ZREF-SLIDE
       window.zrDraw();
       lib.scrollTop = 0;
+      var h1 = lib.offsetHeight;
+      if (h0 && h1 && h0 !== h1) {
+        lib.style.boxSizing = "border-box"; lib.style.maxHeight = "none"; lib.style.overflow = "hidden";
+        lib.style.height = h0 + "px";
+        void lib.offsetHeight;
+        lib.style.transition = "height .32s ease";
+        lib.style.height = h1 + "px";
+        apply.v = setTimeout(function () {
+          ["transition", "height", "boxSizing", "maxHeight", "overflow"].forEach(function (s) { lib.style[s] = ""; });
+        }, 360);
+      }
       var k = lib.children;
       for (var i = 0; i < k.length; i++) k[i].style.animationDelay = Math.min(i, 9) * 28 + "ms";
       lib.classList.remove("zf-leave"); lib.classList.add("zf-enter");
