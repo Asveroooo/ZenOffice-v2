@@ -1,7 +1,8 @@
 import { tr } from './tx'
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { createPortal } from 'react-dom'
-import { NATIVE_DIR, deletePath, hasAllFiles, readNativeFile, renamePath, savePath } from './nativeFiles'
+import { NATIVE_DIR, hasAllFiles, readNativeFile, renamePath, savePath } from './nativeFiles'
+import { moveToTrash } from './zoTrash'
 import { useMountTransition } from './useMountTransition'
 
 export type MenuTarget = { name: string; x: number; y: number; bg: string; fg: string }
@@ -137,9 +138,9 @@ export function ZenFileMenu(props: {
     setErr('')
     try {
       if (dlg.kind === 'delete') {
-        await deletePath(NATIVE_DIR + '/' + dlg.name)
+        await moveToTrash(NATIVE_DIR + '/' + dlg.name)
         onDone('delete', dlg.name)
-        say(tr('deleted'))
+        say(tr('trashMoved'))
       } else {
         const base = text.trim().replace(ILLEGAL, '_')
         if (!base) {
@@ -242,7 +243,7 @@ export function ZenFileMenu(props: {
                   <span>{splitName(dg.name).ext}</span>
                 </div>
               ) : (
-                <p>{tr('deleteWarn', { n: String(dg.name) })}</p>
+                <p>{tr('trashAskMove', { n: String(dg.name) })}</p>
               )}
               {err && (
                 <p className="zs-fd-err" key={err}>
@@ -254,7 +255,7 @@ export function ZenFileMenu(props: {
                   {tr('cancel')}
                 </button>
                 <button type="button" className={dg.kind === 'delete' ? 'danger' : 'ok'} disabled={busy} onClick={() => void submit()}>
-                  {busy ? '…' : dg.kind === 'rename' ? tr('rename') : tr('delete')}
+                  {busy ? '…' : dg.kind === 'rename' ? tr('rename') : tr('trashMoveBtn')}
                 </button>
               </div>
             </div>
