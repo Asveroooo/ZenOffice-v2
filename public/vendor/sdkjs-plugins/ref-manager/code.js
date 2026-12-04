@@ -182,7 +182,7 @@
   }
   function render(cl, res) {
     var items = {};
-    cl.forEach(function (k) { items[k.c.item.id] = k.c.item; });
+    cl.forEach(function (k) { (k.c.items || [{ item: k.c.item }]).forEach(function (z) { items[z.item.id] = z.item; }); });
     var sys = {
       retrieveLocale: function (l) { return res.loc[l] || res.loc["en-US"]; },
       retrieveItem: function (id) { return items[id]; }
@@ -191,9 +191,9 @@
     try { eng.setOutputFormat("html"); } catch (e) {}
     var pre = [], out = [];
     cl.forEach(function (k, n) {
-      var ci = { id: k.c.item.id };
-      if (k.c.loc) { ci.locator = k.c.loc; ci.label = "page"; }
-      var cit = { citationID: "c" + n, citationItems: [ci], properties: { noteIndex: k.i + 1 } };
+      var list = zrCluster(k.c);
+      
+      var cit = { citationID: "c" + n, citationItems: list, properties: { noteIndex: k.i + 1 } };
       var r = eng.processCitationCluster(cit, pre.slice(), []);
       var ups = (r && r[1]) || [];
       for (var u = 0; u < ups.length; u++) out[ups[u][0]] = String(ups[u][1] || "");
@@ -228,6 +228,24 @@
     setTimeout(function () { fin([]); }, 4000);
     try { w.Asc.plugin.executeMethod("GetAllAddinFields", [], fin); } catch (e) { fin([]); }
   }
+  function zrItems(cit) { // ZREF-MULTI
+    var a = cit.citationItems || [], out = [];
+    for (var i = 0; i < a.length; i++) {
+      var x = a[i];
+      if (!x || !x.itemData) return null;
+      if (!x.itemData.id) x.itemData.id = x.id;
+      out.push({ item: x.itemData, src: x });
+    }
+    return out;
+  }
+  function zrCluster(c) {
+    return (c.items || [{ item: c.item, src: { locator: c.loc } }]).map(function (z) {
+      var s = z.src || {}, ci = { id: z.item.id };
+      if (s.locator) { ci.locator = s.locator; ci.label = s.label || "page"; }
+      ["prefix", "suffix", "suppress-author"].forEach(function (n) { if (s[n]) ci[n] = s[n]; });
+      return ci;
+    });
+  }
   function parseField(f) {
     try {
       var v = String((f && (f.Value !== undefined ? f.Value : f.value)) || "");
@@ -238,7 +256,7 @@
       if (!ci || !ci.itemData) return null;
       var it = ci.itemData;
       if (!it.id) it.id = ci.id;
-      return { c: { item: it, loc: ci.locator || "" }, fid: (f.FieldId !== undefined ? f.FieldId : f.fieldId), val: v };
+      var zl = zrItems(cit); if (!zl) return null; return { c: { item: it, loc: ci.locator || "", items: zl }, fid: (f.FieldId !== undefined ? f.FieldId : f.fieldId), val: v };
     } catch (e) { return null; }
   }
   function refresh(note, insBib) {
