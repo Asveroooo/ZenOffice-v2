@@ -392,7 +392,7 @@
       if (kb) kb.onclick = function () {
         if (n.kids && n.kids.length) {
           var hid = sub.style.display === 'none';
-          sub.style.display = hid ? '' : 'none';
+          slide(sub, hid);
           kb.textContent = hid ? '\u2212' : '+';
           return;
         }
@@ -405,6 +405,7 @@
           sub.innerHTML = "";
           tocNodes(sub, n.kids, depth + 1);
           kb.textContent = n.kids.length ? '\u2212' : '\u00b7';
+          if (n.kids.length) { sub.style.display = 'none'; slide(sub, true); }
           msg("");
         }).catch(function (e) { msg(errtxt(e)); });
       };
