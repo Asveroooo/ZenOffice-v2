@@ -533,6 +533,91 @@
   function sel() {
     try { return String(window.getSelection().toString() || "").trim(); } catch (e) { return ""; }
   }
+  // ZPK-1: dialog pilih paragraf untuk disisipkan
+  function pickDlg() {
+    var ps = String(ST.t || '').split('\n').filter(function (l) { return l.trim(); });
+    if (!ps.length) { msg('Belum ada teks'); return; }
+    if (!document.getElementById('zpk-css')) {
+      var st = document.createElement('style'); st.id = 'zpk-css';
+      st.textContent = [
+        '.zpk-ov{position:fixed;left:0;right:0;top:0;bottom:0;z-index:9999;background:rgba(0,0,0,.4);display:flex;align-items:flex-end;padding:6px;box-sizing:border-box}',
+        '.zpk-box{box-sizing:border-box;width:100%;max-height:94%;display:flex;flex-direction:column;background:var(--bg,#fff);color:var(--fg,#222);border:1px solid var(--bd,#ccc);border-radius:6px;font:12px system-ui,sans-serif}',
+        '.zpk-h{display:flex;justify-content:space-between;align-items:center;padding:8px 10px 6px;font-weight:600;font-size:13px}',
+        '.zpk-x{border:0;background:none;font-size:18px;cursor:pointer;color:var(--mut,#666);width:24px;height:24px}',
+        '.zpk-tb{display:flex;gap:6px;align-items:center;padding:0 10px 6px}',
+        '.zpk-c{margin-left:auto;color:var(--mut,#666)}',
+        '.zpk-ls{overflow-y:auto;padding:0 10px}',
+        '.zpk-r{display:flex;gap:8px;align-items:flex-start;padding:6px 4px;border-bottom:1px solid var(--dv,#ddd);cursor:pointer}',
+        '.zpk-r.on{background:var(--hov,#eef)}',
+        '.zpk-r input{margin-top:4px;flex:none;width:16px;height:16px}',
+        '.zpk-t{flex:1;direction:rtl;text-align:right;font:15px/1.7 Amiri,AmiriAr,serif;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}',
+        '.zpk-ft{padding:6px 10px 8px;border-top:1px solid var(--dv,#ddd)}',
+        '.zpk-row{display:flex;gap:6px}',
+        '.zpk-b{height:26px;padding:0 10px;border:1px solid var(--bd,#ccc);border-radius:4px;background:var(--bg,#fff);color:var(--fg,#222);cursor:pointer;font:12px system-ui,sans-serif}',
+        '.zpk-p{flex:1;background:var(--pri,#1a73e8);border-color:var(--pri,#1a73e8);color:#fff}',
+        '.zpk-b[disabled]{opacity:.4;cursor:default}'
+      ].join('');
+      document.head.appendChild(st);
+    }
+    var ov = document.createElement('div'); ov.className = 'zpk-ov';
+    var box = document.createElement('div'); box.className = 'zpk-box';
+    var hd = document.createElement('div'); hd.className = 'zpk-h';
+    var ht = document.createElement('span'); ht.textContent = 'Pilih paragraf';
+    var hx = document.createElement('button'); hx.type = 'button'; hx.className = 'zpk-x'; hx.textContent = '\u00D7';
+    hd.appendChild(ht); hd.appendChild(hx);
+    var tb = document.createElement('div'); tb.className = 'zpk-tb';
+    var ba = document.createElement('button'); ba.type = 'button'; ba.className = 'zpk-b'; ba.textContent = 'Semua';
+    var bn = document.createElement('button'); bn.type = 'button'; bn.className = 'zpk-b'; bn.textContent = 'Kosongkan';
+    var cn = document.createElement('span'); cn.className = 'zpk-c';
+    tb.appendChild(ba); tb.appendChild(bn); tb.appendChild(cn);
+    var ls = document.createElement('div'); ls.className = 'zpk-ls';
+    var cks = [];
+    var ft = document.createElement('div'); ft.className = 'zpk-ft';
+    var rw = document.createElement('div'); rw.className = 'zpk-row';
+    var bc = document.createElement('button'); bc.type = 'button'; bc.className = 'zpk-b'; bc.textContent = 'Batal';
+    var bo = document.createElement('button'); bo.type = 'button'; bo.className = 'zpk-b zpk-p'; bo.textContent = 'Sisipkan';
+    rw.appendChild(bc); rw.appendChild(bo); ft.appendChild(rw);
+    function upd() {
+      var n = 0;
+      cks.forEach(function (c) { if (c.checked) n++; c.parentNode.classList.toggle('on', c.checked); });
+      cn.textContent = n + ' dari ' + ps.length + ' paragraf';
+      bo.disabled = n === 0;
+    }
+    ps.forEach(function (p) {
+      var r = document.createElement('label'); r.className = 'zpk-r';
+      var c = document.createElement('input'); c.type = 'checkbox'; c.onchange = upd;
+      var d = document.createElement('div'); d.className = 'zpk-t'; d.setAttribute('dir', 'rtl'); d.textContent = p;
+      r.appendChild(c); r.appendChild(d); ls.appendChild(r); cks.push(c);
+    });
+    function close() { if (ov.parentNode) ov.parentNode.removeChild(ov); }
+    ba.onclick = function () { cks.forEach(function (c) { c.checked = true; }); upd(); };
+    bn.onclick = function () { cks.forEach(function (c) { c.checked = false; }); upd(); };
+    hx.onclick = close; bc.onclick = close;
+    bo.onclick = function () {
+      var pick = ps.filter(function (p, i) { return cks[i].checked; });
+      if (!pick.length) return;
+      close();
+      paste(pick.join('\n'));
+    };
+    box.appendChild(hd); box.appendChild(tb); box.appendChild(ls); box.appendChild(ft);
+    ov.appendChild(box); document.body.appendChild(ov);
+    upd();
+  }
+  (function () {
+    var n = 0, tm = setInterval(function () {
+      var it = document.getElementById('it'), fn = document.getElementById('fn');
+      if (it && fn) {
+        if (!document.getElementById('pk')) {
+          var b = document.createElement('button');
+          b.type = 'button'; b.id = 'pk'; b.textContent = 'Pilih';
+          b.className = fn.className; b.setAttribute('style', fn.getAttribute('style') || '');
+          b.onclick = pickDlg;
+          it.parentNode.insertBefore(b, it.nextSibling);
+        }
+        clearInterval(tm);
+      } else if (++n > 100) clearInterval(tm);
+    }, 100);
+  })();
   function paste(t) {
     var h = t.split('\n').filter(function (l) { return l.trim(); }).map(function (l) {
       return '<p dir="rtl" style="text-align:right;direction:rtl;font-family:Amiri">' + esc(l) + '</p>';
