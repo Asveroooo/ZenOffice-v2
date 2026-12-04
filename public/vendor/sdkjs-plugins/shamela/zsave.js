@@ -333,11 +333,11 @@
     void ov.offsetWidth;
     ov.classList.add('on');
   }
-  function openDlg() {
+  function openDlg(id) {
     var x = window.__zsx;
     if (!x || !T || !T2 || !C || !P) { say('Modul ZenRef belum termuat'); return; }
     var inp = document.getElementById('bkid');
-    bk = inp ? String(inp.value || '').trim() : '';
+    bk = id ? String(id).trim() : (inp ? String(inp.value || '').trim() : '');
     if (!/^\d+$/.test(bk)) { say('Isi ID kitab (angka) dulu'); return; }
     say('Mengambil kartu kitab');
     x.srv('GET', 'book/' + bk).then(function (h) { say(''); show(h); }).catch(function (e) { say('Gagal: ' + ((e && e.message) || e)); });
@@ -352,9 +352,10 @@
     b.textContent = 'ZenRef';
     b.className = fn.className;
     b.setAttribute('style', fn.getAttribute('style') || '');
-    b.onclick = openDlg;
+    b.onclick = function () { openDlg(); };
     fn.parentNode.insertBefore(b, fn.nextSibling);
     return true;
   }
+  if (window.__zsx) window.__zsx.dlg = function (id) { openDlg(id); }; // P4c
   var n = 0, tm = setInterval(function () { if (addBtn() || ++n > 100) clearInterval(tm); }, 100);
 })();
