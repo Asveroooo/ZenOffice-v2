@@ -563,5 +563,18 @@ const P: Record<string, string> = {
   "tplLoading": "Loading…",
   "tplErr": "Failed to load. Check your connection.",
   "tplOpening": "Opening…",
+  "vTrash": "Lixeira",
+  "trashEmpty": "A lixeira está vazia",
+  "trashNote": "Os itens são excluídos permanentemente após 30 dias",
+  "trashDaysLeft": "Restam {n} dias",
+  "trashRestore": "Restaurar",
+  "trashDeleteForever": "Excluir permanentemente",
+  "trashEmptyAll": "Esvaziar lixeira",
+  "trashMoved": "Movido para a lixeira",
+  "trashRestored": "Restaurado",
+  "trashAskForever": "Excluir “{n}” permanentemente? Esta ação não pode ser desfeita.",
+  "trashAskAll": "Excluir permanentemente tudo na lixeira? Esta ação não pode ser desfeita.",
+  "trashAskMove": "Mover “{n}” para a lixeira? Será excluído permanentemente após 30 dias.",
+  "trashMoveBtn": "Mover para a lixeira",
 }
 export default P

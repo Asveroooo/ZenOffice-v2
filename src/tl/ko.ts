@@ -563,5 +563,18 @@ const P: Record<string, string> = {
   "tplLoading": "Loading…",
   "tplErr": "Failed to load. Check your connection.",
   "tplOpening": "Opening…",
+  "vTrash": "휴지통",
+  "trashEmpty": "휴지통이 비어 있습니다",
+  "trashNote": "항목은 30일 후에 영구 삭제됩니다",
+  "trashDaysLeft": "{n}일 남음",
+  "trashRestore": "복원",
+  "trashDeleteForever": "영구 삭제",
+  "trashEmptyAll": "휴지통 비우기",
+  "trashMoved": "휴지통으로 이동했습니다",
+  "trashRestored": "복원했습니다",
+  "trashAskForever": "“{n}”을(를) 영구 삭제할까요? 이 작업은 되돌릴 수 없습니다.",
+  "trashAskAll": "휴지통의 모든 항목을 영구 삭제할까요? 이 작업은 되돌릴 수 없습니다.",
+  "trashAskMove": "“{n}”을(를) 휴지통으로 이동할까요? 30일 후에 영구 삭제됩니다.",
+  "trashMoveBtn": "휴지통으로 이동",
 }
 export default P

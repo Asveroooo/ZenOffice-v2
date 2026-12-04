@@ -563,5 +563,18 @@ const P: Record<string, string> = {
   "tplLoading": "Loading…",
   "tplErr": "Failed to load. Check your connection.",
   "tplOpening": "Opening…",
+  "vTrash": "回收站",
+  "trashEmpty": "回收站是空的",
+  "trashNote": "项目将在 30 天后被永久删除",
+  "trashDaysLeft": "剩余 {n} 天",
+  "trashRestore": "还原",
+  "trashDeleteForever": "永久删除",
+  "trashEmptyAll": "清空回收站",
+  "trashMoved": "已移至回收站",
+  "trashRestored": "已还原",
+  "trashAskForever": "永久删除“{n}”？此操作无法撤销。",
+  "trashAskAll": "永久删除回收站中的所有内容？此操作无法撤销。",
+  "trashAskMove": "将“{n}”移至回收站？30 天后将被永久删除。",
+  "trashMoveBtn": "移至回收站",
 }
 export default P

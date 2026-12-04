@@ -563,5 +563,18 @@ const P: Record<string, string> = {
   "tplLoading": "Loading…",
   "tplErr": "Failed to load. Check your connection.",
   "tplOpening": "Opening…",
+  "vTrash": "Çöp Kutusu",
+  "trashEmpty": "Çöp kutusu boş",
+  "trashNote": "Öğeler 30 gün sonra kalıcı olarak silinir",
+  "trashDaysLeft": "{n} gün kaldı",
+  "trashRestore": "Geri yükle",
+  "trashDeleteForever": "Kalıcı olarak sil",
+  "trashEmptyAll": "Çöp kutusunu boşalt",
+  "trashMoved": "Çöp kutusuna taşındı",
+  "trashRestored": "Geri yüklendi",
+  "trashAskForever": "“{n}” kalıcı olarak silinsin mi? Bu işlem geri alınamaz.",
+  "trashAskAll": "Çöp kutusundaki her şey kalıcı olarak silinsin mi? Bu işlem geri alınamaz.",
+  "trashAskMove": "“{n}” çöp kutusuna taşınsın mı? 30 gün sonra kalıcı olarak silinecek.",
+  "trashMoveBtn": "Çöp kutusuna taşı",
 }
 export default P

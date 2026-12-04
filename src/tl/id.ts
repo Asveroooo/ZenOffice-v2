@@ -563,5 +563,18 @@ const P: Record<string, string> = {
   "tplLoading": "Memuat…",
   "tplErr": "Gagal memuat. Cek koneksi.",
   "tplOpening": "Membuka…",
+  "vTrash": "Sampah",
+  "trashEmpty": "Sampah kosong",
+  "trashNote": "Item dihapus permanen setelah 30 hari",
+  "trashDaysLeft": "Sisa {n} hari",
+  "trashRestore": "Pulihkan",
+  "trashDeleteForever": "Hapus permanen",
+  "trashEmptyAll": "Kosongkan sampah",
+  "trashMoved": "Dipindah ke Sampah",
+  "trashRestored": "Dipulihkan",
+  "trashAskForever": "Hapus permanen “{n}”? Tindakan ini tidak bisa dibatalkan.",
+  "trashAskAll": "Hapus permanen semua isi Sampah? Tindakan ini tidak bisa dibatalkan.",
+  "trashAskMove": "Pindahkan “{n}” ke Sampah? Akan dihapus permanen setelah 30 hari.",
+  "trashMoveBtn": "Pindahkan ke Sampah",
 }
 export default P

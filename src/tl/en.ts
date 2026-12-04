@@ -563,5 +563,18 @@ const P: Record<string, string> = {
   "tplLoading": "Loading…",
   "tplErr": "Failed to load. Check your connection.",
   "tplOpening": "Opening…",
+  "vTrash": "Trash",
+  "trashEmpty": "Trash is empty",
+  "trashNote": "Items are deleted permanently after 30 days",
+  "trashDaysLeft": "{n} days left",
+  "trashRestore": "Restore",
+  "trashDeleteForever": "Delete permanently",
+  "trashEmptyAll": "Empty trash",
+  "trashMoved": "Moved to Trash",
+  "trashRestored": "Restored",
+  "trashAskForever": "Permanently delete “{n}”? This cannot be undone.",
+  "trashAskAll": "Permanently delete everything in Trash? This cannot be undone.",
+  "trashAskMove": "Move “{n}” to Trash? It will be deleted permanently after 30 days.",
+  "trashMoveBtn": "Move to Trash",
 }
 export default P

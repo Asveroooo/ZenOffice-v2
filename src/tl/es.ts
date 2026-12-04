@@ -563,5 +563,18 @@ const P: Record<string, string> = {
   "tplLoading": "Loading…",
   "tplErr": "Failed to load. Check your connection.",
   "tplOpening": "Opening…",
+  "vTrash": "Papelera",
+  "trashEmpty": "La papelera está vacía",
+  "trashNote": "Los elementos se eliminan definitivamente después de 30 días",
+  "trashDaysLeft": "Quedan {n} días",
+  "trashRestore": "Restaurar",
+  "trashDeleteForever": "Eliminar definitivamente",
+  "trashEmptyAll": "Vaciar papelera",
+  "trashMoved": "Movido a la papelera",
+  "trashRestored": "Restaurado",
+  "trashAskForever": "¿Eliminar definitivamente “{n}”? Esta acción no se puede deshacer.",
+  "trashAskAll": "¿Eliminar definitivamente todo el contenido de la papelera? Esta acción no se puede deshacer.",
+  "trashAskMove": "¿Mover “{n}” a la papelera? Se eliminará definitivamente después de 30 días.",
+  "trashMoveBtn": "Mover a la papelera",
 }
 export default P

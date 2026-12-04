@@ -563,5 +563,18 @@ const P: Record<string, string> = {
   "tplLoading": "Loading…",
   "tplErr": "Failed to load. Check your connection.",
   "tplOpening": "Opening…",
+  "vTrash": "ゴミ箱",
+  "trashEmpty": "ゴミ箱は空です",
+  "trashNote": "項目は30日後に完全に削除されます",
+  "trashDaysLeft": "残り {n} 日",
+  "trashRestore": "元に戻す",
+  "trashDeleteForever": "完全に削除",
+  "trashEmptyAll": "ゴミ箱を空にする",
+  "trashMoved": "ゴミ箱に移動しました",
+  "trashRestored": "元に戻しました",
+  "trashAskForever": "「{n}」を完全に削除しますか？この操作は元に戻せません。",
+  "trashAskAll": "ゴミ箱の中身をすべて完全に削除しますか？この操作は元に戻せません。",
+  "trashAskMove": "「{n}」をゴミ箱に移動しますか？30日後に完全に削除されます。",
+  "trashMoveBtn": "ゴミ箱に移動",
 }
 export default P

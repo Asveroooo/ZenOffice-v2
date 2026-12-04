@@ -563,5 +563,18 @@ const P: Record<string, string> = {
   "tplLoading": "Loading…",
   "tplErr": "Failed to load. Check your connection.",
   "tplOpening": "Opening…",
+  "vTrash": "Papierkorb",
+  "trashEmpty": "Der Papierkorb ist leer",
+  "trashNote": "Elemente werden nach 30 Tagen endgültig gelöscht",
+  "trashDaysLeft": "Noch {n} Tage",
+  "trashRestore": "Wiederherstellen",
+  "trashDeleteForever": "Endgültig löschen",
+  "trashEmptyAll": "Papierkorb leeren",
+  "trashMoved": "In den Papierkorb verschoben",
+  "trashRestored": "Wiederhergestellt",
+  "trashAskForever": "„{n}“ endgültig löschen? Das kann nicht rückgängig gemacht werden.",
+  "trashAskAll": "Alles im Papierkorb endgültig löschen? Das kann nicht rückgängig gemacht werden.",
+  "trashAskMove": "„{n}“ in den Papierkorb verschieben? Es wird nach 30 Tagen endgültig gelöscht.",
+  "trashMoveBtn": "In den Papierkorb",
 }
 export default P

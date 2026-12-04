@@ -563,5 +563,18 @@ const P: Record<string, string> = {
   "tplLoading": "Loading…",
   "tplErr": "Failed to load. Check your connection.",
   "tplOpening": "Opening…",
+  "vTrash": "Корзина",
+  "trashEmpty": "Корзина пуста",
+  "trashNote": "Элементы удаляются навсегда через 30 дней",
+  "trashDaysLeft": "Осталось дней: {n}",
+  "trashRestore": "Восстановить",
+  "trashDeleteForever": "Удалить навсегда",
+  "trashEmptyAll": "Очистить корзину",
+  "trashMoved": "Перемещено в корзину",
+  "trashRestored": "Восстановлено",
+  "trashAskForever": "Удалить «{n}» навсегда? Это действие нельзя отменить.",
+  "trashAskAll": "Удалить всё в корзине навсегда? Это действие нельзя отменить.",
+  "trashAskMove": "Переместить «{n}» в корзину? Он будет удалён навсегда через 30 дней.",
+  "trashMoveBtn": "В корзину",
 }
 export default P

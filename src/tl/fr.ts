@@ -563,5 +563,18 @@ const P: Record<string, string> = {
   "tplLoading": "Loading…",
   "tplErr": "Failed to load. Check your connection.",
   "tplOpening": "Opening…",
+  "vTrash": "Corbeille",
+  "trashEmpty": "La corbeille est vide",
+  "trashNote": "Les éléments sont supprimés définitivement après 30 jours",
+  "trashDaysLeft": "{n} jours restants",
+  "trashRestore": "Restaurer",
+  "trashDeleteForever": "Supprimer définitivement",
+  "trashEmptyAll": "Vider la corbeille",
+  "trashMoved": "Déplacé dans la corbeille",
+  "trashRestored": "Restauré",
+  "trashAskForever": "Supprimer définitivement « {n} » ? Cette action est irréversible.",
+  "trashAskAll": "Supprimer définitivement tout le contenu de la corbeille ? Cette action est irréversible.",
+  "trashAskMove": "Déplacer « {n} » dans la corbeille ? Il sera supprimé définitivement après 30 jours.",
+  "trashMoveBtn": "Déplacer dans la corbeille",
 }
 export default P

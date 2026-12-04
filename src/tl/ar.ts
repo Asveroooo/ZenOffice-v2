@@ -563,5 +563,18 @@ const P: Record<string, string> = {
   "tplLoading": "Loading…",
   "tplErr": "Failed to load. Check your connection.",
   "tplOpening": "Opening…",
+  "vTrash": "سلة المحذوفات",
+  "trashEmpty": "سلة المحذوفات فارغة",
+  "trashNote": "يتم حذف العناصر نهائيًا بعد 30 يومًا",
+  "trashDaysLeft": "متبقي {n} يومًا",
+  "trashRestore": "استعادة",
+  "trashDeleteForever": "حذف نهائيًا",
+  "trashEmptyAll": "إفراغ سلة المحذوفات",
+  "trashMoved": "تم النقل إلى سلة المحذوفات",
+  "trashRestored": "تمت الاستعادة",
+  "trashAskForever": "حذف “{n}” نهائيًا؟ لا يمكن التراجع عن هذا الإجراء.",
+  "trashAskAll": "حذف كل ما في سلة المحذوفات نهائيًا؟ لا يمكن التراجع عن هذا الإجراء.",
+  "trashAskMove": "نقل “{n}” إلى سلة المحذوفات؟ سيتم حذفه نهائيًا بعد 30 يومًا.",
+  "trashMoveBtn": "نقل إلى سلة المحذوفات",
 }
 export default P
