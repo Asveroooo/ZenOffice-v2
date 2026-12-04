@@ -1906,3 +1906,23 @@ aside.zs-panel{animation-delay:.09s}
 .tpl-tabs{position:relative;z-index:1}
 .tpl-root>.tpl-grid{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;align-content:start;padding:0 6px 10px 0}
 .tpl-root>.tpl-pager{position:static;flex:none;margin:0;width:100%;display:flex;justify-content:center;align-items:center;padding:10px 0;border:0;border-radius:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;background:transparent}
+
+/* ZO-TRASH */
+.zs-main.trash-on > :not(.zs-top):not(.trash-page){display:none !important}
+.trash-page{flex:1;min-height:0;overflow:auto;padding:22px 26px 40px;animation:zo-trash-in .28s ease both}
+.trash-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:18px}
+.trash-head h2{margin:0 0 4px;font-size:22px}
+.trash-head p{margin:0;color:var(--muted,#6b7280);font-size:13px}
+.trash-btn{border:0;border-radius:10px;padding:9px 14px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;background:var(--soft,#f3f5fa);color:inherit;transition:background .15s,transform .1s}
+.trash-btn:active{transform:scale(.96)}
+.trash-btn.danger{background:rgba(229,57,53,.14);color:#e53935}
+.trash-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.trash-item{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:var(--soft,#f3f5fa);animation:zo-trash-in .26s ease both;transition:opacity .26s,transform .26s}
+.trash-item.leaving{opacity:0;transform:translateX(24px)}
+[dir="rtl"] .trash-item.leaving{transform:translateX(-24px)}
+.trash-item .tn{flex:1;min-width:0}
+.trash-item .tn b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+.trash-item .tn small{color:var(--muted,#6b7280);font-size:12px}
+.trash-acts{display:flex;gap:8px;flex-wrap:wrap}
+.trash-empty{text-align:center;padding:60px 10px;color:var(--muted,#6b7280)}
+@keyframes zo-trash-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}

@@ -32,9 +32,10 @@ import { listRecents, removeRecent, type RecentItem } from './recents'
 import { openFileObject, pickLocalFile, startNew, type Ext } from './newDoc'
 import { getProfile, initials } from './profile'
 import { TemplatesPage } from './TemplatesPage'
+import { TrashPage } from './TrashPage'
 
 type Kind = 'all' | 'word' | 'cell' | 'slide' | 'pdf'
-type View = 'recent' | 'starred' | 'files' | 'templates'
+type View = 'recent' | 'starred' | 'files' | 'templates' | 'trash'
 type Item = WorkspaceFile | RecentItem
 
 const CARDS: { ext: Ext; label: string; cls: string }[] = [
@@ -62,6 +63,7 @@ const INFO: Record<string, { title: string; desc: string }> = {
 const D_HOME = 'M3 11l9-8 9 8M5 10v10h14V10'
 const D_FILES = 'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'
 const D_TPL = 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'
+const D_TRASH = 'M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z'
 const D_STAR = 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z'
 
 const STAR_KEY = 'oo-web-local-stars'
@@ -488,7 +490,7 @@ export function HomePage(props: { navigate: (to: string) => void }) {
   const totalSize = merged.reduce((n, f) => n + (Number(f.size) || 0), 0)
   const activity = [...merged].sort((a, b) => b.lastModified - a.lastModified).slice(0, 20)
   const pct = disk.total ? Math.min(100, Math.max(2, (totalSize / disk.total) * 100)) : 0
-  const viewLabel = view === 'templates' ? tr('vTemplates') : view === 'starred' ? tr('vStarred') : view === 'files' ? tr('vFiles') : tr('vHome')
+  const viewLabel = view === 'trash' ? tr('vTrash') : view === 'templates' ? tr('vTemplates') : view === 'starred' ? tr('vStarred') : view === 'files' ? tr('vFiles') : tr('vHome')
   const panelTitle = view === 'starred' ? tr('panelStarred') : view === 'files' ? tr('vFiles') : tr('panelRecent')
 
   return (
@@ -548,6 +550,10 @@ export function HomePage(props: { navigate: (to: string) => void }) {
                 <Ico d={D_TPL} />
                 {tr('vTemplates')}
               </button>
+              <button type="button" className={view === 'trash' ? 'on' : ''} onClick={() => goView('trash')}>
+                <Ico d={D_TRASH} />
+                {tr('vTrash')}
+              </button>
             </nav>
           </div>
           <div>
@@ -588,7 +594,7 @@ export function HomePage(props: { navigate: (to: string) => void }) {
           </div>
         </aside>
 
-        <main className={'zs-main' + (view === 'templates' ? ' tpl-on' : '')}>
+        <main className={'zs-main' + (view === 'templates' ? ' tpl-on' : '') + (view === 'trash' ? ' trash-on' : '')}>
           <header className="zs-top">
             <div className={`zs-crumb${zoClock ? ' zo-crumb-clock' : ''}`}>
               {tr('workspaceCrumb')} <span> / </span> <b>{viewLabel}</b>
@@ -603,6 +609,7 @@ export function HomePage(props: { navigate: (to: string) => void }) {
           </header>
 
           {view === 'templates' && <TemplatesPage navigate={navigate} />}
+          {view === 'trash' && <TrashPage />}
 
           {error && <div className="banner warn">{error}</div>}
 
