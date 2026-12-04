@@ -112,9 +112,17 @@ button.p:active{background:var(--highlight-accent-button-pressed,#293f59);border
 #lib .zx-om::before{content:"";width:12px;height:12px;border:1px solid var(--bd);border-radius:3px;box-shadow:inset 0 0 0 2px var(--bg);transition:background-color .2s ease}
 #lib .zx-om.on::before{background:var(--ac);border-color:var(--ac)}
 </style>
+<style>
+/* ZREF-RAPI */
+#lib .li b:has(+ span:empty){line-height:32px;color:var(--fg)}
+#lib .zx-wrap{margin-inline-start:-24px;margin-inline-end:-22px}
+#lib .zx-btn{position:relative;padding-inline-end:22px}
+#lib .zx-btn::after{content:"";position:absolute;inset-inline-end:9px;top:9px;width:5px;height:5px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);transition:transform .2s ease}
+#lib .zx-dd.open .zx-btn::after{transform:translateY(3px) rotate(225deg)}
+</style>
 </head>
 <body>
-<label for="lib_q">ZenRef</label><input id="lib_q" autocomplete="off"><div id="lib" class="lib"></div>
+<input id="lib_q" autocomplete="off"><div id="lib" class="lib"></div>
 <label id="l_a" for="a"></label><input id="a" autocomplete="off">
 <label id="l_t" for="t"></label><input id="t" autocomplete="off">
 <label id="l_y" for="y"></label><input id="y" inputmode="numeric" autocomplete="off">
