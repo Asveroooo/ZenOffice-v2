@@ -83,10 +83,11 @@ button.tab.on{color:var(--prit,#fff);background:var(--pri);border-color:var(--pr
 <div class="row"><button type="button" class="tab on" id="t1" style="flex:1">Cari</button><button type="button" class="tab" id="t2" style="flex:1">Baca</button></div>
 <div id="p1">
 <div class="row"><input class="field" id="sq" type="search" placeholder="Cari kata di seluruh Maktabah Syamilah" style="flex:1"><button type="button" class="pri" id="sgo">Cari</button></div>
-<div class="row"><input class="field" id="sb" type="number" placeholder="ID kitab (opsional, cari di satu kitab)" style="flex:1"></div>
+<div class="row"><input class="field" id="sb" type="text" inputmode="numeric" placeholder="ID kitab (opsional, cari di satu kitab)" style="flex:1;min-width:0"></div>
 </div>
 <div id="p2" style="display:none">
-<div class="row"><input class="field" id="bkid" type="number" placeholder="ID kitab" style="flex:2"><input class="field" id="juz" type="number" placeholder="juz" style="flex:1"><input class="field" id="pgn" type="number" placeholder="hlm cetak" style="flex:1"><button type="button" class="pri" id="bgo">Buka</button></div>
+<div class="row"><input class="field" id="bkid" type="text" inputmode="numeric" placeholder="ID kitab" style="flex:1;min-width:0"><button type="button" class="pri" id="bgo" style="flex:none">Buka</button></div>
+<div class="row"><input class="field" id="juz" type="text" inputmode="numeric" placeholder="juz (opsional)" style="flex:1;min-width:0"><input class="field" id="pgn" type="text" inputmode="numeric" placeholder="hlm cetak (opsional)" style="flex:1;min-width:0"></div>
 <div class="row"><button type="button" id="bp">&lsaquo;</button><button type="button" id="bx">&rsaquo;</button><button type="button" id="bs" style="flex:1">Cari di kitab ini</button></div>
 <div class="row"><input class="field" id="hf" type="search" placeholder="Tandai kata di halaman" style="flex:1"></div>
 </div>
