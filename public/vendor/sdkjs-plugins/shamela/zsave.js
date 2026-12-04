@@ -55,6 +55,8 @@
       '.zs-in{box-sizing:border-box;width:100%;height:24px;border:.571429px solid var(--bd);border-radius:4px;padding:1px 6px;font:12px AmiriAr,system-ui,sans-serif;background:var(--bg);color:var(--fg);outline:0}',
       '.zs-in:focus{border-color:var(--pri)}',
       '.zs-in.zs-warn{border-color:#d97706;background:rgba(245,158,11,.12)}',
+      '.zs-gw{margin:4px 0 0;font-size:12px;line-height:1.9}',
+      '.zs-gw mark{background:#fde047;color:#111;padding:1px 5px;border-radius:3px;margin:0 2px}',
       'select.zs-in option{background:var(--bg);color:var(--fg)}',
       '.zs-ar{box-sizing:border-box;width:100%;height:28px;border:0;border-bottom:.571429px dashed var(--bd);background:transparent;color:var(--fg);padding:0 4px;margin-top:1px;direction:rtl;text-align:right;font:16px AmiriAr,Amiri,serif;outline:0}',
       '.zs-g{display:grid;grid-template-columns:1fr 1fr;gap:0 8px}',
@@ -179,6 +181,21 @@
   function mark(k) {
     var s = F[k];
     s.lati.classList.toggle('zs-warn', !!(s.gu && s.gu.length));
+    // ZGW-1: sorot kata yang ditebak
+    var ws = (s.gu && s.gu.length && s.gw) ? s.gw : [];
+    if (ws.length && !s.hl) {
+      s.hl = document.createElement('div'); s.hl.className = 'zs-gw';
+      var an = s.lati; if (an.parentNode && an.parentNode.classList && an.parentNode.classList.contains('zs-cb')) an = an.parentNode;
+      if (an.parentNode) an.parentNode.insertBefore(s.hl, an.nextSibling);
+    }
+    if (s.hl) {
+      s.hl.textContent = '';
+      if (ws.length) {
+        s.hl.appendChild(document.createTextNode('Ditebak: '));
+        ws.forEach(function (x) { var m = document.createElement('mark'); m.textContent = x; s.hl.appendChild(m); });
+      }
+      s.hl.style.display = ws.length ? '' : 'none';
+    }
   }
   function gate() {
     if (!ui.s) return;
@@ -200,7 +217,7 @@
         var r = T2.convert(s.ar, scheme, { dict: dict, mode: MODE[k] });
         s.lat = r.text;
         s.lati.value = r.text;
-        s.gu = r.guess;
+        s.gu = r.guess; s.gw = (r.words || []).filter(function (x) { return x && x.how === 'guess'; }).map(function (x) { return String(x.out || ''); }).filter(Boolean);
       }
       mark(k);
     });
