@@ -145,6 +145,10 @@ export function normMeta(raw: any): Meta {
   return m
 }
 
+function zrMirror(m: Meta): void { // ZREF-MIRROR: salinan untuk plugin ZenRef di dokumen
+  try { window.localStorage.setItem(LS, JSON.stringify(m)) } catch (e) { console.log('ZREF-MIRROR', e) }
+}
+
 export async function loadMeta(): Promise<Meta> {
   if (!nativeFilesOk()) {
     const t = window.localStorage.getItem(LS)
@@ -158,7 +162,9 @@ export async function loadMeta(): Promise<Meta> {
     if (msg.indexOf('tidak ditemukan') >= 0) return emptyMeta()
     throw e
   }
-  return normMeta(JSON.parse(new TextDecoder().decode(buf)))
+  const zrm = normMeta(JSON.parse(new TextDecoder().decode(buf)))
+  zrMirror(zrm)
+  return zrm
 }
 
 let chain: Promise<unknown> = Promise.resolve()
@@ -173,6 +179,7 @@ export function saveMeta(m: Meta): Promise<void> {
     const buf = new TextEncoder().encode(text).buffer as ArrayBuffer
     const r = await saveNative(FILE, buf, true)
     if (!r || r.name !== FILE) throw new Error('save: ' + (r ? r.name : 'null'))
+    zrMirror(m)
   }
   const p = chain.then(run, run)
   chain = p.catch(() => undefined)
