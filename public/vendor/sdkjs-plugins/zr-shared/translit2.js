@@ -305,6 +305,7 @@
   }
 
   var PART = { ibn: 1, bin: 1, bint: 1, wa: 1, min: 1, 'f\u012B': 1, fi: 1, '\u02BBal\u00E1': 1, "'ala": 1, 'il\u00E1': 1, ila: 1, '\u02BBan': 1, "'an": 1 };
+  var TPART = { wa: 1, fi: 1, 'f\u012B': 1, min: 1, li: 1, lil: 1, bi: 1, ila: 1, 'il\u00E1': 1, ala: 1, 'ala': 1, an: 1, '\u02BBan': 1, '\u02BBala': 1, '\u02BBal\u00E1': 1, '\u02BFan': 1, '\u02BFala': 1, '\u02BFal\u00E1': 1 }; // P4e
   function capTok(s) {
     return s.replace(/^((?:(?:wa|bi|li|lil)-)?(?:al-)?[\u02BB\u02BC']*)([^\s])/, function (m, a, b) { return a + b.toUpperCase(); });
   }
@@ -368,7 +369,12 @@
       r = r.split(' ').map(function (t) {
         var first = tokenNo === 0;
         tokenNo++;
-        if (mode === 'title') return first ? capTok(t) : t;
+        if (mode === 'title') { // P4e
+          var tl = t.toLowerCase();
+          if (!first && TPART[tl]) return t;
+          var c = capTok(t);
+          return c.replace(/^((?:[a-z]+-)?)([\u0027\u02BC\u02BB\u02BF\u2019]+)([^\s\u0027\u02BC\u02BB\u02BF\u2019-])/, function (m, p, q, ch) { return p + q + ch.toUpperCase(); });
+        }
         return (first || !PART[t.toLowerCase()]) ? capTok(t) : t;
       }).join(' ');
       var srcs = [];

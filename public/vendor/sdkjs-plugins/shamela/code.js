@@ -339,7 +339,7 @@
           var b = btn('Cari di kitab ini', 'fb');
           b.onclick = function (e) { e.stopPropagation(); addFilter('books', id, tx); };
           c.appendChild(b);
-          var z = btn('ZenRef', 'fb'); z.onclick = function (e) { e.stopPropagation(); if (window.__zsx && window.__zsx.dlg) window.__zsx.dlg(String(id)); else msg('Modul ZenRef belum termuat'); }; c.appendChild(z); // P4c
+          var z = btn('ZenRef', 'fb'); z.onclick = function (e) { e.stopPropagation(); if (window.__zsx && window.__zsx.dlg) window.__zsx.dlg(String(id)); else msg('Modul ZenRef belum termuat'); }; z.style.marginLeft = '10px'; z.style.marginRight = '10px'; c.appendChild(z); // P4d
           c.onclick = function () { openPage(String(id), "", { t: tx }); };
         } else {
           c.onclick = function () { addFilter('authors', id, tx); };
