@@ -540,7 +540,10 @@
     if (!document.getElementById('zpk-css')) {
       var st = document.createElement('style'); st.id = 'zpk-css';
       st.textContent = [
-        '.zpk-ov{position:fixed;left:0;right:0;top:0;bottom:0;z-index:9999;background:rgba(0,0,0,.4);display:flex;align-items:flex-end;padding:6px;box-sizing:border-box}',
+        '.zpk-ov{position:fixed;left:0;right:0;top:0;bottom:0;z-index:9999;background:rgba(0,0,0,0);display:flex;align-items:flex-end;padding:6px;box-sizing:border-box;transition:background .2s ease}',
+        '.zpk-ov.on{background:rgba(0,0,0,.4)}',
+        '.zpk-box{transform:translateY(24px);opacity:0;transition:transform .2s ease,opacity .2s ease}',
+        '.zpk-ov.on .zpk-box{transform:none;opacity:1}',
         '.zpk-box{box-sizing:border-box;width:100%;max-height:94%;display:flex;flex-direction:column;background:var(--bg,#fff);color:var(--fg,#222);border:1px solid var(--bd,#ccc);border-radius:6px;font:12px system-ui,sans-serif}',
         '.zpk-h{display:flex;justify-content:space-between;align-items:center;padding:8px 10px 6px;font-weight:600;font-size:13px}',
         '.zpk-x{border:0;background:none;font-size:18px;cursor:pointer;color:var(--mut,#666);width:24px;height:24px}',
@@ -589,7 +592,10 @@
       var d = document.createElement('div'); d.className = 'zpk-t'; d.setAttribute('dir', 'rtl'); d.textContent = p;
       r.appendChild(c); r.appendChild(d); ls.appendChild(r); cks.push(c);
     });
-    function close() { if (ov.parentNode) ov.parentNode.removeChild(ov); }
+    function close() { // ZPK-2: tutup dengan animasi
+      ov.classList.remove('on');
+      setTimeout(function () { if (ov.parentNode) ov.parentNode.removeChild(ov); }, 220);
+    }
     ba.onclick = function () { cks.forEach(function (c) { c.checked = true; }); upd(); };
     bn.onclick = function () { cks.forEach(function (c) { c.checked = false; }); upd(); };
     hx.onclick = close; bc.onclick = close;
@@ -602,6 +608,8 @@
     box.appendChild(hd); box.appendChild(tb); box.appendChild(ls); box.appendChild(ft);
     ov.appendChild(box); document.body.appendChild(ov);
     upd();
+    void ov.offsetWidth;
+    ov.classList.add('on');
   }
   (function () {
     var n = 0, tm = setInterval(function () {
