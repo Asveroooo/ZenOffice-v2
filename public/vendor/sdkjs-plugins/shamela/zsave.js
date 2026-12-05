@@ -140,7 +140,7 @@
     return { n: names.join(' / '), c: city };
   }
   function unskb(t) { // P4i
-    return String(t).replace(/\u1E60/g, 'Th').replace(/\u1E61/g, 'th').replace(/\u017B/g, 'Dh').replace(/\u017C/g, 'dh').replace(/Sy/g, 'Sh').replace(/sy/g, 'sh');
+    return String(t).replace(/\u1E60/g, 'Th').replace(/\u1E61/g, 'th').replace(/\u017B/g, 'Dh').replace(/\u017C/g, 'dh').replace(/Sy/g, 'Sh').replace(/sy/g, 'sh').replace(/G/g, 'Gh').replace(/g/g, 'gh');
   }
   function trimNasab(a) {
     var c = 0, i;

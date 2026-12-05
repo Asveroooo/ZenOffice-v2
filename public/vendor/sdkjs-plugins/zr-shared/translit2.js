@@ -424,7 +424,7 @@
     return String(t).replace(/([stdk])\u02B9(?=h)/gi, '$1\u0001')
       .replace(/Th/g, '\u1E60').replace(/th/g, '\u1E61')
       .replace(/Dh/g, '\u017B').replace(/dh/g, '\u017C')
-      .replace(/Sh/g, 'Sy').replace(/sh/g, 'sy')
+      .replace(/Sh/g, 'Sy').replace(/sh/g, 'sy').replace(/Gh/g, 'G').replace(/gh/g, 'g')
       .replace(/\u0001/g, '');
   }
   function convertS(text, scheme, o) {
