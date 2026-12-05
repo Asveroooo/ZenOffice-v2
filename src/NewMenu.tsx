@@ -94,6 +94,19 @@ export function NewMenu(props: {
         </div>
 
         <div className="nm-sep" />
+        {/* ZO-NEWREF */}
+        <button
+          type="button"
+          className="nm-item"
+          onClick={() => {
+            onClose()
+            navigate('/ref')
+          }}
+        >
+          <span className="nm-ico forma"><FormaIcon kind="ref" size={30} /></span>
+          <span className="nm-name">{tr('refT')}</span>
+        </button>
+        <div className="nm-sep" />
         <button
           type="button"
           className="nm-open"
