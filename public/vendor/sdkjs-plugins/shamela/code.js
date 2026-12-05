@@ -1046,6 +1046,7 @@
     setTab(1);
     ddify('fa');
     ddify('fd');
+    window.zsDdify = ddify;
     el('flt').addEventListener('toggle', function () { DDC.forEach(function (f) { f(); }); });
     (function () {
       var dt = el('flt'), sm = el('fs'), w = document.createElement('div');
