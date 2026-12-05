@@ -100,10 +100,11 @@ input,textarea{transition:border-color .2s ease}
 html,body,#side,#main,.card,.box{transition-property:background-color,color,border-color;transition-duration:.2s}
 @media (max-width:539px){#side,#main{transition:transform .2s ease,opacity .2s ease,visibility .2s,background-color .2s ease}}
 </style>
+<script src="mtbackup.js"></script>
 </head>
 <body>
 <div id="app">
-<div id="side"><button type="button" class="pri" id="add">+ Bahasan baru</button><div id="list"></div><div id="err" style="color:#b42318"></div><button type="button" id="trash">Tempat sampah</button></div>
+<div id="side"><button type="button" class="pri" id="add">+ Bahasan baru</button><div id="list"></div><div id="err" style="color:#b42318"></div><button type="button" id="bak">Cadangan</button><button type="button" id="trash">Tempat sampah</button></div>
 <div id="main"><div id="empty">Pilih atau buat bahasan.</div><div id="detail" hidden style="display:flex;flex-direction:column;flex:1;min-height:0;gap:8px"><div class="row"><button type="button" id="back">Kembali</button><div id="title"></div></div><div class="row"><small id="kind" style="flex:1;color:#667085"></small><button type="button" id="edit">Ubah</button><button type="button" class="red" id="del">Hapus</button></div><div id="cards"></div><div class="row" id="tools"></div><div id="st"></div></div></div>
 </div>
 <script>
@@ -270,6 +271,65 @@ html,body,#side,#main,.card,.box{transition-property:background-color,color,bord
       box.appendChild(end);
     });
   }
+  // MT8: jendela cadangan
+  function note(t){ say(t); anim($('err'), [{opacity:0}, {opacity:1}]); }
+  function merge(o, src){
+    var stamp = function(x){ return Math.max(x.at || 0, x.del || 0); };
+    src.items.forEach(function(b){
+      var a = find(o, b.id);
+      if (!a) { o.items.push(b); return; }
+      var newer = stamp(b) > stamp(a), mine = listOf(a).slice();
+      listOf(b).forEach(function(c){
+        var i = mine.map(function(k){ return k.id; }).indexOf(c.id);
+        if (i < 0) mine.push(c); else if (newer) mine[i] = c;
+      });
+      if (newer) { a.title = b.title; a.kind = b.kind; a.del = b.del; a.at = b.at; }
+      a.cards = mine;
+    });
+  }
+  function restore(){
+    window.mtBackup.list().then(function(names){
+      modal(function(box, close){
+        box.appendChild(el('b', '', 'Pulihkan dari berkas'));
+        if (!names.length) box.appendChild(el('div', '', 'Belum ada berkas cadangan.'));
+        names.forEach(function(n){
+          var b = btn(n, '', function(){
+            close();
+            window.mtBackup.load(n).then(function(src){
+              if (change(function(o){ merge(o, src); })) {
+                $('cards').removeAttribute('data-id'); shown = null; render();
+                note('Dipulihkan dari ' + n);
+              }
+            }).catch(function(e){ note('GAGAL memulihkan: ' + e.message); });
+          });
+          b.style.cssText = 'height:auto;min-height:30px;flex:none;overflow-wrap:anywhere';
+          box.appendChild(b);
+        });
+        var end = el('div', 'row end');
+        end.appendChild(btn('Tutup', '', close));
+        box.appendChild(end);
+      });
+    }).catch(function(e){ note('GAGAL membaca folder: ' + e.message); });
+  }
+  function backups(){
+    modal(function(box, close){
+      var info = el('div', '', window.mtBackup.info()); info.style.overflowWrap = 'anywhere';
+      var show = function(t){ info.textContent = t; anim(info, [{opacity:0}, {opacity:1}]); };
+      box.appendChild(el('b', '', 'Cadangan'));
+      box.appendChild(el('div', '', 'Folder: Documents/ZenOffice/Muthalaah'));
+      box.appendChild(info);
+      box.appendChild(btn('Cadangkan sekarang', 'pri', function(){
+        show('Mencadangkan...');
+        window.mtBackup.run(true).then(function(n){ show(n ? window.mtBackup.info() : 'Tidak ada yang dicadangkan.'); })
+          .catch(function(e){ show('GAGAL mencadangkan: ' + e.message); });
+      }));
+      box.appendChild(btn('Pulihkan dari berkas', '', function(){ close(); restore(); }));
+      var end = el('div', 'row end');
+      end.appendChild(btn('Tutup', '', close));
+      box.appendChild(end);
+    });
+  }
+  $('bak').onclick = backups;
   $('add').onclick = add; $('edit').onclick = edit; $('del').onclick = remove; $('trash').onclick = trash;
   $('back').onclick = function(){ $('app').classList.remove('open'); };
   // MT4: kartu
