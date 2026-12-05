@@ -1933,3 +1933,13 @@ aside.zs-panel{animation-delay:.09s}
 
 /* ZO-TRASH3 */
 .trash-page{background:var(--panel,#fff);border:1px solid var(--line,rgba(0,0,0,.08));border-radius:16px;padding:22px;box-shadow:0 6px 22px rgba(15,23,42,.08)}
+
+/* ZO-HOMESHADOW: card Home berbayang seperti card Trash */
+.zs-tool,.zs-panel{box-shadow:0 8px 28px rgba(15,23,42,.08)}
+.zs-tool:hover{box-shadow:0 14px 34px rgba(15,23,42,.14)}
+
+/* ZO-HOMESHADOW2: bayangan panel Home utuh di Classic, Icon rail, Start page */
+@media(min-width:1001px){
+html:not([data-zo-layout="split"]):not([data-zo-layout="bento"]):not([data-zo-layout="desktop"]) .zs-main>.zs-lower{overflow:clip;overflow-clip-margin:12px}
+}
+html:not([data-zo-layout="split"]):not([data-zo-layout="bento"]):not([data-zo-layout="desktop"]) .zs-lower>.zs-panel{box-shadow:0 2px 8px rgba(15,23,42,.11)}
