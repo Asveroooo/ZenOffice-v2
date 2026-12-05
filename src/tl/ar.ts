@@ -576,5 +576,6 @@ const P: Record<string, string> = {
   "trashAskAll": "حذف كل ما في سلة المحذوفات نهائيًا؟ لا يمكن التراجع عن هذا الإجراء.",
   "trashAskMove": "نقل “{n}” إلى سلة المحذوفات؟ سيتم حذفه نهائيًا بعد 30 يومًا.",
   "trashMoveBtn": "نقل إلى سلة المحذوفات",
+  "refMgr": "مدير المراجع",
 }
 export default P

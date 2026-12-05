@@ -576,5 +576,6 @@ const P: Record<string, string> = {
   "trashAskAll": "Çöp kutusundaki her şey kalıcı olarak silinsin mi? Bu işlem geri alınamaz.",
   "trashAskMove": "“{n}” çöp kutusuna taşınsın mı? 30 gün sonra kalıcı olarak silinecek.",
   "trashMoveBtn": "Çöp kutusuna taşı",
+  "refMgr": "Kaynakça Yöneticisi",
 }
 export default P

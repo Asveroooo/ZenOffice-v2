@@ -576,5 +576,6 @@ const P: Record<string, string> = {
   "trashAskAll": "ゴミ箱の中身をすべて完全に削除しますか？この操作は元に戻せません。",
   "trashAskMove": "「{n}」をゴミ箱に移動しますか？30日後に完全に削除されます。",
   "trashMoveBtn": "ゴミ箱に移動",
+  "refMgr": "文献管理",
 }
 export default P

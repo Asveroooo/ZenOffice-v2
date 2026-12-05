@@ -576,5 +576,6 @@ const P: Record<string, string> = {
   "trashAskAll": "Удалить всё в корзине навсегда? Это действие нельзя отменить.",
   "trashAskMove": "Переместить «{n}» в корзину? Он будет удалён навсегда через 30 дней.",
   "trashMoveBtn": "В корзину",
+  "refMgr": "Менеджер ссылок",
 }
 export default P

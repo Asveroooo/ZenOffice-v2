@@ -576,5 +576,6 @@ const P: Record<string, string> = {
   "trashAskAll": "Permanently delete everything in Trash? This cannot be undone.",
   "trashAskMove": "Move “{n}” to Trash? It will be deleted permanently after 30 days.",
   "trashMoveBtn": "Move to Trash",
+  "refMgr": "Reference Manager",
 }
 export default P

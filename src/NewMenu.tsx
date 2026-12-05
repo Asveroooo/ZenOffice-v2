@@ -95,6 +95,7 @@ export function NewMenu(props: {
 
         <div className="nm-sep" />
         {/* ZO-NEWREF */}
+        <div className="nm-label">{tr('refMgr')}</div>
         <button
           type="button"
           className="nm-item"

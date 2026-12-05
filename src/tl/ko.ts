@@ -576,5 +576,6 @@ const P: Record<string, string> = {
   "trashAskAll": "휴지통의 모든 항목을 영구 삭제할까요? 이 작업은 되돌릴 수 없습니다.",
   "trashAskMove": "“{n}”을(를) 휴지통으로 이동할까요? 30일 후에 영구 삭제됩니다.",
   "trashMoveBtn": "휴지통으로 이동",
+  "refMgr": "참고문헌 관리자",
 }
 export default P

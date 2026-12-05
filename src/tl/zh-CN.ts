@@ -576,5 +576,6 @@ const P: Record<string, string> = {
   "trashAskAll": "永久删除回收站中的所有内容？此操作无法撤销。",
   "trashAskMove": "将“{n}”移至回收站？30 天后将被永久删除。",
   "trashMoveBtn": "移至回收站",
+  "refMgr": "文献管理器",
 }
 export default P

@@ -576,5 +576,6 @@ const P: Record<string, string> = {
   "trashAskAll": "Padam semua kandungan Tong Sampah secara kekal? Tindakan ini tidak boleh dibatalkan.",
   "trashAskMove": "Alihkan “{n}” ke Tong Sampah? Ia akan dipadam secara kekal selepas 30 hari.",
   "trashMoveBtn": "Alihkan ke Tong Sampah",
+  "refMgr": "Pengurus Rujukan",
 }
 export default P

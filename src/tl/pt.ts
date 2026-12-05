@@ -576,5 +576,6 @@ const P: Record<string, string> = {
   "trashAskAll": "Excluir permanentemente tudo na lixeira? Esta ação não pode ser desfeita.",
   "trashAskMove": "Mover “{n}” para a lixeira? Será excluído permanentemente após 30 dias.",
   "trashMoveBtn": "Mover para a lixeira",
+  "refMgr": "Gerenciador de referências",
 }
 export default P

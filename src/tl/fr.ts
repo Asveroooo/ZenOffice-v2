@@ -576,5 +576,6 @@ const P: Record<string, string> = {
   "trashAskAll": "Supprimer définitivement tout le contenu de la corbeille ? Cette action est irréversible.",
   "trashAskMove": "Déplacer « {n} » dans la corbeille ? Il sera supprimé définitivement après 30 jours.",
   "trashMoveBtn": "Déplacer dans la corbeille",
+  "refMgr": "Gestionnaire de références",
 }
 export default P

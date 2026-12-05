@@ -576,5 +576,6 @@ const P: Record<string, string> = {
   "trashAskAll": "Alles im Papierkorb endgültig löschen? Das kann nicht rückgängig gemacht werden.",
   "trashAskMove": "„{n}“ in den Papierkorb verschieben? Es wird nach 30 Tagen endgültig gelöscht.",
   "trashMoveBtn": "In den Papierkorb",
+  "refMgr": "Literaturverwaltung",
 }
 export default P

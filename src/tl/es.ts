@@ -576,5 +576,6 @@ const P: Record<string, string> = {
   "trashAskAll": "¿Eliminar definitivamente todo el contenido de la papelera? Esta acción no se puede deshacer.",
   "trashAskMove": "¿Mover “{n}” a la papelera? Se eliminará definitivamente después de 30 días.",
   "trashMoveBtn": "Mover a la papelera",
+  "refMgr": "Gestor de referencias",
 }
 export default P
