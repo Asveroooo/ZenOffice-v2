@@ -2,31 +2,30 @@
 (function(){
   var KEY = 'oo-web-local-zr-notes', INFO = KEY + '-bakinfo', DEV = KEY + '-dev';
   var DIR = 'Documents/ZenOffice/Muthalaah', last = null, busy = false;
-  function native(){
-    var w = window;
-    for (;;) {
-      try { if (w.Capacitor && w.Capacitor.nativePromise) return w.Capacitor; } catch (e) {}
-      if (w === w.parent) return null;
-      w = w.parent;
-    }
-  }
+  // MT9: hanya jendela teratas yang dijawab aplikasi
   function call(method, args){
-    var c = native();
-    if (!c) return Promise.reject(new Error('Fitur berkas tidak tersedia'));
-    return c.nativePromise('FileSave', method, args);
+    var c = null;
+    try { c = window.top.Capacitor; } catch (e) {}
+    if (!c || !c.nativePromise) return Promise.reject(new Error('Fitur berkas tidak tersedia'));
+    return new Promise(function(ok, no){
+      var t = setTimeout(function(){ no(new Error('Aplikasi tidak menjawab')); }, 10000);
+      c.nativePromise('FileSave', method, args).then(
+        function(r){ clearTimeout(t); ok(r); },
+        function(e){ clearTimeout(t); no(e); });
+    });
   }
   function two(n){ return (n < 10 ? '0' : '') + n; }
   function backup(force){
     var raw = localStorage.getItem(KEY), o = null;
     try { o = JSON.parse(raw); } catch (e) {}
     if (!o || o.v !== 2 || !o.items.length) return Promise.resolve(null);
-    if (busy || (!force && raw === last)) return Promise.resolve(null);
+    if (busy) return busy;
+    if (!force && raw === last) return Promise.resolve(null);
     var dev = localStorage.getItem(DEV);
     if (!dev) { dev = Math.random().toString(36).slice(2, 6); localStorage.setItem(DEV, dev); }
     var d = new Date();
     var name = 'muthalaah-' + d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate()) + '-' + dev + '.json';
-    busy = true;
-    return call('makeDir', {path:'Documents/ZenOffice', name:'Muthalaah'}).catch(function(){})
+    busy = call('makeDir', {path:'Documents/ZenOffice', name:'Muthalaah'}).catch(function(){})
       .then(function(){ return call('savePath', {path:DIR + '/' + name, data:btoa(unescape(encodeURIComponent(raw)))}); })
       .then(function(){
         busy = false; last = raw;
@@ -37,6 +36,7 @@
         localStorage.setItem(INFO, 'GAGAL mencadangkan: ' + e.message);
         throw e;
       });
+    return busy;
   }
   function auto(){ backup(false).catch(function(e){ console.log('MT8', e.message); }); }
   window.mtBackup = {
