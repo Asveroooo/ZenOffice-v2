@@ -844,7 +844,7 @@
       }
       return out[nPrior] || '';
     }
-    return { loadAll: loadAll, segs: segs, renderOne: renderOne, loadCiteproc: loadCiteproc };
+    return { loadAll: loadAll, segs: segs, renderOne: renderOne, loadCiteproc: loadCiteproc, isInline: function () { return loadIndex().then(function (ix) { var e = ix && ix.m[styleId()]; return !!(e && e[3] === 'i'); }); } };
   })();
   function zrPrior(id, cb) {
     var done = false, fin = function (n) { if (done) return; done = true; cb(n); };
@@ -905,10 +905,10 @@
       var m = /Shamela book:\s*([0-9]+)/.exec(String((x && x.fields && x.fields.extra) || ''));
       if (m && m[1] === String(ST.bk)) hit = x;
     });
-    if (!hit) { msg('Galat: kitab ini belum tersimpan di ZenRef. Simpan lewat tombol ZenRef dulu, lalu tekan Footnote.'); return; } // ZRFN-5
+    if (!hit) { msg('Galat: kitab ini belum tersimpan di ZenRef. Simpan lewat tombol ZenRef dulu, lalu tekan Sitasi.'); return; } // ZRFN-5
     if (!window.ZENMAP) { msg('Galat: pemetaan ZenRef belum termuat. Muat ulang plugin, lalu coba lagi.'); return; }
     var it;
-    try { it = ZRCSL.mk(hit); } catch (e1) { msg('Galat: konversi item ZenRef gagal. Footnote tidak dibuat.'); return; }
+    try { it = ZRCSL.mk(hit); } catch (e1) { msg('Galat: konversi item ZenRef gagal. Sitasi tidak dibuat.'); return; }
     if (!it.issued) { // ZHJ-1: cadangan tahun hijriah, hanya di footnote
       var hj = /Hijri year:\s*([0-9]{3,4})/.exec(String((hit.fields && hit.fields.extra) || ''));
       if (hj) it.issued = { literal: hj[1] + ' H' };
@@ -917,22 +917,26 @@
     try { juz = String(el('juz').value || '').trim(); } catch (e2) { juz = ''; }
     var want = ''; // ZRFN-4: halaman di kolom harus sudah dibuka
     try { want = String(el('pgn').value || '').trim(); } catch (e7) { want = ''; }
-    if (want && want !== String(ST.pnum || '').trim()) { msg('Halaman ' + want + ' belum dibuka. Tekan Buka dulu, lalu Footnote.'); return; }
+    if (want && want !== String(ST.pnum || '').trim()) { msg('Halaman ' + want + ' belum dibuka. Tekan Buka dulu, lalu Sitasi.'); return; }
     if (/^0*$/.test(loc)) loc = '';
     if (loc && juz) loc = juz + ':' + loc;
     var cid = 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
     var ci = { id: it.id, uris: ['http://zotero.org/users/local/zenref01/items/' + ZRCSL.key(it.id)], itemData: it };
     if (loc) { ci.locator = loc; ci.label = 'page'; }
     var val = 'ZOTERO_ITEM CSL_CITATION ' + JSON.stringify({ citationID: cid, properties: { noteIndex: 0 }, citationItems: [ci], schema: 'https://github.com/citation-style-language/schema/raw/master/csl-citation.json' });
-    var note = loc ? '' : 'Footnote dibuat tanpa halaman (nomor halaman tidak terbaca)';
-    msg('Menyusun footnote...');
+    var note = loc ? '' : 'Sitasi dibuat tanpa halaman (nomor halaman tidak terbaca)';
+    msg('Menyusun sitasi...');
     zrPrior(it.id, function (np) {
       ZRR.loadCiteproc().then(function () { return ZRR.loadAll(); }).then(function (res) {
         var sg = ZRR.segs(ZRR.renderOne(res, it, ci, np)), pl = sg.map(function (x) { return x.t; }).join('');
         if (!pl) throw new Error('hasil kosong');
-        zrPut([{ FieldId: 'f' + cid, Value: val, Content: pl }], pl, sg, note);
+        var fld = [{ FieldId: 'f' + cid, Value: val, Content: pl }];
+        return ZRR.isInline().then(function (inline) {
+          if (!inline) { zrPut(fld, pl, sg, note); return; }
+          window.Asc.plugin.executeMethod('AddAddinField', fld, function (r) { msg(r ? note : 'Sitasi gagal: field'); });
+        });
       }).catch(function (e6) {
-        msg('Galat: Chicago gagal dirender (' + String((e6 && e6.message) || e6).slice(0, 80) + '). Footnote tidak dibuat.');
+        msg('Galat: style gagal dirender (' + String((e6 && e6.message) || e6).slice(0, 80) + '). Sitasi tidak dibuat.');
       });
     });
   }
