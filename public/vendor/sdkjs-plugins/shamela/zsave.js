@@ -477,7 +477,26 @@
     if (!alive || Date.now() - alive > 15000) say('Kitab masuk antrean, tapi aplikasi ZenRef belum terbuka. Buka ZenRef dulu supaya tersimpan, baru tekan Footnote.');
     else say('Terkirim ke ZenRef. Tunggu beberapa detik, lalu tekan Footnote.');
   }
-  function show(h) { show0(h); try { zFill(); } catch (e) {} } // P4g
+    function zWrap() { /* P4o */
+    if (!ov) return;
+    var all = ov.getElementsByTagName('*'), i, j, e, ok, c;
+    for (i = 0; i < all.length; i++) {
+      e = all[i];
+      if (e.children.length < 2) continue;
+      ok = true;
+      for (j = 0; j < e.children.length; j++) {
+        c = e.children[j];
+        if (c.tagName !== 'BUTTON' || (c.className && String(c.className).indexOf('zs-p') >= 0)) { ok = false; break; }
+      }
+      if (!ok) continue;
+      e.style.display = 'flex'; e.style.flexWrap = 'wrap'; e.style.gap = '4px';
+      for (j = 0; j < e.children.length; j++) {
+        c = e.children[j];
+        c.style.flex = '1 1 auto'; c.style.whiteSpace = 'nowrap'; c.style.height = 'auto'; c.style.minHeight = '28px'; c.style.padding = '4px 8px';
+      }
+    }
+  }
+  function show(h) { show0(h); try { zFill(); } catch (e) {} try { zWrap(); new MutationObserver(function () { zWrap(); }).observe(ov, { childList: true, subtree: true }); } catch (e) {} } // P4g
     function zDeath() { // P4i
     var nm = B && B.author && B.author.name ? String(B.author.name) : '';
     var m = nm.match(/[\[(]\s*\u062A\s*(?:\u0646\u062D\u0648\s*)?([0-9\u0660-\u0669]{2,4})/);
