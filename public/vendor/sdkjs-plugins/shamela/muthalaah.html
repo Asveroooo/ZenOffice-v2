@@ -88,8 +88,18 @@ button.red{color:var(--fg)}
   window.Asc.plugin.onThemeChanged = theme;
   window.Asc.plugin.init = theme;
   theme();
+  setInterval(sync, 500);
 })();
 </script>
+<style id="mt6">
+.ov.out{animation:fadeout .2s ease forwards}
+@keyframes fadeout{from{opacity:1}to{opacity:0}}
+button{transition:background-color .2s ease,border-color .2s ease,color .2s ease,transform .15s ease}
+button:active{transform:scale(.94)}
+input,textarea{transition:border-color .2s ease}
+html,body,#side,#main,.card,.box{transition-property:background-color,color,border-color;transition-duration:.2s}
+@media (max-width:539px){#side,#main{transition:transform .2s ease,opacity .2s ease,visibility .2s,background-color .2s ease}}
+</style>
 </head>
 <body>
 <div id="app">
@@ -101,7 +111,7 @@ button.red{color:var(--fg)}
 (function(){
   var KEY = 'oo-web-local-zr-notes';
   var KINDS = {banding:'Banding pendapat', ringkas:'Ringkas kitab', tulisan:'Bahan tulisan'};
-  var data = null, cur = null, fresh = null;
+  var data = null, cur = null, fresh = null, shown = null;
   function $(id){ return document.getElementById(id); }
   function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
   function make(title, kind, body){ return {id:uid(), title:title, kind:kind, body:body || '', at:Date.now(), del:0}; }
@@ -126,6 +136,12 @@ button.red{color:var(--fg)}
       data = o; $('st').textContent = 'Tersimpan';
       return true;
     } catch (e) { say('GAGAL menyimpan. Salin teksnya dulu.'); return false; }
+  }
+  function anim(e, frames){ if (e && e.animate) e.animate(frames, {duration:220, easing:'ease'}); }
+  function leave(e, frames, done){
+    if (!e || !e.animate) return done();
+    var a = e.animate(frames, {duration:220, easing:'ease', fill:'forwards'});
+    a.onfinish = function(){ done(); a.cancel(); };
   }
   function say(t){ $('st').textContent = t; $('err').textContent = t; }
   function el(tag, cls, text){
@@ -152,10 +168,16 @@ button.red{color:var(--fg)}
     var x = cur && find(data, cur);
     if (!x || x.del) { cur = null; $('app').classList.remove('open'); }
     $('detail').hidden = !cur; $('empty').hidden = !!cur;
-    if (!cur) return;
+    if (!cur) { if (shown) anim($('empty'), [{opacity:0}, {opacity:1}]); shown = null; return; }
     $('title').textContent = x.title; $('title').dir = 'auto';
     $('kind').textContent = KINDS[x.kind];
     cards(x);
+    var key = x.id + '|' + x.title + '|' + x.kind;
+    if (key !== shown) {
+      shown = key;
+      anim($('detail'), [{opacity:0, transform:'translateY(10px)'}, {opacity:1, transform:'none'}]);
+      anim($('list').querySelector('.it.on'), [{transform:'scale(.92)'}, {transform:'scale(1)'}]);
+    }
   }
   function show(id){ cur = id; $('st').textContent = ''; render(); $('app').classList.add('open'); }
   function modal(build){
@@ -220,7 +242,10 @@ button.red{color:var(--fg)}
       end.appendChild(btn('Batal', '', close));
       end.appendChild(btn('Hapus', 'red', function(){
         close();
-        if (change(function(o){ find(o, x.id).del = Date.now(); })) render();
+        if (change(function(o){ find(o, x.id).del = Date.now(); })) setTimeout(function(){
+          anim($('list').querySelector('.it.on'), [{opacity:1}, {opacity:0, transform:'translateX(-30px)'}]);
+          leave($('detail'), [{opacity:1, transform:'none'}, {opacity:0, transform:'scale(.94)'}], render);
+        }, 200);
       }));
       box.appendChild(p); box.appendChild(end);
     });
@@ -267,6 +292,7 @@ button.red{color:var(--fg)}
     var all = listOf(x), areas = [];
     all.filter(function(c){ return !c.del; }).forEach(function(c){
       var card = el('div', 'card' + (c.id === fresh ? ' new' : ''));
+      card.setAttribute('data-card', c.id);
       var head = el('div', 'row'), name = el('b', '', TYPES[c.type]);
       name.style.flex = '1'; head.appendChild(name);
       head.appendChild(btn('Hapus', 'red', function(){ dropCard(c.id); }));
@@ -294,7 +320,13 @@ button.red{color:var(--fg)}
       end.appendChild(btn('Batal', '', close));
       end.appendChild(btn('Hapus', 'red', function(){
         close();
-        if (setCard(cid, function(k){ k.del = Date.now(); })) render();
+        if (setCard(cid, function(k){ k.del = Date.now(); })) setTimeout(function(){
+          var e = $('cards').querySelector('[data-card="' + cid + '"]');
+          if (!e) return render();
+          e.style.overflow = 'hidden';
+          leave(e, [{height:e.offsetHeight + 'px', opacity:1},
+            {height:'0px', opacity:0, paddingTop:0, paddingBottom:0, borderWidth:0, marginBottom:'-8px'}], render);
+        }, 200);
       }));
       box.appendChild(el('div', '', 'Hapus kartu ini?')); box.appendChild(end);
     });
