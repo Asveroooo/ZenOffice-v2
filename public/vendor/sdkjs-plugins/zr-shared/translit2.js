@@ -428,6 +428,7 @@
       .replace(/\u0001/g, '');
   }
   function convertS(text, scheme, o) {
+    if (scheme === 'ar') { return { text: String(text || '').replace(/\s+/g, ' ').trim(), words: [], guess: [] }; } /* P4l */
     if (scheme !== 'skb') return convert(text, scheme, o);
     var r = convert(text, 'alalc', o);
     r.text = skb(r.text);
