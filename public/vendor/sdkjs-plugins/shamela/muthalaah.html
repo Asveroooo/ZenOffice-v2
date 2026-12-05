@@ -287,7 +287,7 @@ html,body,#side,#main,.card,.box{transition-property:background-color,color,bord
   function grow(t){ t.style.height = 'auto'; t.style.height = (t.scrollHeight + 2) + 'px'; }
   function cards(x){
     var box = $('cards');
-    if (box.getAttribute('data-id') === x.id && box.contains(document.activeElement)) return;
+    if (box.getAttribute('data-id') === x.id && box.contains(document.activeElement) && document.hasFocus()) return;
     box.setAttribute('data-id', x.id); box.textContent = '';
     var all = listOf(x), areas = [];
     all.filter(function(c){ return !c.del; }).forEach(function(c){
@@ -342,7 +342,7 @@ html,body,#side,#main,.card,.box{transition-property:background-color,color,bord
   });
   window.addEventListener('storage', function(e){
     if (e.key !== KEY) return;
-    try { data = read(); render(); } catch (x) { say('Catatan tidak terbaca.'); }
+    try { data = read(); fresh = data.last || null; render(); } catch (x) { say('Catatan tidak terbaca.'); }
   });
   try {
     data = read();

@@ -1001,6 +1001,7 @@
     DDC.push(close);
     lab();
   }
+  window.zsPage = function () { return { tab: ST.tab, bk: ST.bk, title: ST.title, author: ST.author, ref: ST.ref, pid: ST.pid, t: ST.t }; };
   window.Asc.plugin.onThemeChanged = theme;
   window.Asc.plugin.init = function () {
     theme();
