@@ -28,7 +28,7 @@
   function defScheme() {
     var l = '';
     try { l = window.localStorage.getItem('ref-lang') || ''; } catch (e) {}
-    return 'alalc'; // ZSAVE-ALALC: default ejaan ALA-LC
+    return 'skb'; // P4k: default ejaan SKB 1987
   }
   function css() {
     if (document.getElementById('zs-css')) return;
