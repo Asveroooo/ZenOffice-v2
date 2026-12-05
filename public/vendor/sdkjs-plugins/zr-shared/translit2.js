@@ -427,12 +427,15 @@
       .replace(/Sh/g, 'Sy').replace(/sh/g, 'sy').replace(/Gh/g, 'G').replace(/gh/g, 'g')
       .replace(/\u0001/g, '');
   }
+    function skt(t) { // P4m: SKB dengan ts/dz
+    return skb(t).replace(/\u1E60/g, 'Ts').replace(/\u1E61/g, 'ts').replace(/\u017B/g, 'Dz').replace(/\u017C/g, 'dz');
+  }
   function convertS(text, scheme, o) {
     if (scheme === 'ar') { return { text: String(text || '').replace(/\s+/g, ' ').trim(), words: [], guess: [] }; } /* P4l */
-    if (scheme !== 'skb') return convert(text, scheme, o);
+    var TS = scheme === 'skt'; if (scheme !== 'skb' && !TS) return convert(text, scheme, o);
     var r = convert(text, 'alalc', o);
-    r.text = skb(r.text);
-    r.words.forEach(function (w) { w.out = skb(w.out); });
+    r.text = (TS ? skt : skb)(r.text);
+    r.words.forEach(function (w) { w.out = (TS ? skt : skb)(w.out); });
     return r;
   }
   var api = { version: 'ZRTL2', convert: convertS, toId: toId, places: places };

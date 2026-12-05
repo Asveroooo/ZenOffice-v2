@@ -139,6 +139,9 @@
     if (!names.length) add(n); if (!city && names.length) { var ws = names[names.length - 1].split(' '), lw = ws[ws.length - 1]; if (ws.length > 1 && lw.length > 3 && lw.charAt(0) === '\u0628' && known(lw.slice(1))) { city = lw.slice(1); names[names.length - 1] = ws.slice(0, -1).join(' '); } } // P4p
     return { n: names.join(' / '), c: city };
   }
+  function unts(t) { // P4m
+    return String(t).replace(/Ts/g, 'Th').replace(/ts/g, 'th').replace(/Dz/g, 'Dh').replace(/dz/g, 'dh');
+  }
   function unskb(t) { // P4i
     return String(t).replace(/\u1E60/g, 'Th').replace(/\u1E61/g, 'th').replace(/\u017B/g, 'Dh').replace(/\u017C/g, 'dh').replace(/Sy/g, 'Sh').replace(/sy/g, 'sh').replace(/G/g, 'Gh').replace(/g/g, 'gh');
   }
@@ -320,7 +323,7 @@
         pos += n;
       });
       if (pos !== tk.length) return;
-      add.forEach(function (a) { var e = Object.assign({}, dict[a[0]]); e[scheme === 'skb' ? 'alalc' : scheme] = scheme === 'skb' ? unskb(a[1]) : a[1]; /* P4i */ dict[a[0]] = e; });
+      add.forEach(function (a) { var e = Object.assign({}, dict[a[0]]); e[(scheme === 'skb' || scheme === 'skt') ? 'alalc' : scheme] = scheme === 'skb' ? unskb(a[1]) : (scheme === 'skt' ? unskb(unts(a[1])) : a[1]); /* P4i */ dict[a[0]] = e; });
     });
     saveDict();
   }
@@ -564,7 +567,7 @@
     if (!B.yearG && B.yearH) bd.appendChild(el('div', 'zs-note', 'Hanya ada tahun hijriah (' + B.yearH + '). Tidak dikonversi otomatis; isi tahun masehi bila perlu.'));
 
     bd.appendChild(el('div', 'zs-sec', 'Ejaan latin'));
-    bd.appendChild(seg([['id', 'Indonesia'], ['skb', 'SKB 1987'], ['alalc', 'ALA-LC'], ['ar', 'Arab']], scheme, function (v) {
+    bd.appendChild(seg([['id', 'Indonesia'], ['skb', 'SKB 1987'], ['skt', 'SKB ts'], ['alalc', 'ALA-LC'], ['ar', 'Arab']], scheme, function (v) {
       scheme = v;
       KEYS.forEach(function (k) { F[k].dirty = false; });
       refresh();
