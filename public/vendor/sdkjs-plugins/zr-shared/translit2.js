@@ -420,7 +420,21 @@
     });
     return out;
   }
-  var api = { version: 'ZRTL2', convert: convert, toId: toId, places: places };
+    function skb(t) { // P4h: SKB 1987 dari keluaran ALA-LC
+    return String(t).replace(/([stdk])\u02B9(?=h)/gi, '$1\u0001')
+      .replace(/Th/g, '\u1E60').replace(/th/g, '\u1E61')
+      .replace(/Dh/g, '\u017B').replace(/dh/g, '\u017C')
+      .replace(/Sh/g, 'Sy').replace(/sh/g, 'sy')
+      .replace(/\u0001/g, '');
+  }
+  function convertS(text, scheme, o) {
+    if (scheme !== 'skb') return convert(text, scheme, o);
+    var r = convert(text, 'alalc', o);
+    r.text = skb(r.text);
+    r.words.forEach(function (w) { w.out = skb(w.out); });
+    return r;
+  }
+  var api = { version: 'ZRTL2', convert: convertS, toId: toId, places: places };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.ZrTranslit2 = api;
 })(typeof window !== 'undefined' ? window : this);
