@@ -432,7 +432,7 @@ export function ZrInfo(props: {
   const secColls = (
     <section className="zr-sec">
       <div className="zr-sh">
-        <button type="button" className="zr-shb" aria-expanded={secOpen('colls')} onClick={() => secToggle('colls')}>
+        <button type="button" className="zr-shb sc-colls" aria-expanded={secOpen('colls')} onClick={() => secToggle('colls')}>
           <SIco d={P_LIB} />
           <span dir="auto">{tr('zrSecColls')}</span>
         </button>
@@ -511,7 +511,7 @@ export function ZrInfo(props: {
   const secTags = (
     <section className="zr-sec">
       <div className="zr-sh">
-        <button type="button" className="zr-shb" aria-expanded={secOpen('tags')} onClick={() => secToggle('tags')}>
+        <button type="button" className="zr-shb sc-tags" aria-expanded={secOpen('tags')} onClick={() => secToggle('tags')}>
           <SIco d={P_TAG} />
           <span dir="auto">{tr(nTag === 1 ? 'zrSecTag1' : 'zrSecTags').replace('{n}', String(nTag))}</span>
         </button>
@@ -574,7 +574,7 @@ export function ZrInfo(props: {
   const secAtts = (
     <section className="zr-sec">
       <div className="zr-sh">
-        <button type="button" className="zr-shb" aria-expanded={secOpen('atts')} onClick={() => secToggle('atts')}>
+        <button type="button" className="zr-shb sc-atts" aria-expanded={secOpen('atts')} onClick={() => secToggle('atts')}>
           <SIco d="M20 11l-8.5 8.5a5 5 0 0 1-7-7L13 4a3.3 3.3 0 0 1 5 5l-8.5 8.5a1.7 1.7 0 0 1-2.5-2.5L14 8" />
           <span dir="auto">{(props.atts.length === 1 ? tr('ntSecAtt1') : tr('ntSecAtt')).replace('{n}', String(props.atts.length))}</span>
         </button>
@@ -620,7 +620,7 @@ export function ZrInfo(props: {
   const secNotes = (
     <section className="zr-sec">
       <div className="zr-sh">
-        <button type="button" className="zr-shb" aria-expanded={secOpen('notes')} onClick={() => secToggle('notes')}>
+        <button type="button" className="zr-shb sc-notes" aria-expanded={secOpen('notes')} onClick={() => secToggle('notes')}>
           <SIco d="M5 3h14v12l-6 6H5zM13 21v-6h6" />
           <span dir="auto">{(props.notes.length === 1 ? tr('ntSecNote1') : tr('ntSecNotes')).replace('{n}', String(props.notes.length))}</span>
         </button>
@@ -662,7 +662,7 @@ export function ZrInfo(props: {
   const secRel = (
     <section className="zr-sec">
       <div className="zr-sh">
-        <button type="button" className="zr-shb" aria-expanded={secOpen('rel')} onClick={() => secToggle('rel')}>
+        <button type="button" className="zr-shb sc-rel" aria-expanded={secOpen('rel')} onClick={() => secToggle('rel')}>
           <SIco d={P_REL} />
           <span dir="auto">{tr('zrSecRel').replace('{n}', String(props.related.length))}</span>
         </button>

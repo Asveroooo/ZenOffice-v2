@@ -372,3 +372,8 @@
 .zr .zr-icon.zc-id{color:#8e63e0}
 .zr .zr-icon.zc-att{color:#2fae66}
 .zr .zr-icon.zc-note{color:#f2a42b}
+/* WARNA-4 */.zr .zr-shb.sc-colls svg,.zr .zr-shb.sc-colls svg path{color:#2a8fe0;stroke:#2a8fe0}
+.zr .zr-shb.sc-tags svg,.zr .zr-shb.sc-tags svg path{color:#8e63e0;stroke:#8e63e0}
+.zr .zr-shb.sc-atts svg,.zr .zr-shb.sc-atts svg path{color:#2fae66;stroke:#2fae66}
+.zr .zr-shb.sc-notes svg,.zr .zr-shb.sc-notes svg path{color:#f2a42b;stroke:#f2a42b}
+.zr .zr-shb.sc-rel svg,.zr .zr-shb.sc-rel svg path{color:#f08a3c;stroke:#f08a3c}
