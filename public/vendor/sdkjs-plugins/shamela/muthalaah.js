@@ -186,3 +186,16 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', add);
   else add();
 })();
+
+// MT10: terima perintah Tuang dari jendela Muthalaah
+(function(){
+  var ch;
+  try { ch = new BroadcastChannel('zs-mt-tuang'); } catch (e) { return; }
+  ch.onmessage = function(e){
+    var d = e.data || {};
+    if (d.cmd !== 'paste') return;
+    try {
+      window.Asc.plugin.executeMethod('PasteHtml', [d.html], function(){ ch.postMessage({cmd: 'done', id: d.id, ok: true}); });
+    } catch (x) { ch.postMessage({cmd: 'done', id: d.id, ok: false}); }
+  };
+})();
