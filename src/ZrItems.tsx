@@ -88,6 +88,10 @@ export function ZrItems(props: {
   sel: string
   onSel: (id: string) => void
   onCtx?: (id: string, x: number, y: number) => void
+  multi?: string[] | null
+  barOut?: boolean
+  onTog?: (id: string) => void
+  onMAct?: (a: string) => void
 }) {
   useTx()
   const { locale } = useLocale()
@@ -218,7 +222,16 @@ export function ZrItems(props: {
   )
 
   return (
-    <div className="zr-table">
+    <div className={`zr-table${props.multi ? ' multi' : ''}`}>
+      {props.multi && (
+        <div className={`zr-mbar${props.barOut ? ' out' : ''}`}>
+          <span className="zr-mcnt">{tr('zmsCount', { n: String(props.multi.length) })}</span>
+          <button type="button" disabled={!props.multi.length} onClick={() => props.onMAct && props.onMAct('copy')}>{tr('zmbCopy')}</button>
+          <button type="button" disabled={!props.multi.length} onClick={() => props.onMAct && props.onMAct('cut')}>{tr('zmbCut')}</button>
+          <button type="button" disabled={!props.multi.length} onClick={() => props.onMAct && props.onMAct('del')}>{tr('zmbDelete')}</button>
+          <button type="button" onClick={() => props.onMAct && props.onMAct('cancel')}>{tr('zmsCancel')}</button>
+        </div>
+      )}
       <div className="zr-head">
         {head('title', tr('citeTitle'))}
         {head('creator', tr('citeAuthor'))}
@@ -233,7 +246,7 @@ export function ZrItems(props: {
             <Fragment key={x.id}>
               <button
                 type="button"
-                className={`zr-row${props.sel === x.id ? ' sel' : ''}`}
+                className={`zr-row${props.multi ? (props.multi.indexOf(x.id) >= 0 ? ' msel' : '') : props.sel === x.id ? ' sel' : ''}`}
                 aria-pressed={props.sel === x.id}
                 onPointerDown={(e) => press.down(e, (px, py) => (props.onCtx ? props.onCtx(x.id, px, py) : undefined))}
                 onPointerMove={press.move}
@@ -243,7 +256,8 @@ export function ZrItems(props: {
                 onContextMenu={(e) => (props.onCtx ? press.menu(e, (px, py) => (props.onCtx ? props.onCtx(x.id, px, py) : undefined)) : undefined)}
                 onClick={() => {
                   if (press.took()) return
-                  props.onSel(x.id)
+                  if (props.multi && props.onTog) props.onTog(x.id)
+                  else props.onSel(x.id)
                 }}
               >
                 <span className="zr-c title">

@@ -261,6 +261,11 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
   const [items, setItems] = useState<RefItem[]>([])
   const [state, setState] = useState<'load' | 'ok' | 'err'>('load')
   const [sel, setSel] = useState('')
+  // ZMS-1: mode pilih banyak item
+  const [multi, setMulti] = useState<string[] | null>(null)
+  const [barOut, setBarOut] = useState(false)
+  const mTok = useRef(0)
+  const clipRef = useRef<{ items: RefItem[] } | null>(null)
   const [sheet, setSheet] = useState(false)
 
   // ZUI-9: koleksi, sampah, dan data tambahan (zenref-meta.json)
@@ -1201,6 +1206,125 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
     })
   }
 
+  // ZMS-1
+  function mIds(): string[] {
+    return multi ? multi : sel ? [sel] : []
+  }
+  function mEnter(id: string) {
+    mTok.current++
+    setBarOut(false)
+    setMulti((p) => {
+      const a = p || []
+      return id && a.indexOf(id) < 0 ? [...a, id] : a
+    })
+  }
+  function mTog(id: string) {
+    setMulti((p) => {
+      const a = p || []
+      return a.indexOf(id) >= 0 ? a.filter((x) => x !== id) : [...a, id]
+    })
+  }
+  function mExit() {
+    const t = ++mTok.current
+    setMulti([])
+    setBarOut(true)
+    window.setTimeout(() => {
+      if (mTok.current !== t) return
+      setMulti(null)
+      setBarOut(false)
+    }, 240)
+  }
+  function mAll() {
+    if (view === 'trash') return
+    mTok.current++
+    setBarOut(false)
+    setMulti(shown.map((x) => x.id))
+  }
+  function toTrashMany(ids: string[]) {
+    if (!ids.length) return
+    if (!metaOk.current) {
+      setFailM(true)
+      return
+    }
+    const prevM = metaRef.current
+    const prevI = itemsRef.current
+    const now = Date.now()
+    let nm = prevM
+    ids.forEach((id, i) => {
+      const it = prevI.find((x) => x.id === id)
+      if (it) nm = trashItem(nm, it, now + i)
+    })
+    const gone = new Set(ids)
+    const ni = prevI.filter((x) => !gone.has(x.id))
+    metaRef.current = nm
+    setMeta(nm)
+    itemsRef.current = ni
+    setItems(ni)
+    setSel('')
+    setSheet(false)
+    saveMeta(nm)
+      .then(() => saveRefs(ni))
+      .catch((e) => {
+        console.warn('ZMS-1 trash', e)
+        metaRef.current = prevM
+        setMeta(prevM)
+        itemsRef.current = prevI
+        setItems(prevI)
+        setFailM(true)
+        saveMeta(prevM).catch(() => undefined)
+      })
+  }
+  function mCopy(cut: boolean) {
+    const ids = mIds()
+    const its = itemsRef.current.filter((x) => ids.indexOf(x.id) >= 0)
+    if (!its.length) return
+    clipRef.current = { items: its.map((x) => ({ ...x })) }
+    if (cut) toTrashMany(its.map((x) => x.id))
+    if (multi) mExit()
+  }
+  function mDel() {
+    const ids = mIds().filter((id) => itemsRef.current.some((x) => x.id === id))
+    if (!ids.length) return
+    toTrashMany(ids)
+    if (multi) mExit()
+  }
+  function mPaste() {
+    const cp = clipRef.current
+    if (!cp || !cp.items.length || view === 'trash') return
+    // ZMS-1b
+    const cid = view.indexOf('c:') === 0 ? view.slice(2) : ''
+    const prev = itemsRef.current
+    const now = Date.now()
+    const fresh = cp.items.map((x, i) => {
+      const c: RefItem = { ...x, id: newId(), added: now + i }
+      delete c.modified
+      return c
+    })
+    const ni = [...fresh, ...prev]
+    itemsRef.current = ni
+    setItems(ni)
+    setSel(fresh[0].id)
+    if (cid && metaOk.current) {
+      let nm = metaRef.current
+      fresh.forEach((c) => {
+        nm = setItemMeta(nm, c.id, { colls: [cid] })
+      })
+      putMeta(nm)
+    }
+    saveRefs(ni).catch((e) => {
+      console.warn('ZMS-1 paste', e)
+      itemsRef.current = prev
+      setItems(prev)
+      setFail(true)
+    })
+  }
+  function mAct(a: string) {
+    if (a === 'copy') mCopy(false)
+    else if (a === 'cut') mCopy(true)
+    else if (a === 'del') mDel()
+    else mExit()
+  }
+
   function dupItem(id: string) {
     const it = itemsRef.current.find((x) => x.id === id)
     if (!it) return
@@ -1374,12 +1498,12 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
       { key: 'e1', label: tr('zmbUndo'), onPick: () => zrEdCmd('undo') },
       { key: 'e2', label: tr('zmbRedo'), onPick: () => zrEdCmd('redo') },
       { key: 's1', sep: true },
-      { key: 'e3', label: tr('zmbCut'), onPick: () => zrEdCmd('cut') },
-      { key: 'e4', label: tr('zmbCopy'), onPick: () => zrEdCmd('copy') },
-      { key: 'e5', label: tr('zmbPaste'), onPick: () => zrEdCmd('paste') },
-      { key: 'e6', label: tr('zmbDelete'), onPick: () => zrEdCmd('delete') },
+      { key: 'e3', label: tr('zmbCut'), onPick: () => (zrEdSel() ? zrEdCmd('cut') : mCopy(true)) },
+      { key: 'e4', label: tr('zmbCopy'), onPick: () => (zrEdSel() ? zrEdCmd('copy') : mCopy(false)) },
+      { key: 'e5', label: tr('zmbPaste'), onPick: () => (clipRef.current ? mPaste() : zrEdCmd('paste')) },
+      { key: 'e6', label: tr('zmbDelete'), onPick: () => (zrEdSel() ? zrEdCmd('delete') : mDel()) },
       { key: 's2', sep: true },
-      { key: 'e7', label: tr('zmbSelAll'), onPick: () => zrEdCmd('selectAll') },
+      { key: 'e7', label: tr('zmbSelAll'), onPick: () => mAll() },
       { key: 's3', sep: true },
       {
         key: 'e8',
@@ -1512,6 +1636,7 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
     ]
     if (it.type === 'book') out.push({ key: 'bs', label: tr('zrMkSection'), ico: 'book', off: true })
     out.push(
+      { key: 'zs', label: tr('zmsSelect'), onPick: () => mEnter(id) },
       { key: 'du', label: tr('zrDupItem'), ico: 'dup', onPick: () => dupItem(id) },
       { key: 'tr', label: tr('zrToTrash'), ico: 'trash', onPick: () => toTrash(id) },
       { key: 's2', sep: true },
@@ -1811,7 +1936,7 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
             </button>
             {itemMenu}
           </div>
-          <ZrItems items={shown} notes={noteRows} onSelNote={pickNote} atts={attRows} onSelAtt={pickAtt} state={state} sel={sel} onSel={pick} onCtx={(id, px, py) => ctxOpen(view === 'trash' ? 'trash' : 'item', id, px, py)} />
+          <ZrItems items={shown} notes={noteRows} onSelNote={pickNote} atts={attRows} onSelAtt={pickAtt} state={state} sel={sel} onSel={pick} multi={multi} barOut={barOut} onTog={mTog} onMAct={mAct} onCtx={(id, px, py) => ctxOpen(view === 'trash' ? 'trash' : 'item', id, px, py)} />
         </main>
         )}
         {mode !== 'narrow' && (
@@ -1889,4 +2014,10 @@ function zrEdCmd(cmd: string): void {
     }
     document.execCommand(cmd)
   }, 240)
+}
+
+// ZMS-1
+function zrEdSel(): boolean {
+  const el = zrLastEd
+  return !!el && el.isConnected && el.selectionStart !== el.selectionEnd
 }
