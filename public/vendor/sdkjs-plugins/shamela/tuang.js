@@ -4,7 +4,7 @@
   try { ch = new BroadcastChannel('zs-mt-tuang'); } catch (e) {}
   if (ch) ch.onmessage = function(e){
     var d = e.data || {};
-    if (d.cmd === 'done' && waits[d.id]) { var f = waits[d.id]; delete waits[d.id]; f(d.ok); }
+    if (d.cmd === 'done' && waits[d.id]) { var f = waits[d.id]; delete waits[d.id]; f(d.ok, d.bad); }
   };
   var st = document.createElement('style');
   st.textContent = '#tg button{transition:transform .12s ease,opacity .2s ease}#tg button:active{transform:scale(.96)}#tg .tr{transition:opacity .2s ease}';
@@ -51,6 +51,43 @@
       }
     });
     return h;
+  }
+  function lib(){
+    try { return JSON.parse(localStorage.getItem('oo-web-local-ref-library') || '{}').items || []; } catch (e) { return []; }
+  }
+  function inLib(bk){
+    var s = String(bk);
+    return lib().some(function(x){
+      var m = /Shamela book:\s*([0-9]+)/.exec(String((x && x.fields && x.fields.extra) || ''));
+      return m && m[1] === s;
+    });
+  }
+  function dig(s){ return String(s || '').replace(/[\u0660-\u0669]/g, function(c){ return String(c.charCodeAt(0) - 1632); }); }
+  function locOf(r){
+    var s = dig(r), p = /\u0635\s*([0-9]+)/.exec(s), j = /\u062c\s*([0-9]+)/.exec(s);
+    return p ? (j ? j[1] + ':' : '') + p[1] : '';
+  }
+  function missing(cards){
+    var out = [], seen = {};
+    cards.forEach(function(c){
+      var r = c.type === 'kutipan' && c.ref && c.ref.bk;
+      if (!r || seen[r]) return;
+      seen[r] = 1;
+      if (!inLib(r)) out.push(c.ref.title || r);
+    });
+    return out;
+  }
+  function steps(it, cards){
+    var out = [{html: '<h2 dir="auto">' + esc(it.title || '') + '</h2>'}];
+    cards.forEach(function(c){
+      var h = build({title: ''}, [c]).replace('<h2 dir="auto"></h2>', '');
+      if (c.type === 'kutipan' && c.ref && c.ref.bk && inLib(c.ref.bk)) {
+        var q = h.replace(/<p dir="auto" style="font-size:10pt">[\s\S]*?<\/p>$/, '');
+        out.push({html: q});
+        out.push({cite: {bk: c.ref.bk, loc: locOf(c.ref.ref)}, fb: h.slice(q.length)});
+      } else out.push({html: h});
+    });
+    return out;
   }
   function open(){
     if (document.getElementById('tg')) return;
@@ -119,19 +156,25 @@
         var sel = rows.filter(function(x){ return x.cb.checked; }).map(function(x){ return x.c; });
         if (!sel.length) { note.textContent = 'Pilih minimal satu kartu'; return; }
         if (!ch) { note.textContent = 'Gagal: saluran ke plugin tidak tersedia'; return; }
+        var miss = missing(sel);
+        if (miss.length && !go.dataset.ok) {
+          go.dataset.ok = '1'; go.textContent = 'Tetap tuang';
+          note.textContent = 'Belum ada di ZenRef (kutipan masuk tanpa sitasi, hanya baris sumber): ' + miss.join(', ');
+          return;
+        }
         var id = String(Date.now());
         go.disabled = true; note.textContent = 'Menyisipkan...';
         var tm = setTimeout(function(){
           if (!waits[id]) return;
           delete waits[id]; go.disabled = false;
           note.textContent = 'Belum ada konfirmasi dari Syamilah. Cek dokumen, dan pastikan panel Syamilah masih terbuka.';
-        }, 8000);
-        waits[id] = function(ok){
+        }, 90000);
+        waits[id] = function(ok, bad){
           clearTimeout(tm);
-          if (ok) { note.textContent = 'Sudah masuk ke dokumen'; setTimeout(close, 700); }
+          if (ok) { note.textContent = 'Sudah masuk ke dokumen' + (bad ? ' (' + bad + ' sitasi gagal, diganti baris sumber)' : ''); setTimeout(close, bad ? 2500 : 700); }
           else { go.disabled = false; note.textContent = 'Gagal menyisipkan'; }
         };
-        ch.postMessage({cmd: 'paste', id: id, html: build(it, sel)});
+        ch.postMessage({cmd: 'run', id: id, steps: steps(it, sel)});
       };
       end.appendChild(back); end.appendChild(go);
       box.appendChild(note); box.appendChild(end);

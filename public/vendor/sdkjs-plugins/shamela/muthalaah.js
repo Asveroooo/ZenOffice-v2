@@ -199,3 +199,38 @@
     } catch (x) { ch.postMessage({cmd: 'done', id: d.id, ok: false}); }
   };
 })();
+
+// MT11: jalankan langkah tuang berurutan (teks dan sitasi)
+(function(){
+  var ch;
+  try { ch = new BroadcastChannel('zs-mt-tuang'); } catch (e) { return; }
+  ch.addEventListener('message', function(e){
+    var d = e.data || {};
+    if (d.cmd !== 'run') return;
+    var P = window.Asc.plugin, i = 0, bad = 0;
+    function paste(h, next){
+      try { P.executeMethod('PasteHtml', [h], function(){ next(); }); } catch (x) { bad++; next(); }
+    }
+    function next(){
+      if (i >= d.steps.length) { ch.postMessage({cmd: 'done', id: d.id, ok: true, bad: bad}); return; }
+      var s = d.steps[i++];
+      if (s.html) { paste(s.html, next); return; }
+      if (s.cite) {
+        var fired = false;
+        function fin(r){
+          if (fired) return;
+          fired = true; clearTimeout(tm);
+          if (r === 'ok') { next(); return; }
+          bad++;
+          if (s.fb) paste(s.fb, next); else next();
+        }
+        var tm = setTimeout(function(){ fin('waktu'); }, 60000);
+        if (!window.zsCite) { fin('nofn'); return; }
+        window.zsCite(s.cite.bk, s.cite.loc, fin);
+        return;
+      }
+      next();
+    }
+    next();
+  });
+})();

@@ -864,14 +864,14 @@
       });
     } catch (e2) { fin(0); }
   }
-  function zrPut(fld, pl, sg, note) {
+  function zrPut(fld, pl, sg, note, cb) {
     var P = window.Asc.plugin;
     P.callCommand(function () {
       try { var fn = Api.GetDocument().AddFootnote(); Api.__zrFn = fn; return !!fn; } catch (e3) { return false; }
     }, false, true, function (ok) {
-      if (!ok) { msg('Footnote gagal'); return; }
+      if (!ok) { msg('Footnote gagal'); if (cb) cb('gagal'); return; }
       P.executeMethod('AddAddinField', fld, function (rr) {
-        if (!rr) { msg('Footnote gagal: field'); return; }
+        if (!rr) { msg('Footnote gagal: field'); if (cb) cb('gagal'); return; }
         window.Asc.scope = { text: pl, segs: sg };
         P.callCommand(function () {
           var res = 'ok';
@@ -893,11 +893,12 @@
             fn.MoveCursorToNoteReference(false);
           } catch (e5) { return 'err:' + e5; }
           return res;
-        }, false, true, function (c) { msg(note || (c === 'ok' ? '' : 'Footnote masuk, miring belum terpasang (' + c + ')')); });
+        }, false, true, function (c) { msg(note || (c === 'ok' ? '' : 'Footnote masuk, miring belum terpasang (' + c + ')')); if (cb) cb(c); });
       });
     });
   }
-  function foot() { // ZRFN-3: footnote Chicago langsung jadi, judul miring
+  function foot(ev, O) { // ZRFN-3: footnote Chicago langsung jadi, judul miring; O = mode kartu Muthalaah (MT11)
+    var msg = O ? function (t) { var d = O.done; if (!d || /^Menyusun/.test(t)) return; O.done = null; d(/^(Galat|Sitasi gagal|Footnote gagal|Belum|Halaman)/.test(t) ? 'gagal' : 'ok'); } : window.__zsx.msg;
     if (!ST.bk || !ST.t) { msg('Belum ada halaman'); return; }
     var lib = [], hit = null;
     try { lib = JSON.parse(window.localStorage.getItem('oo-web-local-ref-library') || '{}').items || []; } catch (e0) { lib = []; }
@@ -913,10 +914,10 @@
       var hj = /Hijri year:\s*([0-9]{3,4})/.exec(String((hit.fields && hit.fields.extra) || ''));
       if (hj) it.issued = { literal: hj[1] + ' H' };
     }
-    var loc = String(ST.pnum || '').trim(), juz = '';
-    try { juz = String(el('juz').value || '').trim(); } catch (e2) { juz = ''; }
+    var loc = O ? String(O.loc || '') : String(ST.pnum || '').trim(), juz = '';
+    try { juz = O ? '' : String(el('juz').value || '').trim(); } catch (e2) { juz = ''; }
     var want = ''; // ZRFN-4: halaman di kolom harus sudah dibuka
-    try { want = String(el('pgn').value || '').trim(); } catch (e7) { want = ''; }
+    try { want = O ? '' : String(el('pgn').value || '').trim(); } catch (e7) { want = ''; }
     if (want && want !== String(ST.pnum || '').trim()) { msg('Halaman ' + want + ' belum dibuka. Tekan Buka dulu, lalu Sitasi.'); return; }
     if (/^0*$/.test(loc)) loc = '';
     if (loc && juz) loc = juz + ':' + loc;
@@ -932,7 +933,7 @@
         if (!pl) throw new Error('hasil kosong');
         var fld = [{ FieldId: 'f' + cid, Value: val, Content: pl }];
         return ZRR.isInline().then(function (inline) {
-          if (!inline) { zrPut(fld, pl, sg, note); return; }
+          if (!inline) { zrPut(fld, pl, sg, note, O && O.done ? function (c) { var d = O.done; O.done = null; d(c === 'gagal' ? 'gagal' : 'ok'); } : null); return; }
           window.Asc.plugin.executeMethod('AddAddinField', fld, function (r) { msg(r ? note : 'Sitasi gagal: field'); });
         });
       }).catch(function (e6) {
@@ -940,6 +941,12 @@
       });
     });
   }
+  window.zsCite = function (bk, loc, done) { // MT11: sitasi untuk kartu Muthalaah, memakai foot() yang sama
+    var b0 = ST.bk, t0 = ST.t;
+    ST.bk = bk; ST.t = ST.t || ' ';
+    try { foot(null, { loc: loc, done: done }); } catch (e) { done('gagal'); }
+    ST.bk = b0; ST.t = t0;
+  };
   function footPlain(note) {
     if (!ST.bk || !ST.t) { msg('Belum ada halaman'); return; }
     var t = [ST.author, ST.title, ST.ref].filter(Boolean).join(', ') + '.';
