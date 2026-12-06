@@ -17,6 +17,7 @@ import { ZTYPES } from './refSchema'
 import { fromZ } from './zrFields'
 import { useLocale } from './i18n'
 import { matches, readMode, saveMode, type SMode } from './zrSearch'
+import { applySort, readSortS, type SortS } from './zrSort'
 import { ZrTags, tagPool, readFlag, saveFlag } from './ZrTags'
 import { ZrPick } from './ZrPick'
 import { ZrDialog, type ZrDlg } from './ZrDialog'
@@ -55,6 +56,12 @@ function inView(v: string, x: RefItem, m: Meta): boolean {
   if (v.indexOf('c:') === 0) return im.colls.indexOf(v.slice(2)) >= 0
   return true
 }
+
+const SORTI = (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M7 5v14M4 16l3 3 3-3M17 19V5M14 8l3-3 3 3" />
+  </svg>
+)
 
 const MAG = (
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -147,6 +154,12 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
   // ZUI-13: kotak cari
   const [q, setQ] = useState('')
   const [smode, setSmode] = useState<SMode>(readMode)
+  const [sortS, setSortS] = useState<SortS>(readSortS)
+  useEffect(() => {
+    const h = (e: Event) => setSortS((e as CustomEvent).detail as SortS)
+    window.addEventListener('zr-sort', h)
+    return () => window.removeEventListener('zr-sort', h)
+  }, [])
   const base = view === 'trash' ? trashItems : items.filter((x) => inView(view, x, meta))
   // ZUI-17: panel tag. Tag terpilih menyaring daftar; pencarian ikut membaca tag.
   const [tagSel, setTagSel] = useState<string[]>([])
@@ -1133,6 +1146,21 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
         { key: 'ns', label: tr('ntNewStandalone'), ico: 'note', onPick: () => addNote('') },
         { key: 'ni', label: tr('ntNewItemNote'), ico: 'note', off: !(cur || curNote), onPick: () => addNote(cur ? cur.id : curNote ? curNote.parent : '') }
       ]
+    if (ctx.k === 'sort') {
+      const col = (k: string, label: string): CtxItem => ({ key: 's' + k, label, on: sortS.col === k, onPick: () => applySort({ col: k, asc: sortS.col === k ? sortS.asc : true }) })
+      return [
+        col('title', tr('citeTitle')),
+        col('creator', tr('citeAuthor')),
+        col('year', tr('zrColYear')),
+        col('added', tr('zrSrtAdded')),
+        col('modified', tr('zrSrtMod')),
+        col('itemType', tr('zrSrtType')),
+        col('container', tr('zrSrtPub')),
+        { key: 'sp', sep: true },
+        { key: 'sa', label: tr('zrSrtAsc'), on: sortS.asc, onPick: () => applySort({ col: sortS.col, asc: true }) },
+        { key: 'sd', label: tr('zrSrtDesc'), on: !sortS.asc, onPick: () => applySort({ col: sortS.col, asc: false }) }
+      ]
+    }
     if (ctx.k === 'newitem') {
       const fav = ['book', 'bookSection', 'document', 'journalArticle', 'newspaperArticle']
       const mk = (t: string): CtxItem => ({ key: 'n' + t, label: zlabel('t', t, locale), ico: t === 'book' || t === 'bookSection' ? 'book' : 'file', onPick: () => newItemOf(t) })
@@ -1444,6 +1472,18 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
                 </button>
               )}
             </div>
+            <button
+              type="button"
+              className="zr-icon zr-nb zc-sort"
+              aria-label={tr('zrSrtBy')}
+              aria-haspopup="menu"
+              onClick={(e) => {
+                const r = e.currentTarget.getBoundingClientRect()
+                ctxOpen('sort', '', document.documentElement.dir === 'rtl' ? r.left : r.right - 240, r.bottom)
+              }}
+            >
+              {SORTI}
+            </button>
             {itemMenu}
           </div>
           <ZrItems items={shown} notes={noteRows} onSelNote={pickNote} atts={attRows} onSelAtt={pickAtt} state={state} sel={sel} onSel={pick} onCtx={(id, px, py) => ctxOpen(view === 'trash' ? 'trash' : 'item', id, px, py)} />
@@ -1479,7 +1519,7 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
           onClose={() => setPickFor('')}
         />
       )}
-      {ctx && <ZrCtx key={ctx.k + ctx.id + ctx.x + ctx.y} x={ctx.x} y={ctx.y} items={ctxList()} label={ctx.k === 'smode' ? tr('zrSearchMode') : ctx.k === 'newitem' ? tr('zrNewItem') : ctx.k === 'tbatt' ? tr('zrAddAttach') : ctx.k === 'newnote' ? tr('zrAddNote') : ctx.k === 'newatt' ? tr('zrAddAttach') : ctx.k === 'item' || ctx.k === 'trash' ? tr('zrItemActions') : tr('zrCollActions')} scroll={ctx.k === 'newitem'} inline={mode === 'narrow'} onClose={() => setCtx(null)} />}
+      {ctx && <ZrCtx key={ctx.k + ctx.id + ctx.x + ctx.y} x={ctx.x} y={ctx.y} items={ctxList()} label={ctx.k === 'sort' ? tr('zrSrtBy') : ctx.k === 'smode' ? tr('zrSearchMode') : ctx.k === 'newitem' ? tr('zrNewItem') : ctx.k === 'tbatt' ? tr('zrAddAttach') : ctx.k === 'newnote' ? tr('zrAddNote') : ctx.k === 'newatt' ? tr('zrAddAttach') : ctx.k === 'item' || ctx.k === 'trash' ? tr('zrItemActions') : tr('zrCollActions')} scroll={ctx.k === 'newitem'} inline={mode === 'narrow'} onClose={() => setCtx(null)} />}
       {rep && <ZrReport item={rep} onClose={() => setRep(null)} />}
       {expIt && <ZrExport item={expIt} meta={meta} onClose={() => setExpIt(null)} />}
       {bibIt && <ZrBib item={bibIt} onClose={() => setBibIt(null)} />}

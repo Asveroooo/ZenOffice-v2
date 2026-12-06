@@ -577,5 +577,12 @@ const P: Record<string, string> = {
   "trashAskMove": "将“{n}”移至回收站？30 天后将被永久删除。",
   "trashMoveBtn": "移至回收站",
   "refMgr": "文献管理器",
+  "zrSrtBy": "排序方式",
+  "zrSrtAdded": "添加日期",
+  "zrSrtMod": "修改日期",
+  "zrSrtType": "条目类型",
+  "zrSrtPub": "出版物",
+  "zrSrtAsc": "升序",
+  "zrSrtDesc": "降序",
 }
 export default P

@@ -577,5 +577,12 @@ const P: Record<string, string> = {
   "trashAskMove": "“{n}”을(를) 휴지통으로 이동할까요? 30일 후에 영구 삭제됩니다.",
   "trashMoveBtn": "휴지통으로 이동",
   "refMgr": "참고문헌 관리자",
+  "zrSrtBy": "정렬 기준",
+  "zrSrtAdded": "추가한 날짜",
+  "zrSrtMod": "수정한 날짜",
+  "zrSrtType": "항목 유형",
+  "zrSrtPub": "출판물",
+  "zrSrtAsc": "오름차순",
+  "zrSrtDesc": "내림차순",
 }
 export default P

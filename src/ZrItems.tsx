@@ -9,7 +9,7 @@ import { makePress } from './zrPress'
 
 // ZUI-3: tabel item. NT-1: baris catatan (mandiri dan anak item) dengan panah buka-tutup.
 type Col = 'title' | 'creator' | 'year'
-type Sort = { col: Col; asc: boolean }
+type Sort = { col: Col | 'added' | 'modified' | 'itemType' | 'container'; asc: boolean }
 type Top = { id: string; title: string; creator: string; year: string; x?: RefItem; n?: Note; a?: Attachment } // ZID-2: a = lampiran mandiri
 
 const KEY = 'oo-web-local-zr-sort'
@@ -18,7 +18,7 @@ const ZID: Record<string, string> = { 'article-journal': 'journalArticle', chapt
 function readSort(): Sort {
   try {
     const d = JSON.parse(window.localStorage.getItem(KEY) || '{}')
-    return { col: d.col === 'creator' || d.col === 'year' ? d.col : 'title', asc: d.asc !== false }
+    return { col: ['creator', 'year', 'added', 'modified', 'itemType', 'container'].indexOf(d.col) >= 0 ? d.col : 'title', asc: d.asc !== false }
   } catch {
     return { col: 'title', asc: true }
   }
@@ -57,6 +57,27 @@ function NoteIcon() {
   )
 }
 
+// SORT-1: nilai urut per baris. Nilai kosong selalu di bawah, naik maupun turun.
+function sortKey(col: string, t: Top, loc: string): string | number {
+  if (col === 'title') return t.title
+  if (col === 'year') return t.year
+  if (col === 'creator') return t.creator
+  const x = t.x
+  if (col === 'added') return x ? x.added : t.n ? t.n.added : t.a ? t.a.added : 0
+  if (col === 'modified') return x ? Number(x.modified) || x.added : t.n ? t.n.added : t.a ? t.a.added : 0
+  if (col === 'itemType') return x ? zlabel('t', ZID[x.type] || x.type, loc) : ''
+  if (col === 'container') return x ? x.container : ''
+  return ''
+}
+
+function cmpTop(p: string | number, q: string | number, loc: string, asc: boolean): number {
+  const pe = p === '' || p === 0
+  const qe = q === '' || q === 0
+  if (pe || qe) return pe && qe ? 0 : pe ? 1 : -1
+  const r = typeof p === 'number' && typeof q === 'number' ? p - q : String(p).localeCompare(String(q), loc)
+  return r * (asc ? 1 : -1)
+}
+
 export function ZrItems(props: {
   items: RefItem[]
   notes?: Note[]
@@ -71,6 +92,11 @@ export function ZrItems(props: {
   useTx()
   const { locale } = useLocale()
   const [sort, setSort] = useState<Sort>(readSort)
+  useEffect(() => {
+    const h = (e: Event) => setSort((e as CustomEvent).detail as Sort)
+    window.addEventListener('zr-sort', h)
+    return () => window.removeEventListener('zr-sort', h)
+  }, [])
   const [open, setOpen] = useState<Record<string, boolean>>({})
   const [closing, setClosing] = useState<Record<string, boolean>>({})
   const press = useRef(makePress()).current
@@ -86,6 +112,7 @@ export function ZrItems(props: {
   function by(col: Col) {
     const next = { col, asc: sort.col === col ? !sort.asc : true }
     setSort(next)
+    window.dispatchEvent(new CustomEvent('zr-sort', { detail: next }))
     try {
       window.localStorage.setItem(KEY, JSON.stringify(next))
     } catch {
@@ -127,9 +154,9 @@ export function ZrItems(props: {
   const attTops: Top[] = atts.filter((a) => !a.parent).map((a) => ({ id: a.id, title: a.title, creator: '', year: '', a }))
   const tops = itemTops.concat(noteTops, attTops)
   tops.sort((a, b) => {
-    const p = sort.col === 'title' ? a.title : sort.col === 'year' ? a.year : a.creator
-    const q = sort.col === 'title' ? b.title : sort.col === 'year' ? b.year : b.creator
-    return p.localeCompare(q, locale) * (sort.asc ? 1 : -1)
+    const p = sortKey(sort.col, a, locale)
+    const q = sortKey(sort.col, b, locale)
+    return cmpTop(p, q, locale, sort.asc)
   })
 
   const head = (col: Col, label: string) => (

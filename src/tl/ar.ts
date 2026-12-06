@@ -577,5 +577,12 @@ const P: Record<string, string> = {
   "trashAskMove": "نقل “{n}” إلى سلة المحذوفات؟ سيتم حذفه نهائيًا بعد 30 يومًا.",
   "trashMoveBtn": "نقل إلى سلة المحذوفات",
   "refMgr": "مدير المراجع",
+  "zrSrtBy": "ترتيب حسب",
+  "zrSrtAdded": "تاريخ الإضافة",
+  "zrSrtMod": "تاريخ التعديل",
+  "zrSrtType": "نوع العنصر",
+  "zrSrtPub": "المنشور",
+  "zrSrtAsc": "تصاعدي",
+  "zrSrtDesc": "تنازلي",
 }
 export default P

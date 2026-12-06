@@ -577,5 +577,12 @@ const P: Record<string, string> = {
   "trashAskMove": "Переместить «{n}» в корзину? Он будет удалён навсегда через 30 дней.",
   "trashMoveBtn": "В корзину",
   "refMgr": "Менеджер ссылок",
+  "zrSrtBy": "Сортировать по",
+  "zrSrtAdded": "Дата добавления",
+  "zrSrtMod": "Дата изменения",
+  "zrSrtType": "Тип элемента",
+  "zrSrtPub": "Издание",
+  "zrSrtAsc": "По возрастанию",
+  "zrSrtDesc": "По убыванию",
 }
 export default P

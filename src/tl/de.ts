@@ -577,5 +577,12 @@ const P: Record<string, string> = {
   "trashAskMove": "„{n}“ in den Papierkorb verschieben? Es wird nach 30 Tagen endgültig gelöscht.",
   "trashMoveBtn": "In den Papierkorb",
   "refMgr": "Literaturverwaltung",
+  "zrSrtBy": "Sortieren nach",
+  "zrSrtAdded": "Hinzugefügt am",
+  "zrSrtMod": "Geändert am",
+  "zrSrtType": "Eintragstyp",
+  "zrSrtPub": "Publikation",
+  "zrSrtAsc": "Aufsteigend",
+  "zrSrtDesc": "Absteigend",
 }
 export default P

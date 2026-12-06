@@ -577,5 +577,12 @@ const P: Record<string, string> = {
   "trashAskMove": "“{n}” çöp kutusuna taşınsın mı? 30 gün sonra kalıcı olarak silinecek.",
   "trashMoveBtn": "Çöp kutusuna taşı",
   "refMgr": "Kaynakça Yöneticisi",
+  "zrSrtBy": "Sırala",
+  "zrSrtAdded": "Eklenme Tarihi",
+  "zrSrtMod": "Değiştirilme Tarihi",
+  "zrSrtType": "Öğe Türü",
+  "zrSrtPub": "Yayın",
+  "zrSrtAsc": "Artan",
+  "zrSrtDesc": "Azalan",
 }
 export default P

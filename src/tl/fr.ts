@@ -577,5 +577,12 @@ const P: Record<string, string> = {
   "trashAskMove": "Déplacer « {n} » dans la corbeille ? Il sera supprimé définitivement après 30 jours.",
   "trashMoveBtn": "Déplacer dans la corbeille",
   "refMgr": "Gestionnaire de références",
+  "zrSrtBy": "Trier par",
+  "zrSrtAdded": "Date d'ajout",
+  "zrSrtMod": "Date de modification",
+  "zrSrtType": "Type de document",
+  "zrSrtPub": "Publication",
+  "zrSrtAsc": "Croissant",
+  "zrSrtDesc": "Décroissant",
 }
 export default P

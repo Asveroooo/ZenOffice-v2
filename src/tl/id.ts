@@ -577,5 +577,12 @@ const P: Record<string, string> = {
   "trashAskMove": "Pindahkan “{n}” ke Sampah? Akan dihapus permanen setelah 30 hari.",
   "trashMoveBtn": "Pindahkan ke Sampah",
   "refMgr": "Manajer Referensi",
+  "zrSrtBy": "Urutkan",
+  "zrSrtAdded": "Tanggal Ditambahkan",
+  "zrSrtMod": "Tanggal Diubah",
+  "zrSrtType": "Jenis Item",
+  "zrSrtPub": "Publikasi",
+  "zrSrtAsc": "Naik",
+  "zrSrtDesc": "Turun",
 }
 export default P

@@ -577,5 +577,12 @@ const P: Record<string, string> = {
   "trashAskMove": "Mover “{n}” para a lixeira? Será excluído permanentemente após 30 dias.",
   "trashMoveBtn": "Mover para a lixeira",
   "refMgr": "Gerenciador de referências",
+  "zrSrtBy": "Ordenar por",
+  "zrSrtAdded": "Data de adição",
+  "zrSrtMod": "Data de modificação",
+  "zrSrtType": "Tipo de item",
+  "zrSrtPub": "Publicação",
+  "zrSrtAsc": "Crescente",
+  "zrSrtDesc": "Decrescente",
 }
 export default P
