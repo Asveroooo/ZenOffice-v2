@@ -455,3 +455,11 @@
 @keyframes zr-ms-out{from{opacity:1;transform:none}to{opacity:0;transform:translateY(100%)}}
 .zr-table.multi{position:relative}
 .zr-table.multi .zr-list{padding-bottom:64px}
+/* ZMS-4 */
+.zr-table.multi .zr-row .zr-c.title::before{transition:background-color .24s ease,opacity .24s ease,transform .24s ease,width .24s ease,margin .24s ease,border-width .24s ease}
+.zr-table.multi .zr-list{transition:padding-bottom .26s ease}
+.zr-table.multi.leaving .zr-row.msel{background:transparent;color:inherit}
+.zr-table.multi.leaving .zr-row.msel .zr-ti{color:inherit}
+.zr-table.multi.leaving .zr-row .zr-c.title::before{width:0;margin-inline-end:0;border-width:0;opacity:0;transform:scale(.4);background:transparent;box-shadow:none}
+.zr-table.multi.leaving .zr-list{padding-bottom:0}
+.zr-msbar.out{animation-duration:.28s}

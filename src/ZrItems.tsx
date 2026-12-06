@@ -222,7 +222,7 @@ export function ZrItems(props: {
   )
 
   return (
-    <div className={`zr-table${props.multi ? ' multi' : ''}`}>
+    <div className={`zr-table${props.multi ? ' multi' : ''}${props.multi && props.barOut ? ' leaving' : ''}`}>
       {props.multi && (
         <div className={`zr-msbar${props.barOut ? ' out' : ''}`}>
           <span className="zr-mcnt">{tr('zmsCount', { n: String(props.multi.length) })}</span>

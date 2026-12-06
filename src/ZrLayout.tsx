@@ -1226,13 +1226,12 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
   }
   function mExit() {
     const t = ++mTok.current
-    setMulti([])
     setBarOut(true)
     window.setTimeout(() => {
       if (mTok.current !== t) return
       setMulti(null)
       setBarOut(false)
-    }, 240)
+    }, 300)
   }
   function mAll() {
     if (view === 'trash') return
