@@ -413,3 +413,6 @@
 .zr-imp .zr-dl{display:block}
 .zr-imp .zr-imp-b{flex:none}
 .zr-imp .zr-id-ta{align-self:stretch;width:100%;box-sizing:border-box}
+/* MBAR-6 */.zr-imp{gap:6px}
+.zr-imp>.zr-dl,.zr-imp>.zr-btn,.zr-imp>.zr-id-ta{margin:0}
+.zr-imp>.zr-btn{min-height:34px;padding-block:4px}
