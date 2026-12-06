@@ -409,3 +409,7 @@
 .zr-mb:active{transform:scale(.96)}
 .zr-msync{flex:none;display:grid;place-items:center;width:38px;height:34px;margin-inline-end:6px;padding:0;border:0;border-radius:6px;background:transparent;color:#2fae66;transition:background-color .15s ease,transform .12s ease}
 .zr-msync:active{background:var(--zr-tab);transform:scale(.94)}
+/* MBAR-5 */.zr-imp{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.zr-imp .zr-dl{display:block}
+.zr-imp .zr-imp-b{flex:none}
+.zr-imp .zr-id-ta{align-self:stretch;width:100%;box-sizing:border-box}

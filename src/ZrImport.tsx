@@ -119,9 +119,9 @@ export function ZrImport(props: { clip: boolean; getItems: () => RefItem[]; newI
     <div className={`zr-dlg${out ? ' out' : ''}`} role="dialog" aria-modal="true" aria-label={tr('refImpT')} onClick={close}>
       <div className="zr-card zr-ident" onClick={(e) => e.stopPropagation()}>
         <h3 className="zr-dt" dir="auto">{tr('refImpT')}</h3>
-        <div className="zr-dl">
-          {tr('refImpHint')}
-          <button type="button" className="zr-btn" disabled={busy} onClick={() => fileRef.current && fileRef.current.click()}>{tr('refImpFile')}</button>
+        <div className="zr-imp">
+          <span className="zr-dl">{tr('refImpHint')}</span>
+          <button type="button" className="zr-btn zr-imp-b" disabled={busy} onClick={() => fileRef.current && fileRef.current.click()}>{tr('refImpFile')}</button>
           <input ref={fileRef} type="file" hidden onChange={pickFile} />
           <textarea
             className="zr-in zr-id-ta"
