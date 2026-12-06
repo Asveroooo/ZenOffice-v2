@@ -426,3 +426,5 @@
 /* MBAR-13 */.zr-pane-t .zr-body>.zr-left,.zr-pane-t .zr-body>.zr-right,.zr-pane-t .zr-body>.zr-split{transition:width .24s cubic-bezier(.2,.8,.2,1),opacity .2s ease}
 .zr:not(.zr-narrow).zr-hide-i .zr-body>.zr-right{width:0!important;min-width:0;padding:0;opacity:0;overflow:hidden!important;pointer-events:none;border:0}
 .zr:not(.zr-narrow).zr-hide-i .zr-body>.zr-split:has(+.zr-right){width:0;overflow:hidden;pointer-events:none;visibility:hidden}
+/* MBAR-14 */.zr-pane-t .zr-tg{transition:height .24s cubic-bezier(.2,.8,.2,1),min-height .24s cubic-bezier(.2,.8,.2,1),max-height .24s cubic-bezier(.2,.8,.2,1),opacity .2s ease}
+.zr-hide-t .zr-tg{height:0;min-height:0;max-height:0;opacity:0;overflow:hidden;border-top-width:0;pointer-events:none}
