@@ -420,3 +420,6 @@
 .zr-dn-compact .zr-th{height:32px}
 .zr-dn-compact .zr-nl{min-height:30px}
 /* MBAR-9 */.zr{font-size:calc(1em * var(--zr-fsm,1))}
+\n/* MBAR-12 */.zr-pane-t .zr-body>.zr-left,.zr-pane-t .zr-body>.zr-split{transition:width .24s cubic-bezier(.2,.8,.2,1),opacity .2s ease}
+.zr-wide.zr-hide-c .zr-body>.zr-left{width:0!important;opacity:0;overflow:hidden;pointer-events:none;border:0}
+.zr-wide.zr-hide-c .zr-body>.zr-left+.zr-split{width:0;overflow:hidden;pointer-events:none;visibility:hidden}

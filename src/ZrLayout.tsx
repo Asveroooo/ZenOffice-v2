@@ -167,6 +167,27 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
       return 'comfort'
     }
   })
+  // MBAR-12: tampil atau sembunyi Collections Pane (mode lebar)
+  const [hideC, setHideC] = useState<boolean>(() => {
+    try {
+      return window.localStorage.getItem('oo-web-local-zr-pane-c') === '0'
+    } catch {
+      return false
+    }
+  })
+  const [paneT, setPaneT] = useState(false)
+  const paneTm = useRef(0)
+  function chPaneC(show: boolean) {
+    window.clearTimeout(paneTm.current)
+    setPaneT(true)
+    setHideC(!show)
+    try {
+      window.localStorage.setItem('oo-web-local-zr-pane-c', show ? '1' : '0')
+    } catch {
+      /* abaikan */
+    }
+    paneTm.current = window.setTimeout(() => setPaneT(false), 320)
+  }
   function chDens(v: 'compact' | 'comfort') {
     setDens(v)
     try {
@@ -1321,7 +1342,7 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
           { key: 'v11', label: tr('zmbStd'), on: true, off: true },
           { key: 'v12', label: tr('zmbStack'), off: true },
           { key: 's1', sep: true },
-          { key: 'v13', label: tr('zmbCollPane'), on: true, off: true },
+          { key: 'v13', label: tr('zmbCollPane'), on: !hideC, off: mode !== 'wide', onPick: () => chPaneC(hideC) },
           { key: 'v14', label: tr('zmbItemPane'), on: true, off: true },
           { key: 'v15', label: tr('zmbTagSel'), on: true, off: true }
         ]
@@ -1568,7 +1589,7 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
   )
 
   return (
-    <div className={`zr zr-${mode}${dens === 'compact' ? ' zr-dn-compact' : ''}`} ref={root}>
+    <div className={`zr zr-${mode}${dens === 'compact' ? ' zr-dn-compact' : ''}${hideC ? ' zr-hide-c' : ''}${paneT ? ' zr-pane-t' : ''}`} ref={root}>
       <div className="zr-tabs">
         <div className="zr-mbar" role="menubar">
           {mode === 'narrow' ? (
