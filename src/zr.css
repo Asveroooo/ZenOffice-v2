@@ -488,5 +488,4 @@
 .zr-list.pill-on .zr-row,.zr-list.pill-on .zr-row *{transition:none}
 .zr-list.pill-on .zr-row.sel{background:transparent !important}
 .zr-list.pill-on .zr-row>*{position:relative;z-index:2}
-.zr-list.pill-moving .zr-row.sel{color:inherit !important}
-.zr-list.pill-moving .zr-row.sel *{color:inherit !important}
+/* GLIDE-8: teks baris tujuan tetap putih, tidak pernah gelap */
