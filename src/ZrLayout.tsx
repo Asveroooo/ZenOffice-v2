@@ -1243,10 +1243,10 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
   const left = (
     <>
       <div className="zr-bar">
-        <button type="button" className="zr-icon" aria-label={tr('zrNewColl')} onClick={() => newColl(selColl ? selColl.id : '')}>
+        <button type="button" className="zr-icon zc-coll" aria-label={tr('zrNewColl')} onClick={() => newColl(selColl ? selColl.id : '')}>
           {NEWC}
         </button>
-        <button type="button" className={`zr-icon${fc === 'in' ? ' on' : ''}`} aria-label={tr('zrFilterColl')} aria-pressed={fc === 'in'} onClick={toggleFc}>
+        <button type="button" className={`zr-icon zc-find${fc === 'in' ? ' on' : ''}`} aria-label={tr('zrFilterColl')} aria-pressed={fc === 'in'} onClick={toggleFc}>
           {MAG}
         </button>
         {selColl && (
@@ -1362,7 +1362,7 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
             )}
             <button
               type="button"
-              className="zr-icon zr-nb"
+              className="zr-icon zr-nb zc-new"
               aria-label={tr('zrNewItem')}
               aria-haspopup="menu"
               disabled={view === 'trash'}
@@ -1373,14 +1373,14 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
             >
               {NEWI}
             </button>
-            <button type="button" className="zr-icon zr-nb" aria-label={tr('zidTip')} disabled={view === 'trash'} onClick={() => setIdOpen(true)}>
+            <button type="button" className="zr-icon zr-nb zc-id" aria-label={tr('zidTip')} disabled={view === 'trash'} onClick={() => setIdOpen(true)}>
               <svg width="22" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M4 20L15 9M13 5l1 2 2 1-2 1-1 2-1-2-2-1 2-1zM19 12l.7 1.3L21 14l-1.3.7L19 16l-.7-1.3L17 14l1.3-.7z" />
               </svg>
             </button>
             <button
               type="button"
-              className="zr-icon zr-nb"
+              className="zr-icon zr-nb zc-att"
               aria-label={tr('zrAddAttach')}
               aria-haspopup="menu"
               disabled={view === 'trash'}
@@ -1395,7 +1395,7 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
             </button>
             <button
               type="button"
-              className="zr-icon zr-nb"
+              className="zr-icon zr-nb zc-note"
               aria-label={tr('zrAddNote')}
               aria-haspopup="menu"
               disabled={view === 'trash'}
