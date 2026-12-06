@@ -1371,15 +1371,15 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
       { key: 'fe', label: tr('zrExportLib'), ico: 'export', onPick: () => void expLib() }
     ]
     const mbEdit = (): CtxItem[] => [
-      { key: 'e1', label: tr('zmbUndo'), off: true },
-      { key: 'e2', label: tr('zmbRedo'), off: true },
+      { key: 'e1', label: tr('zmbUndo'), onPick: () => zrEdCmd('undo') },
+      { key: 'e2', label: tr('zmbRedo'), onPick: () => zrEdCmd('redo') },
       { key: 's1', sep: true },
-      { key: 'e3', label: tr('zmbCut'), off: true },
-      { key: 'e4', label: tr('zmbCopy'), off: true },
-      { key: 'e5', label: tr('zmbPaste'), off: true },
-      { key: 'e6', label: tr('zmbDelete'), off: true },
+      { key: 'e3', label: tr('zmbCut'), onPick: () => zrEdCmd('cut') },
+      { key: 'e4', label: tr('zmbCopy'), onPick: () => zrEdCmd('copy') },
+      { key: 'e5', label: tr('zmbPaste'), onPick: () => zrEdCmd('paste') },
+      { key: 'e6', label: tr('zmbDelete'), onPick: () => zrEdCmd('delete') },
       { key: 's2', sep: true },
-      { key: 'e7', label: tr('zmbSelAll'), off: true },
+      { key: 'e7', label: tr('zmbSelAll'), onPick: () => zrEdCmd('selectAll') },
       { key: 's3', sep: true },
       {
         key: 'e8',
@@ -1390,7 +1390,6 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
             if (el) el.focus()
           }, 240)
       },
-      { key: 'e9', label: tr('zmbAdvSearch'), off: true },
       { key: 's4', sep: true },
       { key: 'e10', label: tr('zlSettings'), ico: 'list', onPick: () => setZl('settings') }
     ]
@@ -1853,4 +1852,41 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
       {impMode && <ZrImport clip={impMode === 'clip'} getItems={() => itemsRef.current} newId={newId} onAdd={addIdent} onClose={() => setImpMode('')} />}
     </div>
   )
+}
+
+// ZEDIT-1: aksi menu Edit untuk kolom teks terakhir yang difokuskan
+let zrLastEd: HTMLInputElement | HTMLTextAreaElement | null = null
+if (typeof document !== 'undefined') {
+  document.addEventListener('focusin', (e) => {
+    const t = e.target as HTMLElement | null
+    if (!t) return
+    if (t.tagName === 'TEXTAREA') {
+      zrLastEd = t as HTMLTextAreaElement
+    } else if (t.tagName === 'INPUT') {
+      const ty = (t as HTMLInputElement).type
+      if (['text', 'search', 'url', 'tel', 'email', 'password', 'number'].indexOf(ty) >= 0) {
+        zrLastEd = t as HTMLInputElement
+      }
+    }
+  })
+}
+function zrEdCmd(cmd: string): void {
+  window.setTimeout(() => {
+    const el = zrLastEd
+    if (!el || !el.isConnected) return
+    el.focus()
+    if (cmd === 'paste') {
+      if (navigator.clipboard && navigator.clipboard.readText) {
+        navigator.clipboard
+          .readText()
+          .then((t) => {
+            el.focus()
+            document.execCommand('insertText', false, t)
+          })
+          .catch(() => {})
+      }
+      return
+    }
+    document.execCommand(cmd)
+  }, 240)
 }
