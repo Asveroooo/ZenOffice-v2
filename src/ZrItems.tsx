@@ -102,7 +102,7 @@ export function ZrItems(props: {
     return () => window.removeEventListener('zr-sort', h)
   }, [])
   const [open, setOpen] = useState<Record<string, boolean>>({})
-  // GLIDE-1 + GLIDE-2 + GLIDE-3 + GLIDE-5: sorotan biru meluncur, opak penuh tanpa kedip
+  // GLIDE-1 + GLIDE-2 + GLIDE-3 + GLIDE-5 + GLIDE-6: sorotan biru meluncur, opak penuh tanpa kedip
   const listRef = useRef<HTMLDivElement | null>(null)
   const glideEl = useRef<HTMLDivElement | null>(null)
   const glidePrev = useRef<{ top: number; h: number; sel: string } | null>(null)
@@ -144,9 +144,17 @@ export function ZrItems(props: {
     fadeAnim.current = null
     g.style.display = 'block'
     g.style.opacity = '1'
-    const cm = getComputedStyle(list).color.match(/[0-9.]+/g)
-    const lum = cm && cm.length >= 3 ? 0.299 * Number(cm[0]) + 0.587 * Number(cm[1]) + 0.114 * Number(cm[2]) : 0
-    g.style.mixBlendMode = lum < 140 ? 'multiply' : 'screen'
+    list.querySelectorAll('[data-glz]').forEach((el) => { const e = el as HTMLElement; e.style.zIndex = ''; if (e.getAttribute('data-glz') === 'p') e.style.position = ''; e.removeAttribute('data-glz') })
+    const gr = list.querySelector('.zr-row.sel') as HTMLElement | null
+    if (gr) {
+      if (getComputedStyle(gr).position === 'static') {
+        gr.style.position = 'relative'
+        gr.setAttribute('data-glz', 'p')
+      } else {
+        gr.setAttribute('data-glz', 'z')
+      }
+      gr.style.zIndex = '3'
+    }
     g.style.height = fromH + 'px'
     g.style.transform = 'translateY(' + fromTop + 'px)'
     const a = g.animate(
@@ -160,6 +168,7 @@ export function ZrItems(props: {
     a.onfinish = () => {
       list.classList.add('glide-end')
       list.classList.remove('gliding')
+      list.querySelectorAll('[data-glz]').forEach((el) => { const e = el as HTMLElement; e.style.zIndex = ''; if (e.getAttribute('data-glz') === 'p') e.style.position = ''; e.removeAttribute('data-glz') })
       a.cancel()
       g.style.display = 'none'
       if (glideAnim.current === a) glideAnim.current = null
