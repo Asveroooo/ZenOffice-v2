@@ -359,3 +359,10 @@
 .zr-ident .zr-id-ta{display:block;width:100%;box-sizing:border-box;height:120px;margin-top:6px;resize:vertical;font:inherit}
 .zr-id-msg{margin:8px 0 0;color:var(--zr-err,#e5736d)}
 .zr-ident .zr-da{margin-top:14px}
+/* WARNA-2 */.zr .zr-ni.k-lib{color:#2a8fe0}
+.zr .zr-ni.k-coll{color:#f2a42b}
+.zr .zr-ni.k-recent{color:#2fae66}
+.zr .zr-ni.k-unfiled{color:#8e63e0}
+.zr .zr-ni.k-trash{color:#e5534b}
+.zr .zr-row:not(.sel) .zr-ti{color:#f08a3c}
+.zr .zr-row:not(.sel) .zr-ti.book{color:#3b82f6}

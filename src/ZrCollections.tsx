@@ -36,7 +36,7 @@ const PATHS: Record<string, string> = {
 
 function Ico(props: { k: string }) {
   return (
-    <svg className="zr-ni" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg className={`zr-ni k-${props.k}`} width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d={PATHS[props.k]} />
     </svg>
   )
