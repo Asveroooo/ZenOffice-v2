@@ -359,7 +359,7 @@
 .zr-ident .zr-id-ta{display:block;width:100%;box-sizing:border-box;height:120px;margin-top:6px;resize:vertical;font:inherit}
 .zr-id-msg{margin:8px 0 0;color:var(--zr-err,#e5736d)}
 .zr-ident .zr-da{margin-top:14px}
-/* ZUI-17 */.zr{--zr-side:#eaf4fc;--zr-bar:#f4f9fd;--zr-tab:#d3e6f6;--zr-btn:#e0eef9;--zr-line:#d0e2f1;--zr-sel:#2a8fe0;--zr-mut:#5d7285;--zr-zebra:#f3f9fe;--zr-ico:#5a7a94;--zr-menu:#fbfdff}
-[data-theme="dark"] .zr{--zr-base:#1b1f24;--zr-side:#212a33;--zr-bar:#1e252c;--zr-tab:#33434f;--zr-btn:#2c3943;--zr-line:#33414c;--zr-mut:#9bb0c1;--zr-zebra:#20272e;--zr-ico:#9bb0c1;--zr-menu:#1f262c}
+/* WARNA-1 */.zr{--zr-base:#ffffff;--zr-side:#e9ebee;--zr-bar:#f5f6f8;--zr-tab:#d9dce1;--zr-btn:#e6e8ec;--zr-line:#d8dbe0;--zr-sel:#2a8fe0;--zr-mut:#666b72;--zr-zebra:#f6f7f9;--zr-ico:#5f646b;--zr-menu:#ffffff}
+[data-theme="dark"] .zr{--zr-base:#1d1d1f;--zr-side:#2b2b2e;--zr-bar:#252528;--zr-tab:#3e3e42;--zr-btn:#38383c;--zr-line:#3b3b3f;--zr-mut:#a0a0a6;--zr-zebra:#262629;--zr-ico:#a0a0a6;--zr-menu:#222225}
 .zr-sbox:focus-within{box-shadow:0 0 0 2px rgba(42,143,224,.3)}
 .zr-fi:focus{box-shadow:0 0 0 2px rgba(42,143,224,.3)}
