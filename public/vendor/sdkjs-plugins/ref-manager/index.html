@@ -434,6 +434,30 @@ button.p:active{background:var(--highlight-accent-button-pressed,#293f59);border
   var n = la;
   while (n && n !== row) { var nx = n.nextSibling; inn.appendChild(n); n = nx; }
   tg.onclick = function () { tg.classList.toggle("open", wrap.classList.toggle("open")); };
+  var pv = v, tries = 0, iv = setInterval(function () {
+    var x = "en";
+    try { x = String(window.Asc.plugin.info.lang || "en"); } catch (e) {}
+    if (/^zh.*(tw|hk|hant)/i.test(x)) x = "zh-TW"; else x = x.slice(0, 2).toLowerCase();
+    if (!T[x]) x = "en";
+    if (x !== pv) { pv = x; tg.textContent = T[x]; }
+    if (++tries > 40) clearInterval(iv);
+  }, 250); /* ZLANG-2a */
+})();
+</script>
+<script>
+/* ZLANG-2b */
+(function () {
+  var T = { en: "Style", id: "Gaya", zh: "样式", "zh-TW": "樣式", ms: "Gaya", ar: "النمط", es: "Estilo", fr: "Style", de: "Stil", pt: "Estilo", ru: "Стиль", ja: "スタイル", ko: "스타일", tr: "Stil" };
+  var lb = document.querySelector('label[for="st_q"]');
+  if (!lb) return;
+  var pv = "", tries = 0, iv = setInterval(function () {
+    var x = "en";
+    try { x = String(window.Asc.plugin.info.lang || "en"); } catch (e) {}
+    if (/^zh.*(tw|hk|hant)/i.test(x)) x = "zh-TW"; else x = x.slice(0, 2).toLowerCase();
+    if (!T[x]) x = "en";
+    if (x !== pv) { pv = x; lb.textContent = T[x]; }
+    if (++tries > 40) clearInterval(iv);
+  }, 250);
 })();
 </script>
 <script>
