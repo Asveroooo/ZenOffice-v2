@@ -135,6 +135,30 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
   const root = useRef<HTMLDivElement>(null)
   const [mode, setMode] = useState<Mode>(() => modeOf(window.innerWidth))
   const [sizes, setSizes] = useState<Sizes>(readSizes)
+  // MBAR-9: ukuran font daftar (7 tingkat, 2 = 100%)
+  const FSM = [0.8, 0.9, 1, 1.1, 1.2, 1.35, 1.5]
+  const [fsi, setFsi] = useState<number>(() => {
+    try {
+      const s = window.localStorage.getItem('oo-web-local-zr-fs')
+      if (s === null) return 2
+      const v = Number(s)
+      return Number.isInteger(v) && v >= 0 && v <= 6 ? v : 2
+    } catch {
+      return 2
+    }
+  })
+  function chFs(i: number) {
+    const n = Math.max(0, Math.min(6, i))
+    setFsi(n)
+    try {
+      window.localStorage.setItem('oo-web-local-zr-fs', String(n))
+    } catch {
+      /* abaikan */
+    }
+  }
+  useEffect(() => {
+    if (root.current) root.current.style.setProperty('--zr-fsm', String(FSM[fsi]))
+  }, [fsi])
   // MBAR-7: kepadatan daftar (Compact atau Comfortable)
   const [dens, setDens] = useState<'compact' | 'comfort'>(() => {
     try {
@@ -1314,10 +1338,10 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
         key: 'v3',
         label: tr('zmbFont'),
         sub: [
-          { key: 'v31', label: tr('zmbBigger'), off: true },
-          { key: 'v32', label: tr('zmbSmaller'), off: true },
+          { key: 'v31', label: tr('zmbBigger'), off: fsi >= 6, onPick: () => chFs(fsi + 1) },
+          { key: 'v32', label: tr('zmbSmaller'), off: fsi <= 0, onPick: () => chFs(fsi - 1) },
           { key: 's1', sep: true },
-          { key: 'v33', label: tr('zmbReset'), off: true }
+          { key: 'v33', label: tr('zmbReset'), off: fsi === 2, onPick: () => chFs(2) }
         ]
       },
       { key: 's1', sep: true },
