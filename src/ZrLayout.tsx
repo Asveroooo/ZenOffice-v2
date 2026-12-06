@@ -10,6 +10,10 @@ import { ZrReport } from './ZrReport'
 import { ZrExport } from './ZrExport'
 import { ZrBib } from './ZrBib'
 import { ZrIdent } from './ZrIdent'
+import { ZrImport } from './ZrImport'
+import { saveNative } from './nativeSave'
+import { nativeFilesOk } from './nativeFiles'
+import { toCslJson } from './refExport'
 import { pdfIdent } from './zrPdfId'
 import { zsToast } from './zsToast'
 import { zlabel } from './refSchemaL'
@@ -124,6 +128,7 @@ function modeOf(w: number): Mode {
 export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) => void }) {
   const [expIt, setExpIt] = useState<RefItem | null>(null) // ZEXP-1: popup Export Item
   const [bibIt, setBibIt] = useState<RefItem | null>(null) // ZBIB-1: popup Create Bibliography
+  const [impMode, setImpMode] = useState<'' | 'file' | 'clip'>('')
   const [idOpen, setIdOpen] = useState(false) // ZID-1: popup Add Item(s) by Identifier
   useTx()
   const { locale } = useLocale()
@@ -1097,6 +1102,39 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
   }
 
   // ZID-1: Add Item(s) by Identifier. Item hasil masuk ke koleksi yang sedang dibuka, item pertama dipilih.
+  // MBAR-4: Export Library (CSL JSON), sama dengan tampilan lama
+  async function expLib() {
+    const list = itemsRef.current
+    if (!list.length) {
+      zsToast(tr('refExpEmpty'))
+      return
+    }
+    const name = 'zenref-export.json'
+    const text = toCslJson(list)
+    try {
+      let saved = name
+      if (nativeFilesOk()) {
+        const buf = new TextEncoder().encode(text).buffer as ArrayBuffer
+        const r = await saveNative(name, buf, true)
+        if (!r) throw new Error('save: null')
+        if (r.name) saved = r.name
+      } else {
+        const u = URL.createObjectURL(new Blob([text], { type: 'application/json' }))
+        const a = document.createElement('a')
+        a.href = u
+        a.download = name
+        document.body.appendChild(a)
+        a.click()
+        a.remove()
+        setTimeout(() => URL.revokeObjectURL(u), 1000)
+      }
+      zsToast('\u2713 ' + tr('refExpOk', { n: String(list.length), name: saved }))
+    } catch (e) {
+      console.warn('MBAR-4 export', e)
+      zsToast(tr('refExpFail'))
+    }
+  }
+
   async function addIdent(fresh: RefItem[]): Promise<void> {
     if (!fresh.length) return
     const prev = itemsRef.current
@@ -1207,9 +1245,9 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
       { key: 's1', sep: true },
       { key: 'fc', label: tr('zrNewColl'), ico: 'coll', onPick: () => newColl(selColl ? selColl.id : '') },
       { key: 's2', sep: true },
-      { key: 'fim', label: tr('zmbImport'), off: true },
-      { key: 'fic', label: tr('zmbImportClip'), off: true },
-      { key: 'fe', label: tr('zrExportLib'), ico: 'export', off: true }
+      { key: 'fim', label: tr('zmbImport'), ico: 'file', onPick: () => setImpMode('file') },
+      { key: 'fic', label: tr('zmbImportClip'), ico: 'file', onPick: () => setImpMode('clip') },
+      { key: 'fe', label: tr('zrExportLib'), ico: 'export', onPick: () => void expLib() }
     ]
     const mbEdit = (): CtxItem[] => [
       { key: 'e1', label: tr('zmbUndo'), off: true },
@@ -1312,7 +1350,7 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
         { key: 'sy', label: tr('zrSync'), ico: 'sync', onPick: () => (getAccount() ? void doSync() : setZl('prompt')) },
         { key: 'st', label: tr('zlSettings'), ico: 'list', onPick: () => setZl('settings') },
         { key: 'nc', label: tr('zrNewColl'), ico: 'coll', onPick: () => newColl('') },
-        { key: 'el', label: tr('zrExportLib'), ico: 'export', off: true }
+        { key: 'el', label: tr('zrExportLib'), ico: 'export', onPick: () => void expLib() }
       ]
     if (ctx.k === 'coll')
       return [
@@ -1691,6 +1729,7 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
       {expIt && <ZrExport item={expIt} meta={meta} onClose={() => setExpIt(null)} />}
       {bibIt && <ZrBib item={bibIt} onClose={() => setBibIt(null)} />}
       {idOpen && <ZrIdent getItems={() => itemsRef.current} onAdd={addIdent} onClose={() => setIdOpen(false)} />}
+      {impMode && <ZrImport clip={impMode === 'clip'} getItems={() => itemsRef.current} newId={newId} onAdd={addIdent} onClose={() => setImpMode('')} />}
     </div>
   )
 }
