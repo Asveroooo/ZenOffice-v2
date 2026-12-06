@@ -669,11 +669,29 @@
     ZR.noBib = !zrOn("bib");
     refresh(T("ok"));
   }
+  // ZCITE-PV
+  function zrSegs(html) {
+    var out = [];
+    try {
+      var d = document.createElement("div");
+      d.innerHTML = String(html || "");
+      var walk = function (n, i, b) {
+        if (n.nodeType === 3) { if (n.nodeValue) out.push({ t: n.nodeValue, i: i, b: b }); return; }
+        if (n.nodeType !== 1) return;
+        var tg = n.tagName.toLowerCase(), st = n.style || {};
+        var ni = i || tg === "i" || tg === "em" || st.fontStyle === "italic";
+        var nb = b || tg === "b" || tg === "strong" || st.fontWeight === "bold";
+        for (var k = 0; k < n.childNodes.length; k++) walk(n.childNodes[k], ni, nb);
+      };
+      walk(d, false, false);
+    } catch (e) {}
+    return out;
+  }
   w.zrPreview = function (done) {
     var a = { id: "pv1", type: "book", title: "The Art of Scientific Writing", author: [{ family: "Miller", given: "Alan" }], publisher: "North Star Press", "publisher-place": "New York", issued: { "date-parts": [[2022]] } };
     var b = { id: "pv2", type: "article-journal", title: "Designing Better Research Workflows", author: [{ family: "Giannis", given: "Dara" }], "container-title": "Journal of Computational Biology", volume: "14", issue: "2", page: "101-118", issued: { "date-parts": [[2023]] } };
     loadAll().then(function (res) {
-      done(render([{ c: { item: a }, i: 0 }, { c: { item: b }, i: 1 }], res).bib);
+      var rr = render([{ c: { item: a }, i: 0 }, { c: { item: b }, i: 1 }], res); done(rr.bib, [zrSegs(rr.out[0]), zrSegs(rr.out[1])]);
     }).catch(function (e) { console.log("ZREF-PREF", e); done([]); });
   };
   function insert() { // REF8
