@@ -22,7 +22,7 @@ const ICO: Record<string, string> = {
 
 function Sub(props: { children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null)
-  const [st, setSt] = useState({ flip: false, dy: 0 })
+  const [st, setSt] = useState({ flip: false, dy: 0, mh: 0 })
   useLayoutEffect(() => {
     const el = ref.current
     const par = el ? el.parentElement : null
@@ -31,17 +31,19 @@ function Sub(props: { children: ReactNode }) {
     const hr = host.getBoundingClientRect()
     const pr = par.getBoundingClientRect()
     const w = el.offsetWidth
-    const h = el.offsetHeight
+    const h0 = el.offsetHeight
+    const mh = hr.height - 24
+    const h = Math.min(h0, mh)
     const rtl = document.documentElement.dir === 'rtl'
     const flip = rtl ? pr.left - w < hr.left + 4 : pr.right + w > hr.right - 4
     const top = pr.top - 5
     let dy = 0
     if (top + h > hr.bottom - 4) dy = hr.bottom - 4 - (top + h)
     if (top + dy < hr.top + 4) dy = hr.top + 4 - top
-    setSt({ flip, dy })
+    setSt({ flip, dy, mh: h0 > mh ? mh : 0 })
   }, [])
   return (
-    <div ref={ref} className={`zr-cx zr-cxsub${st.flip ? ' flip' : ''}`} style={{ marginTop: st.dy }} role="menu">
+    <div ref={ref} className={`zr-cx zr-cxsub${st.flip ? ' flip' : ''}`} style={{ marginTop: st.dy, ...(st.mh ? { maxHeight: st.mh, overflowY: 'auto' as const, overscrollBehavior: 'contain' as const } : {}) }} role="menu">
       {props.children}
     </div>
   )
