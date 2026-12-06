@@ -485,10 +485,11 @@
 .zr-list.glide-end .zr-row,.zr-list.glide-end .zr-row.sel{transition:none !important}
 /* GLIDE-7: bilah biru di belakang teks, meluncur lewat transition CSS */
 .zr-glide{display:block;opacity:0;z-index:1;transition:transform .3s cubic-bezier(.3,.8,.2,1),height .3s cubic-bezier(.3,.8,.2,1),opacity .15s ease;will-change:transform,height}
-.zr-list.pill-on .zr-row,.zr-list.pill-on .zr-row *{transition:color .15s ease .1s}
-.zr-list.pill-on .zr-row.sel,.zr-list.pill-on .zr-row.sel *{transition:color .15s ease .15s}
+.zr-list.pill-on .zr-row,.zr-list.pill-on .zr-row *{transition:color .08s ease 0s}
+.zr-list.pill-on .zr-row.sel,.zr-list.pill-on .zr-row.sel *{transition:color .1s ease .12s}
 .zr-list.pill-on .zr-row.sel{background:transparent !important}
 .zr-list.pill-on .zr-row>*{position:relative;z-index:2}
 /* GLIDE-8: teks baris tujuan tetap putih, tidak pernah gelap */
 /* GLIDE-9: baris tujuan langsung biru, teks putih tidak pernah hilang */
 /* GLIDE-10: satu bilah saja, warna teks tujuan ikut berubah halus saat bilah tiba */
+/* GLIDE-11: pergantian warna teks dipercepat */
