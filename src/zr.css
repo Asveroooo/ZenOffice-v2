@@ -402,3 +402,10 @@
 .zr .zr-sm{color:#2a8fe0}
 .zr .zr-sm svg:last-child{color:var(--zr-mut)}
 /* SORT-1 */.zr .zr-icon.zc-sort{color:#14a3a3}
+/* MBAR-1 */.zr-tabs{display:flex;align-items:center}
+.zr-mbar{flex:1;min-width:0;display:flex;align-items:center;gap:2px}
+.zr-mb{height:34px;min-width:36px;padding:0 12px;border:0;border-radius:6px;background:transparent;color:inherit;font:inherit;display:flex;align-items:center;justify-content:center;transition:background-color .15s ease,transform .12s ease}
+.zr-mb:hover,.zr-mb.on{background:var(--zr-tab)}
+.zr-mb:active{transform:scale(.96)}
+.zr-msync{flex:none;display:grid;place-items:center;width:38px;height:34px;margin-inline-end:6px;padding:0;border:0;border-radius:6px;background:transparent;color:#2fae66;transition:background-color .15s ease,transform .12s ease}
+.zr-msync:active{background:var(--zr-tab);transform:scale(.94)}

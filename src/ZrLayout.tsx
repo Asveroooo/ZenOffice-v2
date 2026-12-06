@@ -76,6 +76,12 @@ const CHV = (
   </svg>
 )
 
+const MBICO = (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" aria-hidden="true">
+    <path d="M4 7h16M4 12h16M4 17h16" />
+  </svg>
+)
+
 const NEWI = (
   <svg width="26" height="20" viewBox="0 0 30 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <path d="M5 3h8l5 5v4M5 3v16h6M13 3v5h5M17 17h6M20 14v6" />
@@ -1161,6 +1167,130 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
         { key: 'sd', label: tr('zrSrtDesc'), on: !sortS.asc, onPick: () => applySort({ col: sortS.col, asc: false }) }
       ]
     }
+    // MBAR-1: isi menu bar. Item yang fiturnya belum ada ditampilkan nonaktif.
+    const mbFile = (): CtxItem[] => [
+      {
+        key: 'fn',
+        label: tr('zrNewItem'),
+        ico: 'file',
+        sub: ['book', 'bookSection', 'document', 'journalArticle', 'newspaperArticle']
+          .filter((t) => ZTYPES.some((q) => q.id === t))
+          .map((t): CtxItem => ({ key: 'f' + t, label: zlabel('t', t, locale), ico: t === 'book' || t === 'bookSection' ? 'book' : 'file', onPick: () => newItemOf(t) }))
+      },
+      { key: 'fi', label: tr('zmbAddId'), ico: 'file', onPick: () => setIdOpen(true) },
+      {
+        key: 'fa',
+        label: tr('zmbAddAtt'),
+        ico: 'clip',
+        off: !cur,
+        sub: [
+          { key: 'fa1', label: tr('zrAttFile'), ico: 'file', onPick: () => addFile(cur ? cur.id : '') },
+          { key: 'fa2', label: tr('zrAttWeb'), ico: 'link', onPick: () => addWeb(cur ? cur.id : '') }
+        ]
+      },
+      {
+        key: 'fm',
+        label: tr('zmbNewNote'),
+        ico: 'note',
+        sub: [
+          { key: 'fm1', label: tr('zmbNoteStand'), ico: 'note', onPick: () => addNote('') },
+          { key: 'fm2', label: tr('zmbNoteItem'), ico: 'note', off: !cur, onPick: () => addNote(cur ? cur.id : '') }
+        ]
+      },
+      { key: 's1', sep: true },
+      { key: 'fc', label: tr('zrNewColl'), ico: 'coll', onPick: () => newColl(selColl ? selColl.id : '') },
+      { key: 's2', sep: true },
+      { key: 'fim', label: tr('zmbImport'), off: true },
+      { key: 'fic', label: tr('zmbImportClip'), off: true },
+      { key: 'fe', label: tr('zrExportLib'), ico: 'export', off: true }
+    ]
+    const mbEdit = (): CtxItem[] => [
+      { key: 'e1', label: tr('zmbUndo'), off: true },
+      { key: 'e2', label: tr('zmbRedo'), off: true },
+      { key: 's1', sep: true },
+      { key: 'e3', label: tr('zmbCut'), off: true },
+      { key: 'e4', label: tr('zmbCopy'), off: true },
+      { key: 'e5', label: tr('zmbPaste'), off: true },
+      { key: 'e6', label: tr('zmbDelete'), off: true },
+      { key: 's2', sep: true },
+      { key: 'e7', label: tr('zmbSelAll'), off: true },
+      { key: 's3', sep: true },
+      {
+        key: 'e8',
+        label: tr('zmbFind'),
+        onPick: () =>
+          void window.setTimeout(() => {
+            const el = document.querySelector('.zr .zr-si') as HTMLInputElement | null
+            if (el) el.focus()
+          }, 240)
+      },
+      { key: 'e9', label: tr('zmbAdvSearch'), off: true },
+      { key: 's4', sep: true },
+      { key: 'e10', label: tr('zlSettings'), ico: 'list', onPick: () => setZl('settings') }
+    ]
+    const mbView = (): CtxItem[] => [
+      {
+        key: 'v1',
+        label: tr('zmbLayout'),
+        sub: [
+          { key: 'v11', label: tr('zmbStd'), on: true, off: true },
+          { key: 'v12', label: tr('zmbStack'), off: true },
+          { key: 's1', sep: true },
+          { key: 'v13', label: tr('zmbCollPane'), on: true, off: true },
+          { key: 'v14', label: tr('zmbItemPane'), on: true, off: true },
+          { key: 'v15', label: tr('zmbTagSel'), on: true, off: true }
+        ]
+      },
+      {
+        key: 'v2',
+        label: tr('zmbDensity'),
+        sub: [
+          { key: 'v21', label: tr('zmbCompact'), off: true },
+          { key: 'v22', label: tr('zmbComfort'), on: true, off: true }
+        ]
+      },
+      {
+        key: 'v3',
+        label: tr('zmbFont'),
+        sub: [
+          { key: 'v31', label: tr('zmbBigger'), off: true },
+          { key: 'v32', label: tr('zmbSmaller'), off: true },
+          { key: 's1', sep: true },
+          { key: 'v33', label: tr('zmbReset'), off: true }
+        ]
+      },
+      { key: 's1', sep: true },
+      { key: 'v4', label: tr('zmbColumns'), off: true },
+      { key: 'v5', label: tr('zmbSort'), off: true },
+      { key: 's2', sep: true },
+      { key: 'v6', label: tr('zmbSubColl'), off: true }
+    ]
+    const mbTools = (): CtxItem[] => [
+      { key: 't1', label: tr('zmbRtf'), off: true },
+      { key: 's1', sep: true },
+      { key: 't2', label: tr('zmbConn'), off: true },
+      { key: 't3', label: tr('zmbPlugins'), off: true },
+      { key: 't4', label: tr('zmbDev'), off: true },
+      { key: 's2', sep: true },
+      { key: 't5', label: tr('zmbManAtt'), off: true }
+    ]
+    const mbHelp = (): CtxItem[] => [
+      { key: 'h1', label: tr('zmbDocs'), off: true },
+      { key: 'h2', label: tr('zmbAbout'), off: true }
+    ]
+    if (ctx.k === 'mfile') return mbFile()
+    if (ctx.k === 'medit') return mbEdit()
+    if (ctx.k === 'mview') return mbView()
+    if (ctx.k === 'mtools') return mbTools()
+    if (ctx.k === 'mhelp') return mbHelp()
+    if (ctx.k === 'mbar')
+      return [
+        { key: 'b1', label: tr('zmbFile'), sub: mbFile() },
+        { key: 'b2', label: tr('zmbEdit'), sub: mbEdit() },
+        { key: 'b3', label: tr('zmbView'), sub: mbView() },
+        { key: 'b4', label: tr('zmbTools'), sub: mbTools() },
+        { key: 'b5', label: tr('zmbHelp'), sub: mbHelp() }
+      ]
     if (ctx.k === 'newitem') {
       const fav = ['book', 'bookSection', 'document', 'journalArticle', 'newspaperArticle']
       const mk = (t: string): CtxItem => ({ key: 'n' + t, label: zlabel('t', t, locale), ico: t === 'book' || t === 'bookSection' ? 'book' : 'file', onPick: () => newItemOf(t) })
@@ -1341,10 +1471,40 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
     </>
   )
 
+  // MBAR-1: menu bar di baris atas
+  function mbOpen(k: string, el: HTMLElement) {
+    const r = el.getBoundingClientRect()
+    ctxOpen(k, '', document.documentElement.dir === 'rtl' ? r.right - 240 : r.left, r.bottom)
+  }
+  const mbBtn = (k: string, label: string) => (
+    <button type="button" key={k} className={`zr-mb${ctx && ctx.k === k ? ' on' : ''}`} aria-haspopup="menu" onClick={(e) => mbOpen(k, e.currentTarget)}>
+      {label}
+    </button>
+  )
+
   return (
     <div className={`zr zr-${mode}`} ref={root}>
       <div className="zr-tabs">
-        <span className="zr-tab">{tr('refT')}</span>
+        <div className="zr-mbar" role="menubar">
+          {mode === 'narrow' ? (
+            <button type="button" className={`zr-mb${ctx && ctx.k === 'mbar' ? ' on' : ''}`} aria-label={tr('zmbMenu')} aria-haspopup="menu" onClick={(e) => mbOpen('mbar', e.currentTarget)}>
+              {MBICO}
+            </button>
+          ) : (
+            <>
+              {mbBtn('mfile', tr('zmbFile'))}
+              {mbBtn('medit', tr('zmbEdit'))}
+              {mbBtn('mview', tr('zmbView'))}
+              {mbBtn('mtools', tr('zmbTools'))}
+              {mbBtn('mhelp', tr('zmbHelp'))}
+            </>
+          )}
+        </div>
+        <button type="button" className="zr-msync" aria-label={tr('zrSync')} onClick={() => (getAccount() ? void doSync() : setZl('prompt'))}>
+          <svg className={sy && sy.busy ? 'zl-spin' : ''} width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M20 11a8 8 0 0 0-14-4L4 9M4 4v5h5M4 13a8 8 0 0 0 14 4l2-2M20 20v-5h-5" />
+          </svg>
+        </button>
         <button type="button" className="zr-btn" onClick={props.onLegacy}>
           {tr('layout')}
         </button>
@@ -1519,7 +1679,7 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
           onClose={() => setPickFor('')}
         />
       )}
-      {ctx && <ZrCtx key={ctx.k + ctx.id + ctx.x + ctx.y} x={ctx.x} y={ctx.y} items={ctxList()} label={ctx.k === 'sort' ? tr('zrSrtBy') : ctx.k === 'smode' ? tr('zrSearchMode') : ctx.k === 'newitem' ? tr('zrNewItem') : ctx.k === 'tbatt' ? tr('zrAddAttach') : ctx.k === 'newnote' ? tr('zrAddNote') : ctx.k === 'newatt' ? tr('zrAddAttach') : ctx.k === 'item' || ctx.k === 'trash' ? tr('zrItemActions') : tr('zrCollActions')} scroll={ctx.k === 'newitem'} inline={mode === 'narrow'} onClose={() => setCtx(null)} />}
+      {ctx && <ZrCtx key={ctx.k + ctx.id + ctx.x + ctx.y} x={ctx.x} y={ctx.y} items={ctxList()} label={ctx.k === 'sort' ? tr('zrSrtBy') : ctx.k.indexOf('m') === 0 && ctx.k !== 'smode' ? tr('zmbMenu') : ctx.k === 'smode' ? tr('zrSearchMode') : ctx.k === 'newitem' ? tr('zrNewItem') : ctx.k === 'tbatt' ? tr('zrAddAttach') : ctx.k === 'newnote' ? tr('zrAddNote') : ctx.k === 'newatt' ? tr('zrAddAttach') : ctx.k === 'item' || ctx.k === 'trash' ? tr('zrItemActions') : tr('zrCollActions')} scroll={ctx.k === 'newitem'} inline={mode === 'narrow'} onClose={() => setCtx(null)} />}
       {rep && <ZrReport item={rep} onClose={() => setRep(null)} />}
       {expIt && <ZrExport item={expIt} meta={meta} onClose={() => setExpIt(null)} />}
       {bibIt && <ZrBib item={bibIt} onClose={() => setBibIt(null)} />}
