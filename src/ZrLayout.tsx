@@ -226,6 +226,28 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
     }
     paneTm.current = window.setTimeout(() => setPaneT(false), 320)
   }
+  // MBAR-15: tata letak Standard atau Stacked (mode lebar)
+  const [stack, setStack] = useState<boolean>(() => {
+    try {
+      return window.localStorage.getItem('oo-web-local-zr-layout') === 'stack'
+    } catch {
+      return false
+    }
+  })
+  const [layT, setLayT] = useState(false)
+  const layTm = useRef(0)
+  function chLay(st: boolean) {
+    if (st === stack) return
+    window.clearTimeout(layTm.current)
+    setLayT(true)
+    setStack(st)
+    try {
+      window.localStorage.setItem('oo-web-local-zr-layout', st ? 'stack' : 'std')
+    } catch {
+      /* abaikan */
+    }
+    layTm.current = window.setTimeout(() => setLayT(false), 300)
+  }
   function chDens(v: 'compact' | 'comfort') {
     setDens(v)
     try {
@@ -1377,8 +1399,8 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
         key: 'v1',
         label: tr('zmbLayout'),
         sub: [
-          { key: 'v11', label: tr('zmbStd'), on: true, off: true },
-          { key: 'v12', label: tr('zmbStack'), off: true },
+          { key: 'v11', label: tr('zmbStd'), on: !stack, off: mode !== 'wide', onPick: () => chLay(false) },
+          { key: 'v12', label: tr('zmbStack'), on: stack, off: mode !== 'wide', onPick: () => chLay(true) },
           { key: 's1', sep: true },
           { key: 'v13', label: tr('zmbCollPane'), on: !hideC, off: mode !== 'wide', onPick: () => chPaneC(hideC) },
           { key: 'v14', label: tr('zmbItemPane'), on: !hideI, off: mode === 'narrow', onPick: () => chPaneI(hideI) },
@@ -1627,7 +1649,7 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
   )
 
   return (
-    <div className={`zr zr-${mode}${dens === 'compact' ? ' zr-dn-compact' : ''}${hideC ? ' zr-hide-c' : ''}${hideI ? ' zr-hide-i' : ''}${hideT ? ' zr-hide-t' : ''}${paneT ? ' zr-pane-t' : ''}`} ref={root}>
+    <div className={`zr zr-${mode}${dens === 'compact' ? ' zr-dn-compact' : ''}${hideC ? ' zr-hide-c' : ''}${hideI ? ' zr-hide-i' : ''}${hideT ? ' zr-hide-t' : ''}${stack ? ' zr-stack' : ''}${layT ? ' zr-lay-t' : ''}${paneT ? ' zr-pane-t' : ''}`} ref={root}>
       <div className="zr-tabs">
         <div className="zr-mbar" role="menubar">
           {mode === 'narrow' ? (
