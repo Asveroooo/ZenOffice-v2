@@ -120,7 +120,7 @@ export function ZrCtx(props: { x: number; y: number; items: CtxItem[]; label: st
             {it.on !== undefined ? (
               <span className="zr-ck" aria-hidden="true">{it.on ? '✓' : ''}</span>
             ) : (
-              <svg className="zr-cxg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <svg className={`zr-cxg cg-${it.ico || 'x'}`} width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 {it.ico && ICO[it.ico] ? <path d={ICO[it.ico]} /> : null}
               </svg>
             )}

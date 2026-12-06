@@ -38,10 +38,23 @@ const P_CHV = 'M6 9l6 6 6-6'
 const P_REL = 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1'
 const P_DOC = 'M6 3h8l5 5v13H6zM14 3v5h5M9 12h7M9 16h7'
 
+// WARNA-5: kelas warna ikon menurut bentuk jalurnya.
+function sicK(d: string): string {
+  if (d === P_TAG) return 'si-tag'
+  if (d === P_COLL) return 'si-coll'
+  if (d === P_LIB) return 'si-lib'
+  if (d === P_REL) return 'si-rel'
+  if (d === P_DOC) return 'si-doc'
+  if (d.indexOf('M10 14a4') === 0) return 'si-link'
+  if (d.indexOf('M5 3h14v12') === 0) return 'si-note'
+  if (d.indexOf('M20 11l-8.5') === 0) return 'si-att'
+  return ''
+}
+
 function SIco(p: { d: string; s?: number }) {
   const s = p.s || 18
   return (
-    <svg className="zr-sic" width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg className={`zr-sic ${sicK(p.d)}`} width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d={p.d} />
     </svg>
   )
