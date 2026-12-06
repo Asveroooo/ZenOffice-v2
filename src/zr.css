@@ -469,3 +469,11 @@
 .zr-table.multi.leaving .zr-row.sel:not(.msel){background:var(--zr-sel);color:#fff}
 /* ZMS-6 */
 .zr-msbar button{white-space:nowrap}
+/* GLIDE-1: perpindahan item terpilih lebih cepat, sorotan meluncur */
+.zr-row{transition:background-color .1s ease-out,color .1s ease-out}
+.zr-row.sel{transition-duration:.05s}
+.zr-table.multi .zr-row{transition:background-color .2s ease,color .2s ease}
+.zr-list{position:relative}
+.zr-glide{position:absolute;top:0;left:0;right:0;height:0;display:none;background:var(--zr-sel);pointer-events:none;z-index:2;opacity:0;will-change:transform,height}
+.zr-list.gliding .zr-row.sel{background:transparent;color:inherit}
+.zr-list.gliding .zr-row.sel .zr-ti{color:inherit}

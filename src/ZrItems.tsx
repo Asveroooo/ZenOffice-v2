@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useRef, useState, type CSSProperties } from 'react'
+import { Fragment, useEffect, useRef, useState, type CSSProperties, useLayoutEffect } from 'react'
 import { tr, useTx } from './tx'
 import { useLocale } from './i18n'
 import { zlabel } from './refSchemaL'
@@ -102,6 +102,69 @@ export function ZrItems(props: {
     return () => window.removeEventListener('zr-sort', h)
   }, [])
   const [open, setOpen] = useState<Record<string, boolean>>({})
+  // GLIDE-1: sorotan biru meluncur ke item yang baru dipilih
+  const listRef = useRef<HTMLDivElement | null>(null)
+  const glideEl = useRef<HTMLDivElement | null>(null)
+  const glidePrev = useRef<{ top: number; h: number; sel: string } | null>(null)
+  const glideAnim = useRef<Animation | null>(null)
+  const fadeAnim = useRef<Animation | null>(null)
+  useLayoutEffect(() => {
+    const list = listRef.current
+    const g = glideEl.current
+    if (!list || !g) return
+    const prev = glidePrev.current
+    const changed = !!prev && prev.sel !== props.sel && !props.multi
+    if (changed) list.classList.add('gliding')
+    const row = props.multi ? null : (list.querySelector('.zr-row.sel') as HTMLElement | null)
+    let now: { top: number; h: number; sel: string } | null = null
+    if (row) {
+      const lr = list.getBoundingClientRect()
+      const r = row.getBoundingClientRect()
+      now = { top: r.top - lr.top + list.scrollTop - list.clientTop, h: r.height, sel: props.sel }
+    }
+    glidePrev.current = now
+    const dist = prev && now ? Math.abs(now.top - prev.top) : 0
+    if (!changed || !prev || !now || dist < 2 || dist > 6000 || typeof g.animate !== 'function') {
+      if (changed) list.classList.remove('gliding')
+      return
+    }
+    let fromTop = prev.top
+    let fromH = prev.h
+    if (glideAnim.current && glideAnim.current.playState === 'running') {
+      try {
+        fromTop = new DOMMatrixReadOnly(getComputedStyle(g).transform).m42
+        fromH = g.getBoundingClientRect().height
+      } catch {
+        fromTop = prev.top
+      }
+    }
+    if (glideAnim.current) glideAnim.current.cancel()
+    if (fadeAnim.current) fadeAnim.current.cancel()
+    glideAnim.current = null
+    fadeAnim.current = null
+    g.style.display = 'block'
+    const a = g.animate(
+      [
+        { transform: `translateY(${fromTop}px)`, height: `${fromH}px`, opacity: 0.9 },
+        { opacity: 0.55, offset: 0.3 },
+        { transform: `translateY(${now.top}px)`, height: `${now.h}px`, opacity: 0.55 }
+      ],
+      { duration: 220, easing: 'cubic-bezier(.22,.8,.24,1)', fill: 'forwards' }
+    )
+    glideAnim.current = a
+    a.onfinish = () => {
+      list.classList.remove('gliding')
+      const f = g.animate([{ opacity: 0.55 }, { opacity: 0 }], { duration: 110, easing: 'ease-out', fill: 'forwards' })
+      fadeAnim.current = f
+      f.onfinish = () => {
+        a.cancel()
+        f.cancel()
+        g.style.display = 'none'
+        if (glideAnim.current === a) glideAnim.current = null
+        if (fadeAnim.current === f) fadeAnim.current = null
+      }
+    }
+  })
   const [closing, setClosing] = useState<Record<string, boolean>>({})
   const press = useRef(makePress()).current
   const notes = props.notes || []
@@ -238,7 +301,7 @@ export function ZrItems(props: {
         {head('creator', tr('citeAuthor'))}
         {head('year', tr('zrColYear'))}
       </div>
-      <div className="zr-list">
+      <div className="zr-list" ref={listRef}>
         {tops.map((t) => {
           const x = t.x
           if (!x) return t.a ? attRow(t.a, '', 0, true) : noteRow(t.n as Note, false)
@@ -276,6 +339,7 @@ export function ZrItems(props: {
         })}
         {props.state === 'err' && <div className="zr-note">{tr('refLoadFail')}</div>}
         {props.state === 'ok' && !tops.length && <div className="zr-note">{tr('refEmpty')}</div>}
+        <div className="zr-glide" ref={glideEl} aria-hidden="true" />
       </div>
     </div>
   )
