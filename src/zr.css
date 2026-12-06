@@ -477,3 +477,7 @@
 .zr-glide{position:absolute;top:0;left:0;right:0;height:0;display:none;background:var(--zr-sel);pointer-events:none;z-index:2;opacity:0;will-change:transform,height}
 .zr-list.gliding .zr-row.sel{background:transparent;color:inherit}
 .zr-list.gliding .zr-row.sel .zr-ti{color:inherit}
+/* GLIDE-4: saat meluncur, semua baris tanpa transisi supaya tidak ada bayangan biru */
+.zr-list.gliding .zr-row,.zr-list.gliding .zr-row.sel{transition:none !important}
+.zr-list.gliding .zr-row.sel{background:transparent !important;color:inherit !important}
+.zr-list.gliding .zr-row.sel .zr-ti{color:inherit !important}
