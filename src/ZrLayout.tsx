@@ -1168,14 +1168,21 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
       ]
     }
     // MBAR-1: isi menu bar. Item yang fiturnya belum ada ditampilkan nonaktif.
+    const newItemSub = (): CtxItem[] => {
+      const fav = ['book', 'bookSection', 'document', 'journalArticle', 'newspaperArticle']
+      const mk = (t: string): CtxItem => ({ key: 'f' + t, label: zlabel('t', t, locale), ico: t === 'book' || t === 'bookSection' ? 'book' : 'file', onPick: () => newItemOf(t) })
+      const rest = ZTYPES.map((t) => t.id)
+        .filter((t) => fav.indexOf(t) < 0)
+        .map(mk)
+        .sort((a, b) => (a.label || '').localeCompare(b.label || '', locale))
+      return [...fav.filter((t) => ZTYPES.some((q) => q.id === t)).map(mk), { key: 'fsp', sep: true }, ...rest]
+    }
     const mbFile = (): CtxItem[] => [
       {
         key: 'fn',
         label: tr('zrNewItem'),
         ico: 'file',
-        sub: ['book', 'bookSection', 'document', 'journalArticle', 'newspaperArticle']
-          .filter((t) => ZTYPES.some((q) => q.id === t))
-          .map((t): CtxItem => ({ key: 'f' + t, label: zlabel('t', t, locale), ico: t === 'book' || t === 'bookSection' ? 'book' : 'file', onPick: () => newItemOf(t) }))
+        sub: newItemSub(),
       },
       { key: 'fi', label: tr('zmbAddId'), ico: 'file', onPick: () => setIdOpen(true) },
       {
