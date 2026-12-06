@@ -629,5 +629,8 @@ const P: Record<string, string> = {
   "zmbManAtt": "Urus Lampiran",
   "zmbDocs": "Dokumentasi",
   "zmbAbout": "Perihal ZenRef",
+  "lastPageMsg": "Gembira jumpa awak lagi! Terakhir disunting di halaman {p}. Pergi ke sana?",
+  "lastPageGo": "Pergi",
+  "lastPageNo": "Tutup",
 }
 export default P

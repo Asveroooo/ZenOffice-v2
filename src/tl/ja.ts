@@ -629,5 +629,8 @@ const P: Record<string, string> = {
   "zmbManAtt": "添付ファイルの管理",
   "zmbDocs": "ドキュメント",
   "zmbAbout": "ZenRef について",
+  "lastPageMsg": "おかえりなさい！最後の編集はページ {p} です。移動しますか？",
+  "lastPageGo": "移動",
+  "lastPageNo": "閉じる",
 }
 export default P

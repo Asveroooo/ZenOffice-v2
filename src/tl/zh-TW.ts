@@ -629,5 +629,8 @@ const P: Record<string, string> = {
   "zmbManAtt": "管理附件",
   "zmbDocs": "說明文件",
   "zmbAbout": "關於 ZenRef",
+  "lastPageMsg": "很高興再次見到你！你上次編輯到第 {p} 頁。要跳轉過去嗎？",
+  "lastPageGo": "前往",
+  "lastPageNo": "關閉",
 }
 export default P
