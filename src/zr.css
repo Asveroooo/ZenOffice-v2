@@ -463,3 +463,7 @@
 .zr-table.multi.leaving .zr-row .zr-c.title::before{width:0;margin-inline-end:0;border-width:0;opacity:0;transform:scale(.4);background:transparent;box-shadow:none}
 .zr-table.multi.leaving .zr-list{padding-bottom:0}
 .zr-msbar.out{animation-duration:.28s}
+/* ZMS-5 */
+.zr-table.multi.leaving .zr-row.msel.sel{background:var(--zr-sel);color:#fff}
+.zr-table.multi.leaving .zr-row.msel.sel .zr-ti{color:#fff}
+.zr-table.multi.leaving .zr-row.sel:not(.msel){background:var(--zr-sel);color:#fff}

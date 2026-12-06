@@ -1231,7 +1231,7 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
       if (mTok.current !== t) return
       setMulti(null)
       setBarOut(false)
-    }, 300)
+    }, 260)
   }
   function mAll() {
     if (view === 'trash') return

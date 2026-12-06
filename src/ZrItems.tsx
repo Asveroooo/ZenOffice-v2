@@ -246,7 +246,7 @@ export function ZrItems(props: {
             <Fragment key={x.id}>
               <button
                 type="button"
-                className={`zr-row${props.multi ? (props.multi.indexOf(x.id) >= 0 ? ' msel' : '') : props.sel === x.id ? ' sel' : ''}`}
+                className={`zr-row${props.multi ? (props.multi.indexOf(x.id) >= 0 ? ' msel' : '') + (props.barOut && props.sel === x.id ? ' sel' : '') : props.sel === x.id ? ' sel' : ''}`}
                 aria-pressed={props.sel === x.id}
                 onPointerDown={(e) => press.down(e, (px, py) => (props.onCtx ? props.onCtx(x.id, px, py) : undefined))}
                 onPointerMove={press.move}
