@@ -135,6 +135,22 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
   const root = useRef<HTMLDivElement>(null)
   const [mode, setMode] = useState<Mode>(() => modeOf(window.innerWidth))
   const [sizes, setSizes] = useState<Sizes>(readSizes)
+  // MBAR-7: kepadatan daftar (Compact atau Comfortable)
+  const [dens, setDens] = useState<'compact' | 'comfort'>(() => {
+    try {
+      return window.localStorage.getItem('oo-web-local-zr-dens') === 'compact' ? 'compact' : 'comfort'
+    } catch {
+      return 'comfort'
+    }
+  })
+  function chDens(v: 'compact' | 'comfort') {
+    setDens(v)
+    try {
+      window.localStorage.setItem('oo-web-local-zr-dens', v)
+    } catch {
+      /* abaikan */
+    }
+  }
   const [drawer, setDrawer] = useState(false)
   const drag = useRef<{ side: Side; x: number; w: number } | null>(null)
   const [items, setItems] = useState<RefItem[]>([])
@@ -1290,8 +1306,8 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
         key: 'v2',
         label: tr('zmbDensity'),
         sub: [
-          { key: 'v21', label: tr('zmbCompact'), off: true },
-          { key: 'v22', label: tr('zmbComfort'), on: true, off: true }
+          { key: 'v21', label: tr('zmbCompact'), on: dens === 'compact', onPick: () => chDens('compact') },
+          { key: 'v22', label: tr('zmbComfort'), on: dens === 'comfort', onPick: () => chDens('comfort') }
         ]
       },
       {
@@ -1528,7 +1544,7 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
   )
 
   return (
-    <div className={`zr zr-${mode}`} ref={root}>
+    <div className={`zr zr-${mode}${dens === 'compact' ? ' zr-dn-compact' : ''}`} ref={root}>
       <div className="zr-tabs">
         <div className="zr-mbar" role="menubar">
           {mode === 'narrow' ? (
