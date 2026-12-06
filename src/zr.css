@@ -416,6 +416,6 @@
 /* MBAR-6 */.zr-imp{gap:6px}
 .zr-imp>.zr-dl,.zr-imp>.zr-btn,.zr-imp>.zr-id-ta{margin:0}
 .zr-imp>.zr-btn{min-height:34px;padding-block:4px}
-/* MBAR-7 */.zr-dn-compact .zr-row{min-height:28px}
-.zr-dn-compact .zr-th{height:28px}
-.zr-dn-compact .zr-nl{min-height:28px}
+/* MBAR-7 */.zr-dn-compact .zr-row{min-height:34px}
+.zr-dn-compact .zr-th{height:32px}
+.zr-dn-compact .zr-nl{min-height:30px}
