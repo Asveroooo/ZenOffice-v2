@@ -1325,6 +1325,7 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
     if (a === 'copy') mCopy(false)
     else if (a === 'cut') mCopy(true)
     else if (a === 'del') mDel()
+    else if (a === 'all') mAll()
     else mExit()
   }
 
@@ -1499,8 +1500,6 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
     ]
     const mbEdit = (): CtxItem[] => [
       // ZMS-3: Undo/Redo/Cut/Copy/Paste/Delete dipindah ke bilah pilih dan menu koleksi
-      { key: 'e7', label: tr('zmbSelAll'), onPick: () => mAll() },
-      { key: 's3', sep: true },
       {
         key: 'e8',
         label: tr('zmbFind'),

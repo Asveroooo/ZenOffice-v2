@@ -226,6 +226,7 @@ export function ZrItems(props: {
       {props.multi && (
         <div className={`zr-msbar${props.barOut ? ' out' : ''}`}>
           <span className="zr-mcnt">{tr('zmsCount', { n: String(props.multi.length) })}</span>
+          <button type="button" onClick={() => props.onMAct && props.onMAct('all')}>{tr('zmbSelAll')}</button>
           <button type="button" disabled={!props.multi.length} onClick={() => props.onMAct && props.onMAct('copy')}>{tr('zmbCopy')}</button>
           <button type="button" disabled={!props.multi.length} onClick={() => props.onMAct && props.onMAct('cut')}>{tr('zmbCut')}</button>
           <button type="button" disabled={!props.multi.length} onClick={() => props.onMAct && props.onMAct('del')}>{tr('zmbDelete')}</button>

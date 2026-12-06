@@ -467,3 +467,5 @@
 .zr-table.multi.leaving .zr-row.msel.sel{background:var(--zr-sel);color:#fff}
 .zr-table.multi.leaving .zr-row.msel.sel .zr-ti{color:#fff}
 .zr-table.multi.leaving .zr-row.sel:not(.msel){background:var(--zr-sel);color:#fff}
+/* ZMS-6 */
+.zr-msbar button{white-space:nowrap}
