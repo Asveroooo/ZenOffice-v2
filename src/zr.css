@@ -481,3 +481,5 @@
 .zr-list.gliding .zr-row,.zr-list.gliding .zr-row.sel{transition:none !important}
 .zr-list.gliding .zr-row.sel{background:transparent !important;color:inherit !important}
 .zr-list.gliding .zr-row.sel .zr-ti{color:inherit !important}
+/* GLIDE-5: pergantian bilah ke baris biru seketika, teks tetap terlihat */
+.zr-list.glide-end .zr-row,.zr-list.glide-end .zr-row.sel{transition:none !important}

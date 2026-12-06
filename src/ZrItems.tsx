@@ -102,7 +102,7 @@ export function ZrItems(props: {
     return () => window.removeEventListener('zr-sort', h)
   }, [])
   const [open, setOpen] = useState<Record<string, boolean>>({})
-  // GLIDE-1 + GLIDE-2 + GLIDE-3: sorotan biru meluncur, opak penuh tanpa kedip
+  // GLIDE-1 + GLIDE-2 + GLIDE-3 + GLIDE-5: sorotan biru meluncur, opak penuh tanpa kedip
   const listRef = useRef<HTMLDivElement | null>(null)
   const glideEl = useRef<HTMLDivElement | null>(null)
   const glidePrev = useRef<{ top: number; h: number; sel: string } | null>(null)
@@ -144,6 +144,9 @@ export function ZrItems(props: {
     fadeAnim.current = null
     g.style.display = 'block'
     g.style.opacity = '1'
+    const cm = getComputedStyle(list).color.match(/[0-9.]+/g)
+    const lum = cm && cm.length >= 3 ? 0.299 * Number(cm[0]) + 0.587 * Number(cm[1]) + 0.114 * Number(cm[2]) : 0
+    g.style.mixBlendMode = lum < 140 ? 'multiply' : 'screen'
     g.style.height = fromH + 'px'
     g.style.transform = 'translateY(' + fromTop + 'px)'
     const a = g.animate(
@@ -155,16 +158,12 @@ export function ZrItems(props: {
     )
     glideAnim.current = a
     a.onfinish = () => {
+      list.classList.add('glide-end')
       list.classList.remove('gliding')
-      const f = g.animate([{ opacity: 1 }, { opacity: 1, offset: 0.4 }, { opacity: 0 }], { duration: 150, easing: 'ease-out', fill: 'forwards' })
-      fadeAnim.current = f
-      f.onfinish = () => {
-        a.cancel()
-        f.cancel()
-        g.style.display = 'none'
-        if (glideAnim.current === a) glideAnim.current = null
-        if (fadeAnim.current === f) fadeAnim.current = null
-      }
+      a.cancel()
+      g.style.display = 'none'
+      if (glideAnim.current === a) glideAnim.current = null
+      requestAnimationFrame(() => requestAnimationFrame(() => list.classList.remove('glide-end')))
     }
   })
   const [closing, setClosing] = useState<Record<string, boolean>>({})
