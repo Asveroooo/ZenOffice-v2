@@ -44,7 +44,7 @@
 .zr-ti.book{color:var(--zr-sel)}
 .zr-row.sel .zr-ti{color:#fff}
 .zr-note{padding:24px;color:var(--zr-mut);text-align:center}
-.zr-title{margin:0;padding:12px;border-bottom:1px solid var(--zr-line);font-size:calc(15px * var(--zr-fsm,1));overflow-wrap:anywhere}
+.zr-title{margin:0;padding:12px;border-bottom:1px solid var(--zr-line);font-size:20px;line-height:1.3;overflow-wrap:anywhere}
 .zr-list{animation:zr-in .25s ease}
 .zr-title{animation:zr-in .2s ease}
 .zr-row,.zr-th{transition:background-color .15s ease,color .15s ease}
