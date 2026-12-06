@@ -632,5 +632,7 @@ const P: Record<string, string> = {
   "lastPageMsg": "很高兴再次见到你！你上次编辑到第 {p} 页。要跳转过去吗？",
   "lastPageGo": "前往",
   "lastPageNo": "关闭",
+  "lastPageHi": "很高兴再次见到你！",
+  "lastPageText": "你上次编辑到第 {p} 页。要跳转过去吗？",
 }
 export default P

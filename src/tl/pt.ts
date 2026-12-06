@@ -632,5 +632,7 @@ const P: Record<string, string> = {
   "lastPageMsg": "Bom ver você de novo! Última edição na página {p}. Ir para lá?",
   "lastPageGo": "Ir",
   "lastPageNo": "Fechar",
+  "lastPageHi": "Bom ver você de novo!",
+  "lastPageText": "Última edição na página {p}. Ir para lá?",
 }
 export default P
