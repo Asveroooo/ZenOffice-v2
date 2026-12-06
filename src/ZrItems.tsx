@@ -102,78 +102,46 @@ export function ZrItems(props: {
     return () => window.removeEventListener('zr-sort', h)
   }, [])
   const [open, setOpen] = useState<Record<string, boolean>>({})
-  // GLIDE-1 + GLIDE-2 + GLIDE-3 + GLIDE-5 + GLIDE-6: sorotan biru meluncur, opak penuh tanpa kedip
+  // GLIDE-7: sorotan biru meluncur di belakang teks (cara sama dengan zs-nav-pill di Settings)
   const listRef = useRef<HTMLDivElement | null>(null)
   const glideEl = useRef<HTMLDivElement | null>(null)
-  const glidePrev = useRef<{ top: number; h: number; sel: string } | null>(null)
-  const glideAnim = useRef<Animation | null>(null)
-  const fadeAnim = useRef<Animation | null>(null)
+  const glideSeen = useRef(false)
+  const glideSel = useRef<string | null>(null)
+  const glideTimer = useRef<number>(0)
   useLayoutEffect(() => {
     const list = listRef.current
     const g = glideEl.current
     if (!list || !g) return
-    const prev = glidePrev.current
-    const changed = !!prev && prev.sel !== props.sel && !props.multi
-    if (changed) list.classList.add('gliding')
     const row = props.multi ? null : (list.querySelector('.zr-row.sel') as HTMLElement | null)
-    let now: { top: number; h: number; sel: string } | null = null
-    if (row) {
-      const lr = list.getBoundingClientRect()
-      const r = row.getBoundingClientRect()
-      now = { top: r.top - lr.top + list.scrollTop - list.clientTop, h: r.height, sel: props.sel }
-    }
-    glidePrev.current = now
-    const dist = prev && now ? Math.abs(now.top - prev.top) : 0
-    if (!changed || !prev || !now || dist < 2 || dist > 6000 || typeof g.animate !== 'function') {
-      if (changed) list.classList.remove('gliding')
+    if (!row) {
+      list.classList.remove('pill-on')
+      list.classList.remove('pill-moving')
+      g.style.opacity = '0'
+      glideSeen.current = false
+      glideSel.current = null
       return
     }
-    let fromTop = prev.top
-    let fromH = prev.h
-    if (glideAnim.current && glideAnim.current.playState === 'running') {
-      try {
-        fromTop = new DOMMatrixReadOnly(getComputedStyle(g).transform).m42
-        fromH = g.getBoundingClientRect().height
-      } catch {
-        fromTop = prev.top
-      }
-    }
-    if (glideAnim.current) glideAnim.current.cancel()
-    if (fadeAnim.current) fadeAnim.current.cancel()
-    glideAnim.current = null
-    fadeAnim.current = null
-    g.style.display = 'block'
+    const lr = list.getBoundingClientRect()
+    const r = row.getBoundingClientRect()
+    const top = r.top - lr.top + list.scrollTop - list.clientTop
+    const first = !glideSeen.current
+    const moved = !first && glideSel.current !== props.sel
+    if (first) g.style.transition = 'none'
+    g.style.height = r.height + 'px'
+    g.style.transform = 'translateY(' + top + 'px)'
     g.style.opacity = '1'
-    list.querySelectorAll('[data-glz]').forEach((el) => { const e = el as HTMLElement; e.style.zIndex = ''; if (e.getAttribute('data-glz') === 'p') e.style.position = ''; e.removeAttribute('data-glz') })
-    const gr = list.querySelector('.zr-row.sel') as HTMLElement | null
-    if (gr) {
-      if (getComputedStyle(gr).position === 'static') {
-        gr.style.position = 'relative'
-        gr.setAttribute('data-glz', 'p')
-      } else {
-        gr.setAttribute('data-glz', 'z')
-      }
-      gr.style.zIndex = '3'
+    list.classList.add('pill-on')
+    if (moved) {
+      list.classList.add('pill-moving')
+      window.clearTimeout(glideTimer.current)
+      glideTimer.current = window.setTimeout(() => list.classList.remove('pill-moving'), 300)
     }
-    g.style.height = fromH + 'px'
-    g.style.transform = 'translateY(' + fromTop + 'px)'
-    const a = g.animate(
-      [
-        { transform: `translateY(${fromTop}px)`, height: `${fromH}px`, opacity: 1 },
-        { transform: `translateY(${now.top}px)`, height: `${now.h}px`, opacity: 1 }
-      ],
-      { duration: 220, easing: 'cubic-bezier(.22,.8,.24,1)', fill: 'forwards' }
-    )
-    glideAnim.current = a
-    a.onfinish = () => {
-      list.classList.add('glide-end')
-      list.classList.remove('gliding')
-      list.querySelectorAll('[data-glz]').forEach((el) => { const e = el as HTMLElement; e.style.zIndex = ''; if (e.getAttribute('data-glz') === 'p') e.style.position = ''; e.removeAttribute('data-glz') })
-      a.cancel()
-      g.style.display = 'none'
-      if (glideAnim.current === a) glideAnim.current = null
-      requestAnimationFrame(() => requestAnimationFrame(() => list.classList.remove('glide-end')))
+    if (first) {
+      void g.offsetHeight
+      g.style.transition = ''
+      glideSeen.current = true
     }
+    glideSel.current = props.sel
   })
   const [closing, setClosing] = useState<Record<string, boolean>>({})
   const press = useRef(makePress()).current
