@@ -1288,11 +1288,14 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
     toTrashMany(ids)
     if (multi) mExit()
   }
-  function mPaste() {
+  function mPaste(target?: string) {
     const cp = clipRef.current
-    if (!cp || !cp.items.length || view === 'trash') return
-    // ZMS-1b
-    const cid = view.indexOf('c:') === 0 ? view.slice(2) : ''
+    if (!cp || !cp.items.length || (view === 'trash' && target === undefined)) return
+    if (target && !metaOk.current) {
+      setFailM(true)
+      return
+    }
+    const cid = target !== undefined ? target : view.indexOf('c:') === 0 ? view.slice(2) : ''
     const prev = itemsRef.current
     const now = Date.now()
     const fresh = cp.items.map((x, i) => {
@@ -1303,7 +1306,7 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
     const ni = [...fresh, ...prev]
     itemsRef.current = ni
     setItems(ni)
-    setSel(fresh[0].id)
+    if (target === undefined) setSel(fresh[0].id)
     if (cid && metaOk.current) {
       let nm = metaRef.current
       fresh.forEach((c) => {
@@ -1317,6 +1320,7 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
       setItems(prev)
       setFail(true)
     })
+    if (target) goView('c:' + target)
   }
   function mAct(a: string) {
     if (a === 'copy') mCopy(false)
@@ -1495,14 +1499,7 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
       { key: 'fe', label: tr('zrExportLib'), ico: 'export', onPick: () => void expLib() }
     ]
     const mbEdit = (): CtxItem[] => [
-      { key: 'e1', label: tr('zmbUndo'), onPick: () => zrEdCmd('undo') },
-      { key: 'e2', label: tr('zmbRedo'), onPick: () => zrEdCmd('redo') },
-      { key: 's1', sep: true },
-      { key: 'e3', label: tr('zmbCut'), onPick: () => (zrEdSel() ? zrEdCmd('cut') : mCopy(true)) },
-      { key: 'e4', label: tr('zmbCopy'), onPick: () => (zrEdSel() ? zrEdCmd('copy') : mCopy(false)) },
-      { key: 'e5', label: tr('zmbPaste'), onPick: () => (clipRef.current ? mPaste() : zrEdCmd('paste')) },
-      { key: 'e6', label: tr('zmbDelete'), onPick: () => (zrEdSel() ? zrEdCmd('delete') : mDel()) },
-      { key: 's2', sep: true },
+      // ZMS-3: Undo/Redo/Cut/Copy/Paste/Delete dipindah ke bilah pilih dan menu koleksi
       { key: 'e7', label: tr('zmbSelAll'), onPick: () => mAll() },
       { key: 's3', sep: true },
       {
@@ -1598,6 +1595,8 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
       ]
     if (ctx.k === 'coll')
       return [
+        { key: 'ps', label: tr('zmbPaste'), off: !clipRef.current, onPick: () => mPaste(id) },
+        { key: 'pss', sep: true },
         { key: 'ns', label: tr('zrNewSub'), ico: 'coll', onPick: () => newColl(id) },
         { key: 'rn', label: tr('zrRename'), ico: 'rename', onPick: () => renameColl(id) },
         { key: 'dl', label: tr('zrDeleteColl'), ico: 'trash', danger: true, onPick: () => delColl(id) }
@@ -1977,47 +1976,4 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
       {impMode && <ZrImport clip={impMode === 'clip'} getItems={() => itemsRef.current} newId={newId} onAdd={addIdent} onClose={() => setImpMode('')} />}
     </div>
   )
-}
-
-// ZEDIT-1: aksi menu Edit untuk kolom teks terakhir yang difokuskan
-let zrLastEd: HTMLInputElement | HTMLTextAreaElement | null = null
-if (typeof document !== 'undefined') {
-  document.addEventListener('focusin', (e) => {
-    const t = e.target as HTMLElement | null
-    if (!t) return
-    if (t.tagName === 'TEXTAREA') {
-      zrLastEd = t as HTMLTextAreaElement
-    } else if (t.tagName === 'INPUT') {
-      const ty = (t as HTMLInputElement).type
-      if (['text', 'search', 'url', 'tel', 'email', 'password', 'number'].indexOf(ty) >= 0) {
-        zrLastEd = t as HTMLInputElement
-      }
-    }
-  })
-}
-function zrEdCmd(cmd: string): void {
-  window.setTimeout(() => {
-    const el = zrLastEd
-    if (!el || !el.isConnected) return
-    el.focus()
-    if (cmd === 'paste') {
-      if (navigator.clipboard && navigator.clipboard.readText) {
-        navigator.clipboard
-          .readText()
-          .then((t) => {
-            el.focus()
-            document.execCommand('insertText', false, t)
-          })
-          .catch(() => {})
-      }
-      return
-    }
-    document.execCommand(cmd)
-  }, 240)
-}
-
-// ZMS-1
-function zrEdSel(): boolean {
-  const el = zrLastEd
-  return !!el && el.isConnected && el.selectionStart !== el.selectionEnd
 }
