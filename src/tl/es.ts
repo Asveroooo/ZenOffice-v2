@@ -668,5 +668,12 @@ const P: Record<string, string> = {
   "lastPageNo": "Cerrar",
   "lastPageHi": "¡Me alegra verte de nuevo!",
   "lastPageText": "Tu última edición fue en la página {p}. ¿Ir allí?",
+  "srchHere": "Esta carpeta",
+  "srchSub": "Esta carpeta y subcarpetas",
+  "srchAll": "Todo el almacenamiento",
+  "srchBusy": "Buscando…",
+  "srchCount": "{n} resultados",
+  "srchShow": "Mostrar en la carpeta",
+  "srchScope": "Ámbito de búsqueda",
 }
 export default P

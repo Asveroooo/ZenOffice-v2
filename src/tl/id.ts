@@ -668,5 +668,12 @@ const P: Record<string, string> = {
   "lastPageNo": "Tutup",
   "lastPageHi": "Senang melihatmu lagi!",
   "lastPageText": "Terakhir diedit di halaman {p}. Pergi ke sana?",
+  "srchHere": "Folder ini",
+  "srchSub": "Folder ini dan subfolder",
+  "srchAll": "Semua penyimpanan",
+  "srchBusy": "Mencari…",
+  "srchCount": "{n} hasil",
+  "srchShow": "Tampilkan di folder",
+  "srchScope": "Cakupan pencarian",
 }
 export default P

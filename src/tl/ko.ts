@@ -668,5 +668,12 @@ const P: Record<string, string> = {
   "lastPageNo": "닫기",
   "lastPageHi": "다시 만나서 반갑습니다!",
   "lastPageText": "마지막으로 편집한 곳은 {p}페이지입니다. 이동할까요?",
+  "srchHere": "이 폴더",
+  "srchSub": "이 폴더와 하위 폴더",
+  "srchAll": "전체 저장공간",
+  "srchBusy": "검색 중…",
+  "srchCount": "결과 {n}개",
+  "srchShow": "폴더에서 보기",
+  "srchScope": "검색 범위",
 }
 export default P

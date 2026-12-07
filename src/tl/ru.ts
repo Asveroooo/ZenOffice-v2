@@ -668,5 +668,12 @@ const P: Record<string, string> = {
   "lastPageNo": "Закрыть",
   "lastPageHi": "Рады видеть вас снова!",
   "lastPageText": "Последняя правка — на странице {p}. Перейти туда?",
+  "srchHere": "Эта папка",
+  "srchSub": "Эта папка и подпапки",
+  "srchAll": "Всё хранилище",
+  "srchBusy": "Поиск…",
+  "srchCount": "Результатов: {n}",
+  "srchShow": "Показать в папке",
+  "srchScope": "Область поиска",
 }
 export default P

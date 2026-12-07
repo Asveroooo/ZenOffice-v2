@@ -668,5 +668,12 @@ const P: Record<string, string> = {
   "lastPageNo": "关闭",
   "lastPageHi": "很高兴再次见到你！",
   "lastPageText": "你上次编辑到第 {p} 页。要跳转过去吗？",
+  "srchHere": "当前文件夹",
+  "srchSub": "当前文件夹及子文件夹",
+  "srchAll": "全部存储空间",
+  "srchBusy": "搜索中…",
+  "srchCount": "{n} 个结果",
+  "srchShow": "在文件夹中显示",
+  "srchScope": "搜索范围",
 }
 export default P

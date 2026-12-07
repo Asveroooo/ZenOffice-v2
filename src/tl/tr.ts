@@ -668,5 +668,12 @@ const P: Record<string, string> = {
   "lastPageNo": "Kapat",
   "lastPageHi": "Tekrar görüştüğümüze sevindim!",
   "lastPageText": "Son düzenleme {p}. sayfada. Oraya gidilsin mi?",
+  "srchHere": "Bu klasör",
+  "srchSub": "Bu klasör ve alt klasörler",
+  "srchAll": "Tüm depolama",
+  "srchBusy": "Aranıyor…",
+  "srchCount": "{n} sonuç",
+  "srchShow": "Klasörde göster",
+  "srchScope": "Arama kapsamı",
 }
 export default P
