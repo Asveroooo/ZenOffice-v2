@@ -2227,3 +2227,9 @@ html:not([data-zo-layout="split"]):not([data-zo-layout="bento"]):not([data-zo-la
 .zm-ph .zs-tile{width:72px;height:72px;border-radius:22px;margin-bottom:10px}
 .zm-ph strong{font-size:20px}
 .zm-ph small{opacity:.7;font-size:13px}
+
+/* ZM-2 */
+.zm-wrap{position:relative;width:100%;height:100%}
+.zm-frame{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .3s ease}
+.zm-frame.on{opacity:1}
+.zm-cover{position:absolute;inset:0;min-height:0}
