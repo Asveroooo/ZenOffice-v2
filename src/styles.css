@@ -2173,3 +2173,20 @@ html:not([data-zo-layout="split"]):not([data-zo-layout="bento"]):not([data-zo-la
 .zrs-row>span{flex:0 0 96px;font-size:13px}
 .zrs-row .zr-in{flex:1 1 140px;min-width:0}
 .zrs-foot{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+
+/* ZRTF-3: halaman Verify Cited Items */
+.zrs-card{position:relative}
+.zrs-pg.f{animation:zrsInF .2s ease-out}
+.zrs-pg.b{animation:zrsInB .2s ease-out}
+@keyframes zrsInF{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
+@keyframes zrsInB{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:none}}
+.zrs-th{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:6px 8px;font-size:12px;opacity:.7;border-bottom:1px solid rgba(128,128,128,.3)}
+.zrs-tree{height:min(38vh,300px);overflow-y:auto;border:1px solid rgba(128,128,128,.3);border-top:0}
+.zrs-g{display:block;width:100%;text-align:start;background:rgba(128,128,128,.14);border:0;color:inherit;font:inherit;font-size:13px;padding:8px;cursor:pointer}
+.zrs-r{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;text-align:start;background:transparent;border:0;color:inherit;font:inherit;font-size:13px;padding:8px 8px 8px 22px;cursor:pointer}
+.zrs-r>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.zrs-r:active{background:rgba(128,128,128,.2)}
+.zrs-empty{padding:16px;font-size:13px;opacity:.7}
+.zrs-pk{position:absolute;inset:0;background:inherit;border-radius:inherit;padding:14px;display:flex;flex-direction:column;gap:8px;z-index:2}
+.zrs-pl{flex:1 1 auto;min-height:0;overflow-y:auto}
+.zrs-pi{padding-left:8px}
