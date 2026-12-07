@@ -30,6 +30,7 @@ import { ZrTags, tagPool, readFlag, saveFlag } from './ZrTags'
 import { ZrPick } from './ZrPick'
 import { ZrDialog, type ZrDlg } from './ZrDialog'
 import { ZrLogin } from './ZrLogin'
+import { ZcTutorial } from './ZcTutorial'
 import { getAccount } from './zotLogin'
 import { runSync } from './zotRun'
 import { planPush } from './zotPush'
@@ -285,6 +286,7 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
   const [view, setView] = useState('lib')
   const [dlg, setDlg] = useState<ZrDlg | null>(null)
   const [zl, setZl] = useState<'' | 'prompt' | 'settings'>('')
+  const [zcOpen, setZcOpen] = useState(false)
   const [sy, setSy] = useState<{ msg: string; err: boolean; busy: boolean; out: boolean } | null>(null)
   const syTm = useRef(0)
   const syncing = useRef(false)
@@ -1698,11 +1700,7 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
     const mbTools = (): CtxItem[] => [
       { key: 't1', ico: 'mbRtf', label: tr('zmbRtf'), off: true },
       { key: 's1', sep: true },
-      { key: 't2', ico: 'mbPlug', label: tr('zmbConn'), off: true },
-      { key: 't3', ico: 'mbPuzzle', label: tr('zmbPlugins'), off: true },
-      { key: 't4', ico: 'mbCode', label: tr('zmbDev'), off: true },
-      { key: 's2', sep: true },
-      { key: 't5', ico: 'clip', label: tr('zmbManAtt'), off: true }
+      { key: 't2', ico: 'mbPlug', label: tr('zmbConn'), onPick: () => setZcOpen(true) }
     ]
     const mbHelp = (): CtxItem[] => [
       { key: 'h1', ico: 'mbDocs', label: tr('zmbDocs'), off: true },
@@ -2102,6 +2100,7 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
       </div>
       {dlg && <ZrDialog key={dlg.title} d={dlg} onClose={() => setDlg(null)} />}
       {zl && <ZrLogin mode={zl} onClose={() => setZl('')} />}
+      <ZcTutorial open={zcOpen} onClose={() => setZcOpen(false)} />
       {pickFor && (
         <ZrPick
           key={pickFor}
