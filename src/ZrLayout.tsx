@@ -292,6 +292,23 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
   const [q, setQ] = useState('')
   const [smode, setSmode] = useState<SMode>(readMode)
   const [sortS, setSortS] = useState<SortS>(readSortS)
+  // MBAR-COLS: kolom yang disembunyikan, tersimpan di perangkat
+  const [hidCols, setHidCols] = useState<string[]>(() => {
+    try {
+      const v = JSON.parse(localStorage.getItem('oo-web-local-zr-cols') || '[]')
+      return Array.isArray(v) ? v.filter((x: string) => x === 'creator' || x === 'year') : []
+    } catch {
+      return []
+    }
+  })
+  useEffect(() => {
+    document.documentElement.setAttribute('data-zr-hide', hidCols.join(' '))
+    try {
+      localStorage.setItem('oo-web-local-zr-cols', JSON.stringify(hidCols))
+    } catch {
+      /* abaikan */
+    }
+  }, [hidCols])
   useEffect(() => {
     const h = (e: Event) => setSortS((e as CustomEvent).detail as SortS)
     window.addEventListener('zr-sort', h)
@@ -1544,7 +1561,15 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
         ]
       },
       { key: 's1', sep: true },
-      { key: 'v4', label: tr('zmbColumns'), off: true },
+      {
+        key: 'v4',
+        label: tr('zmbColumns'),
+        sub: [
+          { key: 'vc1', label: tr('citeTitle'), on: true, onPick: () => undefined },
+          { key: 'vc2', label: tr('citeAuthor'), on: hidCols.indexOf('creator') < 0, onPick: () => setHidCols((h) => (h.indexOf('creator') >= 0 ? h.filter((x) => x !== 'creator') : h.concat('creator'))) },
+          { key: 'vc3', label: tr('zrColYear'), on: hidCols.indexOf('year') < 0, onPick: () => setHidCols((h) => (h.indexOf('year') >= 0 ? h.filter((x) => x !== 'year') : h.concat('year'))) }
+        ]
+      },
       {
         key: 'v5',
         label: tr('zmbSort'),

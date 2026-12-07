@@ -495,3 +495,9 @@
 /* GLIDE-11: pergantian warna teks dipercepat */
 /* GLIDE-12: mode pilih banyak, baris langsung biru tanpa pudar */
 .zr-table.multi .zr-row,.zr-table.multi .zr-row *{transition:none !important}
+/* MBAR-COLS: kolom Author dan Year bisa disembunyikan lewat View > Columns */
+html[data-zr-hide~="creator"] .zr-th.creator,html[data-zr-hide~="creator"] .zr-c.creator,html[data-zr-hide~="year"] .zr-th.year,html[data-zr-hide~="year"] .zr-c.year{display:none}
+html[data-zr-hide~="creator"]:not([data-zr-hide~="year"]) :is(.zr-head,.zr-row){grid-template-columns:minmax(0,1fr) 64px}
+html[data-zr-hide~="year"]:not([data-zr-hide~="creator"]) :is(.zr-head,.zr-row){grid-template-columns:minmax(0,1fr) minmax(0,26%)}
+html[data-zr-hide~="creator"][data-zr-hide~="year"] :is(.zr-head,.zr-row){grid-template-columns:minmax(0,1fr)}
+@container (max-width:480px){html[data-zr-hide~="creator"]:not([data-zr-hide~="year"]) :is(.zr-head,.zr-row){grid-template-columns:minmax(0,1fr) 52px}html[data-zr-hide~="year"]:not([data-zr-hide~="creator"]) :is(.zr-head,.zr-row){grid-template-columns:minmax(0,1fr) minmax(0,32%)}}
