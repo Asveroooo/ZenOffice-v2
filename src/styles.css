@@ -1992,14 +1992,22 @@ html:not([data-zo-layout="split"]):not([data-zo-layout="bento"]):not([data-zo-la
 .fp-sbox input, .fp-sbox .fp-sx-x { transition: opacity .14s ease; }
 .fp-sbox:not(.open) input, .fp-sbox:not(.open) .fp-sx-x { opacity: 0; }
 
-/* HM-MENU */
-.hm-ico{width:30px;height:30px;flex:none;display:grid;place-items:center}
+/* HM-MENU2 */
+.nm.hm-menu{width:min(260px,calc(100vw - 16px));padding-top:6px}
+.nm.hm-menu .hm-nav{display:flex;align-items:center;gap:12px;font-size:13.5px;color:var(--ink)}
+.nm.hm-menu .hm-nav svg{flex:none;color:var(--muted)}
+.nm.hm-menu .hm-nav.hm-danger,.nm.hm-menu .hm-nav.hm-danger svg{color:#d6453d}
+.nm.hm-menu .hm-nav.on{background:var(--soft)}
+.hm-chev{margin-left:auto}
+.hm-fly{position:fixed;z-index:10000;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.3);overflow-y:auto;padding:4px 0 8px;opacity:0;transform:translateX(-10px) scale(.96);transform-origin:left top;transition:opacity .16s ease,transform .16s ease;pointer-events:none}
+.hm-fly.in{opacity:1;transform:none;pointer-events:auto}
+.hm-fly .nm-label{padding:10px 16px 4px;font-size:.78rem}
+.hm-fly .nm-item{font-size:13px;padding:7px 10px;gap:10px}
+.hm-fly .hm-name{font-size:13px}
+.hm-ico{width:24px;height:24px;flex:none;display:grid;place-items:center}
 .hm-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.hm-time{flex:none;font-size:.74rem;color:var(--muted)}
-.hm-star{flex:none;color:#e8a317}
-.hm-empty{padding:8px 18px 10px;font-size:.86rem;color:var(--muted)}
-.nm-open.hm-nav{display:flex;align-items:center;gap:12px}
-.nm-open.hm-nav svg{flex:none}
-.nm-open.hm-danger{color:#d6453d}
-.nm-back .hm-row{opacity:0}
-.nm-back.in .hm-row{animation:zs13-row .3s both}
+.hm-time{flex:none;font-size:.72rem;color:var(--muted)}
+.hm-star{flex:none;color:#e8a317;font-size:12px}
+.hm-empty{padding:8px 16px 10px;font-size:.84rem;color:var(--muted)}
+.hm-fly.in .hm-row{animation:zs13-row .26s both}
+.hm-fly .hm-row{opacity:0}
