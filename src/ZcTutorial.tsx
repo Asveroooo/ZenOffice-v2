@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { tr, useTx } from './tx'
 import { useMountTransition } from './useMountTransition'
 import { zcImgAdded, zcImgPin, zcImgDone } from './zcTutorImgs'
+import { zcLogo } from './zcTutorLogo'
 
 // ZCT-4: dialog tutor Zotero Connector, gaya dialog Settings (zr-dlg, zr-card)
 const STORE = 'https://chromewebstore.google.com/detail/zotero-connector/ekhagklcjbdpajgpjgmbionohlpdbjgc'
@@ -9,6 +10,7 @@ const L_ELIXIR = 'https://github.com/SF-FLAM/ElixirBrowser'
 const L_QUETTA = 'https://play.google.com/store/apps/details?id=net.quetta.browser'
 const L_EDGE = 'https://play.google.com/store/apps/details?id=com.microsoft.emmx'
 const L_VIVALDI = 'https://play.google.com/store/apps/details?id=com.vivaldi.browser'
+const L_TITANIUM = 'https://play.google.com/store/apps/details?id=io.github.jqssun.helium'
 const LAST = 4
 
 function openUrl(u: string) {
@@ -26,7 +28,7 @@ function BCard(props: { name: string; desc: string; url: string }) {
         <div className="zct-bn">{props.name}</div>
         <div className="zct-bd">{props.desc}</div>
       </div>
-      <button type="button" className="zct-get" onClick={() => openUrl(props.url)}>
+      <button type="button" className="zr-btn zct-pri" onClick={() => openUrl(props.url)}>
         {tr('zctGet')}
       </button>
     </div>
@@ -95,7 +97,9 @@ export function ZcTutorial(props: { open: boolean; onClose: () => void }) {
           <div key={i} className={'zct-slide' + (dir < 0 ? ' bk' : '')}>
             {i === 4 ? (
               <div className="zct-hero">
-                <div className="zct-z">Z</div>
+                <div className="zct-z">
+                  <img src={zcLogo} alt="ZenOffice" draggable={false} />
+                </div>
               </div>
             ) : null}
             <h4 className="zct-h">{head[i]}</h4>
@@ -106,6 +110,7 @@ export function ZcTutorial(props: { open: boolean; onClose: () => void }) {
                 <BCard name="Quetta" desc={tr('zctQut')} url={L_QUETTA} />
                 <BCard name="Microsoft Edge" desc={tr('zctOk')} url={L_EDGE} />
                 <BCard name="Vivaldi" desc={tr('zctOk')} url={L_VIVALDI} />
+                <BCard name="Titanium" desc={tr('zctOk')} url={L_TITANIUM} />
                 <div className="zct-warn">{tr('zctNo')}</div>
               </>
             ) : null}
