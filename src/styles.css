@@ -1973,3 +1973,15 @@ html:not([data-zo-layout="split"]):not([data-zo-layout="bento"]):not([data-zo-la
 .fp-tile .fp-tfrom { display: block; max-width: 100%; text-align: center; font-size: 11px; line-height: 1.25; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
 .fp-tile .fp-tfrom:hover { text-decoration: underline; }
 [dir="rtl"] .fp-ib.dot::after { right: auto; left: 5px; }
+
+/* ZO-SRCH3: search ikon yang melebar, baris hasil pencarian lebih lega */
+.fp-sx { position: relative; flex: none; align-self: center; }
+.fp-sbox { position: absolute; right: 0; top: 50%; transform: translateY(-50%); height: 34px; width: 36px; display: flex; align-items: center; gap: 6px; padding: 0 4px 0 10px; box-sizing: border-box; overflow: hidden; background: var(--panel); border: 1px solid #1f6fe5; border-radius: 8px; box-shadow: 0 0 0 2px rgba(31,111,229,.18); color: var(--muted); opacity: 0; pointer-events: none; z-index: 20; transition: width .26s var(--fp-ease), opacity .16s ease; }
+.fp-sbox.open { opacity: 1; pointer-events: auto; }
+.fp-sbox input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--ink); font: inherit; }
+.fp-sbox .fp-sx-x { flex: none; width: 28px; height: 28px; border: 0; border-radius: 6px; background: transparent; color: var(--muted); cursor: pointer; font-size: 13px; transition: background .12s; }
+.fp-sbox .fp-sx-x:hover { background: var(--soft); }
+.fp-row.sr { height: auto; min-height: calc(50px * var(--fpz, 1)); padding-top: 7px; padding-bottom: 7px; }
+.fp-row.sr .fp-name { line-height: 1.3; }
+.fp-row.sr .fp-from { margin-top: 3px; }
+[dir="rtl"] .fp-sbox { right: auto; left: 0; padding: 0 10px 0 4px; }

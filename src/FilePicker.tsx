@@ -450,6 +450,18 @@ function Picker(props: { navigate: (to: string) => void; onDone: () => void; opt
     }
   })
   const [scOpen, setScOpen] = useState(false)
+  // ZO-SRCH3: kotak search berbentuk ikon yang melebar menutupi breadcrumb
+  const [sxOpen, setSxOpen] = useState(false)
+  const [sxw, setSxw] = useState(220)
+  const sxIn = useRef<HTMLInputElement | null>(null)
+  function openSx() {
+    const b = document.querySelector('.fp-crumbs') as HTMLElement | null
+    setSxw((b ? b.getBoundingClientRect().width : 180) + 36)
+    setSxOpen(true)
+    window.setTimeout(() => {
+      if (sxIn.current) sxIn.current.focus()
+    }, 40)
+  }
   const [sres, setSres] = useState<{ k: string; list: DirEntry[]; trunc: boolean } | null>(null)
   const srchOn = !(opts && opts.save) && scope !== 'here' && q.trim().length > 0
   const skey = scope + '|' + path + '|' + q.trim()
@@ -699,6 +711,10 @@ function Picker(props: { navigate: (to: string) => void; onDone: () => void; opt
       window.clearTimeout(t)
     }
   }, [srchOn, perm, scope, path, q, skey, nonce])
+
+  useEffect(() => {
+    if (!q && sxOpen && document.activeElement !== sxIn.current) setSxOpen(false)
+  }, [q, sxOpen])
 
   useEffect(() => {
     if (!scOpen) return undefined
@@ -1001,10 +1017,24 @@ function openItem(it: DirEntry) {
                   </span>
                 ))}
               </div>
-              <label className="fp-search">
-                <Ic d="M10.5 4a6.5 6.5 0 104.1 11.5L20 21" />
-                <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={tr('search')} />
-              </label>
+              <div className="fp-sx">
+                <button type="button" className={`fp-ib${q ? ' act' : ''}`} onClick={openSx} aria-label={tr('search')} title={tr('search')}>
+                  <Ic d="M10.5 4a6.5 6.5 0 104.1 11.5L20 21" />
+                </button>
+                <div className={`fp-sbox${sxOpen ? ' open' : ''}`} style={{ width: sxOpen ? sxw : 36 }}>
+                  <Ic d="M10.5 4a6.5 6.5 0 104.1 11.5L20 21" />
+                  <input
+                    ref={sxIn}
+                    value={q}
+                    tabIndex={sxOpen ? 0 : -1}
+                    onChange={(e) => setQ(e.target.value)}
+                    onBlur={() => { if (!q) setSxOpen(false) }}
+                    onKeyDown={(e) => { if (e.key === 'Escape' && !q) { e.stopPropagation(); setSxOpen(false) } }}
+                    placeholder={tr('search')}
+                  />
+                  <button type="button" className="fp-sx-x" aria-label={tr('cancel')} onClick={() => { setQ(''); setSxOpen(false) }}>✕</button>
+                </div>
+              </div>
               {!(opts && opts.save) && (
                 <div className="fp-scd">
                   <button
@@ -1108,7 +1138,7 @@ function openItem(it: DirEntry) {
                   {items.map((it, i) => (
                     <div
                       key={it.name}
-                      className={`${grid ? 'fp-tile' : 'fp-row'}${sel === it.name ? ' sel' : ''}`}
+                      className={`${grid ? 'fp-tile' : 'fp-row'}${srchOn && !grid ? ' sr' : ''}${sel === it.name ? ' sel' : ''}`}
                       style={{ animationDelay: Math.min(i, 14) * 16 + 'ms' }}
                       onClick={() => clickRow(it)}
                       onDoubleClick={() => {
