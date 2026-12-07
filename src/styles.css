@@ -2139,7 +2139,7 @@ html:not([data-zo-layout="split"]):not([data-zo-layout="bento"]):not([data-zo-la
 @media (prefers-reduced-motion:reduce){.zct-slide,.zct-slide>*,.zct-z::after{animation:none}}
 /* ZCT-4 end */
 /* ZCT-6 begin */
-.zct-cat{display:block;width:min(220px,60%);height:auto;margin:10px auto 0;color:var(--zr-mut);overflow:visible}
+.zct-cat{display:block;width:min(360px,80%,52vh);height:auto;margin:14px auto 0;color:var(--zr-mut);overflow:visible}
 .zct-cat .zc-collar{stroke:var(--zr-sel)}
 .zct-cat .zc-sp{fill:var(--zr-sel);transform-box:fill-box;transform-origin:center;animation:zcTw 2.6s ease-in-out infinite}
 .zct-cat .zc-sp.d2{animation-delay:.9s}
