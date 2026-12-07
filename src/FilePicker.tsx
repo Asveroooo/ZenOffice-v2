@@ -2,6 +2,7 @@ import { tr } from './tx'
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type TouchEvent as RTouch } from 'react'
 import { createRoot } from 'react-dom/client'
 import { FormaIcon, kindFromCls } from './formaIcons'
+import { ZoFileIcon } from './zoFileIcons'
 import { deletePath, hasAllFiles, listDir, searchFiles, makeDir, readPath, renamePath, requestAllFiles, storageInfo, thumbPath, lastSaveDir, rememberSaveDir, type DirEntry } from './nativeFiles'
 import { openFileObject, pickLocalFileSystem } from './newDoc'
 
@@ -969,7 +970,7 @@ function openItem(it: DirEntry) {
     const ext = extOf(it.name)
     if (OFFICE_EXTS.has(ext)) return <FormaIcon kind={kindFromCls(kindCls(ext))} size={size} />
     if (IMG_EXTS.has(ext)) return <Thumb path={join(it.name)} size={size} stamp={it.modified} fallback={<FileGlyph size={size} image />} />
-    return <FileGlyph size={size} />
+    return <ZoFileIcon ext={ext} size={size} />
   }
 
   return (
