@@ -671,6 +671,8 @@ const P: Record<string, string> = {
   "zrsChoose": "Elegir archivo…",
   "zrsNone": "Ningún archivo seleccionado",
   "zrsNext": "Siguiente",
+  "zrsFmtH": "Formato del documento",
+  "zrsSearch": "Buscar elementos",
   "zrsBack": "Atrás",
   "zrsVerifyH": "Verificar elementos citados",
   "zrsVerifyP": "Revisa la lista de citas reconocidas para asegurarte de que ZenRef ha seleccionado correctamente los elementos correspondientes. Las citas sin asignar o ambiguas deben resolverse antes de continuar con el siguiente paso.",

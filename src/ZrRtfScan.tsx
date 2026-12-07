@@ -1,9 +1,13 @@
-import { useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { tr, useTx } from './tx'
 import { zsToast } from './zsToast'
 import { loadRefs } from './refStore'
 import type { RefItem } from './refStore'
 import { scanRtf, type RtfHit, type RtfScanOut } from './rtfScan'
+import { useLocale } from './i18n' // ZRTF-4
+import { ZrSelect } from './ZrSelect'
+import { BIB_STYLES, BIB_DEFAULT, BIB_LOCALES } from './zbStyles'
+import { styleIsNote } from './refBib'
 
 // ZRTF-1: dialog RTF Scan (meniru Zotero PC). Halaman 1: pilih berkas. ZRTF-3: halaman 2 Verify Cited Items.
 // Halaman 3 (Document Formatting) dan 4 (Complete) menyusul di patch berikutnya.
@@ -19,6 +23,25 @@ const FMT = [
 
 type Grp = 'unmapped' | 'ambiguous' | 'mapped'
 
+// Kunci simpanan sama dengan Create Bibliography
+const K = 'oo-web-local-zbib-'
+
+function load(k: string, d: string): string {
+  try {
+    return window.localStorage.getItem(K + k) || d
+  } catch {
+    return d
+  }
+}
+
+function save(k: string, v: string): void {
+  try {
+    window.localStorage.setItem(K + k, v)
+  } catch {
+    /* abaikan */
+  }
+}
+
 export function ZrRtfScan(props: { onClose: () => void }) {
   useTx()
   const [inName, setInName] = useState('')
@@ -32,6 +55,58 @@ export function ZrRtfScan(props: { onClose: () => void }) {
   const [shut, setShut] = useState<Record<string, boolean>>({})
   const [pk, setPk] = useState<RtfHit | null>(null)
   const [q, setQ] = useState('')
+  const { locale } = useLocale()
+  const [sty, setSty] = useState<string>(() => {
+    const v = load('style', BIB_DEFAULT)
+    return BIB_STYLES.some((s) => s.id === v) ? v : BIB_DEFAULT
+  })
+  const [sq, setSq] = useState('')
+  const [lang, setLang] = useState<string>(() => {
+    const v = load('lang', 'en-US')
+    return BIB_LOCALES.indexOf(v) >= 0 ? v : 'en-US'
+  })
+  const [endn, setEndn] = useState<boolean>(() => load('disp', 'foot') === 'end')
+  const [note, setNote] = useState<boolean | null>(null)
+  const listRef = useRef<HTMLDivElement | null>(null)
+
+  useEffect(() => {
+    let live = true
+    setNote(null)
+    styleIsNote(sty)
+      .then((v) => {
+        if (live) setNote(v)
+      })
+      .catch((e) => console.warn('ZRTF style', e))
+    return () => {
+      live = false
+    }
+  }, [sty])
+
+  useEffect(() => {
+    const box = listRef.current
+    const el = box ? box.querySelector('.on') : null
+    if (page === 2 && box && el) box.scrollTop += el.getBoundingClientRect().top - box.getBoundingClientRect().top - box.clientHeight / 2
+  }, [page])
+
+  const styles = useMemo(() => {
+    const k = sq.trim().toLowerCase()
+    return k ? BIB_STYLES.filter((s) => s.title.toLowerCase().indexOf(k) >= 0 || s.id.indexOf(k) >= 0) : BIB_STYLES
+  }, [sq])
+
+  const langOpts = useMemo(
+    () =>
+      BIB_LOCALES.map((c) => {
+        let label = c
+        try {
+          const n = new (Intl as any).DisplayNames([locale], { type: 'language' }).of(c)
+          if (n) label = n + ' (' + c + ')'
+        } catch {
+          /* pakai kode bahasa */
+        }
+        return { v: c, label }
+      }).sort((x, y) => x.label.localeCompare(y.label, locale)),
+    [locale]
+  )
   const gone = useRef(false)
   const inFile = useRef<File | null>(null)
   const fwd = useRef(true)
@@ -82,6 +157,12 @@ export function ZrRtfScan(props: { onClose: () => void }) {
   }
 
   async function next() {
+    if (page === 1) {
+      if (!ready) return
+      fwd.current = true
+      setPage(2)
+      return
+    }
     if (page !== 0) return
     const f = inFile.current
     if (!f) return
@@ -141,7 +222,7 @@ export function ZrRtfScan(props: { onClose: () => void }) {
 
   return (
     <div className={'zr-dlg' + (out ? ' out' : '')} role="dialog" aria-modal="true" aria-label={tr('zmbRtf')} onClick={close}>
-      <div className="zr-card zrs-card" onClick={(e) => e.stopPropagation()}>
+      <div className={'zr-card zrs-card' + (page === 2 ? ' zr-bib' : '')} onClick={(e) => e.stopPropagation()}>
         <h3 className="zr-dt" dir="auto">{tr('zmbRtf')}</h3>
         {page === 0 ? (
           <div key="p0" className={pg}>
@@ -164,7 +245,7 @@ export function ZrRtfScan(props: { onClose: () => void }) {
               <button type="button" className="zr-btn" onClick={pickOut}>{tr('zrsChoose')}</button>
             </div>
           </div>
-        ) : (
+        ) : page === 1 ? (
           <div key="p1" className={pg}>
             <h4 className="zrs-h" dir="auto">{tr('zrsVerifyH')}</h4>
             <p className="zrs-p" dir="auto">{tr('zrsVerifyP')}</p>
@@ -198,15 +279,47 @@ export function ZrRtfScan(props: { onClose: () => void }) {
               )}
             </div>
           </div>
+        ) : (
+          <div key="p2" className={pg}>
+            <h4 className="zrs-h" dir="auto">{tr('zrsFmtH')}</h4>
+            <div className="zr-bib-lbl">{tr('zbStyle')}:</div>
+            <input className="zr-in" dir="auto" value={sq} autoComplete="off" enterKeyHint="search" placeholder={tr('zbSearch')} aria-label={tr('zbSearch')} onChange={(e) => setSq(e.target.value)} />
+            <div className="zr-bib-list" role="listbox" aria-label={tr('zbStyle')} ref={listRef}>
+              {styles.length === 0 ? (
+                <div className="zr-bib-empty">{tr('zbNoStyle')}</div>
+              ) : (
+                styles.map((s) => (
+                  <button type="button" key={s.id} role="option" aria-selected={s.id === sty} className={'zr-bib-it' + (s.id === sty ? ' on' : '')} dir="auto" title={s.title} onClick={() => { setSty(s.id); save('style', s.id) }}>
+                    {s.title}
+                  </button>
+                ))
+              )}
+            </div>
+            <div className="zr-bib-row">
+              <span>{tr('zbLang')}:</span>
+              <div style={{ flex: 1 }}>
+                <ZrSelect value={lang} options={langOpts} onChange={(v: string) => { setLang(v); save('lang', v) }} label={tr('zbLang')} />
+              </div>
+            </div>
+            <div className="zr-bib-lbl">{tr('zbDisplay')}:</div>
+            <div className="zr-bib-grp">
+              {[false, true].map((v) => (
+                <label key={String(v)} className={note !== true ? 'off' : ''}>
+                  <input type="radio" name="zrs-disp" checked={endn === v} disabled={note !== true} onChange={() => { setEndn(v); save('disp', v ? 'end' : 'foot') }} />
+                  <span>{v ? tr('zbEnd') : tr('zbFoot')}</span>
+                </label>
+              ))}
+            </div>
+          </div>
         )}
         <div className="zrs-foot">
           <button type="button" className="zr-btn" onClick={close}>{tr('zrCancel')}</button>
           <button type="button" className="zr-btn" disabled={page === 0} onClick={back}>{tr('zrsBack')}</button>
-          <button type="button" className="zr-btn zr-pri" disabled={page === 0 ? busy || !inName || !outName : !ready} onClick={() => void next()}>{tr('zrsNext')}</button>
+          <button type="button" className="zr-btn zr-pri" disabled={page === 0 ? busy || !inName || !outName : page === 1 ? !ready : true} onClick={() => void next()}>{tr('zrsNext')}</button>
         </div>
         {pk && (
           <div className="zrs-pk">
-            <input className="zr-in" dir="auto" autoFocus value={q} autoComplete="off" enterKeyHint="search" placeholder={tr('zbSearch')} aria-label={tr('zbSearch')} onChange={(e) => setQ(e.target.value)} />
+            <input className="zr-in" dir="auto" autoFocus value={q} autoComplete="off" enterKeyHint="search" placeholder={tr('zrsSearch')} aria-label={tr('zrsSearch')} onChange={(e) => setQ(e.target.value)} />
             <div className="zrs-pl">
               {plist.map((x) => (
                 <button type="button" key={x.id} className="zrs-r zrs-pi" dir="auto" onClick={() => { setRes({ ...res, [pk.part.key]: x.id }); setPk(null) }}>

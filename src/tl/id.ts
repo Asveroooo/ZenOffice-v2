@@ -671,6 +671,8 @@ const P: Record<string, string> = {
   "zrsChoose": "Pilih berkas…",
   "zrsNone": "Belum ada berkas dipilih",
   "zrsNext": "Berikutnya",
+  "zrsFmtH": "Pemformatan Dokumen",
+  "zrsSearch": "Cari item",
   "zrsBack": "Kembali",
   "zrsVerifyH": "Verifikasi Item yang Disitasi",
   "zrsVerifyP": "Periksa daftar sitasi yang dikenali di bawah untuk memastikan ZenRef telah memilih item yang sesuai dengan benar. Sitasi yang belum terpetakan atau ambigu harus diselesaikan sebelum lanjut ke langkah berikutnya.",

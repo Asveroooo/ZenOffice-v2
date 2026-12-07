@@ -671,6 +671,8 @@ const P: Record<string, string> = {
   "zrsChoose": "Dosya seç…",
   "zrsNone": "Dosya seçilmedi",
   "zrsNext": "İleri",
+  "zrsFmtH": "Belge biçimlendirme",
+  "zrsSearch": "Öğe ara",
   "zrsBack": "Geri",
   "zrsVerifyH": "Atıf yapılan öğeleri doğrula",
   "zrsVerifyP": "ZenRef'in ilgili öğeleri doğru seçtiğinden emin olmak için aşağıdaki tanınan atıfların listesini inceleyin. Eşleşmeyen veya belirsiz atıflar, sonraki adıma geçmeden önce çözülmelidir.",

@@ -671,6 +671,8 @@ const P: Record<string, string> = {
   "zrsChoose": "Choose File…",
   "zrsNone": "No file selected",
   "zrsNext": "Next",
+  "zrsFmtH": "Document Formatting",
+  "zrsSearch": "Search items",
   "zrsBack": "Back",
   "zrsVerifyH": "Verify Cited Items",
   "zrsVerifyP": "Please review the list of recognized citations below to ensure that ZenRef has selected the corresponding items correctly. Any unmapped or ambiguous citations must be resolved before proceeding to the next step.",

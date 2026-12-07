@@ -671,6 +671,8 @@ const P: Record<string, string> = {
   "zrsChoose": "파일 선택…",
   "zrsNone": "선택한 파일 없음",
   "zrsNext": "다음",
+  "zrsFmtH": "문서 서식",
+  "zrsSearch": "항목 검색",
   "zrsBack": "이전",
   "zrsVerifyH": "인용 항목 확인",
   "zrsVerifyP": "아래 인식된 인용 목록을 검토하여 ZenRef가 해당 항목을 올바르게 선택했는지 확인하세요. 매핑되지 않았거나 모호한 인용은 다음 단계로 넘어가기 전에 해결해야 합니다.",

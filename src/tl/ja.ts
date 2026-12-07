@@ -671,6 +671,8 @@ const P: Record<string, string> = {
   "zrsChoose": "ファイルを選択…",
   "zrsNone": "ファイルが選択されていません",
   "zrsNext": "次へ",
+  "zrsFmtH": "文書の書式",
+  "zrsSearch": "アイテムを検索",
   "zrsBack": "戻る",
   "zrsVerifyH": "引用アイテムの確認",
   "zrsVerifyP": "下の認識された引用の一覧を確認し、ZenRef が対応するアイテムを正しく選択していることを確かめてください。未対応または曖昧な引用は、次のステップに進む前に解決する必要があります。",

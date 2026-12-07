@@ -671,6 +671,8 @@ const P: Record<string, string> = {
   "zrsChoose": "选择文件…",
   "zrsNone": "未选择文件",
   "zrsNext": "下一步",
+  "zrsFmtH": "文档格式",
+  "zrsSearch": "搜索条目",
   "zrsBack": "上一步",
   "zrsVerifyH": "验证引用条目",
   "zrsVerifyP": "请检查下方已识别的引文列表，确认 ZenRef 已正确选择对应条目。进入下一步之前，必须先解决所有未匹配或有歧义的引文。",
