@@ -1,3 +1,4 @@
+import { tyKey, tyPath } from './zrTypeIcons'
 import { Fragment, useEffect, useRef, useState, type CSSProperties, useLayoutEffect } from 'react'
 import { tr, useTx } from './tx'
 import { useLocale } from './i18n'
@@ -42,9 +43,10 @@ function yearOf(x: RefItem): string {
 
 function TypeIcon(props: { type: string; label: string }) {
   const book = props.type === 'book' || props.type === 'chapter' || props.type === 'bookSection'
+  const tk = tyKey(ZID[props.type] || props.type)
   return (
-    <svg className={`zr-ti${book ? ' book' : ''}`} width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" role="img" aria-label={props.label}>
-      {book ? <path d="M5 3h14v18H5zM8 3v18" /> : <path d="M6 3h8l5 5v13H6zM14 3v5h5M9 12h7M9 16h7" />}
+    <svg className={`zr-ti${book ? ' book' : ' ty-' + tk}`} width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" role="img" aria-label={props.label}>
+      {book ? <path d="M5 3h14v18H5zM8 3v18" /> : <path d={tyPath(tk)} />}
     </svg>
   )
 }

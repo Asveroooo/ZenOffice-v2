@@ -1,3 +1,4 @@
+import { tyIco } from './zrTypeIcons'
 import { useEffect, useRef, useState, type PointerEvent as RPointerEvent } from 'react'
 import { tr, useTx } from './tx'
 import { loadRefs, saveRefs, newId, type RefItem } from './refStore'
@@ -1515,7 +1516,7 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
     // MBAR-1: isi menu bar. Item yang fiturnya belum ada ditampilkan nonaktif.
     const newItemSub = (): CtxItem[] => {
       const fav = ['book', 'bookSection', 'document', 'journalArticle', 'newspaperArticle']
-      const mk = (t: string): CtxItem => ({ key: 'f' + t, label: zlabel('t', t, locale), ico: t === 'book' || t === 'bookSection' ? 'book' : 'file', onPick: () => newItemOf(t) })
+      const mk = (t: string): CtxItem => ({ key: 'f' + t, label: zlabel('t', t, locale), ico: tyIco(t), onPick: () => newItemOf(t) })
       const rest = ZTYPES.map((t) => t.id)
         .filter((t) => fav.indexOf(t) < 0)
         .map(mk)
@@ -1662,7 +1663,7 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
       ]
     if (ctx.k === 'newitem') {
       const fav = ['book', 'bookSection', 'document', 'journalArticle', 'newspaperArticle']
-      const mk = (t: string): CtxItem => ({ key: 'n' + t, label: zlabel('t', t, locale), ico: t === 'book' || t === 'bookSection' ? 'book' : 'file', onPick: () => newItemOf(t) })
+      const mk = (t: string): CtxItem => ({ key: 'n' + t, label: zlabel('t', t, locale), ico: tyIco(t), onPick: () => newItemOf(t) })
       const rest = ZTYPES.map((t) => t.id)
         .filter((t) => fav.indexOf(t) < 0)
         .map(mk)

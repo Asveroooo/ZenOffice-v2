@@ -520,3 +520,76 @@ html[data-zr-hide~="creator"][data-zr-hide~="year"] :is(.zr-head,.zr-row){grid-t
 svg.zr-mi-g.cg-mbPaste{color:#2a8fe0;}
 svg.zr-mi-g.cg-rename{color:#f2a42b;}
 svg.zr-mi-g.cg-trash{color:#e5534b;}
+/* TYICO: warna ikon tiap jenis item, di menu New Item dan di daftar */
+.zr .zr-cxg.cg-ty_document{color:#f08a3c}
+.zr .zr-row:not(.sel) .zr-ti.ty-document{color:#f08a3c}
+.zr .zr-cxg.cg-ty_booksection{color:#6366f1}
+.zr .zr-row:not(.sel) .zr-ti.ty-booksection{color:#6366f1}
+.zr .zr-cxg.cg-ty_journalarticle{color:#0ea5e9}
+.zr .zr-row:not(.sel) .zr-ti.ty-journalarticle{color:#0ea5e9}
+.zr .zr-cxg.cg-ty_newspaperarticle{color:#64748b}
+.zr .zr-row:not(.sel) .zr-ti.ty-newspaperarticle{color:#64748b}
+.zr .zr-cxg.cg-ty_artwork{color:#ec4899}
+.zr .zr-row:not(.sel) .zr-ti.ty-artwork{color:#ec4899}
+.zr .zr-cxg.cg-ty_audiorecording{color:#8b5cf6}
+.zr .zr-row:not(.sel) .zr-ti.ty-audiorecording{color:#8b5cf6}
+.zr .zr-cxg.cg-ty_bill{color:#16a34a}
+.zr .zr-row:not(.sel) .zr-ti.ty-bill{color:#16a34a}
+.zr .zr-cxg.cg-ty_blogpost{color:#f59e0b}
+.zr .zr-row:not(.sel) .zr-ti.ty-blogpost{color:#f59e0b}
+.zr .zr-cxg.cg-ty_case{color:#b45309}
+.zr .zr-row:not(.sel) .zr-ti.ty-case{color:#b45309}
+.zr .zr-cxg.cg-ty_conferencepaper{color:#14b8a6}
+.zr .zr-row:not(.sel) .zr-ti.ty-conferencepaper{color:#14b8a6}
+.zr .zr-cxg.cg-ty_dataset{color:#0891b2}
+.zr .zr-row:not(.sel) .zr-ti.ty-dataset{color:#0891b2}
+.zr .zr-cxg.cg-ty_dictionaryentry{color:#a16207}
+.zr .zr-row:not(.sel) .zr-ti.ty-dictionaryentry{color:#a16207}
+.zr .zr-cxg.cg-ty_email{color:#ef4444}
+.zr .zr-row:not(.sel) .zr-ti.ty-email{color:#ef4444}
+.zr .zr-cxg.cg-ty_encyclopediaarticle{color:#22c55e}
+.zr .zr-row:not(.sel) .zr-ti.ty-encyclopediaarticle{color:#22c55e}
+.zr .zr-cxg.cg-ty_film{color:#a855f7}
+.zr .zr-row:not(.sel) .zr-ti.ty-film{color:#a855f7}
+.zr .zr-cxg.cg-ty_forumpost{color:#06b6d4}
+.zr .zr-row:not(.sel) .zr-ti.ty-forumpost{color:#06b6d4}
+.zr .zr-cxg.cg-ty_hearing{color:#d946ef}
+.zr .zr-row:not(.sel) .zr-ti.ty-hearing{color:#d946ef}
+.zr .zr-cxg.cg-ty_instantmessage{color:#10b981}
+.zr .zr-row:not(.sel) .zr-ti.ty-instantmessage{color:#10b981}
+.zr .zr-cxg.cg-ty_interview{color:#f43f5e}
+.zr .zr-row:not(.sel) .zr-ti.ty-interview{color:#f43f5e}
+.zr .zr-cxg.cg-ty_letter{color:#ea580c}
+.zr .zr-row:not(.sel) .zr-ti.ty-letter{color:#ea580c}
+.zr .zr-cxg.cg-ty_magazinearticle{color:#db2777}
+.zr .zr-row:not(.sel) .zr-ti.ty-magazinearticle{color:#db2777}
+.zr .zr-cxg.cg-ty_manuscript{color:#92400e}
+.zr .zr-row:not(.sel) .zr-ti.ty-manuscript{color:#92400e}
+.zr .zr-cxg.cg-ty_map{color:#059669}
+.zr .zr-row:not(.sel) .zr-ti.ty-map{color:#059669}
+.zr .zr-cxg.cg-ty_patent{color:#eab308}
+.zr .zr-row:not(.sel) .zr-ti.ty-patent{color:#eab308}
+.zr .zr-cxg.cg-ty_podcast{color:#7c3aed}
+.zr .zr-row:not(.sel) .zr-ti.ty-podcast{color:#7c3aed}
+.zr .zr-cxg.cg-ty_preprint{color:#3b82f6}
+.zr .zr-row:not(.sel) .zr-ti.ty-preprint{color:#3b82f6}
+.zr .zr-cxg.cg-ty_presentation{color:#f97316}
+.zr .zr-row:not(.sel) .zr-ti.ty-presentation{color:#f97316}
+.zr .zr-cxg.cg-ty_radiobroadcast{color:#0d9488}
+.zr .zr-row:not(.sel) .zr-ti.ty-radiobroadcast{color:#0d9488}
+.zr .zr-cxg.cg-ty_report{color:#2563eb}
+.zr .zr-row:not(.sel) .zr-ti.ty-report{color:#2563eb}
+.zr .zr-cxg.cg-ty_software{color:#4f46e5}
+.zr .zr-row:not(.sel) .zr-ti.ty-software{color:#4f46e5}
+.zr .zr-cxg.cg-ty_standard{color:#ca8a04}
+.zr .zr-row:not(.sel) .zr-ti.ty-standard{color:#ca8a04}
+.zr .zr-cxg.cg-ty_statute{color:#8d6e63}
+.zr .zr-row:not(.sel) .zr-ti.ty-statute{color:#8d6e63}
+.zr .zr-cxg.cg-ty_thesis{color:#9333ea}
+.zr .zr-row:not(.sel) .zr-ti.ty-thesis{color:#9333ea}
+.zr .zr-cxg.cg-ty_tvbroadcast{color:#0284c7}
+.zr .zr-row:not(.sel) .zr-ti.ty-tvbroadcast{color:#0284c7}
+.zr .zr-cxg.cg-ty_videorecording{color:#c026d3}
+.zr .zr-row:not(.sel) .zr-ti.ty-videorecording{color:#c026d3}
+.zr .zr-cxg.cg-ty_webpage{color:#2dd4bf}
+.zr .zr-row:not(.sel) .zr-ti.ty-webpage{color:#2dd4bf}

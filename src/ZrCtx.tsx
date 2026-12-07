@@ -1,9 +1,11 @@
+import { TY_ICO } from './zrTypeIcons'
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 
 // ZUI-11: menu konteks (tekan-lama atau klik kanan) dengan submenu, animasi masuk dan keluar.
 export type CtxItem = { key: string; label?: string; ico?: string; onPick?: () => void; sub?: CtxItem[]; off?: boolean; danger?: boolean; on?: boolean; sep?: boolean }
 
 export const ICO: Record<string, string> = {
+  ...TY_ICO,
   // MBAR-ICO2
   mbPaste: 'M9 4h6v3H9zM7 5.5H5.5a1 1 0 0 0-1 1V20a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1V6.5a1 1 0 0 0-1-1H17M8 12h8M8 16h5',
   // MBAR-ICO: ikon menu bar dan menu tekan-lama
