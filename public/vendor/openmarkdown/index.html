@@ -8,6 +8,14 @@
     <meta name="description" content="Markdown notes in the browser. Opens Obsidian vaults and runs their community plugins." />
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <style>/* ZM-5 */
+@keyframes zm-mo{from{opacity:1;transform:none}to{opacity:0;transform:scale(.97)}}
+@keyframes zm-bo{from{opacity:.85}to{opacity:0}}
+.modal-container.zm-out{pointer-events:none}
+.modal-container.zm-out .modal{animation:zm-mo .15s ease-in forwards}
+.modal-container.zm-out .modal-bg{animation:zm-bo .15s ease-in forwards}
+</style>
+    <script>/* ZM-5: animasi tutup modal */(function(){try{var rc=Node.prototype.removeChild;Node.prototype.removeChild=function(c){try{if(c&&c.nodeType===1&&c.classList&&c.classList.contains("modal-container")&&!c.__zmo&&c.isConnected){c.__zmo=1;c.classList.add("zm-out");var p=this;setTimeout(function(){try{rc.call(p,c)}catch(e){}},180);return c}}catch(e){}return rc.call(this,c)}}catch(e){}})();</script>
     <script>/* ZM-4: paksa layout desktop lewat setelan resmi OpenMarkdown */try{if(localStorage.getItem("vault-mobile-layout")===null)localStorage.setItem("vault-mobile-layout","off")}catch(e){}</script>
     <script>/* ZM-3: tablet Android diperlakukan sebagai desktop agar sidebar tampil */(function(){try{var n=navigator,ua=n.userAgent.replace(/Android[^;)]*/g,'X11').replace(/; wv/g,'').replace(/\bMobile\b/g,'').replace(/\s+/g,' ');Object.defineProperty(n,'userAgent',{get:function(){return ua},configurable:true});Object.defineProperty(n,'maxTouchPoints',{get:function(){return 0},configurable:true})}catch(e){}})();</script>
     <script type="module" crossorigin src="./assets/main-BhOblTHt.js"></script>
