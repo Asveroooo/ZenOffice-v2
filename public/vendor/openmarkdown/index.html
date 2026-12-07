@@ -33,6 +33,55 @@
 .workspace-split.mod-left-split,.workspace-split.mod-right-split{transition:width .22s ease,opacity .18s ease;overflow:hidden}
 .workspace-split.is-sidedock-collapsed{display:flex!important;width:0!important;min-width:0!important;opacity:0;pointer-events:none;border-width:0!important}
 </style>
+    <style>/* ZM-9 */
+.zm-dd{position:fixed;z-index:100000;box-sizing:border-box;background:var(--background-primary);color:var(--text-normal);border:1px solid var(--background-modifier-border);border-radius:var(--radius-m,8px);box-shadow:0 6px 16px rgba(0,0,0,.35);padding:4px;overflow-y:auto;font-size:var(--font-ui-small,13px);transform-origin:top left;animation:zm-mi .16s ease-out}
+.zm-dd.up{transform-origin:bottom left}
+.zm-dd.zm-ddo{animation:zm-fo .15s ease-in forwards;pointer-events:none}
+.zm-ddi{position:relative;padding:7px 30px 7px 10px;border-radius:var(--radius-s,6px);cursor:pointer;white-space:nowrap;user-select:none;-webkit-user-select:none}
+.zm-ddi:hover,.zm-ddi:active{background:var(--background-modifier-hover)}
+.zm-ddi.on{color:var(--text-accent)}
+.zm-ddi.on::after{content:"";position:absolute;inset-inline-end:11px;top:50%;width:5px;height:10px;margin-top:-7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.zm-ddi.dis{opacity:.4;pointer-events:none}
+</style>
+    <script>/* ZM-9: dropdown kustom pengganti select Android */(function(){try{
+var P=null,S=null;
+function ok(t){return t&&t.tagName==="SELECT"&&!t.multiple&&!(t.size>1)&&!t.disabled}
+function sel(e){var t=e.target;return t&&t.closest?t.closest("select"):null}
+function close(){if(!P)return;var p=P;P=null;S=null;p.classList.add("zm-ddo");setTimeout(function(){try{p.remove()}catch(e){}},150)}
+function build(s){
+var p=document.createElement("div");p.className="zm-dd";
+var cur=null;
+for(var i=0;i<s.options.length;i++){(function(o){
+var d=document.createElement("div");d.className="zm-ddi"+(o.selected?" on":"")+(o.disabled?" dis":"");
+d.textContent=o.text;
+d.addEventListener("click",function(ev){ev.preventDefault();ev.stopPropagation();s.value=o.value;s.dispatchEvent(new Event("input",{bubbles:true}));s.dispatchEvent(new Event("change",{bubbles:true}));close()});
+if(o.selected)cur=d;
+p.appendChild(d)})(s.options[i])}
+document.body.appendChild(p);
+var r=s.getBoundingClientRect(),vw=window.innerWidth,vh=window.innerHeight;
+p.style.minWidth=Math.max(r.width,120)+"px";
+var w=p.offsetWidth,ph=p.scrollHeight+10,below=vh-r.bottom-10,above=r.top-10;
+if(ph>below&&above>below){var h=Math.min(ph,above);p.style.maxHeight=h+"px";p.style.top=Math.max(8,r.top-h-4)+"px";p.classList.add("up")}
+else{p.style.maxHeight=Math.max(120,below)+"px";p.style.top=(r.bottom+4)+"px"}
+p.style.left=Math.max(8,Math.min(r.left,vw-w-8))+"px";
+P=p;S=s;
+if(cur){try{cur.scrollIntoView({block:"nearest"})}catch(e){}}
+}
+function open(s){
+if(P&&S===s){close();return}
+close();
+try{s.focus({preventScroll:true})}catch(e){}
+setTimeout(function(){build(s)},0)
+}
+function stop(e){var s=sel(e);if(ok(s)){e.preventDefault()}}
+document.addEventListener("mousedown",stop,true);
+document.addEventListener("touchstart",stop,{capture:true,passive:false});
+document.addEventListener("pointerdown",function(e){var s=sel(e);if(ok(s)){e.preventDefault();return}if(P&&!P.contains(e.target))close()},true);
+document.addEventListener("click",function(e){var s=sel(e);if(ok(s)){e.preventDefault();open(s)}},true);
+document.addEventListener("keydown",function(e){if(P&&e.key==="Escape"){e.stopPropagation();close()}},true);
+window.addEventListener("resize",close);
+document.addEventListener("scroll",function(e){if(P&&!(e.target&&e.target.nodeType===1&&P.contains(e.target)))close()},true);
+}catch(e){}})();</script>
     <script>/* ZM-4: paksa layout desktop lewat setelan resmi OpenMarkdown */try{if(localStorage.getItem("vault-mobile-layout")===null)localStorage.setItem("vault-mobile-layout","off")}catch(e){}</script>
     <script>/* ZM-3: tablet Android diperlakukan sebagai desktop agar sidebar tampil */(function(){try{var n=navigator,ua=n.userAgent.replace(/Android[^;)]*/g,'X11').replace(/; wv/g,'').replace(/\bMobile\b/g,'').replace(/\s+/g,' ');Object.defineProperty(n,'userAgent',{get:function(){return ua},configurable:true});Object.defineProperty(n,'maxTouchPoints',{get:function(){return 0},configurable:true})}catch(e){}})();</script>
     <script type="module" crossorigin src="./assets/main-BhOblTHt.js"></script>
