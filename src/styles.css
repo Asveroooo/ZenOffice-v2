@@ -2037,3 +2037,6 @@ html:not([data-zo-layout="split"]):not([data-zo-layout="bento"]):not([data-zo-la
 .hm-e-pdf{background:#c8180a}
 .hm-empty{padding:10px 16px 12px;font-size:.84rem;color:var(--muted)}
 .hm-fly.in .hm-row{animation:zs13-row .26s both}
+/* HM-MENU4 */
+.hm-fly .nm-head,.hm-menu .nm-head{overflow:hidden}
+.hm-fly .nm-head{border-radius:19px 19px 0 0}

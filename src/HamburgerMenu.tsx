@@ -68,16 +68,21 @@ const SV = { width: 18, height: 18, viewBox: '0 0 24 24', fill: 'none', stroke: 
 function Head(props: { id: string; tone: Tone; title: string; children?: ReactNode }) {
   return (
     <div className={`nm-head tone-${props.tone}`}>
-      <svg viewBox="0 0 320 84" preserveAspectRatio="none" aria-hidden="true">
+      <svg viewBox="0 0 320 84" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
         <defs>
           <linearGradient id={props.id} x1="0" y1="0" x2="1" y2="1">
             <stop className="s1" offset="0" />
             <stop className="s2" offset="1" />
           </linearGradient>
+          <pattern id={props.id + 'd'} width="14" height="14" patternUnits="userSpaceOnUse">
+            <circle cx="2" cy="2" r="1.3" fill="#fff" opacity=".35" />
+          </pattern>
         </defs>
         <rect width="320" height="84" fill={`url(#${props.id})`} />
-        <path className="w1" opacity=".55" d="M0 56 C60 30 110 80 170 52 S270 40 320 58 V84 H0Z" />
-        <path className="w2" opacity=".6" d="M0 64 C70 40 120 84 180 62 S280 52 320 66 V84 H0Z" />
+        <rect width="320" height="84" fill={`url(#${props.id}d)`} />
+        <circle cx="285" cy="14" r="46" fill="#fff" opacity=".18" />
+        <circle cx="318" cy="70" r="36" fill="#fff" opacity=".14" />
+        <circle cx="248" cy="80" r="18" fill="#fff" opacity=".12" />
       </svg>
       <span>{props.title}</span>
       {props.children}
@@ -143,7 +148,7 @@ export function HamburgerMenu(props: {
     const fw = Math.min(360, window.innerWidth - 16)
     let left = m.right + 6
     if (left + fw > window.innerWidth - 8) left = Math.max(8, m.left - fw - 6)
-    const top = Math.max(8, Math.min(r.top - 70, window.innerHeight - 240))
+    const top = Math.max(8, Math.min(m.top, window.innerHeight - 240))
     setPos({ left, top, width: fw, maxHeight: window.innerHeight - top - 8 })
     setFly(true)
   }
