@@ -2211,3 +2211,6 @@ html:not([data-zo-layout="split"]):not([data-zo-layout="bento"]):not([data-zo-la
 
 /* ZAB-2 */
 .zab-ico{display:flex;align-items:center;justify-content:center;background:rgba(128,128,128,.14)}
+
+/* ZAB-3: lebar About */
+.zr-card.zab-card{width:min(calc(100vw - 24px),max(55vw,360px));max-width:none}
