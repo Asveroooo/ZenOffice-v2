@@ -2040,3 +2040,25 @@ html:not([data-zo-layout="split"]):not([data-zo-layout="bento"]):not([data-zo-la
 /* HM-MENU4 */
 .hm-fly .nm-head,.hm-menu .nm-head{overflow:hidden}
 .hm-fly .nm-head{border-radius:19px 19px 0 0}
+
+/* HM-MENU5 */
+.nm.hm-menu{width:min(250px,calc(100vw - 16px))}
+.hm-menu .nm-head{height:56px}
+.hm-menu .nm-head span{top:10px;font-size:1.08rem}
+.hm-count{top:12px;right:12px;min-width:22px;height:22px;font-size:.7rem}
+.hm-menu .hm-it{font-size:12px;gap:10px;padding:6px 7px}
+.hm-menu .hm-chip{width:26px;height:26px;border-radius:9px}
+.hm-menu .hm-chip svg{width:15px;height:15px}
+.hm-menu .hm-chev{width:14px;height:14px}
+.hm-menu .hm-badge{min-width:19px;height:19px;font-size:.64rem;padding:0 6px}
+.hm-sep{margin:5px 14px}
+.hm-fly .nm-head{height:46px}
+.hm-fly .nm-head span{top:10px;font-size:.98rem}
+.hm-grp{font-size:.6rem;padding:7px 14px 2px}
+.hm-fly .hm-row{padding:5px 7px;gap:9px}
+.hm-fly .hm-ico{width:24px;height:24px}
+.hm-fly .hm-name{font-size:11.5px}
+.hm-sub2{font-size:.64rem}
+.hm-ext{font-size:.54rem;padding:2px 5px}
+.hm-star{font-size:11px}
+.hm-empty{font-size:.76rem}

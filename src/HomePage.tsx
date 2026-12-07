@@ -349,6 +349,25 @@ export function HomePage(props: { navigate: (to: string) => void }) {
     loadNative()
   }
 
+  const hmRef = zoUseRef<() => void>(() => {})
+  hmRef.current = () => {
+    const w = window as any
+    const p = w.__zsHm
+    if (!p) return
+    w.__zsHm = null
+    if (p.kind === 'view') goView(p.view as View)
+    else if (p.kind === 'open') {
+      if (p.path) void openByPath(p.path)
+      else void openNative({ name: p.name, fileType: (String(p.name).split('.').pop() || 'docx').toLowerCase() })
+    }
+  }
+  useEffect(() => {
+    const f = () => hmRef.current()
+    window.addEventListener('zs-hm', f)
+    f()
+    return () => window.removeEventListener('zs-hm', f)
+  }, [])
+
   async function openWorkspaceFile(file: Item) {
     const zp = (file as any).zsPath as string | undefined
     if (zp) {

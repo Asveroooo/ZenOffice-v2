@@ -53,7 +53,7 @@ function fmtFull(t: number): string {
 }
 
 function place(a: { left: number; bottom: number }): CSSProperties {
-  const w = Math.min(280, window.innerWidth - 16)
+  const w = Math.min(250, window.innerWidth - 16)
   const top = Math.min(a.bottom + 6, Math.max(8, window.innerHeight - 200))
   return {
     left: Math.max(8, Math.min(a.left, window.innerWidth - w - 8)),
@@ -145,7 +145,7 @@ export function HamburgerMenu(props: {
     const r = rowRef.current?.getBoundingClientRect()
     const m = menuRef.current?.getBoundingClientRect()
     if (!r || !m) return
-    const fw = Math.min(360, window.innerWidth - 16)
+    const fw = Math.min(320, window.innerWidth - 16)
     let left = m.right + 6
     if (left + fw > window.innerWidth - 8) left = Math.max(8, m.left - fw - 6)
     const top = Math.max(8, Math.min(m.top, window.innerHeight - 240))
@@ -162,12 +162,14 @@ export function HamburgerMenu(props: {
   const go = (view: string) => {
     onClose()
     goHome()
-    window.setTimeout(() => window.dispatchEvent(new CustomEvent('zs-go-view', { detail: view })), 60)
+    ;(window as any).__zsHm = { kind: 'view', view }
+    window.setTimeout(() => window.dispatchEvent(new Event('zs-hm')), 60)
   }
   const openRow = (r: Row) => {
     onClose()
     goHome()
-    window.setTimeout(() => window.dispatchEvent(new CustomEvent('zs-open-recent', { detail: { name: r.name, path: r.path } })), 60)
+    ;(window as any).__zsHm = { kind: 'open', name: r.name, path: r.path }
+    window.setTimeout(() => window.dispatchEvent(new Event('zs-hm')), 60)
   }
   const doClear = async () => {
     if (!confirm) {
@@ -198,7 +200,7 @@ export function HamburgerMenu(props: {
       onPointerEnter={() => setTone(toneOf(r.name))}
       onClick={() => openRow(r)}
     >
-      <span className="hm-ico"><FormaIcon kind={kindOf(r.name)} size={28} /></span>
+      <span className="hm-ico"><FormaIcon kind={kindOf(r.name)} size={24} /></span>
       <span className="hm-txt">
         <span className="hm-name">{r.name}</span>
         <span className="hm-sub2">{fmtFull(r.t)}</span>
