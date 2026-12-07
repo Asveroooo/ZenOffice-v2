@@ -14,6 +14,10 @@ import { AddFontButton } from './AddFontButton'
 import { clearPendingDoc, getPendingDoc, setPendingDoc, type PendingDoc } from './pendingDoc'
 import { parseEditorQuery } from './route'
 import { applyTheme, getInitialTheme, type Theme } from './theme'
+import { hasAllFiles, requestAllFiles } from './nativeFiles'
+
+// zoAllFilesAsk: izin All files access diminta sekali per proses saat aplikasi dibuka
+let zoAllFilesAsked = false
 
 const MAX_TABS = 15
 let seq = 0
@@ -28,6 +32,14 @@ export default function App() {
   const [theme, setTheme] = useState<Theme>(getInitialTheme)
   const [saving, setSaving] = useState(false)
   const [menu, setMenu] = useState<{ left: number; bottom: number } | null>(null)
+  // zoAllFilesAsk
+  useEffect(() => {
+    if (zoAllFilesAsked) return
+    zoAllFilesAsked = true
+    window.setTimeout(() => {
+      void hasAllFiles().then((ok) => { if (!ok) void requestAllFiles() }).catch(() => {})
+    }, 800)
+  }, [])
   // zoTabScroll: tab aktif digulir ke area terlihat, roda mouse menggeser tab bar
   useEffect(() => {
     const raf = requestAnimationFrame(() => {
