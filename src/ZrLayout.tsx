@@ -10,6 +10,7 @@ import { ZrCtx, type CtxItem } from './ZrCtx'
 import { ZrReport } from './ZrReport'
 import { ZrExport } from './ZrExport'
 import { ZrBib } from './ZrBib'
+import { ZrRtfScan } from './ZrRtfScan' // ZRTF-1
 import { ZrIdent } from './ZrIdent'
 import { ZrImport } from './ZrImport'
 import { saveNative } from './nativeSave'
@@ -137,6 +138,7 @@ function modeOf(w: number): Mode {
 
 export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) => void }) {
   const [expIt, setExpIt] = useState<RefItem | null>(null) // ZEXP-1: popup Export Item
+  const [rtfOpen, setRtfOpen] = useState(false) // ZRTF-1: dialog RTF Scan
   const [bibIt, setBibIt] = useState<RefItem | null>(null) // ZBIB-1: popup Create Bibliography
   const [impMode, setImpMode] = useState<'' | 'file' | 'clip'>('')
   const [idOpen, setIdOpen] = useState(false) // ZID-1: popup Add Item(s) by Identifier
@@ -1698,7 +1700,7 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
       { key: 'v6', label: tr('zmbSubColl'), on: subColl, onPick: () => setSubColl((s) => !s) }
     ]
     const mbTools = (): CtxItem[] => [
-      { key: 't1', ico: 'mbRtf', label: tr('zmbRtf'), off: true },
+      { key: 't1', ico: 'mbRtf', label: tr('zmbRtf'), onPick: () => setRtfOpen(true) },
       { key: 's1', sep: true },
       { key: 't2', ico: 'mbPlug', label: tr('zmbConn'), onPick: () => setZcOpen(true) }
     ]
@@ -2115,6 +2117,7 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
       {rep && <ZrReport item={rep} onClose={() => setRep(null)} />}
       {expIt && <ZrExport item={expIt} meta={meta} onClose={() => setExpIt(null)} />}
       {bibIt && <ZrBib item={bibIt} onClose={() => setBibIt(null)} />}
+      {rtfOpen && <ZrRtfScan onClose={() => setRtfOpen(false)} />}
       {idOpen && <ZrIdent getItems={() => itemsRef.current} onAdd={addIdent} onClose={() => setIdOpen(false)} />}
       {impMode && <ZrImport clip={impMode === 'clip'} getItems={() => itemsRef.current} newId={newId} onAdd={addIdent} onClose={() => setImpMode('')} />}
     </div>

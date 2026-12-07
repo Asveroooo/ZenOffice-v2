@@ -2163,3 +2163,13 @@ html:not([data-zo-layout="split"]):not([data-zo-layout="bento"]):not([data-zo-la
 @keyframes zcTw{0%,100%{transform:scale(.3);opacity:0}50%{transform:scale(1);opacity:1}}
 @media (prefers-reduced-motion:reduce){.zct-cat *{animation:none!important}}
 /* ZCT-6 end */
+
+/* ZRTF-1: dialog RTF Scan */
+.zrs-card{width:min(560px,100%)}
+.zrs-h{margin:8px 0 6px;font-size:14px;font-weight:600}
+.zrs-p{margin:0 0 8px;font-size:13px;line-height:1.5}
+.zrs-fm{margin:6px 0 10px;padding:0 12px;list-style:none;font-size:13px;opacity:.85;direction:ltr;text-align:start}
+.zrs-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:6px 0}
+.zrs-row>span{flex:0 0 96px;font-size:13px}
+.zrs-row .zr-in{flex:1 1 140px;min-width:0}
+.zrs-foot{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
