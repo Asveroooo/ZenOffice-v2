@@ -15,7 +15,7 @@ const OFFICE: { ext: Ext; label: string; cls: Tone; badge: string }[] = [
 ]
 
 function zoClamp(a: { left: number; bottom: number }): CSSProperties {
-  const w = Math.min(340, window.innerWidth - 16)
+  const w = Math.min(250, window.innerWidth - 16)
   const top = Math.min(a.bottom + 6, Math.max(8, window.innerHeight - 200))
   return {
     left: Math.max(8, Math.min(a.left - 24, window.innerWidth - w - 8)),
@@ -85,7 +85,7 @@ export function NewMenu(props: {
                 startNew(x.ext, t('newDocTitle'), navigate)
               }}
             >
-              <span className={`nm-ico forma ${x.cls}`}><FormaIcon kind={x.ext as FormaKind} size={30} /></span>
+              <span className={`nm-ico forma ${x.cls}`}><FormaIcon kind={x.ext as FormaKind} size={24} /></span>
               <span className="nm-name">{tr('nm_' + x.ext)}</span>
               {x.ext === 'docx' && <span className="nm-def">{tr('dflt')}</span>}
               <span className="nm-ext">.{x.ext}</span>
@@ -104,7 +104,7 @@ export function NewMenu(props: {
             navigate('/ref')
           }}
         >
-          <span className="nm-ico forma"><FormaIcon kind="ref" size={30} /></span>
+          <span className="nm-ico forma"><FormaIcon kind="ref" size={24} /></span>
           <span className="nm-name">{tr('refT')}</span>
         </button>
         <div className="nm-sep" />

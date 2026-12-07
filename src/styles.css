@@ -2062,3 +2062,16 @@ html:not([data-zo-layout="split"]):not([data-zo-layout="bento"]):not([data-zo-la
 .hm-ext{font-size:.54rem;padding:2px 5px}
 .hm-star{font-size:11px}
 .hm-empty{font-size:.76rem}
+
+/* NM-SIZE */
+.nm-back .nm:not(.hm-menu){width:min(250px,calc(100vw - 16px));padding-bottom:8px}
+.nm-back .nm:not(.hm-menu) .nm-head{height:56px}
+.nm-back .nm:not(.hm-menu) .nm-head span{top:10px;font-size:1.08rem}
+.nm-back .nm:not(.hm-menu) .nm-label{padding:10px 16px 4px;font-size:.72rem}
+.nm-back .nm:not(.hm-menu) .nm-item{width:calc(100% - 16px);margin:2px 8px;padding:6px 7px;gap:10px;font-size:12px}
+.nm-back .nm:not(.hm-menu) .nm-name{font-size:12px}
+.nm-back .nm:not(.hm-menu) .nm-ico{width:26px;height:26px;border-radius:9px}
+.nm-back .nm:not(.hm-menu) .nm-def{font-size:.6rem;padding:2px 7px}
+.nm-back .nm:not(.hm-menu) .nm-ext{font-size:.64rem}
+.nm-back .nm:not(.hm-menu) .nm-sep{margin:5px 14px}
+.nm-back .nm:not(.hm-menu) .nm-open{font-size:12px;padding:8px 10px}
