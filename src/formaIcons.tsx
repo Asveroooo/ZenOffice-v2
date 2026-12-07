@@ -1,6 +1,6 @@
 import * as React from 'react'
 
-export type FormaKind = 'docx' | 'xlsx' | 'pptx' | 'pdf' | 'ref'
+export type FormaKind = 'docx' | 'xlsx' | 'pptx' | 'pdf' | 'ref' | 'md'
 
 export function FormaIcon({ kind, size = 24, style }: { kind: FormaKind; size?: number; style?: React.CSSProperties }) {
   const p = { viewBox: '0 0 100 100', width: size, height: size, style, 'aria-hidden': true as const }
@@ -35,6 +35,16 @@ export function FormaIcon({ kind, size = 24, style }: { kind: FormaKind; size?: 
         <path d="M23 44l14 13m0-13L23 57" stroke="white" strokeWidth="4" strokeLinecap="round" />
       </svg>
     )
+  if (kind === 'md')
+    return (
+      <svg {...p}>
+        <rect x="27" y="12" width="52" height="70" rx="9" fill="#D5C2FF" />
+        <path d="M37 29h32M37 39h32M37 49h24M37 59h29" stroke="#8458E0" strokeWidth="4" strokeLinecap="round" />
+        <rect x="13" y="34" width="39" height="43" rx="9" fill="#6D3FD1" />
+        <path d="M25 66V49l7 9 7-9v17" fill="none" stroke="white" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+        <circle cx="75" cy="75" r="9" fill="#A77BF0" />
+      </svg>
+    )
   if (kind === 'ref')
     return (
       <svg {...p}>
@@ -63,6 +73,7 @@ export function kindFromCls(cls: string): FormaKind {
   if (cls === 'slide') return 'pptx'
   if (cls === 'pdf') return 'pdf'
   if (cls === 'ref') return 'ref'
+  if (cls === 'md') return 'md'
   return 'docx'
 }
 

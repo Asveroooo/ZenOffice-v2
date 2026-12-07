@@ -2214,3 +2214,16 @@ html:not([data-zo-layout="split"]):not([data-zo-layout="bento"]):not([data-zo-la
 
 /* ZAB-3: lebar About */
 .zr-card.zab-card{width:min(calc(100vw - 24px),max(28vw,360px));max-width:none}
+
+/* ZM-1 */
+.zs-tile.md,.zs-ficon.md{background:color-mix(in srgb,#8b5cf6 15%,transparent)}
+.zs-tool:nth-child(6){animation-delay:.29s}
+@media(min-width:1001px){.zs-tools{grid-template-columns:repeat(6,minmax(0,1fr))}}
+[data-zo-layout="rail"] .zs-tools{grid-template-columns:repeat(6,minmax(0,1fr))}
+[data-zo-layout="start"] .zs-tool:nth-child(6){background:color-mix(in srgb,#8b5cf6 12%,var(--panel,#fff))}
+[data-zo-layout="split"] .zs-tool:nth-child(5){grid-column:auto}
+@keyframes zm-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.zm-ph{height:100%;min-height:70vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;animation:zm-in .28s ease}
+.zm-ph .zs-tile{width:72px;height:72px;border-radius:22px;margin-bottom:10px}
+.zm-ph strong{font-size:20px}
+.zm-ph small{opacity:.7;font-size:13px}
