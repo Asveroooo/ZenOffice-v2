@@ -25,6 +25,10 @@
 .menu,.popover,.suggestion-container{animation:zm-mi .14s ease-out;transform-origin:top right}
 </style>
     <script>/* ZM-6: animasi tutup menu, popover, dialog lain */(function(){try{var S=".modal-container,.menu,.popover,.suggestion-container,.vault-menu-backdrop,.suggestion-bg";function hit(c){return c&&c.nodeType===1&&c.matches&&c.isConnected&&!c.__zmo&&c.matches(S)}var pr=Node.prototype.removeChild;Node.prototype.removeChild=function(c){try{if(hit(c)){c.__zmo=1;c.classList.add("zm-out");var p=this;setTimeout(function(){try{pr.call(p,c)}catch(e){}},170);return c}}catch(e){}return pr.call(this,c)};var rm=Element.prototype.remove;Element.prototype.remove=function(){try{if(hit(this)){var t=this;t.__zmo=1;t.classList.add("zm-out");setTimeout(function(){try{rm.call(t)}catch(e){}},170);return}}catch(e){}return rm.call(this)}}catch(e){}})();</script>
+    <style>/* ZM-7 */
+.modal-container .prompt{animation:vault-pop-in .15s ease-out}
+.modal-container.zm-out .prompt{animation:zm-mo .15s ease-in forwards}
+</style>
     <script>/* ZM-4: paksa layout desktop lewat setelan resmi OpenMarkdown */try{if(localStorage.getItem("vault-mobile-layout")===null)localStorage.setItem("vault-mobile-layout","off")}catch(e){}</script>
     <script>/* ZM-3: tablet Android diperlakukan sebagai desktop agar sidebar tampil */(function(){try{var n=navigator,ua=n.userAgent.replace(/Android[^;)]*/g,'X11').replace(/; wv/g,'').replace(/\bMobile\b/g,'').replace(/\s+/g,' ');Object.defineProperty(n,'userAgent',{get:function(){return ua},configurable:true});Object.defineProperty(n,'maxTouchPoints',{get:function(){return 0},configurable:true})}catch(e){}})();</script>
     <script type="module" crossorigin src="./assets/main-BhOblTHt.js"></script>
