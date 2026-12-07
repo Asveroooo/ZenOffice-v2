@@ -605,3 +605,7 @@ svg.zr-mi-g.cg-trash{color:#e5534b;}
 .zl-ck input{width:16px;height:16px;margin:0}
 .zl-qc-n{width:76px;min-height:32px;padding:2px 8px;border:1px solid rgba(128,128,128,.45);border-radius:5px;background:transparent;color:inherit;font:inherit}
 @media (prefers-reduced-motion:reduce){.zl-in{animation:none}}
+
+/* ZQC-2 */.zr-card.zl-set{width:min(780px,100%);height:min(560px,calc(100vh - 24px));max-height:none;display:flex;flex-direction:column;overflow:hidden}
+.zr-card.zl-set .zl-body{flex:1 1 auto;min-height:0}
+.zr-card.zl-set .zl-pane{min-height:0;overflow-y:auto}
