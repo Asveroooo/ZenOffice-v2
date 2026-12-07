@@ -15,7 +15,7 @@ const OFFICE: { ext: Ext; label: string; cls: Tone; badge: string }[] = [
 ]
 
 function zoClamp(a: { left: number; bottom: number }): CSSProperties {
-  const w = Math.min(250, window.innerWidth - 16)
+  const w = Math.min(272, window.innerWidth - 16)
   const top = Math.min(a.bottom + 6, Math.max(8, window.innerHeight - 200))
   return {
     left: Math.max(8, Math.min(a.left - 24, window.innerWidth - w - 8)),

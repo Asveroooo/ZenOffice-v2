@@ -2093,3 +2093,6 @@ html:not([data-zo-layout="split"]):not([data-zo-layout="bento"]):not([data-zo-la
 @media (max-height: 860px) {
   .zs-side { padding-left: 10px; padding-right: 16px; }
 }
+
+/* NM-WIDE */
+.nm-back .nm:not(.hm-menu){width:min(272px,calc(100vw - 16px))}
