@@ -1947,3 +1947,9 @@ html:not([data-zo-layout="split"]):not([data-zo-layout="bento"]):not([data-zo-la
 /* ZO-TDATE: tanggal dan jam di bawah nama file pada mode grid */
 .fp-tile .fp-tdate { display: block; text-align: center; font-size: 11px; line-height: 1.25; margin-top: 2px; opacity: .85; }
 .fp-grid .fp-tdate { font-size: calc(11px * (0.7 + 0.3 * var(--fpz, 1))); }
+
+/* ZO-DATECOL: kolom Diubah di mode daftar cukup lebar untuk tanggal dan jam */
+@media (min-width: 641px) {
+  .fp-head, .fp-row { grid-template-columns: calc(2px + 26px * var(--fpz, 1)) minmax(0, 1fr) 84px 156px 96px; }
+}
+.fp-row .fp-mut { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
