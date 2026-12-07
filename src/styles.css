@@ -2208,3 +2208,6 @@ html:not([data-zo-layout="split"]):not([data-zo-layout="bento"]):not([data-zo-la
 .zab-tag{margin:0 0 8px;font-size:14px;font-weight:600}
 .zab-p{margin:0 0 10px;font-size:13px;line-height:1.5}
 .zab-b{margin:0 0 12px;font-size:11px;line-height:1.4;opacity:.6}
+
+/* ZAB-2 */
+.zab-ico{display:flex;align-items:center;justify-content:center;background:rgba(128,128,128,.14)}
