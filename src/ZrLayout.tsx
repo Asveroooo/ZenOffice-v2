@@ -1560,7 +1560,7 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
       // ZMS-3: Undo/Redo/Cut/Copy/Paste/Delete dipindah ke bilah pilih dan menu koleksi
       {
         key: 'e8',
-        label: tr('zmbFind'),
+        ico: 'mbSearch', label: tr('zmbFind'),
         onPick: () =>
           void window.setTimeout(() => {
             const el = document.querySelector('.zr .zr-si') as HTMLInputElement | null
@@ -1573,7 +1573,7 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
     const mbView = (): CtxItem[] => [
       {
         key: 'v1',
-        label: tr('zmbLayout'),
+        ico: 'mbLayout', label: tr('zmbLayout'),
         sub: [
           { key: 'v11', label: tr('zmbStd'), on: !stack, off: mode !== 'wide', onPick: () => chLay(false) },
           { key: 'v12', label: tr('zmbStack'), on: stack, off: mode !== 'wide', onPick: () => chLay(true) },
@@ -1585,7 +1585,7 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
       },
       {
         key: 'v2',
-        label: tr('zmbDensity'),
+        ico: 'mbDensity', label: tr('zmbDensity'),
         sub: [
           { key: 'v21', label: tr('zmbCompact'), on: dens === 'compact', onPick: () => chDens('compact') },
           { key: 'v22', label: tr('zmbComfort'), on: dens === 'comfort', onPick: () => chDens('comfort') }
@@ -1593,7 +1593,7 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
       },
       {
         key: 'v3',
-        label: tr('zmbFont'),
+        ico: 'mbFont', label: tr('zmbFont'),
         sub: [
           { key: 'v31', label: tr('zmbBigger'), off: fsi >= 6, onPick: () => chFs(fsi + 1) },
           { key: 'v32', label: tr('zmbSmaller'), off: fsi <= 0, onPick: () => chFs(fsi - 1) },
@@ -1604,7 +1604,7 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
       { key: 's1', sep: true },
       {
         key: 'v4',
-        label: tr('zmbColumns'),
+        ico: 'mbCols', label: tr('zmbColumns'),
         sub: [
           { key: 'vc1', label: tr('citeTitle'), on: true, onPick: () => undefined },
           { key: 'vc2', label: tr('citeAuthor'), on: hidCols.indexOf('creator') < 0, onPick: () => setHidCols((h) => (h.indexOf('creator') >= 0 ? h.filter((x) => x !== 'creator') : h.concat('creator'))) },
@@ -1613,7 +1613,7 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
       },
       {
         key: 'v5',
-        label: tr('zmbSort'),
+        ico: 'mbSort', label: tr('zmbSort'),
         // MBAR-SORTBY: sama dengan menu Sort di samping pencarian
         sub: ((): CtxItem[] => {
           const c = (k: string, label: string): CtxItem => ({ key: 'vs' + k, label, on: sortS.col === k, onPick: () => applySort({ col: k, asc: sortS.col === k ? sortS.asc : true }) })
@@ -1635,17 +1635,17 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
       { key: 'v6', label: tr('zmbSubColl'), on: subColl, onPick: () => setSubColl((s) => !s) }
     ]
     const mbTools = (): CtxItem[] => [
-      { key: 't1', label: tr('zmbRtf'), off: true },
+      { key: 't1', ico: 'mbRtf', label: tr('zmbRtf'), off: true },
       { key: 's1', sep: true },
-      { key: 't2', label: tr('zmbConn'), off: true },
-      { key: 't3', label: tr('zmbPlugins'), off: true },
-      { key: 't4', label: tr('zmbDev'), off: true },
+      { key: 't2', ico: 'mbPlug', label: tr('zmbConn'), off: true },
+      { key: 't3', ico: 'mbPuzzle', label: tr('zmbPlugins'), off: true },
+      { key: 't4', ico: 'mbCode', label: tr('zmbDev'), off: true },
       { key: 's2', sep: true },
-      { key: 't5', label: tr('zmbManAtt'), off: true }
+      { key: 't5', ico: 'clip', label: tr('zmbManAtt'), off: true }
     ]
     const mbHelp = (): CtxItem[] => [
-      { key: 'h1', label: tr('zmbDocs'), off: true },
-      { key: 'h2', label: tr('zmbAbout'), off: true }
+      { key: 'h1', ico: 'mbDocs', label: tr('zmbDocs'), off: true },
+      { key: 'h2', ico: 'mbInfo', label: tr('zmbAbout'), off: true }
     ]
     if (ctx.k === 'mfile') return mbFile()
     if (ctx.k === 'medit') return mbEdit()
@@ -1718,7 +1718,7 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
     ]
     if (it.type === 'book') out.push({ key: 'bs', label: tr('zrMkSection'), ico: 'book', off: true })
     out.push(
-      { key: 'zs', label: tr('zmsSelect'), onPick: () => mEnter(id) },
+      { key: 'zs', ico: 'mbSel', label: tr('zmsSelect'), onPick: () => mEnter(id) },
       { key: 'du', label: tr('zrDupItem'), ico: 'dup', onPick: () => dupItem(id) },
       { key: 'tr', label: tr('zrToTrash'), ico: 'trash', onPick: () => toTrash(id) },
       { key: 's2', sep: true },

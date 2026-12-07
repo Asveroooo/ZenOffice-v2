@@ -4,6 +4,20 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 're
 export type CtxItem = { key: string; label?: string; ico?: string; onPick?: () => void; sub?: CtxItem[]; off?: boolean; danger?: boolean; on?: boolean; sep?: boolean }
 
 const ICO: Record<string, string> = {
+  // MBAR-ICO: ikon menu bar dan menu tekan-lama
+  mbSearch: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4',
+  mbLayout: 'M4 5h16v14H4zM9 5v14',
+  mbDensity: 'M4 7h16M4 12h16M4 17h16',
+  mbFont: 'M5 19l7-14 7 14M8 14h8',
+  mbCols: 'M4 5h16v14H4zM9.5 5v14M14.5 5v14',
+  mbSort: 'M8 5v14M4 15l4 4 4-4M16 19V5M12 9l4-4 4 4',
+  mbRtf: 'M4 8h13l-3-3M20 16H7l3 3',
+  mbPlug: 'M9 3v5M15 3v5M6 8h12v4a6 6 0 0 1-12 0zM12 18v3',
+  mbPuzzle: 'M5 9h4V7a2 2 0 1 1 4 0v2h4v4h-2a2 2 0 1 0 0 4h2v4H5z',
+  mbCode: 'M8 8l-5 4 5 4M16 8l5 4-5 4M14 5l-4 14',
+  mbDocs: 'M3 5h7a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H3zM21 5h-7a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h7z',
+  mbInfo: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 11v6M12 7.5v.5',
+  mbSel: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 12l3 3 5-6',
   note: 'M5 3h14v12l-6 6H5zM13 21v-6h6',
   clip: 'M20 11l-8.5 8.5a5 5 0 0 1-7-7L13 4a3.3 3.3 0 0 1 5 5l-8.5 8.5a1.7 1.7 0 0 1-2.5-2.5L14 8',
   coll: 'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM12 10v4M10 12h4',
