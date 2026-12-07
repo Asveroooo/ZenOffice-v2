@@ -3,6 +3,7 @@ import { tr, useTx } from './tx'
 import { useMountTransition } from './useMountTransition'
 import { zcImgAdded, zcImgPin, zcImgDone } from './zcTutorImgs'
 import { zcLogo } from './zcTutorLogo'
+import { ZcCat } from './ZcCat'
 
 // ZCT-4: dialog tutor Zotero Connector, gaya dialog Settings (zr-dlg, zr-card)
 const STORE = 'https://chromewebstore.google.com/detail/zotero-connector/ekhagklcjbdpajgpjgmbionohlpdbjgc'
@@ -104,6 +105,7 @@ export function ZcTutorial(props: { open: boolean; onClose: () => void }) {
             ) : null}
             <h4 className="zct-h">{head[i]}</h4>
             <p className="zct-p">{body[i]}</p>
+            {i === 4 ? <ZcCat /> : null}
             {i === 0 ? (
               <>
                 <BCard name="Elixir Browser" desc={tr('zctElx')} url={L_ELIXIR} />
