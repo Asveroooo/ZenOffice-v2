@@ -143,3 +143,16 @@ export function rememberSaveDir(d: string): void {
     /* abaikan */
   }
 }
+
+export async function searchFiles(path: string, query: string): Promise<{ list: DirEntry[]; truncated: boolean }> {
+  const c = cap()
+  if (!c) return { list: [], truncated: false }
+  const r = await c.nativePromise('FileSave', 'searchFiles', { path, query })
+  const list: DirEntry[] = (r.entries || []).map((e: any) => ({
+    name: String(e.name),
+    dir: !!e.dir,
+    size: Number(e.size) || 0,
+    modified: Number(e.modified) || 0
+  }))
+  return { list, truncated: !!r.truncated }
+}
