@@ -85931,6 +85931,10 @@ var editor;
   prot["asc_addChartDrawingObject"] = prot.asc_addChartDrawingObject;
 	prot["asc_applyChartSettings"] = prot.asc_applyChartSettings;
 	prot["asc_getChartSettings"] = prot.asc_getChartSettings;
+/* ZCHARTALIAS1 */
+prot["asc_getChartObject"] = function(){ return this.asc_getChartSettings.apply(this, arguments); };
+prot["asc_editChartDrawingObject"] = function(){ return this.asc_applyChartSettings.apply(this, arguments); };
+prot["asc_onCloseChartFrame"] = function(){ return this.asc_onCloseFrameEditor ? this.asc_onCloseFrameEditor.apply(this, arguments) : undefined; };
 	prot["asc_getRecommendedChartData"] = prot.asc_getRecommendedChartData;
 	prot["asc_getChartData"] = prot.asc_getChartData;
 	prot["asc_addChartSpace"] = prot.asc_addChartSpace;
