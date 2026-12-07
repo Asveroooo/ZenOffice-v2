@@ -1545,7 +1545,26 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
       },
       { key: 's1', sep: true },
       { key: 'v4', label: tr('zmbColumns'), off: true },
-      { key: 'v5', label: tr('zmbSort'), off: true },
+      {
+        key: 'v5',
+        label: tr('zmbSort'),
+        // MBAR-SORTBY: sama dengan menu Sort di samping pencarian
+        sub: ((): CtxItem[] => {
+          const c = (k: string, label: string): CtxItem => ({ key: 'vs' + k, label, on: sortS.col === k, onPick: () => applySort({ col: k, asc: sortS.col === k ? sortS.asc : true }) })
+          return [
+            c('title', tr('citeTitle')),
+            c('creator', tr('citeAuthor')),
+            c('year', tr('zrColYear')),
+            c('added', tr('zrSrtAdded')),
+            c('modified', tr('zrSrtMod')),
+            c('itemType', tr('zrSrtType')),
+            c('container', tr('zrSrtPub')),
+            { key: 'vsp', sep: true },
+            { key: 'vsa', label: tr('zrSrtAsc'), on: sortS.asc, onPick: () => applySort({ col: sortS.col, asc: true }) },
+            { key: 'vsd', label: tr('zrSrtDesc'), on: !sortS.asc, onPick: () => applySort({ col: sortS.col, asc: false }) }
+          ]
+        })()
+      },
       { key: 's2', sep: true },
       { key: 'v6', label: tr('zmbSubColl'), off: true }
     ]
