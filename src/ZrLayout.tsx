@@ -22,6 +22,8 @@ import { fromZ } from './zrFields'
 import { useLocale } from './i18n'
 import { matches, readMode, saveMode, type SMode } from './zrSearch'
 import { applySort, readSortS, type SortS } from './zrSort'
+// MBAR-SUB: daftar turunan koleksi, dipakai penyaring tampilan
+const ZR_SUB: { on: boolean; map: Record<string, string[]> } = { on: false, map: {} }
 import { ZrTags, tagPool, readFlag, saveFlag } from './ZrTags'
 import { ZrPick } from './ZrPick'
 import { ZrDialog, type ZrDlg } from './ZrDialog'
@@ -57,7 +59,12 @@ function inView(v: string, x: RefItem, m: Meta): boolean {
   const im = itemMeta(m, x.id)
   if (v === 'recent') return im.lastRead > 0
   if (v === 'unfiled') return im.colls.length === 0
-  if (v.indexOf('c:') === 0) return im.colls.indexOf(v.slice(2)) >= 0
+  if (v.indexOf('c:') === 0) {
+    const cid = v.slice(2)
+    if (im.colls.indexOf(cid) >= 0) return true
+    const ds = ZR_SUB.on ? ZR_SUB.map[cid] : undefined
+    return !!ds && ds.some((d) => im.colls.indexOf(d) >= 0)
+  }
   return true
 }
 
@@ -292,6 +299,20 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
   const [q, setQ] = useState('')
   const [smode, setSmode] = useState<SMode>(readMode)
   const [sortS, setSortS] = useState<SortS>(readSortS)
+  const [subColl, setSubColl] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('oo-web-local-zr-sub') === '1'
+    } catch {
+      return false
+    }
+  })
+  useEffect(() => {
+    try {
+      localStorage.setItem('oo-web-local-zr-sub', subColl ? '1' : '0')
+    } catch {
+      /* abaikan */
+    }
+  }, [subColl])
   // MBAR-COLS: kolom yang disembunyikan, tersimpan di perangkat
   const [hidCols, setHidCols] = useState<string[]>(() => {
     try {
@@ -323,6 +344,26 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
   const tagList = tagPool(tagAll ? items : base, meta, tagAuto)
   const tagEff = tagSel.filter((t) => tagList.some((g) => g.t === t))
   const tagsOf = (x: RefItem): string[] => itemMeta(meta, x.id).tags.map((g) => g.t)
+  ZR_SUB.on = subColl
+  ZR_SUB.map = {}
+  if (subColl) {
+    const ch: Record<string, string[]> = {}
+    meta.collections.forEach((c) => {
+      const p = c.parent
+      if (!c.deleted && p) (ch[p] = ch[p] || []).push(c.id)
+    })
+    const dd = (id: string, acc: string[]): string[] => {
+      ;(ch[id] || []).forEach((k) => {
+        if (acc.indexOf(k) >= 0) return
+        acc.push(k)
+        dd(k, acc)
+      })
+      return acc
+    }
+    meta.collections.forEach((c) => {
+      ZR_SUB.map[c.id] = dd(c.id, [])
+    })
+  }
   const tagged = tagEff.length
     ? base.filter((x) => {
         const ts = tagsOf(x)
@@ -1591,7 +1632,7 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
         })()
       },
       { key: 's2', sep: true },
-      { key: 'v6', label: tr('zmbSubColl'), off: true }
+      { key: 'v6', label: tr('zmbSubColl'), on: subColl, onPick: () => setSubColl((s) => !s) }
     ]
     const mbTools = (): CtxItem[] => [
       { key: 't1', label: tr('zmbRtf'), off: true },
