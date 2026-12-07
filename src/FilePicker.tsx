@@ -1034,6 +1034,7 @@ function openItem(it: DirEntry) {
                     >
                       <span className="fp-ic">{icon(it, Math.round((grid ? 72 : 26) * zoom))}</span>
                       <span className="fp-name">{it.name}</span>
+                      {grid && it.modified ? <span className="fp-mut fp-tdate">{fmtDate(it.modified)}</span> : null}
                       {!grid && <span className="fp-mut">{it.dir ? '' : fmtSize(it.size)}</span>}
                       {!grid && <span className="fp-mut">{it.modified ? fmtDate(it.modified) : ''}</span>}
                       {!grid && <span className="fp-mut">{typeLabel(it)}</span>}
