@@ -209,6 +209,19 @@ function Thumb(props: { path: string; size: number; stamp: number; fallback: Rea
   )
 }
 
+function zoBase(n: string): string {
+  const i = n.lastIndexOf('/')
+  return i >= 0 ? n.slice(i + 1) : n
+}
+function zoDir(n: string): string {
+  const i = n.lastIndexOf('/')
+  return i >= 0 ? n.slice(0, i) : ''
+}
+const ZO_SC_D = {
+  here: 'M3 7h6l2 2h10v10H3z',
+  sub: 'M3 6h5l2 2h6v4M3 6v11h8M11 14h4l2 2h4v4H11z',
+  all: 'M12 3a9 9 0 100 18 9 9 0 000-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18'
+}
 const EMPTY_LIST: DirEntry[] = []
 const SORT_KEYS = ['name', 'size', 'modified', 'type'] as const
 const SORT_LABEL: Record<Sort['key'], string> = {
@@ -568,7 +581,7 @@ function Picker(props: { navigate: (to: string) => void; onDone: () => void; opt
     window.addEventListener('wheel', onWheel, { passive: false, capture: true })
     return () => window.removeEventListener('wheel', onWheel, true)
   }, [])
-  const join = (n: string) => (srchOn && n.indexOf('/') >= 0 ? n : path ? path + '/' + n : n)
+  const join = (n: string) => (srchOn ? n : path ? path + '/' + n : n)
 
   const close = useCallback(() => {
     if (closing.current) return
@@ -691,7 +704,7 @@ function Picker(props: { navigate: (to: string) => void; onDone: () => void; opt
     if (!scOpen) return undefined
     const away = (e: Event) => {
       const t = e.target as HTMLElement | null
-      if (!t || !t.closest || !t.closest('.fp-sc')) setScOpen(false)
+      if (!t || !t.closest || !t.closest('.fp-scd')) setScOpen(false)
     }
     document.addEventListener('pointerdown', away, true)
     return () => document.removeEventListener('pointerdown', away, true)
@@ -993,12 +1006,17 @@ function openItem(it: DirEntry) {
                 <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={tr('search')} />
               </label>
               {!(opts && opts.save) && (
-                <div className="fp-sc">
-                  <button type="button" className={`fp-fsel${scOpen ? ' open' : ''}`} title={tr('srchScope')} aria-label={tr('srchScope')} onClick={() => setScOpen(!scOpen)}>
-                    <span className="fp-scl">{scope === 'all' ? tr('srchAll') : scope === 'sub' ? tr('srchSub') : tr('srchHere')}</span>
-                    <i>▾</i>
+                <div className="fp-scd">
+                  <button
+                    type="button"
+                    className={`fp-ib${scOpen || scope !== 'here' ? ' act' : ''}${scope !== 'here' ? ' dot' : ''}`}
+                    onClick={() => setScOpen(!scOpen)}
+                    aria-label={tr('srchScope')}
+                    title={tr('srchScope') + ': ' + (scope === 'all' ? tr('srchAll') : scope === 'sub' ? tr('srchSub') : tr('srchHere'))}
+                  >
+                    <Ic d={ZO_SC_D[scope]} />
                   </button>
-                  <div className={`fp-flist${scOpen ? ' open' : ''}`}>
+                  <div className={`fp-slist${scOpen ? ' open' : ''}`}>
                     {(['here', 'sub', 'all'] as const).map((k) => (
                       <button
                         key={k}
@@ -1014,6 +1032,7 @@ function openItem(it: DirEntry) {
                           }
                         }}
                       >
+                        <b>{k === scope ? '✓' : ''}</b>
                         {k === 'all' ? tr('srchAll') : k === 'sub' ? tr('srchSub') : tr('srchHere')}
                       </button>
                     ))}
@@ -1107,7 +1126,8 @@ function openItem(it: DirEntry) {
                   onTouchCancel={release}
                     >
                       <span className="fp-ic">{icon(it, Math.round((grid ? 72 : 26) * zoom))}</span>
-                      <span className="fp-name">{srchOn && it.name.indexOf('/') >= 0 ? <>{it.name.slice(it.name.lastIndexOf('/') + 1)}<small className="fp-from" title={tr('srchShow')} onClick={(ev) => { ev.stopPropagation(); go(it.name.slice(0, it.name.lastIndexOf('/'))) }}>{it.name.slice(0, it.name.lastIndexOf('/'))}</small></> : it.name}</span>
+                      <span className="fp-name">{srchOn ? <>{zoBase(it.name)}{!grid && <small className="fp-from" title={tr('srchShow')} onClick={(ev) => { ev.stopPropagation(); go(zoDir(it.name)) }}>{zoDir(it.name) || tr('plInternal')}</small>}</> : it.name}</span>
+                      {grid && srchOn ? <span className="fp-tfrom" title={tr('srchShow')} onClick={(ev) => { ev.stopPropagation(); go(zoDir(it.name)) }}>{zoDir(it.name) || tr('plInternal')}</span> : null}
                       {grid && it.modified ? <span className="fp-mut fp-tdate">{fmtDate(it.modified)}</span> : null}
                       {!grid && <span className="fp-mut">{it.dir ? '' : fmtSize(it.size)}</span>}
                       {!grid && <span className="fp-mut">{it.modified ? fmtDate(it.modified) : ''}</span>}

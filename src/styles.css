@@ -1964,3 +1964,12 @@ html:not([data-zo-layout="split"]):not([data-zo-layout="bento"]):not([data-zo-la
 .fp-tile .fp-from { display: none; }
 [dir="rtl"] .fp-sc .fp-flist { left: 0; right: auto; }
 [dir="rtl"] .fp-sc .fp-flist button { text-align: right; }
+
+/* ZO-SRCH2: tombol cakupan berbentuk ikon, menu bergaya sort, lokasi di tiap hasil */
+.fp-scd { position: relative; flex: none; }
+.fp-scd .fp-slist { min-width: 210px; }
+.fp-ib.dot { position: relative; }
+.fp-ib.dot::after { content: ''; position: absolute; top: 5px; right: 5px; width: 7px; height: 7px; border-radius: 50%; background: #1f6fe5; }
+.fp-tile .fp-tfrom { display: block; max-width: 100%; text-align: center; font-size: 11px; line-height: 1.25; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+.fp-tile .fp-tfrom:hover { text-decoration: underline; }
+[dir="rtl"] .fp-ib.dot::after { right: auto; left: 5px; }
