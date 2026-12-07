@@ -7,7 +7,9 @@ import { scanRtf, type RtfHit, type RtfScanOut } from './rtfScan'
 import { useLocale } from './i18n' // ZRTF-4
 import { ZrSelect } from './ZrSelect'
 import { BIB_STYLES, BIB_DEFAULT, BIB_LOCALES } from './zbStyles'
-import { styleIsNote } from './refBib'
+import { styleIsNote, rtfEngine, utf8b64 } from './refBib'
+import { composeRtf } from './rtfOut' // ZRTF-5
+import { savePath, nativeFilesOk } from './nativeFiles'
 
 // ZRTF-1: dialog RTF Scan (meniru Zotero PC). Halaman 1: pilih berkas. ZRTF-3: halaman 2 Verify Cited Items.
 // Halaman 3 (Document Formatting) dan 4 (Complete) menyusul di patch berikutnya.
@@ -109,6 +111,7 @@ export function ZrRtfScan(props: { onClose: () => void }) {
   )
   const gone = useRef(false)
   const inFile = useRef<File | null>(null)
+  const txtRef = useRef('')
   const fwd = useRef(true)
 
   function close() {
@@ -156,7 +159,33 @@ export function ZrRtfScan(props: { onClose: () => void }) {
       })
   }
 
+  async function run() {
+    if (!scan || busy) return
+    setBusy(true)
+    try {
+      const pick: Record<string, string> = {}
+      for (const h of scan.hits) pick[h.part.key] = idsOf(h)[0]
+      const used = items.filter((x) => scan.hits.some((h) => pick[h.part.key] === x.id))
+      const [isNote, m] = await Promise.all([styleIsNote(sty), rtfEngine(used, sty, lang)])
+      const data = composeRtf(txtRef.current, scan.cites, (k) => m.cslId[pick[k]], m.eng, isNote, endn)
+      if (!nativeFilesOk()) throw new Error(tr('zexNoNative'))
+      if (gone.current) return
+      await savePath(outName, utf8b64(data))
+      fwd.current = true
+      setPage(3)
+    } catch (e) {
+      console.warn('ZRTF output', e)
+      zsToast(tr('zrsFail'))
+    } finally {
+      setBusy(false)
+    }
+  }
+
   async function next() {
+    if (page === 2) {
+      await run()
+      return
+    }
     if (page === 1) {
       if (!ready) return
       fwd.current = true
@@ -170,6 +199,7 @@ export function ZrRtfScan(props: { onClose: () => void }) {
     try {
       const [txt, refs] = await Promise.all([f.text(), loadRefs()])
       setItems(refs)
+      txtRef.current = txt
       setScan(scanRtf(txt, refs))
       setRes({})
       setShut({})
@@ -279,7 +309,7 @@ export function ZrRtfScan(props: { onClose: () => void }) {
               )}
             </div>
           </div>
-        ) : (
+        ) : page === 2 ? (
           <div key="p2" className={pg}>
             <h4 className="zrs-h" dir="auto">{tr('zrsFmtH')}</h4>
             <div className="zr-bib-lbl">{tr('zbStyle')}:</div>
@@ -311,11 +341,16 @@ export function ZrRtfScan(props: { onClose: () => void }) {
               ))}
             </div>
           </div>
+        ) : (
+          <div key="p3" className={pg}>
+            <h4 className="zrs-h" dir="auto">{tr('zrsDoneH')}</h4>
+            <p className="zrs-p" dir="auto">{tr('zrsDoneP')}</p>
+          </div>
         )}
         <div className="zrs-foot">
           <button type="button" className="zr-btn" onClick={close}>{tr('zrCancel')}</button>
-          <button type="button" className="zr-btn" disabled={page === 0} onClick={back}>{tr('zrsBack')}</button>
-          <button type="button" className="zr-btn zr-pri" disabled={page === 0 ? busy || !inName || !outName : page === 1 ? !ready : true} onClick={() => void next()}>{tr('zrsNext')}</button>
+          <button type="button" className="zr-btn" disabled={page === 0 || page === 3 || busy} onClick={back}>{tr('zrsBack')}</button>
+          <button type="button" className="zr-btn zr-pri" disabled={page === 0 ? busy || !inName || !outName : page === 1 ? !ready : busy} onClick={() => (page === 3 ? close() : void next())}>{page === 3 ? tr('zrsFinish') : tr('zrsNext')}</button>
         </div>
         {pk && (
           <div className="zrs-pk">

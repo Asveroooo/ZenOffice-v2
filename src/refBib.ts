@@ -222,3 +222,25 @@ export async function buildMany(items: RefItem[], style: string, lang: string, k
   const text = rows.map((r) => plainOf(r)).join('\n\n')
   return { html, text }
 }
+
+// ZRTF-5: mesin CSL untuk RTF Scan
+export async function rtfEngine(items: RefItem[], style: string, lang: string): Promise<{ eng: any; cslId: Record<string, string> }> {
+  await loadEngine()
+  const [xml, en, lc] = await Promise.all([
+    getText('csl/styles/' + style + '.csl'),
+    getText('csl/locales/locales-en-US.xml'),
+    lang === 'en-US' ? Promise.resolve('') : getText('csl/locales/locales-' + lang + '.xml').catch(() => '')
+  ])
+  const locs: Record<string, string> = { 'en-US': en }
+  if (lc) locs[lang] = lc
+  const byId: Record<string, any> = {}
+  const cslId: Record<string, string> = {}
+  items.forEach((it) => {
+    const c: any = toCsl(it)
+    byId[c.id] = c
+    cslId[it.id] = c.id
+  })
+  const sys = { retrieveLocale: (l: string) => locs[l] || locs['en-US'], retrieveItem: (id: string) => byId[id] }
+  const eng = new (window as any).CSL.Engine(sys, xml, locs[lang] ? lang : 'en-US', true)
+  return { eng, cslId }
+}
