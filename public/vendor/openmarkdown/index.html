@@ -123,6 +123,27 @@ function revive(n){try{if(n&&n.nodeType===1&&n.__zmt){clearTimeout(n.__zmt);n.__
 ["appendChild","insertBefore"].forEach(function(k){var o=Node.prototype[k];Node.prototype[k]=function(a){revive(a);return o.apply(this,arguments)}});
 ["append","prepend"].forEach(function(k){var o=Element.prototype[k];Element.prototype[k]=function(){for(var i=0;i<arguments.length;i++)revive(arguments[i]);return o.apply(this,arguments)}});
 }catch(e){}})();</script>
+    <style>/* ZM-13 */
+@keyframes zm-th-in{from{opacity:0;transform:translateY(6px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes zm-th-out{from{opacity:1;transform:none}to{opacity:0;transform:scale(.92)}}
+@keyframes zm-lc-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.workspace-tab-header{transition:background-color .18s ease,color .18s ease,opacity .18s ease;animation:zm-th-in .2s ease-out}
+.workspace-tab-header.zm-hout{animation:zm-th-out .16s ease-in forwards;pointer-events:none}
+.workspace-leaf-content{animation:zm-lc-in .2s ease-out}
+.workspace-tab-header .clickable-icon,.workspace-tab-header-inner-icon,.workspace-tab-header-inner-close-button{transition:background-color .15s ease,opacity .15s ease}
+</style>
+    <script>/* ZM-13: animasi tab (panel kiri dan editor) */(function(){try{
+var Q=".workspace-tab-header";
+function hit(c){return c&&c.nodeType===1&&c.matches&&c.isConnected&&!c.__zmh&&c.matches(Q)}
+function fin(c,fn){c.__zmh=0;try{fn()}catch(e){}c.classList.remove("zm-hout")}
+var pr=Node.prototype.removeChild;
+Node.prototype.removeChild=function(c){try{if(hit(c)){var p=this;c.classList.add("zm-hout");c.__zmh=setTimeout(function(){fin(c,function(){pr.call(p,c)})},160);return c}}catch(e){}return pr.call(this,c)};
+var rm=Element.prototype.remove;
+Element.prototype.remove=function(){try{if(hit(this)){var t=this;t.classList.add("zm-hout");t.__zmh=setTimeout(function(){fin(t,function(){rm.call(t)})},160);return}}catch(e){}return rm.call(this)};
+function rv(n){try{if(n&&n.nodeType===1&&n.__zmh){clearTimeout(n.__zmh);n.__zmh=0;n.classList.remove("zm-hout")}}catch(e){}}
+["appendChild","insertBefore"].forEach(function(k){var o=Node.prototype[k];Node.prototype[k]=function(a){rv(a);return o.apply(this,arguments)}});
+["append","prepend"].forEach(function(k){var o=Element.prototype[k];Element.prototype[k]=function(){for(var i=0;i<arguments.length;i++)rv(arguments[i]);return o.apply(this,arguments)}});
+}catch(e){}})();</script>
     <script>/* ZM-4: paksa layout desktop lewat setelan resmi OpenMarkdown */try{if(localStorage.getItem("vault-mobile-layout")===null)localStorage.setItem("vault-mobile-layout","off")}catch(e){}</script>
     <script>/* ZM-3: tablet Android diperlakukan sebagai desktop agar sidebar tampil */(function(){try{var n=navigator,ua=n.userAgent.replace(/Android[^;)]*/g,'X11').replace(/; wv/g,'').replace(/\bMobile\b/g,'').replace(/\s+/g,' ');Object.defineProperty(n,'userAgent',{get:function(){return ua},configurable:true});Object.defineProperty(n,'maxTouchPoints',{get:function(){return 0},configurable:true})}catch(e){}})();</script>
     <script type="module" crossorigin src="./assets/main-BhOblTHt.js"></script>
