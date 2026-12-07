@@ -527,6 +527,8 @@ const P: Record<string, string> = {
   "zeErrDup": "Este domínio já tem uma configuração",
   "zeAdd": "Adicionar",
   "zeRemove": "Remover",
+  "zeCopied": "Copiado para a área de transferência",
+  "zeCopyFail": "Não foi possível copiar para a área de transferência",
   "zlErrNet": "Não foi possível ligar ao Zotero. Verifique a ligação e tente novamente.",
   "zlErrExp": "A sessão de início de sessão expirou. Tente novamente.",
   "zlClose": "Fechar",

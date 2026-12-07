@@ -81,6 +81,8 @@ function cmpTop(p: string | number, q: string | number, loc: string, asc: boolea
 }
 
 export function ZrItems(props: {
+  qcDrag?: (e: any, id: string) => void // ZQC-6
+  qcPrep?: (id: string, pt: string, shift: boolean) => void
   items: RefItem[]
   notes?: Note[]
   onSelNote?: (id: string) => void
@@ -295,7 +297,12 @@ export function ZrItems(props: {
                 type="button"
                 className={`zr-row${props.multi ? (props.multi.indexOf(x.id) >= 0 ? ' msel' : '') + (props.barOut && props.sel === x.id ? ' sel' : '') : props.sel === x.id ? ' sel' : ''}`}
                 aria-pressed={props.sel === x.id}
-                onPointerDown={(e) => press.down(e, (px, py) => (props.onCtx ? props.onCtx(x.id, px, py) : undefined))}
+                draggable={!!props.qcDrag}
+                onDragStart={(e) => (props.qcDrag ? props.qcDrag(e, x.id) : undefined)}
+                onPointerDown={(e) => {
+                  if (props.qcPrep) props.qcPrep(x.id, e.pointerType, e.shiftKey)
+                  press.down(e, (px, py) => (props.onCtx ? props.onCtx(x.id, px, py) : undefined))
+                }}
                 onPointerMove={press.move}
                 onPointerUp={press.end}
                 onPointerCancel={press.end}

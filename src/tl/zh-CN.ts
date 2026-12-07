@@ -527,6 +527,8 @@ const P: Record<string, string> = {
   "zeErrDup": "该域名已有设置",
   "zeAdd": "添加",
   "zeRemove": "移除",
+  "zeCopied": "已复制到剪贴板",
+  "zeCopyFail": "无法复制到剪贴板",
   "zlErrNet": "无法连接到 Zotero。请检查网络后重试。",
   "zlErrExp": "登录会话已过期。请重试。",
   "zlClose": "关闭",

@@ -527,6 +527,8 @@ const P: Record<string, string> = {
   "zeErrDup": "Für diese Domain gibt es bereits eine Einstellung",
   "zeAdd": "Hinzufügen",
   "zeRemove": "Entfernen",
+  "zeCopied": "In die Zwischenablage kopiert",
+  "zeCopyFail": "Kopieren in die Zwischenablage fehlgeschlagen",
   "zlErrNet": "Verbindung zu Zotero fehlgeschlagen. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
   "zlErrExp": "Die Anmeldesitzung ist abgelaufen. Versuchen Sie es erneut.",
   "zlClose": "Schließen",

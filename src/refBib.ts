@@ -188,3 +188,37 @@ export function printOut(o: BibOut): void {
   f.srcdoc = o.html
   document.body.appendChild(f)
 }
+
+// ZQC-6: banyak item sekaligus untuk Quick Copy (Ctrl+Shift+C, Ctrl+Shift+A, seret).
+export async function buildMany(items: RefItem[], style: string, lang: string, kind: 'bib' | 'cite'): Promise<{ html: string; text: string }> {
+  await loadEngine()
+  const [xml, en, lc] = await Promise.all([
+    getText('csl/styles/' + style + '.csl'),
+    getText('csl/locales/locales-en-US.xml'),
+    lang === 'en-US' ? Promise.resolve('') : getText('csl/locales/locales-' + lang + '.xml').catch(() => '')
+  ])
+  const locs: Record<string, string> = { 'en-US': en }
+  if (lc) locs[lang] = lc
+  const csl = items.map((it) => toCsl(it))
+  const byId: Record<string, any> = {}
+  csl.forEach((c) => {
+    byId[c.id] = c
+  })
+  const sys = { retrieveLocale: (l: string) => locs[l] || locs['en-US'], retrieveItem: (id: string) => byId[id] }
+  const eng = new (window as any).CSL.Engine(sys, xml, locs[lang] ? lang : 'en-US', true)
+  eng.setOutputFormat('html')
+  let rows: string[] = []
+  if (kind === 'cite') {
+    const r = eng.processCitationCluster({ citationID: 'zq1', citationItems: csl.map((c) => ({ id: c.id })), properties: { noteIndex: 1 } }, [], [])
+    const cl = r && r[1] && r[1][0] ? String(r[1][0][1]) : ''
+    rows = cl ? [cl] : []
+  } else {
+    eng.updateItems(csl.map((c) => c.id))
+    const b = eng.makeBibliography()
+    rows = b && b[1] ? b[1].map((x: any) => String(x)) : []
+  }
+  if (rows.length === 0) throw new Error('hasil kosong')
+  const html = rows.map((r) => (/^\s*<div/i.test(r) ? r : '<div class="csl-entry">' + r + '</div>')).join('\n')
+  const text = rows.map((r) => plainOf(r)).join('\n\n')
+  return { html, text }
+}

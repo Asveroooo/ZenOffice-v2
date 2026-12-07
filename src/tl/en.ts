@@ -527,6 +527,8 @@ const P: Record<string, string> = {
   "zeErrDup": "This domain already has a setting",
   "zeAdd": "Add",
   "zeRemove": "Remove",
+  "zeCopied": "Copied to clipboard",
+  "zeCopyFail": "Could not copy to clipboard",
   "zlErrNet": "Could not connect to Zotero. Check your connection and try again.",
   "zlErrExp": "The login session expired. Try again.",
   "zlClose": "Close",

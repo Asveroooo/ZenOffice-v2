@@ -527,6 +527,8 @@ const P: Record<string, string> = {
   "zeErrDup": "이 도메인에는 이미 설정이 있습니다",
   "zeAdd": "추가",
   "zeRemove": "제거",
+  "zeCopied": "클립보드에 복사했습니다",
+  "zeCopyFail": "클립보드에 복사하지 못했습니다",
   "zlErrNet": "Zotero에 연결할 수 없습니다. 연결을 확인하고 다시 시도하세요.",
   "zlErrExp": "로그인 세션이 만료되었습니다. 다시 시도하세요.",
   "zlClose": "닫기",

@@ -17,6 +17,7 @@ import { nativeFilesOk } from './nativeFiles'
 import { toCslJson } from './refExport'
 import { pdfIdent } from './zrPdfId'
 import { zsToast } from './zsToast'
+import { qcCopy, qcPrep, qcPeek, qcFallback, qcDragSet, qcSettings, type QcKind } from './zrQc'
 import { zlabel } from './refSchemaL'
 import { ZTYPES } from './refSchema'
 import { fromZ } from './zrFields'
@@ -606,6 +607,65 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
 
   // ZUI-10: animasi ganti tampilan (daftar tengah) dan ganti item (panel kanan). Dilewati saat pertama muncul.
   const animOn = useRef(false)
+  // ZQC-6: Quick Copy. Ctrl+Shift+C salin daftar pustaka, Ctrl+Shift+A salin sitasi, seret baris item (mouse) ke program lain.
+  const [qcMouse, setQcMouse] = useState(false)
+  const qcPtr = useRef('')
+  const qcRun = useRef<(k: QcKind) => void>(() => undefined)
+  qcRun.current = (k: QcKind) => {
+    const its = qcPick(mIds())
+    if (!its.length) return
+    qcCopy(its, k)
+      .then(() => zsToast(tr('zeCopied')))
+      .catch((e) => {
+        console.warn('ZQC copy', e)
+        zsToast(tr('zeCopyFail'))
+      })
+  }
+  function qcPick(ids: string[]): typeof shown {
+    return ids.map((i) => shown.find((x) => x.id === i)).filter((x) => !!x) as typeof shown
+  }
+  function qcPrepFor(id: string, pt: string, shift: boolean) {
+    if (pt !== 'mouse') return
+    const cur = mIds()
+    const its = qcPick(cur.indexOf(id) >= 0 ? cur : [id])
+    if (!its.length || its.length > qcSettings().lim) return
+    qcPrep(its, shift ? 'cite' : 'bib').catch(() => undefined)
+  }
+  function qcDrag(e: any, id: string) {
+    const cur = mIds()
+    const its = qcPick(cur.indexOf(id) >= 0 ? cur : [id])
+    const s = qcSettings()
+    if (qcPtr.current !== 'mouse' || !its.length || its.length > s.lim) {
+      e.preventDefault()
+      return
+    }
+    const k: QcKind = e.shiftKey ? 'cite' : 'bib'
+    qcDragSet(e.dataTransfer, qcPeek(its, k) || qcFallback(its), s.html)
+  }
+  useEffect(() => {
+    const d = (e: PointerEvent) => {
+      qcPtr.current = e.pointerType
+      setQcMouse(e.pointerType === 'mouse')
+    }
+    window.addEventListener('pointerdown', d, true)
+    return () => window.removeEventListener('pointerdown', d, true)
+  }, [])
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      if (!(e.ctrlKey || e.metaKey) || !e.shiftKey || e.altKey) return
+      const c = e.key.toLowerCase()
+      if (c !== 'c' && c !== 'a') return
+      const t = e.target as HTMLElement | null
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return
+      const root = document.querySelector('.zr')
+      if (!root || root.getClientRects().length === 0) return
+      if (document.querySelector('.zr-dlg')) return
+      e.preventDefault()
+      qcRun.current(c === 'a' ? 'cite' : 'bib')
+    }
+    window.addEventListener('keydown', key)
+    return () => window.removeEventListener('keydown', key)
+  }, [])
   useEffect(() => {
     if (!animOn.current) return
     const l = document.querySelector('.zr .zr-mid .zr-list') as HTMLElement | null
@@ -2019,7 +2079,7 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
             </button>
             {itemMenu}
           </div>
-          <ZrItems items={shown} notes={noteRows} onSelNote={pickNote} atts={attRows} onSelAtt={pickAtt} state={state} sel={sel} onSel={pick} multi={multi} barOut={barOut} onTog={mTog} onMAct={mAct} onCtx={(id, px, py) => ctxOpen(view === 'trash' ? 'trash' : 'item', id, px, py)} />
+          <ZrItems qcDrag={qcMouse ? qcDrag : undefined} qcPrep={qcPrepFor} items={shown} notes={noteRows} onSelNote={pickNote} atts={attRows} onSelAtt={pickAtt} state={state} sel={sel} onSel={pick} multi={multi} barOut={barOut} onTog={mTog} onMAct={mAct} onCtx={(id, px, py) => ctxOpen(view === 'trash' ? 'trash' : 'item', id, px, py)} />
         </main>
         )}
         {mode !== 'narrow' && (

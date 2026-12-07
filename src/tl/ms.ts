@@ -527,6 +527,8 @@ const P: Record<string, string> = {
   "zeErrDup": "Domain ini sudah mempunyai tetapan",
   "zeAdd": "Tambah",
   "zeRemove": "Alih keluar",
+  "zeCopied": "Disalin ke papan keratan",
+  "zeCopyFail": "Gagal menyalin ke papan keratan",
   "zlErrNet": "Tidak dapat bersambung ke Zotero. Semak sambungan anda dan cuba lagi.",
   "zlErrExp": "Sesi log masuk telah tamat tempoh. Cuba lagi.",
   "zlClose": "Tutup",

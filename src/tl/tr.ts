@@ -527,6 +527,8 @@ const P: Record<string, string> = {
   "zeErrDup": "Bu alan adı için zaten bir ayar var",
   "zeAdd": "Ekle",
   "zeRemove": "Kaldır",
+  "zeCopied": "Panoya kopyalandı",
+  "zeCopyFail": "Panoya kopyalanamadı",
   "zlErrNet": "Zotero’ya bağlanılamadı. Bağlantınızı kontrol edip yeniden deneyin.",
   "zlErrExp": "Oturum açma oturumunun süresi doldu. Yeniden deneyin.",
   "zlClose": "Kapat",
