@@ -11,6 +11,7 @@ import { ZrReport } from './ZrReport'
 import { ZrExport } from './ZrExport'
 import { ZrBib } from './ZrBib'
 import { ZrRtfScan } from './ZrRtfScan' // ZRTF-1
+import { ZrAbout } from './ZrAbout' // ZAB-1
 import { ZrIdent } from './ZrIdent'
 import { ZrImport } from './ZrImport'
 import { saveNative } from './nativeSave'
@@ -139,6 +140,7 @@ function modeOf(w: number): Mode {
 export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) => void }) {
   const [expIt, setExpIt] = useState<RefItem | null>(null) // ZEXP-1: popup Export Item
   const [rtfOpen, setRtfOpen] = useState(false) // ZRTF-1: dialog RTF Scan
+  const [aboutOpen, setAboutOpen] = useState(false) // ZAB-1
   const [bibIt, setBibIt] = useState<RefItem | null>(null) // ZBIB-1: popup Create Bibliography
   const [impMode, setImpMode] = useState<'' | 'file' | 'clip'>('')
   const [idOpen, setIdOpen] = useState(false) // ZID-1: popup Add Item(s) by Identifier
@@ -1706,7 +1708,7 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
     ]
     const mbHelp = (): CtxItem[] => [
       { key: 'h1', ico: 'mbDocs', label: tr('zmbDocs'), off: true },
-      { key: 'h2', ico: 'mbInfo', label: tr('zmbAbout'), off: true }
+      { key: 'h2', ico: 'mbInfo', label: tr('zmbAbout'), onPick: () => setAboutOpen(true) }
     ]
     if (ctx.k === 'mfile') return mbFile()
     if (ctx.k === 'medit') return mbEdit()
@@ -2118,6 +2120,7 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
       {expIt && <ZrExport item={expIt} meta={meta} onClose={() => setExpIt(null)} />}
       {bibIt && <ZrBib item={bibIt} onClose={() => setBibIt(null)} />}
       {rtfOpen && <ZrRtfScan onClose={() => setRtfOpen(false)} />}
+      {aboutOpen && <ZrAbout onClose={() => setAboutOpen(false)} />}
       {idOpen && <ZrIdent getItems={() => itemsRef.current} onAdd={addIdent} onClose={() => setIdOpen(false)} />}
       {impMode && <ZrImport clip={impMode === 'clip'} getItems={() => itemsRef.current} newId={newId} onAdd={addIdent} onClose={() => setImpMode('')} />}
     </div>

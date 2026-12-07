@@ -2198,3 +2198,13 @@ html:not([data-zo-layout="split"]):not([data-zo-layout="bento"]):not([data-zo-la
 .zrs-pg>*{flex-shrink:0}
 .zrs-pg .zrs-tree{flex:1 1 auto;height:auto;min-height:120px}
 .zrs-pg .zr-bib-list{flex:1 1 auto;height:auto;min-height:120px}
+
+/* ZAB-1: dialog About ZenRef */
+.zab-card{max-height:calc(100vh - 24px);overflow-y:auto}
+.zab-top{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.zab-ico{flex:none;width:56px;height:56px;border-radius:12px}
+.zab-n{font-size:20px;font-weight:600}
+.zab-v{font-size:12px;opacity:.65}
+.zab-tag{margin:0 0 8px;font-size:14px;font-weight:600}
+.zab-p{margin:0 0 10px;font-size:13px;line-height:1.5}
+.zab-b{margin:0 0 12px;font-size:11px;line-height:1.4;opacity:.6}
