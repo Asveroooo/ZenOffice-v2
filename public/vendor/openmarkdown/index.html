@@ -111,6 +111,18 @@ window.addEventListener("load",function(){run();setTimeout(run,400);setTimeout(r
 var hd=document.head||document.documentElement;
 new MutationObserver(function(){setTimeout(run,60)}).observe(hd,{childList:true});
 }catch(e){}})();</script>
+    <script>/* ZM-12: pelepasan tertunda yang bisa dibatalkan (dialog dipakai ulang) */(function(){try{
+var S=".modal-container,.menu,.popover,.suggestion-container,.vault-menu-backdrop,.suggestion-bg";
+function hit(c){return c&&c.nodeType===1&&c.matches&&c.isConnected&&!c.__zmt&&c.matches(S)}
+function fin(c,fn){c.__zmt=0;c.__zmo=1;try{fn()}catch(e){}c.__zmo=0;c.classList.remove("zm-out")}
+var pr=Node.prototype.removeChild;
+Node.prototype.removeChild=function(c){try{if(hit(c)){var p=this;c.classList.add("zm-out");c.__zmt=setTimeout(function(){fin(c,function(){pr.call(p,c)})},170);return c}}catch(e){}return pr.call(this,c)};
+var rm=Element.prototype.remove;
+Element.prototype.remove=function(){try{if(hit(this)){var t=this;t.classList.add("zm-out");t.__zmt=setTimeout(function(){fin(t,function(){rm.call(t)})},170);return}}catch(e){}return rm.call(this)};
+function revive(n){try{if(n&&n.nodeType===1&&n.__zmt){clearTimeout(n.__zmt);n.__zmt=0;n.classList.remove("zm-out")}}catch(e){}}
+["appendChild","insertBefore"].forEach(function(k){var o=Node.prototype[k];Node.prototype[k]=function(a){revive(a);return o.apply(this,arguments)}});
+["append","prepend"].forEach(function(k){var o=Element.prototype[k];Element.prototype[k]=function(){for(var i=0;i<arguments.length;i++)revive(arguments[i]);return o.apply(this,arguments)}});
+}catch(e){}})();</script>
     <script>/* ZM-4: paksa layout desktop lewat setelan resmi OpenMarkdown */try{if(localStorage.getItem("vault-mobile-layout")===null)localStorage.setItem("vault-mobile-layout","off")}catch(e){}</script>
     <script>/* ZM-3: tablet Android diperlakukan sebagai desktop agar sidebar tampil */(function(){try{var n=navigator,ua=n.userAgent.replace(/Android[^;)]*/g,'X11').replace(/; wv/g,'').replace(/\bMobile\b/g,'').replace(/\s+/g,' ');Object.defineProperty(n,'userAgent',{get:function(){return ua},configurable:true});Object.defineProperty(n,'maxTouchPoints',{get:function(){return 0},configurable:true})}catch(e){}})();</script>
     <script type="module" crossorigin src="./assets/main-BhOblTHt.js"></script>
