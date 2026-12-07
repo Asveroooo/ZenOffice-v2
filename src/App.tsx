@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { HomePage } from './HomePage'
 import { RefSwitch } from './RefSwitch' // ZUI-2
 import { NewMenu } from './NewMenu'
+import { HamburgerMenu } from './HamburgerMenu'
 import { ZenSettings, type SettingsSection } from './ZenSettings'
 import { Dialog, type DialogSpec } from './Dialog'
 import { RecoveryDialog } from './RecoveryDialog'
@@ -32,6 +33,7 @@ export default function App() {
   const [theme, setTheme] = useState<Theme>(getInitialTheme)
   const [saving, setSaving] = useState(false)
   const [menu, setMenu] = useState<{ left: number; bottom: number } | null>(null)
+  const [hmAnchor, setHmAnchor] = useState<{ left: number; bottom: number } | null>(null)
   // zoAllFilesAsk
   useEffect(() => {
     if (zoAllFilesAsked) return
@@ -264,10 +266,9 @@ export default function App() {
             className="tab"
             onClick={(e) => {
               const r = e.currentTarget.getBoundingClientRect()
-              setSettingsSec('appearance')
-              setSettingsAnchor({ left: r.left, bottom: r.bottom })
+              setHmAnchor({ left: r.left, bottom: r.bottom })
             }}
-            aria-label={tr('settings')}
+            aria-label={tr('more')} aria-haspopup="menu"
           >
             ☰
           </button>
@@ -341,6 +342,7 @@ export default function App() {
         )}
       </div>
       <NewMenu anchor={menu} onClose={() => setMenu(null)} navigate={navigate} />
+      <HamburgerMenu anchor={hmAnchor} onClose={() => setHmAnchor(null)} goHome={() => setActive('home')} onSettings={() => { setSettingsSec('appearance'); setSettingsAnchor({ left: 0, bottom: 0 }) }} />
       <ZenSettings open={!!settingsAnchor} section={settingsSec} onClose={() => setSettingsAnchor(null)} theme={theme} setTheme={setTheme} />
       <Dialog spec={dlg} onDismiss={() => setDlg(null)} />
       <RecoveryDialog items={recItems} open={recOpen} onClose={() => setRecOpen(false)} onRestore={restoreRec} onDiscard={discardRec} />

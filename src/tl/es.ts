@@ -1,5 +1,11 @@
 // TX58
 const P: Record<string, string> = {
+  "hmRecent": "Archivos recientes",
+  "hmViewAll": "Ver todo",
+  "hmEmpty": "No hay archivos recientes",
+  "hmStarred": "Destacados",
+  "hmTemplates": "Plantillas",
+  "hmTrash": "Papelera",
   "recTitle": "¿Recuperar documentos?",
   "recText": "La aplicación se cerró antes de guardar estos documentos. Elige cuáles recuperar.",
   "recRestore": "Recuperar",

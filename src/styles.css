@@ -1991,3 +1991,15 @@ html:not([data-zo-layout="split"]):not([data-zo-layout="bento"]):not([data-zo-la
 .fp-sbox.open { transition: width .26s var(--fp-ease), opacity .1s ease; }
 .fp-sbox input, .fp-sbox .fp-sx-x { transition: opacity .14s ease; }
 .fp-sbox:not(.open) input, .fp-sbox:not(.open) .fp-sx-x { opacity: 0; }
+
+/* HM-MENU */
+.hm-ico{width:30px;height:30px;flex:none;display:grid;place-items:center}
+.hm-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hm-time{flex:none;font-size:.74rem;color:var(--muted)}
+.hm-star{flex:none;color:#e8a317}
+.hm-empty{padding:8px 18px 10px;font-size:.86rem;color:var(--muted)}
+.nm-open.hm-nav{display:flex;align-items:center;gap:12px}
+.nm-open.hm-nav svg{flex:none}
+.nm-open.hm-danger{color:#d6453d}
+.nm-back .hm-row{opacity:0}
+.nm-back.in .hm-row{animation:zs13-row .3s both}

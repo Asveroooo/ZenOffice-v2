@@ -1,5 +1,11 @@
 // TX62
 const P: Record<string, string> = {
+  "hmRecent": "最近文件",
+  "hmViewAll": "查看全部",
+  "hmEmpty": "暂无最近文件",
+  "hmStarred": "已加星标",
+  "hmTemplates": "模板",
+  "hmTrash": "回收站",
   "recTitle": "恢复文档？",
   "recText": "应用在这些文档保存之前已关闭。请选择要恢复的文档。",
   "recRestore": "恢复",

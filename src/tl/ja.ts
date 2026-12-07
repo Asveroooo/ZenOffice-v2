@@ -1,5 +1,11 @@
 // TX60
 const P: Record<string, string> = {
+  "hmRecent": "最近のファイル",
+  "hmViewAll": "すべて表示",
+  "hmEmpty": "最近のファイルはありません",
+  "hmStarred": "スター付き",
+  "hmTemplates": "テンプレート",
+  "hmTrash": "ごみ箱",
   "recTitle": "文書を復元しますか？",
   "recText": "これらの文書は保存される前にアプリが終了しました。復元する文書を選んでください。",
   "recRestore": "復元",

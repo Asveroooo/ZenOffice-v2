@@ -1,5 +1,11 @@
 // TX57
 const P: Record<string, string> = {
+  "hmRecent": "Recent files",
+  "hmViewAll": "View all",
+  "hmEmpty": "No recent files",
+  "hmStarred": "Starred",
+  "hmTemplates": "Templates",
+  "hmTrash": "Trash",
   "recTitle": "Recover documents?",
   "recText": "The app closed before these documents were saved. Choose which to recover.",
   "recRestore": "Recover",

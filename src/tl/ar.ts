@@ -1,5 +1,11 @@
 // TX58
 const P: Record<string, string> = {
+  "hmRecent": "الملفات الأخيرة",
+  "hmViewAll": "عرض الكل",
+  "hmEmpty": "لا توجد ملفات حديثة",
+  "hmStarred": "المميّزة بنجمة",
+  "hmTemplates": "القوالب",
+  "hmTrash": "سلة المحذوفات",
   "recTitle": "استعادة المستندات؟",
   "recText": "أُغلق التطبيق قبل حفظ هذه المستندات. اختر ما تريد استعادته.",
   "recRestore": "استعادة",

@@ -1,5 +1,11 @@
 // TX60
 const P: Record<string, string> = {
+  "hmRecent": "Son dosyalar",
+  "hmViewAll": "Tümünü göster",
+  "hmEmpty": "Son dosya yok",
+  "hmStarred": "Yıldızlılar",
+  "hmTemplates": "Şablonlar",
+  "hmTrash": "Çöp kutusu",
   "recTitle": "Belgeler kurtarılsın mı?",
   "recText": "Uygulama bu belgeler kaydedilmeden kapandı. Kurtarılacakları seçin.",
   "recRestore": "Kurtar",

@@ -1,5 +1,11 @@
 // TX59
 const P: Record<string, string> = {
+  "hmRecent": "Zuletzt verwendet",
+  "hmViewAll": "Alle anzeigen",
+  "hmEmpty": "Keine zuletzt verwendeten Dateien",
+  "hmStarred": "Mit Stern",
+  "hmTemplates": "Vorlagen",
+  "hmTrash": "Papierkorb",
   "recTitle": "Dokumente wiederherstellen?",
   "recText": "Die App wurde beendet, bevor diese Dokumente gespeichert wurden. Wähle aus, was wiederhergestellt werden soll.",
   "recRestore": "Wiederherstellen",

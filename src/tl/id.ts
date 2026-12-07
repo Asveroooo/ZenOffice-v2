@@ -1,5 +1,11 @@
 // TX57
 const P: Record<string, string> = {
+  "hmRecent": "Berkas terbaru",
+  "hmViewAll": "Lihat semua",
+  "hmEmpty": "Belum ada berkas terbaru",
+  "hmStarred": "Berbintang",
+  "hmTemplates": "Templat",
+  "hmTrash": "Sampah",
   "recTitle": "Pulihkan dokumen?",
   "recText": "Aplikasi tertutup sebelum dokumen ini disimpan. Pilih yang ingin dipulihkan.",
   "recRestore": "Pulihkan",
