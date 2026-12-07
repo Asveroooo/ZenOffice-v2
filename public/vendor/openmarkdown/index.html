@@ -82,6 +82,11 @@ document.addEventListener("keydown",function(e){if(P&&e.key==="Escape"){e.stopPr
 window.addEventListener("resize",close);
 document.addEventListener("scroll",function(e){if(P&&!(e.target&&e.target.nodeType===1&&P.contains(e.target)))close()},true);
 }catch(e){}})();</script>
+    <style>/* ZM-10 */
+@keyframes zm-tabin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.vertical-tab-content-container .vertical-tab-content{animation:zm-tabin .2s ease-out}
+.vertical-tab-nav-item{transition:background-color .18s ease,color .18s ease}
+</style>
     <script>/* ZM-4: paksa layout desktop lewat setelan resmi OpenMarkdown */try{if(localStorage.getItem("vault-mobile-layout")===null)localStorage.setItem("vault-mobile-layout","off")}catch(e){}</script>
     <script>/* ZM-3: tablet Android diperlakukan sebagai desktop agar sidebar tampil */(function(){try{var n=navigator,ua=n.userAgent.replace(/Android[^;)]*/g,'X11').replace(/; wv/g,'').replace(/\bMobile\b/g,'').replace(/\s+/g,' ');Object.defineProperty(n,'userAgent',{get:function(){return ua},configurable:true});Object.defineProperty(n,'maxTouchPoints',{get:function(){return 0},configurable:true})}catch(e){}})();</script>
     <script type="module" crossorigin src="./assets/main-BhOblTHt.js"></script>
