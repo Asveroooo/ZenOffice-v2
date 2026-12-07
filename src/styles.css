@@ -2076,15 +2076,15 @@ html:not([data-zo-layout="split"]):not([data-zo-layout="bento"]):not([data-zo-la
 .nm-back .nm:not(.hm-menu) .nm-sep{margin:5px 14px}
 .nm-back .nm:not(.hm-menu) .nm-open{font-size:12px;padding:8px 10px}
 
-/* ZS-SHORT */
+/* ZS-SHORT2 */
 @media (max-height: 860px) {
-  .zs-side { overflow-y: auto; scrollbar-width: none; padding-block: 12px; gap: 12px; }
+  .zs-side { overflow-y: auto; scrollbar-width: none; padding-block: 16px; gap: 18px; }
   .zs-side::-webkit-scrollbar { display: none; }
-  .zs-ws { padding-block: 8px; gap: 2px; }
-  .zs-nav { gap: 2px; }
-  .zs-nav button { padding-block: 7px; }
-  .zs-side-bottom { position: sticky; bottom: 0; z-index: 3; background: var(--panel, #fff); padding-top: 6px; }
-  .zs-storage { padding-block: 9px; }
-  .zs-storage small { margin-top: 5px; }
-  .zs-profile { margin-top: 4px; padding-block: 6px; }
+  .zs-ws { padding-block: 11px; gap: 3px; }
+  .zs-nav { gap: 3px; }
+  .zs-nav button { padding-block: 9px; }
+  .zs-side-bottom { position: sticky; bottom: 0; z-index: 3; background: var(--panel, #fff); padding-top: 10px; }
+  .zs-storage { padding-block: 12px; }
+  .zs-storage small { margin-top: 7px; }
+  .zs-profile { margin-top: 12px; padding-block: 8px; }
 }
