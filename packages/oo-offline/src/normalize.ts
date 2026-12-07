@@ -39,6 +39,7 @@ export interface NormalizedDocsConfig {
     mode: string
     lang: string
     user: { id: string; name: string }
+    customization: { autosave: boolean }
   }
   width: string
   height: string
@@ -86,7 +87,8 @@ export function buildDocsConfig(input: {
       user: {
         id: (input.user && input.user.id) || 'local-user',
         name: (input.user && input.user.name) || '本地用户'
-      }
+      },
+      customization: { autosave: false }
     },
     width: input.width || '100%',
     height: input.height || '100%',
