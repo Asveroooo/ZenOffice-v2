@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTx } from './tx'
+import { ZrQuickCopy } from './ZrQuickCopy'
 import { cancelLogin, getAccount, logout, startLogin, waitLogin, type Account } from './zotLogin'
 
 // ZLOGIN-3: popup login dan jendela Settings (pane Account). Belum dipanggil dari mana pun.
@@ -16,6 +17,7 @@ export function ZrLogin(props: { mode: Mode; onClose: () => void }) {
   const [wait, setWait] = useState(false)
   const [url, setUrl] = useState('')
   const [err, setErr] = useState('')
+  const [tab, setTab] = useState<'account' | 'export'>('account')
   const stop = useRef<{ cancelled: boolean }>({ cancelled: false })
   const tok = useRef('')
   const alive = useRef(true)
@@ -124,12 +126,12 @@ export function ZrLogin(props: { mode: Mode; onClose: () => void }) {
         <div className="zl-body">
           <div className="zl-nav">
             <button type="button" className="zl-ni" disabled>{tr('zlGeneral')}</button>
-            <button type="button" className="zl-ni on" aria-current="page">{tr('zlAccount')}</button>
-            <button type="button" className="zl-ni" disabled>{tr('zlExport')}</button>
+            <button type="button" className={'zl-ni' + (tab === 'account' ? ' on' : '')} aria-current={tab === 'account' ? 'page' : undefined} onClick={() => setTab('account')}>{tr('zlAccount')}</button>
+            <button type="button" className={'zl-ni' + (tab === 'export' ? ' on' : '')} aria-current={tab === 'export' ? 'page' : undefined} onClick={() => setTab('export')}>{tr('zlExport')}</button>
             <button type="button" className="zl-ni" disabled>{tr('zlCite')}</button>
             <button type="button" className="zl-ni" disabled>{tr('zlAdvanced')}</button>
           </div>
-          <div className="zl-pane">
+          {tab === 'export' ? <div className="zl-pane zl-in" key="ex"><ZrQuickCopy /></div> : <div className="zl-pane zl-in" key="ac">
             <h4 className="zl-ph">{tr('zlAccount')}</h4>
             {acct ? (
               <>
@@ -158,7 +160,7 @@ export function ZrLogin(props: { mode: Mode; onClose: () => void }) {
                 {err && <div className="zr-fail zl-err">{err}</div>}
               </>
             )}
-          </div>
+          </div>}
         </div>
         <div className="zr-da">
           <button type="button" className="zr-btn" onClick={close}>{tr('zlClose')}</button>

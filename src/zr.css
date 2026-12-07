@@ -593,3 +593,15 @@ svg.zr-mi-g.cg-trash{color:#e5534b;}
 .zr .zr-row:not(.sel) .zr-ti.ty-videorecording{color:#c026d3}
 .zr .zr-cxg.cg-ty_webpage{color:#2dd4bf}
 .zr .zr-row:not(.sel) .zr-ti.ty-webpage{color:#2dd4bf}
+
+/* ZQC-1 */.zl-in{animation:zr-in .2s ease both}
+.zl-qc-t{margin:0 0 6px;font-weight:600}
+.zl-qc-p{margin:0 0 8px;color:var(--zr-mut);font-size:calc(12px * var(--zr-fsm,1))}
+.zl-qc-f{margin:12px 0 4px}
+.zl-qc-r{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin-bottom:8px}
+.zl-qc-l{flex:none}
+.zl-qc-s{flex:1 1 200px;min-width:0}
+.zl-ck{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.zl-ck input{width:16px;height:16px;margin:0}
+.zl-qc-n{width:76px;min-height:32px;padding:2px 8px;border:1px solid rgba(128,128,128,.45);border-radius:5px;background:transparent;color:inherit;font:inherit}
+@media (prefers-reduced-motion:reduce){.zl-in{animation:none}}
