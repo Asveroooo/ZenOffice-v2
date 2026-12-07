@@ -501,3 +501,17 @@ html[data-zr-hide~="creator"]:not([data-zr-hide~="year"]) :is(.zr-head,.zr-row){
 html[data-zr-hide~="year"]:not([data-zr-hide~="creator"]) :is(.zr-head,.zr-row){grid-template-columns:minmax(0,1fr) minmax(0,26%)}
 html[data-zr-hide~="creator"][data-zr-hide~="year"] :is(.zr-head,.zr-row){grid-template-columns:minmax(0,1fr)}
 @container (max-width:480px){html[data-zr-hide~="creator"]:not([data-zr-hide~="year"]) :is(.zr-head,.zr-row){grid-template-columns:minmax(0,1fr) 52px}html[data-zr-hide~="year"]:not([data-zr-hide~="creator"]) :is(.zr-head,.zr-row){grid-template-columns:minmax(0,1fr) minmax(0,32%)}}
+/* MBAR-ICO-COLOR: warna ikon menu baru, disalin dari ikon lama */
+.zr .zr-cxg.cg-mbSearch{color:#2a8fe0}
+.zr .zr-cxg.cg-mbLayout{color:#8e63e0}
+.zr .zr-cxg.cg-mbDensity{color:#14a3a3}
+.zr .zr-cxg.cg-mbFont{color:#f2a42b}
+.zr .zr-cxg.cg-mbCols{color:#5b6ee1}
+.zr .zr-cxg.cg-mbSort{color:#14a3a3}
+.zr .zr-cxg.cg-mbRtf{color:#f08a3c}
+.zr .zr-cxg.cg-mbPlug{color:#8e63e0}
+.zr .zr-cxg.cg-mbPuzzle{color:#2fae66}
+.zr .zr-cxg.cg-mbCode{color:#5b6ee1}
+.zr .zr-cxg.cg-mbDocs{color:#2a8fe0}
+.zr .zr-cxg.cg-mbInfo{color:#2a8fe0}
+.zr .zr-cxg.cg-mbSel{color:#2fae66}
