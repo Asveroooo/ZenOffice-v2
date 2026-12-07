@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { ICO } from './ZrCtx'
 
 // ZUI-9: menu popup kecil (tombol ikon + daftar). Dipakai untuk aksi koleksi dan aksi item.
 // ZUI-10: animasi masuk dan keluar.
-export type ZrMenuItem = { key: string; label: string; onPick: () => void; danger?: boolean; on?: boolean; off?: boolean }
+export type ZrMenuItem = { key: string; label: string; ico?: string; onPick: () => void; danger?: boolean; on?: boolean; off?: boolean }
 
 export function ZrMenu(props: { icon: ReactNode; label: string; items: ZrMenuItem[]; align?: 'start' | 'end' }) {
   const [open, setOpen] = useState(false)
@@ -68,6 +69,11 @@ export function ZrMenu(props: { icon: ReactNode; label: string; items: ZrMenuIte
               }}
             >
               <span className="zr-ck" aria-hidden="true">{it.on ? '✓' : ''}</span>
+              {it.ico && ICO[it.ico] ? (
+                <svg className={`zr-mi-g cg-${it.ico}`} width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flex: 'none', verticalAlign: 'middle', marginInlineEnd: 12 }}>
+                  <path d={ICO[it.ico]} />
+                </svg>
+              ) : null}
               <span>{it.label}</span>
             </button>
           ))}

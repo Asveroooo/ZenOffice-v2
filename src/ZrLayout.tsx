@@ -1678,7 +1678,7 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
       ]
     if (ctx.k === 'coll')
       return [
-        { key: 'ps', label: tr('zmbPaste'), off: !clipRef.current, onPick: () => mPaste(id) },
+        { key: 'ps', ico: 'mbPaste', label: tr('zmbPaste'), off: !clipRef.current, onPick: () => mPaste(id) },
         { key: 'pss', sep: true },
         { key: 'ns', label: tr('zrNewSub'), ico: 'coll', onPick: () => newColl(id) },
         { key: 'rn', label: tr('zrRename'), ico: 'rename', onPick: () => renameColl(id) },
@@ -1785,8 +1785,8 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
             label={tr('zrCollActions')}
             align="start"
             items={[
-              { key: 'r', label: tr('zrRename'), onPick: () => renameColl(selColl.id) },
-              { key: 'd', label: tr('zrDeleteColl'), danger: true, onPick: () => delColl(selColl.id) }
+              { key: 'r', ico: 'rename', label: tr('zrRename'), onPick: () => renameColl(selColl.id) },
+              { key: 'd', ico: 'trash', label: tr('zrDeleteColl'), danger: true, onPick: () => delColl(selColl.id) }
             ]}
           />
         )}

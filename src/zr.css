@@ -515,3 +515,8 @@ html[data-zr-hide~="creator"][data-zr-hide~="year"] :is(.zr-head,.zr-row){grid-t
 .zr .zr-cxg.cg-mbDocs{color:#2a8fe0}
 .zr .zr-cxg.cg-mbInfo{color:#2a8fe0}
 .zr .zr-cxg.cg-mbSel{color:#2fae66}
+/* MBAR-ICO2: warna ikon Paste dan ikon di menu titik tiga */
+.zr .zr-cxg.cg-mbPaste{color:#2a8fe0}
+svg.zr-mi-g.cg-mbPaste{color:#2a8fe0;}
+svg.zr-mi-g.cg-rename{color:#f2a42b;}
+svg.zr-mi-g.cg-trash{color:#e5534b;}
