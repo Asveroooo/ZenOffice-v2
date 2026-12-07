@@ -458,9 +458,13 @@ function Picker(props: { navigate: (to: string) => void; onDone: () => void; opt
     const b = document.querySelector('.fp-crumbs') as HTMLElement | null
     setSxw((b ? b.getBoundingClientRect().width : 180) + 36)
     setSxOpen(true)
+    if (sxIn.current) sxIn.current.focus()
     window.setTimeout(() => {
       if (sxIn.current) sxIn.current.focus()
-    }, 40)
+    }, 60)
+  }
+  function sxBlur() {
+    if (sxIn.current) sxIn.current.blur()
   }
   const [sres, setSres] = useState<{ k: string; list: DirEntry[]; trunc: boolean } | null>(null)
   const srchOn = !(opts && opts.save) && scope !== 'here' && q.trim().length > 0
@@ -713,8 +717,8 @@ function Picker(props: { navigate: (to: string) => void; onDone: () => void; opt
   }, [srchOn, perm, scope, path, q, skey, nonce])
 
   useEffect(() => {
-    if (!q && sxOpen && document.activeElement !== sxIn.current) setSxOpen(false)
-  }, [q, sxOpen])
+    if (!q && document.activeElement !== sxIn.current) setSxOpen(false)
+  }, [q])
 
   useEffect(() => {
     if (!scOpen) return undefined
@@ -1029,10 +1033,10 @@ function openItem(it: DirEntry) {
                     tabIndex={sxOpen ? 0 : -1}
                     onChange={(e) => setQ(e.target.value)}
                     onBlur={() => { if (!q) setSxOpen(false) }}
-                    onKeyDown={(e) => { if (e.key === 'Escape' && !q) { e.stopPropagation(); setSxOpen(false) } }}
+                    onKeyDown={(e) => { if (e.key === 'Escape' && !q) { e.stopPropagation(); setSxOpen(false); sxBlur() } }}
                     placeholder={tr('search')}
                   />
-                  <button type="button" className="fp-sx-x" aria-label={tr('cancel')} onClick={() => { setQ(''); setSxOpen(false) }}>✕</button>
+                  <button type="button" className="fp-sx-x" aria-label={tr('cancel')} onClick={() => { setQ(''); setSxOpen(false); sxBlur() }}>✕</button>
                 </div>
               </div>
               {!(opts && opts.save) && (
