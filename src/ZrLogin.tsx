@@ -120,7 +120,7 @@ export function ZrLogin(props: { mode: Mode; onClose: () => void }) {
   }
 
   return (
-    <div className={`zr-dlg${out ? ' out' : ''}`} onClick={close}>
+    <div className={`zr-dlg zl-ctr${out ? ' out' : ''}`} onClick={close}>
       <div key="s" className="zr-card zl-set" role="dialog" aria-modal="true" aria-label={tr('zlSettings')} onClick={(e) => e.stopPropagation()}>
         <h3 className="zr-dt">{tr('zlSettings')}</h3>
         <div className="zl-body">

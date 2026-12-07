@@ -609,3 +609,5 @@ svg.zr-mi-g.cg-trash{color:#e5534b;}
 /* ZQC-2 */.zr-card.zl-set{width:min(780px,100%);height:min(560px,calc(100vh - 24px));max-height:none;display:flex;flex-direction:column;overflow:hidden}
 .zr-card.zl-set .zl-body{flex:1 1 auto;min-height:0}
 .zr-card.zl-set .zl-pane{min-height:0;overflow-y:auto}
+
+/* ZQC-4 */.zr-dlg.zl-ctr{position:fixed;inset:0;z-index:1000}
