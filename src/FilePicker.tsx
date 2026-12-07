@@ -2,7 +2,7 @@ import { tr } from './tx'
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type TouchEvent as RTouch } from 'react'
 import { createRoot } from 'react-dom/client'
 import { FormaIcon, kindFromCls } from './formaIcons'
-import { deletePath, hasAllFiles, listDir, makeDir, readPath, renamePath, requestAllFiles, storageInfo, thumbPath, lastSaveDir, rememberSaveDir, type DirEntry } from './nativeFiles'
+import { deletePath, hasAllFiles, listDir, searchFiles, makeDir, readPath, renamePath, requestAllFiles, storageInfo, thumbPath, lastSaveDir, rememberSaveDir, type DirEntry } from './nativeFiles'
 import { openFileObject, pickLocalFileSystem } from './newDoc'
 
 const FILTERS: { k: string; label: string; exts: string[] }[] = [
@@ -427,6 +427,20 @@ function Picker(props: { navigate: (to: string) => void; onDone: () => void; opt
   const path = hist[hi]
   const raw = useMemo(() => (data && data.p === path ? data.list : EMPTY_LIST), [data, path])
   const loaded = !!data && data.p === path
+  // ZO-SRCH: cakupan pencarian (folder ini / dengan subfolder / semua penyimpanan)
+  const [scope, setScope] = useState<'here' | 'sub' | 'all'>(() => {
+    try {
+      const v = window.localStorage.getItem('oo-web-local-fp-scope')
+      return v === 'sub' || v === 'all' ? v : 'here'
+    } catch {
+      return 'here'
+    }
+  })
+  const [scOpen, setScOpen] = useState(false)
+  const [sres, setSres] = useState<{ k: string; list: DirEntry[]; trunc: boolean } | null>(null)
+  const srchOn = !(opts && opts.save) && scope !== 'here' && q.trim().length > 0
+  const skey = scope + '|' + path + '|' + q.trim()
+  const srchBusyNow = srchOn && !(sres && sres.k === skey)
 
   useEffect(() => {
     if (!opts || !opts.save || !sel) return
@@ -554,7 +568,7 @@ function Picker(props: { navigate: (to: string) => void; onDone: () => void; opt
     window.addEventListener('wheel', onWheel, { passive: false, capture: true })
     return () => window.removeEventListener('wheel', onWheel, true)
   }, [])
-  const join = (n: string) => (path ? path + '/' + n : n)
+  const join = (n: string) => (srchOn && n.indexOf('/') >= 0 ? n : path ? path + '/' + n : n)
 
   const close = useCallback(() => {
     if (closing.current) return
@@ -653,6 +667,37 @@ function Picker(props: { navigate: (to: string) => void; onDone: () => void; opt
   }, [])
 
   useEffect(() => {
+    if (!srchOn || !perm) {
+      setSres(null)
+      return undefined
+    }
+    let dead = false
+    const t = window.setTimeout(() => {
+      searchFiles(scope === 'all' ? '' : path, q.trim())
+        .then((r) => {
+          if (!dead) setSres({ k: skey, list: r.list, trunc: r.truncated })
+        })
+        .catch(() => {
+          if (!dead) setSres({ k: skey, list: [], trunc: false })
+        })
+    }, 350)
+    return () => {
+      dead = true
+      window.clearTimeout(t)
+    }
+  }, [srchOn, perm, scope, path, q, skey, nonce])
+
+  useEffect(() => {
+    if (!scOpen) return undefined
+    const away = (e: Event) => {
+      const t = e.target as HTMLElement | null
+      if (!t || !t.closest || !t.closest('.fp-sc')) setScOpen(false)
+    }
+    document.addEventListener('pointerdown', away, true)
+    return () => document.removeEventListener('pointerdown', away, true)
+  }, [scOpen])
+
+  useEffect(() => {
     if (!perm) return undefined
     let dead = false
     setErr('')
@@ -682,7 +727,8 @@ function Picker(props: { navigate: (to: string) => void; onDone: () => void; opt
   const items = useMemo(() => {
     const exts = FL.find((f) => f.k === filter)?.exts ?? []
     const ql = q.trim().toLowerCase()
-    const out = raw.filter((e) => (e.dir || filter === 'all' || exts.includes(extOf(e.name))) && (!ql || e.name.toLowerCase().includes(ql)))
+    const src = srchOn ? (sres && sres.k === skey ? sres.list : EMPTY_LIST) : raw
+    const out = src.filter((e) => (e.dir || filter === 'all' || exts.includes(extOf(e.name))) && (srchOn || !ql || e.name.toLowerCase().includes(ql)))
     const m = sort.asc ? 1 : -1
     out.sort((a, b) => {
       if (a.dir !== b.dir) return a.dir ? -1 : 1
@@ -693,7 +739,7 @@ function Picker(props: { navigate: (to: string) => void; onDone: () => void; opt
       return byName * m
     })
     return out
-  }, [raw, q, sort, filter, FL])
+  }, [raw, q, sort, filter, FL, srchOn, sres, skey])
 
   async function openSel(name: string) {
     if (!name || busy) return
@@ -946,6 +992,34 @@ function openItem(it: DirEntry) {
                 <Ic d="M10.5 4a6.5 6.5 0 104.1 11.5L20 21" />
                 <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={tr('search')} />
               </label>
+              {!(opts && opts.save) && (
+                <div className="fp-sc">
+                  <button type="button" className={`fp-fsel${scOpen ? ' open' : ''}`} title={tr('srchScope')} aria-label={tr('srchScope')} onClick={() => setScOpen(!scOpen)}>
+                    <span className="fp-scl">{scope === 'all' ? tr('srchAll') : scope === 'sub' ? tr('srchSub') : tr('srchHere')}</span>
+                    <i>▾</i>
+                  </button>
+                  <div className={`fp-flist${scOpen ? ' open' : ''}`}>
+                    {(['here', 'sub', 'all'] as const).map((k) => (
+                      <button
+                        key={k}
+                        type="button"
+                        className={k === scope ? 'on' : ''}
+                        onClick={() => {
+                          setScope(k)
+                          setScOpen(false)
+                          try {
+                            window.localStorage.setItem('oo-web-local-fp-scope', k)
+                          } catch {
+                            /* abaikan */
+                          }
+                        }}
+                      >
+                        {k === 'all' ? tr('srchAll') : k === 'sub' ? tr('srchSub') : tr('srchHere')}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
               <button type="button" className="fp-ib" onClick={() => setGrid(!grid)} aria-label={tr('toggleView')} title={tr('listGrid')}>
                 <Ic d={grid ? 'M4 7h16M4 12h16M4 17h16' : 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z'} />
               </button>
@@ -1011,7 +1085,7 @@ function openItem(it: DirEntry) {
                   onTouchCancel={release}
                 >
                   {err && <div className="fp-empty">{err}</div>}
-                  {!err && perm && loaded && !items.length && <div className="fp-empty">{q ? tr('noResults') : tr('folderEmpty')}</div>}
+                  {!err && perm && loaded && !srchBusyNow && !items.length && <div className="fp-empty">{q ? tr('noResults') : tr('folderEmpty')}</div>}
                   {items.map((it, i) => (
                     <div
                       key={it.name}
@@ -1033,7 +1107,7 @@ function openItem(it: DirEntry) {
                   onTouchCancel={release}
                     >
                       <span className="fp-ic">{icon(it, Math.round((grid ? 72 : 26) * zoom))}</span>
-                      <span className="fp-name">{it.name}</span>
+                      <span className="fp-name">{srchOn && it.name.indexOf('/') >= 0 ? <>{it.name.slice(it.name.lastIndexOf('/') + 1)}<small className="fp-from" title={tr('srchShow')} onClick={(ev) => { ev.stopPropagation(); go(it.name.slice(0, it.name.lastIndexOf('/'))) }}>{it.name.slice(0, it.name.lastIndexOf('/'))}</small></> : it.name}</span>
                       {grid && it.modified ? <span className="fp-mut fp-tdate">{fmtDate(it.modified)}</span> : null}
                       {!grid && <span className="fp-mut">{it.dir ? '' : fmtSize(it.size)}</span>}
                       {!grid && <span className="fp-mut">{it.modified ? fmtDate(it.modified) : ''}</span>}
@@ -1043,7 +1117,7 @@ function openItem(it: DirEntry) {
                 </div>
                 <ScrollRail el={listEl} tick={items.length + ':' + (grid ? 'g' : 'l') + ':' + zoom + ':' + (loaded ? 1 : 0)} />
                 <div className="fp-stat">
-                  <span>{tr('nItems', { n: items.length })}</span>
+                  <span>{srchOn ? (srchBusyNow ? tr('srchBusy') : tr('srchCount', { n: items.length }) + (sres && sres.trunc ? '+' : '')) : tr('nItems', { n: items.length })}</span>
                   <span>{free}</span>
                 </div>
               </>

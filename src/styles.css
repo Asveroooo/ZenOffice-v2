@@ -1953,3 +1953,14 @@ html:not([data-zo-layout="split"]):not([data-zo-layout="bento"]):not([data-zo-la
   .fp-head, .fp-row { grid-template-columns: calc(2px + 26px * var(--fpz, 1)) minmax(0, 1fr) 84px 156px 96px; }
 }
 .fp-row .fp-mut { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ZO-SRCH: cakupan pencarian dan hasil dengan folder asal */
+.fp-sc { position: relative; flex: none; }
+.fp-sc .fp-fsel { height: 30px; max-width: 128px; padding: 0 8px; gap: 6px; }
+.fp-sc .fp-scl { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.fp-sc .fp-flist { top: calc(100% + 4px); bottom: auto; left: auto; right: 0; z-index: 30; }
+.fp-row .fp-from { display: block; font-size: 11px; line-height: 1.2; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+.fp-row .fp-from:hover { text-decoration: underline; }
+.fp-tile .fp-from { display: none; }
+[dir="rtl"] .fp-sc .fp-flist { left: 0; right: auto; }
+[dir="rtl"] .fp-sc .fp-flist button { text-align: right; }
