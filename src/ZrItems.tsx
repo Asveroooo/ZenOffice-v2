@@ -112,10 +112,13 @@ export function ZrItems(props: {
     const list = listRef.current
     const g = glideEl.current
     if (!list || !g) return
-    const row = props.multi ? null : (list.querySelector('.zr-row.sel') as HTMLElement | null)
+    const many = list.querySelectorAll('.zr-row.sel').length > 1 || !!list.closest('.zr-table.multi')
+    const row = props.multi || many ? null : (list.querySelector('.zr-row.sel') as HTMLElement | null)
     if (!row) {
       list.classList.remove('pill-on')
       list.classList.remove('pill-moving')
+      window.clearTimeout(glideTimer.current)
+      g.style.transition = 'none'
       g.style.opacity = '0'
       glideSeen.current = false
       glideSel.current = null

@@ -493,3 +493,5 @@
 /* GLIDE-9: baris tujuan langsung biru, teks putih tidak pernah hilang */
 /* GLIDE-10: satu bilah saja, warna teks tujuan ikut berubah halus saat bilah tiba */
 /* GLIDE-11: pergantian warna teks dipercepat */
+/* GLIDE-12: mode pilih banyak, baris langsung biru tanpa pudar */
+.zr-table.multi .zr-row,.zr-table.multi .zr-row *{transition:none !important}
