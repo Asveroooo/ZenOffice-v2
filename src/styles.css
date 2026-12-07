@@ -2096,3 +2096,49 @@ html:not([data-zo-layout="split"]):not([data-zo-layout="bento"]):not([data-zo-la
 
 /* NM-WIDE */
 .nm-back .nm:not(.hm-menu){width:min(272px,calc(100vw - 16px))}
+/* ZCT-2 begin */
+.zct-back{position:fixed;inset:0;z-index:2000;display:grid;place-items:center;padding:12px;background:rgba(0,0,0,.45);opacity:0;transition:opacity .22s ease}
+.zct-back.in{opacity:1}
+.zct{width:min(94vw,440px);max-height:92vh;max-height:92dvh;display:flex;flex-direction:column;background:var(--panel,#fff);color:var(--ink,#18181b);border:1px solid var(--line,#e4e4e7);border-radius:20px;box-shadow:0 24px 60px rgba(0,0,0,.35);overflow:hidden;text-align:start;transform:translateY(24px) scale(.94);opacity:0;transition:transform .26s cubic-bezier(.2,.9,.3,1.15),opacity .22s ease}
+.zct-back.in .zct{transform:none;opacity:1}
+.zct-top{display:flex;align-items:center;justify-content:space-between;padding:12px 14px 2px}
+.zct-step{font-size:.8rem;color:var(--muted,#71717a)}
+.zct-x{display:grid;place-items:center;width:34px;height:34px;border:0;border-radius:50%;background:transparent;color:var(--muted,#71717a);cursor:pointer;transition:background .15s,transform .12s}
+.zct-x:active{background:var(--soft,#f6f6f8);transform:scale(.9)}
+.zct-stage{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:4px 18px 8px;touch-action:pan-y}
+.zct-slide{animation:zctInFw .32s cubic-bezier(.2,.8,.25,1) both}
+.zct-slide.bk{animation-name:zctInBk}
+.zct-slide>*{animation:zctRise .42s ease both}
+.zct-slide>*:nth-child(2){animation-delay:.05s}
+.zct-slide>*:nth-child(3){animation-delay:.1s}
+.zct-slide>*:nth-child(4){animation-delay:.15s}
+.zct-slide>*:nth-child(5){animation-delay:.2s}
+.zct-slide>*:nth-child(6){animation-delay:.25s}
+@keyframes zctInFw{from{opacity:0;transform:translateX(36px)}to{opacity:1;transform:none}}
+@keyframes zctInBk{from{opacity:0;transform:translateX(-36px)}to{opacity:1;transform:none}}
+@keyframes zctRise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes zctPulse{0%{transform:scale(1);opacity:.7}100%{transform:scale(1.7);opacity:0}}
+.zct-h{margin:6px 0 6px;font-size:1.15rem}
+.zct-p{margin:0 0 12px;color:var(--muted,#71717a);font-size:.92rem;line-height:1.45}
+.zct-img{display:block;width:100%;max-height:40vh;max-height:40dvh;object-fit:contain;border-radius:12px;border:1px solid var(--line,#e4e4e7);background:var(--soft,#f6f6f8);user-select:none}
+.zct-card{display:flex;align-items:center;gap:10px;padding:10px 12px;margin-bottom:8px;background:var(--soft,#f6f6f8);border:1px solid var(--line,#e4e4e7);border-radius:12px}
+.zct-card>div{flex:1;min-width:0}
+.zct-bn{font-weight:600}
+.zct-bd{font-size:.82rem;color:var(--muted,#71717a);line-height:1.35}
+.zct-mini{flex:none;border:0;border-radius:999px;padding:7px 13px;background:var(--accent);color:var(--accent-ink,#fff);font-size:.82rem;cursor:pointer;transition:transform .12s}
+.zct-mini:active{transform:scale(.94)}
+.zct-warn{margin-top:4px;padding:9px 12px;border-radius:12px;background:var(--accent-soft,#fff1ee);color:var(--accent);font-size:.82rem;line-height:1.4}
+.zct-hero{display:grid;place-items:center;height:118px}
+.zct-z{position:relative;width:76px;height:76px;border-radius:22px;display:grid;place-items:center;background:var(--accent);color:var(--accent-ink,#fff);font-size:2.2rem;font-weight:700}
+.zct-z::after{content:"";position:absolute;inset:0;border-radius:inherit;border:3px solid var(--accent);animation:zctPulse 1.8s ease-out infinite}
+.zct-dots{display:flex;justify-content:center;gap:7px;padding:6px 0}
+.zct-dot{width:8px;height:8px;padding:0;border:0;border-radius:99px;background:var(--line,#d4d4d8);cursor:pointer;transition:width .25s,background .25s}
+.zct-dot.on{width:22px;background:var(--accent)}
+.zct-foot{display:flex;gap:10px;padding:8px 14px 14px}
+.zct-btn{flex:1;padding:11px;border-radius:12px;border:1px solid var(--line,#e4e4e7);background:var(--soft,#f6f6f8);color:var(--ink,#18181b);font-size:.95rem;cursor:pointer;transition:transform .12s,opacity .2s}
+.zct-btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink,#fff);font-weight:600}
+.zct-btn:active{transform:scale(.97)}
+.zct-btn[disabled]{opacity:.35;pointer-events:none}
+[dir="rtl"] .zct-slide{animation-name:zctInBk}
+[dir="rtl"] .zct-slide.bk{animation-name:zctInFw}
+/* ZCT-2 end */
