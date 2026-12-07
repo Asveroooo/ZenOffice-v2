@@ -47,7 +47,7 @@ function fmtSize(b: number): string {
 }
 
 function fmtDate(ms: number): string {
-  return new Date(ms).toLocaleDateString(tr('dateLoc'), { month: 'short', day: 'numeric', year: 'numeric' })
+  return new Date(ms).toLocaleString(tr('dateLoc'), { month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' })
 }
 
 function FolderIcon(props: { size: number }) {
