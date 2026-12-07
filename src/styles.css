@@ -2088,3 +2088,8 @@ html:not([data-zo-layout="split"]):not([data-zo-layout="bento"]):not([data-zo-la
   .zs-storage small { margin-top: 7px; }
   .zs-profile { margin-top: 12px; padding-block: 8px; }
 }
+
+/* ZS-SHORT3 */
+@media (max-height: 860px) {
+  .zs-side { padding-left: 10px; padding-right: 16px; }
+}
