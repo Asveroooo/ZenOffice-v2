@@ -141,7 +141,7 @@ function modeOf(w: number): Mode {
   return w >= 1100 ? 'wide' : w >= 700 ? 'mid' : 'narrow'
 }
 
-export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) => void }) {
+export function ZrLayout(props: { navigate: (to: string) => void }) {
   const [expIt, setExpIt] = useState<RefItem | null>(null) // ZEXP-1: popup Export Item
   const [rtfOpen, setRtfOpen] = useState(false) // ZRTF-1: dialog RTF Scan
   const [aboutOpen, setAboutOpen] = useState(false) // ZAB-1
@@ -1955,9 +1955,6 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
           <svg className={sy && sy.busy ? 'zl-spin' : ''} width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M20 11a8 8 0 0 0-14-4L4 9M4 4v5h5M4 13a8 8 0 0 0 14 4l2-2M20 20v-5h-5" />
           </svg>
-        </button>
-        <button type="button" className="zr-btn" onClick={props.onLegacy}>
-          {tr('layout')}
         </button>
       </div>
       {failM && <div className="zr-fail" role="alert">{tr('refSaveFail')}</div>}
