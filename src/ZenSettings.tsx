@@ -15,6 +15,25 @@ import { ZoPvToggle } from './ZoPreview'
 
 const ZO_VERSION = '1.0'
 const ZO_SAWERIA = 'https://saweria.co/zenoffice'
+const ZO_DANA = '0882002810961'
+function zoCopyDana() {
+  const old = () => {
+    const a = document.createElement('textarea')
+    a.value = ZO_DANA
+    document.body.appendChild(a)
+    a.select()
+    document.execCommand('copy')
+    a.remove()
+  }
+  if (navigator.clipboard) navigator.clipboard.writeText(ZO_DANA).catch(old)
+  else old()
+  const d = document.createElement('div')
+  d.className = 'zs-toast zo-nt'
+  d.style.zIndex = '2147483647'
+  d.textContent = tr('danaCopied', { n: ZO_DANA })
+  document.body.appendChild(d)
+  setTimeout(() => d.remove(), 2700)
+}
 const ZO_CREDITS = [
   { name: 'ONLYOFFICE', tag: '%o', url: 'https://www.onlyoffice.com' },
   { name: 'Zotero', tag: '%z', url: 'https://www.zotero.org' },
@@ -269,9 +288,14 @@ export function ZenSettings(props: {
                   <div className="zs-field">
                     <label>{tr('aboutSupport')}</label>
                     <p className="zo-about-text">{tr('aboutSupportText')}</p>
-                    <button type="button" className="zs-primary" onClick={() => zoOpenUrl(ZO_SAWERIA)}>
-                      {tr('aboutSupportBtn')}
-                    </button>
+                    <div className="zo-support">
+                      <button type="button" className="zs-primary" onClick={() => zoOpenUrl(ZO_SAWERIA)}>
+                        {tr('aboutSupportBtn')}
+                      </button>
+                      <button type="button" className="zs-primary" onClick={zoCopyDana}>
+                        {tr('aboutDanaBtn')}
+                      </button>
+                    </div>
                   </div>
                 </div>
               )}

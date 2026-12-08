@@ -839,5 +839,8 @@ const P: Record<string, string> = {
   "zgCreate": "建立",
   "zgCancel": "取消",
   "zgNeedName": "請輸入樣式名稱",
+  "aboutDanaBtn": "透過 DANA 支持",
+  "danaCopied": "已複製 DANA 號碼：{n}",
+  "pptMultiSelect": "多選",
 }
 export default P

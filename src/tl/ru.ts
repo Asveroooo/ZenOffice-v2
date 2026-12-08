@@ -839,5 +839,8 @@ const P: Record<string, string> = {
   "zgCreate": "Создать",
   "zgCancel": "Отмена",
   "zgNeedName": "Введите название стиля",
+  "aboutDanaBtn": "Поддержать через DANA",
+  "danaCopied": "Номер DANA скопирован: {n}",
+  "pptMultiSelect": "Выбрать несколько",
 }
 export default P
