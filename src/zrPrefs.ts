@@ -19,3 +19,12 @@ export function readTrashDays(): number {
 export function saveTrashDays(v: string) {
   try { localStorage.setItem(KEY, v) } catch { /* ignore */ }
 }
+
+// ZREN1: ganti nama lampiran baru otomatis (bawaan mati).
+const KEY_REN = 'oo-web-local-zr-autorename'
+export function readAutoRename(): boolean {
+  try { return localStorage.getItem(KEY_REN) === '1' } catch { return false }
+}
+export function saveAutoRename(on: boolean) {
+  try { localStorage.setItem(KEY_REN, on ? '1' : '0') } catch { /* ignore */ }
+}

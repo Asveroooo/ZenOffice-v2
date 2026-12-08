@@ -6,7 +6,7 @@ import { pushConnectorLibrary } from './zotLibPush' // ZLIB-1
 import { takeConnectorRaw, parseSaveItems, connDedupe, connectorNotify, takeConnectorUpdates, pushConnectorTargets, type ConnIn } from './zotConnect' // ZCONN-5
 import { loadMeta, saveMeta, emptyMeta, gcMeta, autoPurge, itemMeta, setItemMeta, trashItem, restoreItem, purgeTrash, type Meta, type Tag } from './refMeta'
 import { ZrCollections, walk } from './ZrCollections'
-import { readTrashDays } from './zrPrefs' // ZTRASH1
+import { readTrashDays, readAutoRename } from './zrPrefs' // ZTRASH1, ZREN1
 import { ZrMenu } from './ZrMenu'
 import { ZrCtx, type CtxItem } from './ZrCtx'
 import { ZrReport } from './ZrReport'
@@ -51,7 +51,7 @@ import { setPendingDoc as ntPending } from './pendingDoc'
 import { ntNew, ntMatch, ntNewAtt } from './ntNotes'
 import { ZrItems } from './ZrItems'
 import { ZrInfo } from './ZrInfo'
-import { attStore, attRemove, attSweep } from './zrAttach'
+import { attStore, attRemove, attSweep, attAutoRename } from './zrAttach'
 
 // ZUI-2: kerangka tiga panel. Isi panel menyusul di ZUI-3 sampai ZUI-5.
 type Mode = 'wide' | 'mid' | 'narrow'
@@ -516,7 +516,11 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
       let hit: Awaited<ReturnType<typeof pdfIdent>> | null = null
       if (!parent && /\.pdf$/i.test(f.name)) hit = await pdfIdent(f, itemsRef.current)
       const par = parent || (hit && hit.kind === 'new' ? hit.item.id : hit && hit.kind === 'dup' ? hit.id : '')
-      const a = await attStore(par, f)
+      let a = await attStore(par, f)
+      if (par && readAutoRename()) { // ZREN1
+        const pit = hit && hit.kind === 'new' ? hit.item : itemsRef.current.find((x) => x.id === par)
+        if (pit) a = await attAutoRename(a, pit)
+      }
       if (hit && hit.kind === 'new') await addIdent([hit.item])
       if (hit && hit.kind === 'dup') zsToast(tr('zidPdfDup'))
       if (hit && hit.kind === 'none') zsToast(tr('zidPdfNoId'))

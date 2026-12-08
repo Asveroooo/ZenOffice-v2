@@ -1,4 +1,4 @@
-import { deletePath, listDir, makeDir, nativeFilesOk, NATIVE_DIR, savePath, type DirEntry } from './nativeFiles'
+import { deletePath, listDir, makeDir, renamePath, nativeFilesOk, NATIVE_DIR, savePath, type DirEntry } from './nativeFiles'
 import { newId } from './refStore'
 import type { Attachment } from './refMeta'
 
@@ -101,4 +101,34 @@ export async function attSweep(keep: Set<string>): Promise<number> {
     }
   }
   return n
+}
+
+// ZREN1: nama berkas lampiran baru = Penulis - Tahun - Judul.ext (dari item induk). Gagal = nama asli dipertahankan.
+function famName(a: string): string {
+  const first = a.split(';')[0].trim()
+  const c = first.indexOf(',')
+  return (c > 0 ? first.slice(0, c) : first).trim()
+}
+
+export async function attAutoRename(a: Attachment, it: { author: string; year: string; title: string }): Promise<Attachment> {
+  try {
+    if (!nativeFilesOk() || a.kind !== 'file' || !a.path) return a
+    const i = a.path.lastIndexOf('/')
+    if (i <= 0) return a
+    const dir = a.path.slice(0, i)
+    const old = a.path.slice(i + 1)
+    const d = old.lastIndexOf('.')
+    const ext = d > 0 && old.length - d <= 12 ? old.slice(d) : ''
+    const parts = [famName(it.author || ''), (it.year || '').trim(), (it.title || '').trim().slice(0, 60)].filter((x) => x)
+    if (!parts.length) return a
+    const name = attSafeName(parts.join(' - ').slice(0, 100) + ext)
+    if (name === old) return a
+    await renamePath(a.path, name)
+    const got = (await listDir(dir)).find((e) => !e.dir && e.name === name)
+    if (!got) return a
+    return { ...a, path: dir + '/' + name }
+  } catch (e) {
+    console.warn('ZREN1', e)
+    return a
+  }
 }
