@@ -1,5 +1,8 @@
 import type { RefItem } from './refStore'
 import { toCsl } from './refExport'
+import { citeFilter } from './zsCite' // ZCITE1
+import { customStyleXml } from './zsStyles' // ZSTY1
+function citeCsl(it: any): any { return citeFilter(toCsl(it)) }
 
 // ZBIB-1: daftar pustaka satu item memakai citeproc dan berkas gaya CSL milik plugin ref-manager (hanya dibaca).
 const BASE = ((import.meta as any).env && (import.meta as any).env.BASE_URL ? String((import.meta as any).env.BASE_URL) : '/') + 'vendor/sdkjs-plugins/ref-manager/'
@@ -7,6 +10,9 @@ const BASE = ((import.meta as any).env && (import.meta as any).env.BASE_URL ? St
 const cache: Record<string, Promise<string>> = {}
 
 function getText(rel: string): Promise<string> {
+  const cm = /^csl\/styles\/(.+)\.csl$/.exec(rel) // ZSTY1
+  const cx = cm ? customStyleXml(cm[1]) : null
+  if (cx !== null) return Promise.resolve(cx)
   if (!cache[rel]) {
     cache[rel] = fetch(BASE + rel)
       .then((r) => {
@@ -110,7 +116,7 @@ export async function buildBib(q: BibReq): Promise<BibOut> {
   ])
   const locs: Record<string, string> = { 'en-US': en }
   if (lc) locs[q.lang] = lc
-  const c = toCsl(q.item)
+  const c = citeCsl(q.item)
   const items: Record<string, any> = {}
   items[c.id] = c
   const sys = { retrieveLocale: (l: string) => locs[l] || locs['en-US'], retrieveItem: (id: string) => items[id] }
@@ -199,7 +205,7 @@ export async function buildMany(items: RefItem[], style: string, lang: string, k
   ])
   const locs: Record<string, string> = { 'en-US': en }
   if (lc) locs[lang] = lc
-  const csl = items.map((it) => toCsl(it))
+  const csl = items.map((it) => citeCsl(it))
   const byId: Record<string, any> = {}
   csl.forEach((c) => {
     byId[c.id] = c
@@ -236,7 +242,7 @@ export async function rtfEngine(items: RefItem[], style: string, lang: string): 
   const byId: Record<string, any> = {}
   const cslId: Record<string, string> = {}
   items.forEach((it) => {
-    const c: any = toCsl(it)
+    const c: any = citeCsl(it)
     byId[c.id] = c
     cslId[it.id] = c.id
   })

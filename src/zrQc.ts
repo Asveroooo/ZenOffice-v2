@@ -4,6 +4,7 @@ import { buildMany } from './refBib'
 
 // ZQC-6: Quick Copy. Membaca pengaturan panel Export (kunci oo-web-local-zr-qc-), membuat teks, menyalin atau menyiapkan data seret.
 const K = 'oo-web-local-zr-qc-'
+import { readCiteUrl } from './zsCite' // ZCITE1
 export type QcKind = 'bib' | 'cite'
 export interface QcOut { html: string; text: string }
 export interface QcSet { style: string; lang: string; html: boolean; lim: number }
@@ -32,7 +33,7 @@ const cache: Record<string, QcOut> = {}
 const busy: Record<string, Promise<QcOut>> = {}
 
 function keyOf(items: RefItem[], kind: QcKind, s: QcSet): string {
-  return kind + '|' + s.style + '|' + s.lang + '|' + items.map((x) => [x.id, x.title, x.author, x.year].join(':')).join(',')
+  return kind + '|' + s.style + '|' + s.lang + '|' + (readCiteUrl() ? 'u' : 'n') + '|' + items.map((x) => [x.id, x.title, x.author, x.year].join(':')).join(',')
 }
 
 export function qcPrep(items: RefItem[], kind: QcKind): Promise<QcOut> {

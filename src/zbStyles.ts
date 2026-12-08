@@ -49,7 +49,21 @@ const RAW: BibStyle[] = [
   { id: 'al-jamiah-journal-of-islamic-studies', title: "Al-Jami'ah - Journal of Islamic Studies" }
 ]
 
+import { readCustom } from './zsStyles' // ZSTY1
 export const BIB_STYLES: BibStyle[] = RAW.slice().sort((a, b) => a.title.localeCompare(b.title, 'en', { sensitivity: 'base' }))
+// ZSTY1: gabungkan gaya tambahan ke daftar. Array diubah di tempat supaya semua pemakai ikut melihatnya.
+const BASE_IDS = new Set(BIB_STYLES.map((s) => s.id))
+export function bibStyleAdd(id: string, title: string) {
+  if (BIB_STYLES.some((s) => s.id === id)) return
+  BIB_STYLES.push({ id, title })
+  BIB_STYLES.sort((a, b) => a.title.localeCompare(b.title, 'en', { sensitivity: 'base' }))
+}
+export function bibStyleRemove(id: string) {
+  if (BASE_IDS.has(id)) return
+  const i = BIB_STYLES.findIndex((s) => s.id === id)
+  if (i >= 0) BIB_STYLES.splice(i, 1)
+}
+readCustom().forEach((c) => bibStyleAdd(c.id, c.title))
 export const BIB_DEFAULT = 'apa'
 export const BIB_LOCALES = [
   'af-ZA',
