@@ -10,7 +10,7 @@
   st.textContent = '#tg button{transition:transform .12s ease,opacity .2s ease}#tg button:active{transform:scale(.96)}#tg .tr{transition:opacity .2s ease}';
   document.head.appendChild(st);
   var AR = /[\u0600-\u06FF]/;
-  var LBL = {kutipan:'Kutipan', catatan:'Catatan', tanya:'Pertanyaan', simpul:'Kesimpulan'};
+  var LBL = {get kutipan(){ return zsT('zsKutipan', 'Kutipan'); }, get catatan(){ return zsT('zsCatatan', 'Catatan'); }, get tanya(){ return zsT('zsPertanyaan', 'Pertanyaan'); }, get simpul(){ return zsT('zsKesimpulan', 'Kesimpulan'); }};
   function items(){
     try { return (JSON.parse(localStorage.getItem(KEY) || '{}').items || []).filter(function(x){ return !x.del; }); }
     catch (e) { return []; }
@@ -43,9 +43,9 @@
           : '<p dir="auto">' + lines(t) + '</p>';
         if (c.src) h += '<p dir="auto" style="font-size:10pt">' + esc(String(c.src).replace(/ \| /g, ', ')) + '</p>';
       } else if (c.type === 'simpul') {
-        h += '<p dir="auto"><b>Kesimpulan: </b>' + lines(t) + '</p>';
+        h += '<p dir="auto"><b>' + esc(zsT('zsKesimpulan', 'Kesimpulan')) + ': </b>' + lines(t) + '</p>';
       } else if (c.type === 'tanya') {
-        h += '<p dir="auto"><i>Pertanyaan: </i>' + lines(t) + '</p>';
+        h += '<p dir="auto"><i>' + esc(zsT('zsPertanyaan', 'Pertanyaan')) + ': </i>' + lines(t) + '</p>';
       } else {
         h += '<p dir="auto">' + lines(t) + '</p>';
       }
@@ -114,25 +114,25 @@
       if (a) a.onfinish = function(){ a.cancel(); go(); }; else go();
     }
     function listView(){
-      box.appendChild(el('b', 'Tuang ke dokumen', 'font-size:13px'));
-      box.appendChild(el('div', 'Pilih bahasan yang mau dituang', 'opacity:.7'));
+      box.appendChild(el('b', zsT('zsTuangBtn', 'Tuang ke dokumen'), 'font-size:13px'));
+      box.appendChild(el('div', zsT('zsTuangPick', 'Pilih bahasan yang mau dituang'), 'opacity:.7'));
       var L = items();
-      if (!L.length) box.appendChild(el('div', 'Belum ada bahasan', 'opacity:.7;padding:8px 0'));
+      if (!L.length) box.appendChild(el('div', zsT('zsNoTopics', 'Belum ada bahasan'), 'opacity:.7;padding:8px 0'));
       L.forEach(function(it){
         var n = (it.cards || []).filter(function(c){ return !c.del; }).length;
-        var b = mkb((it.title || '(tanpa judul)') + ' · ' + n + ' kartu');
+        var b = mkb((it.title || zsT('zsNoTitle', '(tanpa judul)')) + ' · ' + zsT('zsCardN', '{n} kartu', {n: n}));
         b.style.width = '100%'; b.style.textAlign = 'start'; b.style.height = 'auto'; b.style.minHeight = '24px'; b.style.whiteSpace = 'normal';
         b.onclick = function(){ view(function(){ checkView(it); }); };
         box.appendChild(b);
       });
-      var x = mkb('Tutup');
+      var x = mkb(zsT('zsClose', 'Tutup'));
       x.onclick = close;
       box.appendChild(x);
     }
     function checkView(it){
       var cards = (it.cards || []).filter(function(c){ return !c.del; }), rows = [];
-      box.appendChild(el('b', it.title || '(tanpa judul)', 'font-size:13px'));
-      if (!cards.length) box.appendChild(el('div', 'Bahasan ini belum punya kartu', 'opacity:.7;padding:8px 0'));
+      box.appendChild(el('b', it.title || zsT('zsNoTitle', '(tanpa judul)'), 'font-size:13px'));
+      if (!cards.length) box.appendChild(el('div', zsT('zsNoCards', 'Bahasan ini belum punya kartu'), 'opacity:.7;padding:8px 0'));
       cards.forEach(function(c){
         var r = el('label', '', 'display:flex;gap:8px;align-items:flex-start;padding:6px;border:1px solid rgba(128,128,128,.4);border-radius:4px;cursor:pointer');
         r.className = 'tr';
@@ -142,37 +142,37 @@
         r.style.opacity = cb.checked ? '1' : '.55';
         var t = el('div', '', 'flex:1;min-width:0;overflow:hidden');
         t.appendChild(el('div', LBL[c.type] || c.type, 'opacity:.7;font-size:11px'));
-        var tx = el('div', String(c.text || '').slice(0, 90) || '(kosong)', 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap');
+        var tx = el('div', String(c.text || '').slice(0, 90) || zsT('zsEmpty', '(kosong)'), 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap');
         tx.dir = 'auto';
         t.appendChild(tx);
         r.appendChild(cb); r.appendChild(t); box.appendChild(r);
         rows.push({c: c, cb: cb});
       });
       var note = el('div', '', 'min-height:16px;opacity:.85');
-      var back = mkb('Kembali'), go = mkb('Tuang', true), end = el('div', '', 'display:flex;gap:6px;margin-top:2px');
+      var back = mkb(zsT('zsBack', 'Kembali')), go = mkb(zsT('zsTuang', 'Tuang'), true), end = el('div', '', 'display:flex;gap:6px;margin-top:2px');
       back.style.flex = go.style.flex = '1';
       back.onclick = function(){ view(listView); };
       go.onclick = function(){
         var sel = rows.filter(function(x){ return x.cb.checked; }).map(function(x){ return x.c; });
-        if (!sel.length) { note.textContent = 'Pilih minimal satu kartu'; return; }
-        if (!ch) { note.textContent = 'Gagal: saluran ke plugin tidak tersedia'; return; }
+        if (!sel.length) { note.textContent = zsT('zsPickOne', 'Pilih minimal satu kartu'); return; }
+        if (!ch) { note.textContent = zsT('zsNoChannel', 'Gagal: saluran ke plugin tidak tersedia'); return; }
         var miss = missing(sel);
         if (miss.length && !go.dataset.ok) {
-          go.dataset.ok = '1'; go.textContent = 'Tetap tuang';
-          note.textContent = 'Belum ada di ZenRef (kutipan masuk tanpa sitasi, hanya baris sumber): ' + miss.join(', ');
+          go.dataset.ok = '1'; go.textContent = zsT('zsTuangAnyway', 'Tetap tuang');
+          note.textContent = zsT('zsMissing', 'Belum ada di ZenRef (kutipan masuk tanpa sitasi, hanya baris sumber): {list}', {list: miss.join(', ')});
           return;
         }
         var id = String(Date.now());
-        go.disabled = true; note.textContent = 'Menyisipkan...';
+        go.disabled = true; note.textContent = zsT('zsInserting', 'Menyisipkan...');
         var tm = setTimeout(function(){
           if (!waits[id]) return;
           delete waits[id]; go.disabled = false;
-          note.textContent = 'Belum ada konfirmasi dari Syamilah. Cek dokumen, dan pastikan panel Syamilah masih terbuka.';
+          note.textContent = zsT('zsNoConfirm', 'Belum ada konfirmasi dari Syamilah. Cek dokumen, dan pastikan panel Syamilah masih terbuka.');
         }, 90000);
         waits[id] = function(ok, bad){
           clearTimeout(tm);
-          if (ok) { note.textContent = 'Sudah masuk ke dokumen' + (bad ? ' (' + bad + ' sitasi gagal, diganti baris sumber)' : ''); setTimeout(close, bad ? 2500 : 700); }
-          else { go.disabled = false; note.textContent = 'Gagal menyisipkan'; }
+          if (ok) { note.textContent = zsT('zsInserted', 'Sudah masuk ke dokumen') + (bad ? ' (' + zsT('zsBadCites', '{n} sitasi gagal, diganti baris sumber', {n: bad}) + ')' : ''); setTimeout(close, bad ? 2500 : 700); }
+          else { go.disabled = false; note.textContent = zsT('zsInsertFail', 'Gagal menyisipkan'); }
         };
         ch.postMessage({cmd: 'run', id: id, steps: steps(it, sel)});
       };
@@ -188,7 +188,7 @@
   setInterval(function(){
     var r = bak();
     if (!r || document.getElementById('tgb')) return;
-    var b = mkb('Tuang ke dokumen');
+    var b = mkb(zsT('zsTuangBtn', 'Tuang ke dokumen'));
     b.id = 'tgb';
     if (r.style.cssText) b.style.cssText = r.style.cssText;
     b.onclick = open;
