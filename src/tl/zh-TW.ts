@@ -817,5 +817,18 @@ const P: Record<string, string> = {
   "aboutSupport": "支持我",
   "aboutSupportText": "如果 ZenOffice 對你有幫助，歡迎支持它的開發。",
   "aboutSupportBtn": "透過 Saweria 支持",
+  "zgGen": "建立樣式…",
+  "zgTitle": "建立樣式",
+  "zgName": "樣式名稱",
+  "zgKind": "引用格式",
+  "zgKindAD": "作者–年份",
+  "zgKindNum": "數字",
+  "zgKindNote": "註腳",
+  "zgOrder": "作者姓名順序",
+  "zgOrdFG": "姓, 名",
+  "zgOrdGF": "名 姓",
+  "zgCreate": "建立",
+  "zgCancel": "取消",
+  "zgNeedName": "請輸入樣式名稱",
 }
 export default P

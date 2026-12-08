@@ -4,6 +4,7 @@ import { useTx } from './tx'
 import { readCiteUrl, saveCiteUrl } from './zsCite'
 import { addCustomStyle, readCustom, removeCustomStyle } from './zsStyles'
 import { bibStyleAdd, bibStyleRemove } from './zbStyles'
+import { buildCsl, type GenKind, type GenOrder } from './zsStyleGen' // ZSTYGEN2
 
 function updOf(xml: string): string { // ZSTY2
   const m = /<updated>\s*([^<]+?)\s*<\/updated>/.exec(xml)
@@ -18,6 +19,13 @@ export function ZrCite() {
   const [list, setList] = useState(readCustom)
   const [err, setErr] = useState('')
   const fileRef = useRef<HTMLInputElement>(null)
+  const [gen, setGen] = useState(false) // ZSTYGEN2
+  const [genOut, setGenOut] = useState(false)
+  const [gName, setGName] = useState('')
+  const [gKind, setGKind] = useState<GenKind>('author-date')
+  const [gOrd, setGOrd] = useState<GenOrder>('fg')
+  const [gErr, setGErr] = useState('')
+  const genTm = useRef(0)
 
   function flip() {
     const n = !on
@@ -36,6 +44,31 @@ export function ZrCite() {
     if (!r.ok) { setErr(tr(r.err === 'quota' ? 'zlStyleFull' : 'zlStyleBad')); return }
     bibStyleAdd(r.id, r.title)
     setList(readCustom())
+  }
+
+  function genOpen() { // ZSTYGEN2
+    window.clearTimeout(genTm.current)
+    setGName('')
+    setGErr('')
+    setGenOut(false)
+    setGen(true)
+  }
+
+  function genClose() {
+    setGenOut(true)
+    window.clearTimeout(genTm.current)
+    genTm.current = window.setTimeout(() => { setGen(false); setGenOut(false) }, 180)
+  }
+
+  function genMake() {
+    const nm = gName.trim()
+    if (!nm) { setGErr(tr('zgNeedName')); return }
+    const r = addCustomStyle(buildCsl({ title: nm, kind: gKind, order: gOrd }))
+    if (!r.ok) { setGErr(tr(r.err === 'quota' ? 'zlStyleFull' : 'zlStyleBad')); return }
+    bibStyleAdd(r.id, r.title)
+    setList(readCustom())
+    setErr('')
+    genClose()
   }
 
   function del(id: string) {
@@ -67,9 +100,43 @@ export function ZrCite() {
       </div>
       <div className="zl-row">
         <button type="button" className="zr-btn" onClick={() => { if (fileRef.current) fileRef.current.click() }}>{tr('zlStyleAdd')}</button>
+        <button type="button" className="zr-btn" onClick={genOpen}>{tr('zgGen')}</button>
         {err ? <span className="zr-dm" role="alert">{err}</span> : null}
       </div>
       <input ref={fileRef} type="file" hidden onChange={pick} />
+      {gen ? ( /* ZSTYGEN2 */
+        <div className={'zg-ov' + (genOut ? ' out' : '')} onClick={genClose}>
+          <div className="zr-card zg-card" role="dialog" aria-modal="true" aria-label={tr('zgTitle')} onClick={(e) => e.stopPropagation()}>
+            <h4 className="zl-ph">{tr('zgTitle')}</h4>
+            <label className="zg-lb">{tr('zgName')}</label>
+            <input
+              className="zg-in"
+              dir="auto"
+              value={gName}
+              maxLength={80}
+              autoFocus
+              onChange={(e) => { setGName(e.target.value); setGErr('') }}
+              onKeyDown={(e) => { if (e.key === 'Enter') genMake() }}
+            />
+            <label className="zg-lb">{tr('zgKind')}</label>
+            <div className="zg-seg" role="radiogroup" aria-label={tr('zgKind')}>
+              <button type="button" role="radio" aria-checked={gKind === 'author-date'} className={gKind === 'author-date' ? 'on' : ''} onClick={() => setGKind('author-date')}>{tr('zgKindAD')}</button>
+              <button type="button" role="radio" aria-checked={gKind === 'numeric'} className={gKind === 'numeric' ? 'on' : ''} onClick={() => setGKind('numeric')}>{tr('zgKindNum')}</button>
+              <button type="button" role="radio" aria-checked={gKind === 'note'} className={gKind === 'note' ? 'on' : ''} onClick={() => setGKind('note')}>{tr('zgKindNote')}</button>
+            </div>
+            <label className="zg-lb">{tr('zgOrder')}</label>
+            <div className="zg-seg" role="radiogroup" aria-label={tr('zgOrder')}>
+              <button type="button" role="radio" aria-checked={gOrd === 'fg'} className={gOrd === 'fg' ? 'on' : ''} onClick={() => setGOrd('fg')}>{tr('zgOrdFG')}</button>
+              <button type="button" role="radio" aria-checked={gOrd === 'gf'} className={gOrd === 'gf' ? 'on' : ''} onClick={() => setGOrd('gf')}>{tr('zgOrdGF')}</button>
+            </div>
+            {gErr ? <p className="zr-dm" role="alert">{gErr}</p> : null}
+            <div className="zg-act">
+              <button type="button" className="zr-btn" onClick={genClose}>{tr('zgCancel')}</button>
+              <button type="button" className="zr-btn zg-pri" onClick={genMake}>{tr('zgCreate')}</button>
+            </div>
+          </div>
+        </div>
+      ) : null}
       <h4 className="zl-ph zl-sub">{tr('zlCiteOpts')}</h4>
       <div className="zl-row zl-aw">
         <span className="zl-aw-t">{tr('zlCiteUrl')}</span>

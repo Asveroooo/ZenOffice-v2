@@ -817,5 +817,18 @@ const P: Record<string, string> = {
   "aboutSupport": "Dukung saya",
   "aboutSupportText": "Kalau ZenOffice membantumu, kamu bisa mendukung pengembangannya.",
   "aboutSupportBtn": "Dukung lewat Saweria",
+  "zgGen": "Buat gaya…",
+  "zgTitle": "Buat gaya",
+  "zgName": "Nama gaya",
+  "zgKind": "Format sitasi",
+  "zgKindAD": "Penulis–tahun",
+  "zgKindNum": "Angka",
+  "zgKindNote": "Catatan kaki",
+  "zgOrder": "Urutan nama penulis",
+  "zgOrdFG": "Belakang, Depan",
+  "zgOrdGF": "Depan Belakang",
+  "zgCreate": "Buat",
+  "zgCancel": "Batal",
+  "zgNeedName": "Isi nama gaya",
 }
 export default P

@@ -817,5 +817,18 @@ const P: Record<string, string> = {
   "aboutSupport": "Soutenez-moi",
   "aboutSupportText": "Si ZenOffice vous aide, vous pouvez soutenir son développement.",
   "aboutSupportBtn": "Soutenir sur Saweria",
+  "zgGen": "Créer un style…",
+  "zgTitle": "Créer un style",
+  "zgName": "Nom du style",
+  "zgKind": "Format de citation",
+  "zgKindAD": "Auteur–date",
+  "zgKindNum": "Numérique",
+  "zgKindNote": "Note de bas de page",
+  "zgOrder": "Ordre du nom de l'auteur",
+  "zgOrdFG": "Nom, Prénom",
+  "zgOrdGF": "Prénom Nom",
+  "zgCreate": "Créer",
+  "zgCancel": "Annuler",
+  "zgNeedName": "Saisissez un nom de style",
 }
 export default P

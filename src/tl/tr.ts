@@ -817,5 +817,18 @@ const P: Record<string, string> = {
   "aboutSupport": "Beni destekle",
   "aboutSupportText": "ZenOffice işinize yarıyorsa geliştirilmesine destek olabilirsiniz.",
   "aboutSupportBtn": "Saweria'da destekle",
+  "zgGen": "Stil oluştur…",
+  "zgTitle": "Stil oluştur",
+  "zgName": "Stil adı",
+  "zgKind": "Atıf biçimi",
+  "zgKindAD": "Yazar–yıl",
+  "zgKindNum": "Sayısal",
+  "zgKindNote": "Dipnot",
+  "zgOrder": "Yazar adı sırası",
+  "zgOrdFG": "Soyadı, Adı",
+  "zgOrdGF": "Adı Soyadı",
+  "zgCreate": "Oluştur",
+  "zgCancel": "İptal",
+  "zgNeedName": "Stil adı girin",
 }
 export default P

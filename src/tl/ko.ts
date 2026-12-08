@@ -817,5 +817,18 @@ const P: Record<string, string> = {
   "aboutSupport": "후원하기",
   "aboutSupportText": "ZenOffice가 도움이 되었다면 개발을 후원해 주세요.",
   "aboutSupportBtn": "Saweria로 후원",
+  "zgGen": "스타일 만들기…",
+  "zgTitle": "스타일 만들기",
+  "zgName": "스타일 이름",
+  "zgKind": "인용 형식",
+  "zgKindAD": "저자–연도",
+  "zgKindNum": "번호",
+  "zgKindNote": "각주",
+  "zgOrder": "저자 이름 순서",
+  "zgOrdFG": "성, 이름",
+  "zgOrdGF": "이름 성",
+  "zgCreate": "만들기",
+  "zgCancel": "취소",
+  "zgNeedName": "스타일 이름 입력",
 }
 export default P

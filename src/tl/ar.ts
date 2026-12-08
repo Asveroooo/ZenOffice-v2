@@ -817,5 +817,18 @@ const P: Record<string, string> = {
   "aboutSupport": "ادعمني",
   "aboutSupportText": "إذا ساعدك ZenOffice، يمكنك دعم تطويره.",
   "aboutSupportBtn": "ادعم عبر Saweria",
+  "zgGen": "إنشاء نمط…",
+  "zgTitle": "إنشاء نمط",
+  "zgName": "اسم النمط",
+  "zgKind": "تنسيق الاقتباس",
+  "zgKindAD": "المؤلف–السنة",
+  "zgKindNum": "رقمي",
+  "zgKindNote": "حاشية سفلية",
+  "zgOrder": "ترتيب اسم المؤلف",
+  "zgOrdFG": "العائلة، الاسم الأول",
+  "zgOrdGF": "الاسم الأول العائلة",
+  "zgCreate": "إنشاء",
+  "zgCancel": "إلغاء",
+  "zgNeedName": "أدخل اسم النمط",
 }
 export default P
