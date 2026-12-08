@@ -50,7 +50,7 @@
       anim(ov, [{opacity:1}, {opacity:0}], {fill:'forwards'}).onfinish = function(){ ov.remove(); };
     }
     var search = el('input', '', 'field');
-    search.placeholder = 'Cari style lain';
+    search.placeholder = zsT('zsStyleSearch', 'Cari style lain');
     var ss = el('select', '', 'field'), ls = el('select', '', 'field');
     ss.id = 'zrss'; ls.id = 'zrls';
     var map = {};
@@ -77,18 +77,18 @@
     search.oninput = fill;
     ss.onchange = function(){ style = ss.value; };
     ls.onchange = function(){ lang = ls.value; };
-    var done = el('button', 'Selesai', 'pri'), no = el('button', 'Batal'), end = row();
+    var done = el('button', zsT('zsDone', 'Selesai'), 'pri'), no = el('button', zsT('zsCancel', 'Batal')), end = row();
     done.style.flex = no.style.flex = '1';
     end.style.margin = '6px 0 0';
     done.onclick = function(){
       try { localStorage.setItem('ref-style', style); localStorage.setItem('ref-lang', lang); close(); }
-      catch (e) { done.textContent = 'GAGAL menyimpan'; }
+      catch (e) { done.textContent = zsT('zsSaveFail', 'GAGAL menyimpan'); }
     };
     no.onclick = close;
     end.appendChild(no); end.appendChild(done);
-    var title = el('b', 'Gaya sitasi (sama dengan ZenRef)');
+    var title = el('b', zsT('zsGayaTitle', 'Gaya sitasi (sama dengan ZenRef)'));
     title.style.cssText = 'flex:none;margin-bottom:8px';
-    [title, label('Style'), row(search), row(ss), label('Bahasa sitasi'), row(ls), end].forEach(function(e){ box.appendChild(e); });
+    [title, label(zsT('zsStyleLbl', 'Style')), row(search), row(ss), label(zsT('zsLangLbl', 'Bahasa sitasi')), row(ls), end].forEach(function(e){ box.appendChild(e); });
     ov.onclick = function(e){ if (e.target === ov) close(); };
     ov.appendChild(box); document.body.appendChild(ov);
     if (window.zsDdify) [ss, ls].forEach(function(sel){
@@ -104,10 +104,10 @@
   function add(){
     var fn = document.getElementById('fn');
     if (!fn || document.getElementById('zg')) return;
-    var b = el('button', 'Gaya');
+    var b = el('button', zsT('zsGaya', 'Gaya'));
     b.id = 'zg'; b.style.flex = '1';
     b.onclick = function(){
-      load().then(open, function(e){ b.textContent = 'Daftar style gagal'; console.log('ZRSET2', e); });
+      load().then(open, function(e){ b.textContent = zsT('zsStyleListFail', 'Daftar style gagal'); console.log('ZRSET2', e); });
     };
     fn.parentNode.appendChild(b);
   }

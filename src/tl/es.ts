@@ -775,5 +775,15 @@ const P: Record<string, string> = {
   // ZSTY2-TX
   "zlStyleColT": "Título",
   "zlStyleColU": "Actualizado",
+  // ZS-I18N-1
+  "zsGayaTitle": "Estilo de cita (igual que ZenRef)",
+  "zsStyleLbl": "Estilo",
+  "zsStyleSearch": "Buscar otros estilos",
+  "zsLangLbl": "Idioma de la cita",
+  "zsDone": "Listo",
+  "zsCancel": "Cancelar",
+  "zsSaveFail": "No se pudo guardar",
+  "zsGaya": "Estilo",
+  "zsStyleListFail": "No se pudo cargar la lista de estilos",
 }
 export default P

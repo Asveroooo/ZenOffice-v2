@@ -775,5 +775,15 @@ const P: Record<string, string> = {
   // ZSTY2-TX
   "zlStyleColT": "タイトル",
   "zlStyleColU": "更新日",
+  // ZS-I18N-1
+  "zsGayaTitle": "引用スタイル（ZenRef と共通）",
+  "zsStyleLbl": "スタイル",
+  "zsStyleSearch": "他のスタイルを検索",
+  "zsLangLbl": "引用言語",
+  "zsDone": "完了",
+  "zsCancel": "キャンセル",
+  "zsSaveFail": "保存に失敗しました",
+  "zsGaya": "スタイル",
+  "zsStyleListFail": "スタイル一覧を読み込めません",
 }
 export default P

@@ -775,5 +775,15 @@ const P: Record<string, string> = {
   // ZSTY2-TX
   "zlStyleColT": "Tajuk",
   "zlStyleColU": "Dikemas kini",
+  // ZS-I18N-1
+  "zsGayaTitle": "Gaya petikan (sama dengan ZenRef)",
+  "zsStyleLbl": "Gaya",
+  "zsStyleSearch": "Cari gaya lain",
+  "zsLangLbl": "Bahasa petikan",
+  "zsDone": "Selesai",
+  "zsCancel": "Batal",
+  "zsSaveFail": "Gagal menyimpan",
+  "zsGaya": "Gaya",
+  "zsStyleListFail": "Gagal memuatkan senarai gaya",
 }
 export default P

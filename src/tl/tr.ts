@@ -775,5 +775,15 @@ const P: Record<string, string> = {
   // ZSTY2-TX
   "zlStyleColT": "Başlık",
   "zlStyleColU": "Güncellendi",
+  // ZS-I18N-1
+  "zsGayaTitle": "Alıntı stili (ZenRef ile aynı)",
+  "zsStyleLbl": "Stil",
+  "zsStyleSearch": "Başka stil ara",
+  "zsLangLbl": "Alıntı dili",
+  "zsDone": "Bitti",
+  "zsCancel": "İptal",
+  "zsSaveFail": "Kaydedilemedi",
+  "zsGaya": "Stil",
+  "zsStyleListFail": "Stiller yüklenemedi",
 }
 export default P

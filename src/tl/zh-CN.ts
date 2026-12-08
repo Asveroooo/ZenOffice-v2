@@ -775,5 +775,15 @@ const P: Record<string, string> = {
   // ZSTY2-TX
   "zlStyleColT": "标题",
   "zlStyleColU": "更新时间",
+  // ZS-I18N-1
+  "zsGayaTitle": "引用样式（与 ZenRef 相同）",
+  "zsStyleLbl": "样式",
+  "zsStyleSearch": "搜索其他样式",
+  "zsLangLbl": "引用语言",
+  "zsDone": "完成",
+  "zsCancel": "取消",
+  "zsSaveFail": "保存失败",
+  "zsGaya": "样式",
+  "zsStyleListFail": "无法加载样式列表",
 }
 export default P

@@ -775,5 +775,15 @@ const P: Record<string, string> = {
   // ZSTY2-TX
   "zlStyleColT": "제목",
   "zlStyleColU": "업데이트",
+  // ZS-I18N-1
+  "zsGayaTitle": "인용 스타일 (ZenRef와 동일)",
+  "zsStyleLbl": "스타일",
+  "zsStyleSearch": "다른 스타일 검색",
+  "zsLangLbl": "인용 언어",
+  "zsDone": "완료",
+  "zsCancel": "취소",
+  "zsSaveFail": "저장하지 못했습니다",
+  "zsGaya": "스타일",
+  "zsStyleListFail": "스타일 목록을 불러오지 못했습니다",
 }
 export default P

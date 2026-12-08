@@ -775,5 +775,15 @@ const P: Record<string, string> = {
   // ZSTY2-TX
   "zlStyleColT": "العنوان",
   "zlStyleColU": "آخر تحديث",
+  // ZS-I18N-1
+  "zsGayaTitle": "نمط الاقتباس (نفس ZenRef)",
+  "zsStyleLbl": "النمط",
+  "zsStyleSearch": "ابحث عن أنماط أخرى",
+  "zsLangLbl": "لغة الاقتباس",
+  "zsDone": "تم",
+  "zsCancel": "إلغاء",
+  "zsSaveFail": "تعذّر الحفظ",
+  "zsGaya": "النمط",
+  "zsStyleListFail": "تعذّر تحميل قائمة الأنماط",
 }
 export default P
