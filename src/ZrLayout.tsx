@@ -2,6 +2,7 @@ import { tyIco } from './zrTypeIcons'
 import { useEffect, useRef, useState, type PointerEvent as RPointerEvent } from 'react'
 import { tr, useTx } from './tx'
 import { loadRefs, saveRefs, newId, type RefItem } from './refStore'
+import { pushConnectorLibrary } from './zotLibPush' // ZLIB-1
 import { takeConnectorRaw, parseSaveItems, connDedupe, connectorNotify, takeConnectorUpdates, pushConnectorTargets, type ConnIn } from './zotConnect' // ZCONN-5
 import { loadMeta, saveMeta, emptyMeta, gcMeta, autoPurge, itemMeta, setItemMeta, trashItem, restoreItem, purgeTrash, type Meta, type Tag } from './refMeta'
 import { ZrCollections, walk } from './ZrCollections'
@@ -698,6 +699,10 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
 
   const itemsRef = useRef(items)
   itemsRef.current = items
+  useEffect(() => { // ZLIB-1
+    const t = window.setTimeout(() => pushConnectorLibrary(items), 1500)
+    return () => window.clearTimeout(t)
+  }, [items])
   const [fail, setFail] = useState(false)
 
   useEffect(() => {
