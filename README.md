@@ -1,121 +1,261 @@
-# office-web-local
+# ZenOffice
 
-A purely local project based on OnlyOffice, supporting local `opening and editing` of Office documents.
+**One workspace on Android for documents, spreadsheets, presentations, PDFs, references and notes.**
 
-[Live Demo🪄](https://sweetwisdom.github.io/onlyoffice-web-local/)
+ZenOffice puts the ONLYOFFICE editors, a Zotero-compatible reference manager and a Markdown notebook into a single app, with extra tools for people who write with Arabic and Islamic sources.
 
-A local web-based document editor based on OnlyOffice, allowing you to edit documents directly in your browser without server-side processing, ensuring your privacy and security.
+It’s a solo project, built by me bit by bit. I hope it’s useful to you.
 
-[English](README.md) | [中文](readme.zh.md) | [Changelog](CHANGELOG.md)
+## Screenshots
 
+<table>
+<tr>
+<td width="25%"><img src="docs/screenshots/home.jpg" alt="Home"><br><sub>Home</sub></td>
+<td width="25%"><img src="docs/screenshots/word.jpg" alt="Word Processor"><br><sub>Word Processor</sub></td>
+<td width="25%"><img src="docs/screenshots/spreadsheet.jpg" alt="Spreadsheet"><br><sub>Spreadsheet</sub></td>
+<td width="25%"><img src="docs/screenshots/presentation.jpg" alt="Presentation"><br><sub>Presentation</sub></td>
+</tr>
+<tr>
+<td><img src="docs/screenshots/pdf.jpg" alt="PDF Reader"><br><sub>PDF Reader</sub></td>
+<td><img src="docs/screenshots/zenref.jpg" alt="ZenRef"><br><sub>ZenRef</sub></td>
+<td><img src="docs/screenshots/zenmark.jpg" alt="ZenMark"><br><sub>ZenMark</sub></td>
+<td><img src="docs/screenshots/templates.jpg" alt="Templates"><br><sub>Templates</sub></td>
+</tr>
+</table>
 
-## ✨ Key Features
+## Contents
 
-- 🔒 **Privacy-First**: All document processing happens locally in your browser, with no uploads to any server
-- 📝 **Multi-Format Support**: Supports DOCX, XLSX, PPTX, and many other document formats
-- ⚡ **Real-Time Editing**: Provides smooth real-time document editing experience
-- 🚀 **No Server Required**: Pure frontend implementation with no server-side processing needed
-- 🎯 **Ready to Use**: Start editing documents immediately by opening the webpage
+- [Why ZenOffice](#why-zenoffice)
+- [What’s inside](#whats-inside)
+- [Documents, spreadsheets and presentations](#documents-spreadsheets-and-presentations)
+- [PDF Reader](#pdf-reader)
+- [ZenRef: your reference manager](#zenref-your-reference-manager)
+- [ZenMark: notes](#zenmark-notes)
+- [Tools for Arabic and Islamic studies](#tools-for-arabic-and-islamic-studies)
+- [More extras](#more-extras)
+- [Your workspace](#your-workspace)
+- [Known limitations](#known-limitations)
+- [Install](#install)
+- [Getting started](#getting-started)
+- [A typical research workflow](#a-typical-research-workflow)
+- [Your data and privacy](#your-data-and-privacy)
+- [FAQ and troubleshooting](#faq-and-troubleshooting)
+- [Build the web app](#build-the-web-app)
+- [Credits](#credits)
+- [Support](#support)
+- [License](#license)
 
-## 🛠️ Technical Architecture
+## Why ZenOffice
 
-This project is built on the following core technologies:
+Writing a paper, a thesis or a study note on a phone usually means jumping between a word processor, a PDF viewer, a reference manager and a notes app. ZenOffice keeps all of that in one place:
 
-- **OnlyOffice SDK**: Provides powerful document editing capabilities
-- **WebAssembly**: Implements document format conversion through x2t-wasm
-- **Pure Frontend Architecture**: All functionality runs in the browser
+- **Write** in familiar ONLYOFFICE editors that run on your device.
+- **Read and mark up** PDFs without leaving the app.
+- **Cite** from a built-in reference manager that follows Zotero’s data model, and sync it with zotero.org if you want.
+- **Take notes** in Markdown with an Obsidian-style layout.
+- **Work with Arabic and Islamic sources** through panels for Maktabah Syamilah, Turath, Makteb, Bahits Qurani and Muthalaah, right next to your document.
 
-## 📄 Opening Remote Files
+Your documents stay on your device. The internet is only used when you ask for an online feature.
 
-### Functionality
+## What’s inside
 
-Automatically downloads and opens remote Office files (e.g., `.docx`, `.pptx`) via route parameters, converting them into `File` objects for further use (e.g., preview or editing).
+| App | What it does |
+| --- | --- |
+| Word Processor | Write and edit text documents |
+| Spreadsheet | Tables, formulas, charts and CSV |
+| Presentation | Slides and visual storytelling |
+| PDF Reader | Read, search and mark up PDFs |
+| ZenRef | Collect references and cite them |
+| ZenMark | Markdown notes, Obsidian-style |
 
-### Usage
+## Documents, spreadsheets and presentations
 
-The page URL must include the following parameters:
+The editors are built on ONLYOFFICE and run on your device. ZenOffice adds the things a phone workflow needs:
 
-- `url` (required): Remote file address
-- `filename` (optional): File name; if not provided, it will attempt to auto-resolve
+- **Tabs** to keep several files open and switch between them.
+- **Saving back to the original file**, with Save As for new documents and export to other formats.
+- **Recovery copies.** If the app closes before you save, it offers to recover your work next time you open it.
+- **Manual saving.** Editor autosave is off, so your file changes only when you save. That keeps the original untouched until you decide.
+- **Pick up where you left off.** When you reopen a document, you get a prompt to jump to the page you last edited.
+- **Citations and bibliography** in the Word Processor: manage sources, insert citations, choose from six styles and update them.
+- **Text from file or URL**, including PDF.
+- **Share** in a choice of formats, and open files sent from other apps through “Open with” or “Share”.
 
-Example:
-[00.xlsx](https://sweetwisdom.github.io/onlyoffice-web-local/#/?url=https://sweetwisdom.github.io/react-filePreview/filePreview/00.xlsx)
+## PDF Reader
 
-```
-?filename=00.pptx&url=https://example.com/files/00.pptx
-```
+ONLYOFFICE’s built-in PDF editor is turned off. ZenOffice uses its own PDF Reader instead, built on PDF.js and pdf-lib.
 
-### File Name Retrieval Priority
+- Pinch and double-tap zoom, page thumbnails and text search.
+- Select and copy text.
+- Highlight, underline and strike out, saved into the PDF.
+- Create a new blank PDF.
 
-1. Route parameter `filename`
-2. Parsed from `url`
-3. Extracted from response header `Content-Disposition`
+## ZenRef: your reference manager
 
-If the file name cannot be retrieved, the operation will terminate with an error prompt.
+ZenRef is a reference manager built to stay compatible with Zotero. It follows Zotero’s item types, fields and creator roles, and formats citations with CSL styles through citeproc. If you already know Zotero, ZenRef will feel familiar. If you don’t, it works fine on its own.
 
-![image-20260921092719591](.imgs/image-20260921092719591.png)
+### Collect
 
-## 📚 Format Support & Features
+- Add items by hand, by DOI or ISBN, or from a PDF that contains one.
+- Save from your browser with the Zotero Connector.
+- Import RIS, BibTeX and CSL JSON.
 
-| Feature | Supported formats | Preview |
-| --- | --- | --- |
-| Word editing | DOCX | <img src=".imgs/image-20260921092749217.png" alt="Word editor" width="360" /> |
-| Spreadsheet editing | XLSX | <img src=".imgs/image-20260921092808205.png" alt="Excel editor" width="360" /> |
-| Presentation editing | PPTX | <img src=".imgs/image-20260921092826958.png" alt="PPT editor" width="360" /> |
-| PDF viewing | PDF | <img src=".imgs/image-20260921092912651.png" alt="PDF viewer" width="360" /> |
-| Document export | DOCX, XLSX, PPTX, PDF | <img src="./.imgs/image-20250524104854846.png" alt="Document export" width="360" /> |
+### Organize
 
-## Development Setup
+- Nested collections, tags, related items, notes and Trash.
+- Attach files and web links, preview PDFs and rename attachments from their metadata.
+- Search, sort, choose columns and edit many items at once.
+
+### Cite and share
+
+- Insert citations and footnotes into your document from the ZenRef panel, then add a bibliography.
+- Switch styles and the document’s citations follow.
+- Create Bibliography, Quick Copy, RTF Scan and reports.
+- Export to CSL JSON, BibTeX or RIS.
+
+### Sync
+
+Log in to Zotero to sync your library, collections, notes and related items with zotero.org, and upload PDF attachments.
+
+### Using the Zotero Connector
+
+1. Open **Tools → Install Browser Connector** in ZenRef and follow the guide.
+2. Use an Android browser that supports extensions.
+3. Keep ZenOffice running with the ZenRef tab open while you save from the browser.
+
+## ZenMark: notes
+
+Markdown notes powered by OpenMarkdown, with an Obsidian-style layout, tuned for touch. Use it for study notes, outlines and drafts that you may later move into a document.
+
+## Tools for Arabic and Islamic studies
+
+These work as panels inside the editor, so you can look something up and put it in your text without switching apps. Those that read online libraries need an internet connection.
+
+> **Language note:** the Maktabah Syamilah, Bahits Qurani, Turath and Makteb panels are in Indonesian for now. They don’t follow the app’s language setting yet.
+
+- **Maktabah Syamilah:** search and read books, insert passages with footnotes, and save a book to ZenRef with Latin transliteration (SKB 1987 by default, ALA-LC also available).
+- **Turath** and **Makteb:** search and read from more online libraries.
+- **Bahits Qurani:** verses, tafsir, dictionaries, mushaf view and i‘rab.
+- **Muthalaah:** keep study cards by topic, translate them and pour them into your document with citations.
+
+## More extras
+
+- Mendeley plugin and the ONLYOFFICE Plugin Manager.
+- A cat. Just for fun.
+
+## Your workspace
+
+- Home, Files, Starred, Templates and Trash. Deleted files stay in Trash for 30 days.
+- Recent files with pinning, list or grid view, and search through folders and subfolders.
+- Six home layouts: Classic, Icon rail, Start page, Two columns, Bento and Desktop style.
+- Zen Light, Zen Dark or follow the system.
+- Your name and photo appear in comments and the editor header.
+- 14 languages, with right-to-left support: English, Indonesian, Simplified Chinese, Traditional Chinese, Malay, Arabic, Spanish, French, German, Portuguese, Russian, Japanese, Korean and Turkish. The Maktabah Syamilah, Bahits Qurani, Turath and Makteb panels are Indonesian only for now.
+
+## Known limitations
+
+- **Printing is not supported yet.**
+- **Four panels are Indonesian only:** Maktabah Syamilah, Bahits Qurani, Turath and Makteb. The rest of the app is available in 14 languages.
+- ONLYOFFICE’s built-in PDF editor is turned off. Use the ZenOffice PDF Reader.
+- Editor autosave is off, so save your work.
+
+## Install
+
+1. Download the APK from this repository’s **Releases** page.
+2. Open it and allow installation from that source if Android asks.
+3. On first launch, allow **All files access** so ZenOffice can open and save your files.
+
+Requires Android 5.1 or later. Keep Android System WebView up to date.
+
+## Getting started
+
+1. **Open or create a file.** From Home or Files, open an existing document, spreadsheet, presentation or PDF, or create a new one from Templates.
+2. **Edit and save.** Work in the editor, then save when you’re done. Your file only changes when you save.
+3. **Add your references.** Open ZenRef, then add items by DOI, ISBN, a PDF or by hand. Import RIS, BibTeX or CSL JSON if you already have a library.
+4. **Cite.** In the Word Processor, insert a citation from the ZenRef panel, pick a style and add a bibliography.
+5. **Make it yours.** Choose a theme, a home layout and a language in your workspace settings.
+
+## A typical research workflow
+
+Here is one way the pieces fit together:
+
+1. Collect sources in ZenRef: by DOI or ISBN, from a PDF, from the browser with the Zotero Connector, or by importing a file.
+2. Read the PDFs in the PDF Reader and highlight what matters. The marks are saved into the PDF.
+3. Jot down ideas in ZenMark.
+4. For Arabic sources, search Maktabah Syamilah, Turath or Makteb, insert the passage with its footnote, or save the book to ZenRef. Keep topic cards in Muthalaah and pour them into your draft with citations.
+5. Write in the Word Processor, insert citations from the ZenRef panel, and add a bibliography.
+6. Change the citation style if your venue asks for another one, and the citations follow.
+7. Export or share the result in the format you need.
+
+## Your data and privacy
+
+- Documents are edited on your device.
+- Your files live in `Documents/ZenOffice` or wherever you open them from.
+- The ZenRef library is the file `zenref-library.json` in `Documents/ZenOffice`. Copy it to back up your references.
+- The internet is used when you ask for online features, such as Zotero sync, DOI or ISBN lookup, online libraries, translation and plugins. Those services receive what you send them and have their own privacy terms.
+
+## FAQ and troubleshooting
+
+**Why didn’t my file change after I edited it?**
+Editor autosave is off. Save the file to write your changes back.
+
+**The app closed before I saved. Is my work gone?**
+Probably not. ZenOffice keeps recovery copies and offers to recover your work the next time you open the app.
+
+**ZenOffice can’t open or save my files.**
+Check that **All files access** is allowed for ZenOffice in Android’s settings.
+
+**The editor looks broken or won’t load.**
+Update Android System WebView.
+
+**How do I back up my references?**
+Copy `zenref-library.json` from `Documents/ZenOffice`. You can also sync with zotero.org, or export to CSL JSON, BibTeX or RIS.
+
+**The Zotero Connector doesn’t save to ZenRef.**
+Make sure you’re using an Android browser that supports extensions, ZenOffice is running, and the ZenRef tab is open.
+
+**Does ZenOffice work offline?**
+Editing documents happens on your device. Features that look things up online, such as Zotero sync, DOI or ISBN lookup, online libraries, translation and plugins, need a connection.
+
+**Is ZenRef the same as Zotero?**
+No. ZenRef follows Zotero’s data model and can sync with zotero.org, but it is an independent project.
+
+**The Maktabah Syamilah, Bahits Qurani, Turath or Makteb panel is in Indonesian.**
+That’s expected for now. These four panels aren’t translated into the app’s 14 languages yet.
+
+**Can I print?**
+Not yet. Printing isn’t supported. You can export or share your file and print it from another app.
+
+**How do I give feedback or report a bug?**
+Open an issue in this repository.
+
+## Build the web app
 
 ```sh
-pnpm install
+npm install
+npm run build
 ```
 
-### Compile and Hot-Reload for Development
+The bundled editor assets are large, so cloning takes a while. These commands build the web app only, not the Android package.
 
-```sh
-pnpm dev
-```
+## Credits
 
-### Type-Check, Compile, and Minify for Production
+ZenOffice stands on other people’s work. Thank you.
 
-```sh
-pnpm build
-```
+- [onlyoffice-web-local](https://github.com/sweetwisdom/onlyoffice-web-local) by sweetwisdom, the project ZenOffice started from
+- [ONLYOFFICE](https://www.onlyoffice.com), the editors
+- [se-office](https://github.com/Qihoo360/se-office), source of the editor web SDK
+- [onlyoffice-x2t-wasm](https://github.com/cryptpad/onlyoffice-x2t-wasm) by CryptPad, file conversion
+- [Zotero](https://www.zotero.org), whose data model ZenRef follows
+- [OpenMarkdown](https://openmarkdown.ai/), the heart of ZenMark
+- [PDF.js](https://mozilla.github.io/pdf.js/) and [pdf-lib](https://pdf-lib.js.org), the PDF Reader
 
-## Docker Support
+## Support
 
-Build a custom image named `vue-local-office` (note: the `.` at the end of the command indicates using the Dockerfile in the current directory; adjust the path as needed):
+If ZenOffice helps you, you can [support its development on Saweria](https://saweria.co/zenoffice).
 
-```sh
-docker build -t vue-local-office .
-```
+## License
 
-Map ports and start the Docker container (8080:80 maps the container's port 80 to the host's port 8080; `local-office` is the custom container name; `vue-local-office` is the custom image name):
+AGPL-3.0. Third-party components keep their own licenses.
 
-```sh
-docker run -dp 8080:80 --name local-office vue-local-office
-```
-
-After executing the above commands, open http://localhost:8080 in a browser to preview.
-
-## GitHub Actions (Release / Pages)
-
-Workflows live in `.github/workflows/` (ported from onlyoffice-web-local, using npm):
-
-| Workflow | Trigger | What it does |
-|----------|---------|--------------|
-| `release.yml` | Push `v*` tag, or manual `workflow_dispatch` | `npm run build` → upload `html.zip` to a Release |
-| `deploy.yml` | Push to `main` | Deploy GitHub Pages + upload `html.zip` |
-
-**Note:** Full offline assets live in `public/vendor` (~700MB) and are tracked directly in Git, so clones and initial deployments are large. Each Release asset must stay under ~2 GiB.
-
-## Technical Details
-
-- Uses `x2t-wasm` as a replacement for OnlyOffice services
-- Utilizes OnlyOffice WebSDK for editing (sourced from `se-office`)
-
-## References
-
-- [Qihoo360/se-office: A full-featured office productivity suite based on open standards, enabling browser-based preview and editing of Office files.](https://github.com/Qihoo360/se-office)
-- [cryptpad/onlyoffice-x2t-wasm: CryptPad WebAssembly file conversion tool](https://github.com/cryptpad/onlyoffice-x2t-wasm)
+Zotero is a registered trademark of the Corporation for Digital Scholarship. ZenRef and ZenOffice are independent projects, not affiliated with or endorsed by Zotero, ONLYOFFICE, Mendeley or Obsidian.
