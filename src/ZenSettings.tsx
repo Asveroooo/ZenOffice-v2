@@ -15,9 +15,9 @@ import zoLogo from './zoLogoData'
 const ZO_VERSION = '1.0'
 const ZO_SAWERIA = 'https://saweria.co/zenoffice'
 const ZO_CREDITS = [
-  { name: 'ONLYOFFICE', key: 'aboutThanksOo', url: 'https://www.onlyoffice.com' },
-  { name: 'Zotero', key: 'aboutThanksZotero', url: 'https://www.zotero.org' },
-  { name: 'OpenMarkdown AI', key: 'aboutThanksOm', url: 'https://openmarkdown.ai/' }
+  { name: 'ONLYOFFICE', tag: '%o', url: 'https://www.onlyoffice.com' },
+  { name: 'Zotero', tag: '%z', url: 'https://www.zotero.org' },
+  { name: 'OpenMarkdown AI', tag: '%m', url: 'https://openmarkdown.ai/' }
 ] as const
 function zoOpenUrl(u: string) {
   window.open(u, '_blank')
@@ -252,19 +252,17 @@ export function ZenSettings(props: {
                       <div className="zo-about-ver">{tr('aboutVersion')} {ZO_VERSION}</div>
                     </div>
                   </div>
+                  <p className="zo-about-text">{tr('aboutDesc')}</p>
                   <div className="zs-field">
                     <label>{tr('aboutCredits')}</label>
-                    <p className="zo-about-text">{tr('aboutThanksIntro')}</p>
-                    {ZO_CREDITS.map((c) => {
-                      const [a, b] = tr(c.key).split('%s')
-                      return (
-                        <p key={c.name} className="zo-about-text">
-                          {a}
-                          <a className="zo-about-a" href={c.url} onClick={(e) => { e.preventDefault(); zoOpenUrl(c.url) }}><bdi>{c.name}</bdi></a>
-                          {b}
-                        </p>
-                      )
-                    })}
+                    <p className="zo-about-text">
+                      {tr('aboutThanks').split(/(%[ozm])/).map((part, i) => {
+                        const c = ZO_CREDITS.find((x) => x.tag === part)
+                        return c ? (
+                          <a key={i} className="zo-about-a" href={c.url} onClick={(e) => { e.preventDefault(); zoOpenUrl(c.url) }}><bdi>{c.name}</bdi></a>
+                        ) : part
+                      })}
+                    </p>
                   </div>
                   <div className="zs-field">
                     <label>{tr('aboutSupport')}</label>
