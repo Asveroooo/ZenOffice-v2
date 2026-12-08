@@ -25,9 +25,7 @@
     if (!c || c.closing) return;
     c.closing = true;
     function done(){ c.win.close(); cur = null; }
-    if (!c.el || !c.el.animate) return done();
-    c.el.animate([{opacity:1, transform:'scale(1)'}, {opacity:0, transform:'scale(.92)'}],
-      {duration:200, easing:'ease', fill:'forwards'}).onfinish = done;
+    done(); // MT14: tutup memakai transisi bawaan editor (animasi sendiri dibuang, sebelumnya ganda)
   }
   function open(){
     if (cur) return;
