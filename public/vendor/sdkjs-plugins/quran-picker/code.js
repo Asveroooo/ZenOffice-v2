@@ -275,5 +275,5 @@
     load().then(build).catch(function (e) { msg('Error: ' + e.message); console.log('QKP9 error', e); });
     console.log('QKP9 init', typeof window.Asc.plugin.callCommand, typeof window.Asc.plugin.executeCommand);
   };
-  window.Asc.plugin.button = function () {};
+  window.Asc.plugin.button = function () { window.Asc.plugin.executeCommand('close', ''); };
 })(window);
