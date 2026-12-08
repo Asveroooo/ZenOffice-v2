@@ -109,7 +109,7 @@ const NS_W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main'
 const NS_A = 'http://schemas.openxmlformats.org/drawingml/2006/main'
 
 type Blk = { k: 'p'; s: string; l: number } | { k: 't'; rows: string[][] }
-type Pv = { t: 'doc'; b: Blk[] } | { t: 'sheet'; rows: string[][] } | { t: 'slides'; s: string[][] } | { t: 'none' }
+type Pv = { t: 'doc'; b: Blk[] } | { t: 'sheet'; rows: string[][] } | { t: 'slides'; s: string[][] } | { t: 'pdf'; img: string[]; n: number } | { t: 'none' }
 
 function wtext(el: Element): string {
   let s = ''
@@ -174,6 +174,37 @@ function slideLines(xml: string): string[] {
   return out
 }
 
+async function pdfPages(buf: ArrayBuffer): Promise<{ img: string[]; n: number }> {
+  const pdfjs: any = await import('pdfjs-dist')
+  const wu: any = await import('pdfjs-dist/build/pdf.worker.min.mjs?url')
+  pdfjs.GlobalWorkerOptions.workerSrc = wu.default
+  const doc = await pdfjs.getDocument({ data: new Uint8Array(buf.slice(0)) }).promise
+  try {
+    const img: string[] = []
+    const n = Math.min(doc.numPages, 3)
+    const dpr = Math.min(window.devicePixelRatio || 1, 2)
+    for (let i = 1; i <= n; i++) {
+      const page = await doc.getPage(i)
+      const base = page.getViewport({ scale: 1 })
+      const v = page.getViewport({ scale: (600 / base.width) * dpr })
+      const cv = document.createElement('canvas')
+      const ctx = cv.getContext('2d')
+      if (!ctx) break
+      cv.width = Math.floor(v.width)
+      cv.height = Math.floor(v.height)
+      ctx.fillStyle = '#fff'
+      ctx.fillRect(0, 0, cv.width, cv.height)
+      const rp: any = { canvasContext: ctx, canvas: cv, viewport: v }
+      await page.render(rp).promise
+      img.push(cv.toDataURL('image/jpeg', 0.82))
+      cv.width = 0
+    }
+    return { img, n: doc.numPages }
+  } finally {
+    try { void doc.destroy() } catch { /* abaikan */ }
+  }
+}
+
 async function load(ext: string, buf: ArrayBuffer): Promise<Pv> {
   if (buf.byteLength > 30e6) return { t: 'none' }
   if (ext === 'docx') {
@@ -189,6 +220,10 @@ async function load(ext: string, buf: ArrayBuffer): Promise<Pv> {
     const names = Object.keys(z).sort((a, b) => num(a) - num(b)).slice(0, 30)
     const s = names.map((n) => slideLines(new TextDecoder().decode(z[n])))
     return s.some((x) => x.length) ? { t: 'slides', s } : { t: 'none' }
+  }
+  if (ext === 'pdf') {
+    const r = await pdfPages(buf)
+    return r.img.length ? { t: 'pdf', img: r.img, n: r.n } : { t: 'none' }
   }
   if (ext === 'xlsx') {
     const X: any = await import('xlsx')
@@ -296,6 +331,16 @@ export default function ZoPreview({ f, read, onOpen, onClose }: { f: any; read: 
                   </table>
                 ),
               )}
+            </div>
+          )}
+          {pv && pv.t === 'pdf' && (
+            <div className="zo-pv-pdf">
+              {pv.img.map((src, i) => (
+                <div className="zo-pv-pp" key={i}>
+                  <img src={src} alt="" />
+                  <span className="zo-pv-pn" dir="ltr">{i + 1} / {pv.n}</span>
+                </div>
+              ))}
             </div>
           )}
           {pv && pv.t === 'sheet' && (

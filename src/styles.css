@@ -2330,3 +2330,9 @@ html:not([data-zo-layout="split"]):not([data-zo-layout="bento"]):not([data-zo-la
 .zo-pv-sl .st{margin-bottom:7px;padding-inline-end:30px;font-size:15px;font-weight:700;line-height:1.35}
 .zo-pv-sl .sx{position:relative;padding-inline-start:12px;font-size:12px;line-height:1.55;opacity:.85}
 .zo-pv-sl .sx::before{content:"";position:absolute;inset-inline-start:0;top:.62em;width:4px;height:4px;border-radius:50%;background:var(--c1)}
+
+/* ZO-PV4 */
+.zo-pv-pdf{display:flex;flex-direction:column;align-items:center;gap:14px}
+.zo-pv-pp{position:relative;width:100%;max-width:600px;overflow:hidden;border-radius:6px;border-top:4px solid var(--c1);background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+.zo-pv-pp img{display:block;width:100%;height:auto}
+.zo-pv-pn{position:absolute;bottom:8px;inset-inline-end:8px;padding:2px 9px;border-radius:999px;background:rgba(0,0,0,.6);color:#fff;font-size:11px}
