@@ -496,6 +496,10 @@ const P: Record<string, string> = {
   "zlLogin": "Oturum aç",
   "zlSettings": "Ayarlar",
   "zlGeneral": "Genel",
+  "zlTrashAuto": "Çöp kutusunu otomatik boşalt:",
+  "zlTrashAutoDesc": "Çöp kutusundaki öğeler bu süreden sonra kalıcı olarak silinir. ZenRef açılırken denetlenir.",
+  "zlDays": "gün",
+  "zlNever": "Asla",
   "zlAccount": "Hesap",
   "zlExport": "Dışa aktar",
   "zlCite": "Alıntı",
@@ -732,5 +736,35 @@ const P: Record<string, string> = {
   "srchCount": "{n} sonuç",
   "srchShow": "Klasörde göster",
   "srchScope": "Arama kapsamı",
+  // ZALLOW-TX
+  "zlAllow": "Diğer uygulamaların ZenRef ile iletişim kurmasına izin ver",
+  "zlAllowDesc": "Zotero Connector gibi Zotero ile çalışan tarayıcı eklentilerinin bu cihazdaki ZenRef’e ulaşmasını sağlar. Yalnızca bu cihazdaki uygulamalar bağlanabilir.",
+  "zlAllowBusy": "Uygulanıyor…",
+  // ZBIDI-TX
+  "zlLangRegion": "Dil ve Bölge",
+  "zlBidi": "Çift yönlü metin düzenleme araçlarını etkinleştir",
+  "zlBidiDesc": "Her başlığı ve alanı kendi yazı yönünde gösterir; böylece Arapça metin soldan sağa bir arayüzde de doğru okunur, tersi de geçerlidir.",
+  // ZSC-TX
+  "zlShortcuts": "Kısayollar",
+  "zlScBib": "Seçili öğeleri panoya kopyala",
+  "zlScCite": "Seçili öğelerin atıflarını panoya kopyala",
+  // ZDD-TX
+  "zlDataDir": "Veri Dizini Konumu",
+  "zlDataDirDesc": "ZenRef kitaplığınızı bu cihazda Documents/ZenOffice içinde zenref-library.json dosyası olarak kaydeder. Kitaplığınızı yedeklemek için bu dosyayı kopyalayın.", // ZDD2,
+  // ZCITE-TX
+  "zlCiteOpts": "Atıf Seçenekleri",
+  "zlCiteUrl": "Basılı makalelerin URL’lerini kaynakçaya ekle",
+  "zlCiteUrlDesc": "Bu seçenek kapalıyken ZenRef, dergi, magazin ve gazete makalelerine atıf yaparken URL’yi yalnızca makalenin sayfa aralığı belirtilmemişse ekler.",
+  // ZSTY-TX
+  "zlStyleMgr": "Stil Yöneticisi",
+  "zlStyleMgrDesc": "ZenRef, CSL dosyalarındaki atıf stillerini kullanabilir. Bir stili buraya ekleyin; kaynakça ve hızlı kopyalama listelerinde görünsün.",
+  "zlStyleAdd": "Dosyadan Ekle…",
+  "zlStyleNone": "Dosyadan eklenmiş stil yok.",
+  "zlStyleDel": "Stili kaldır",
+  "zlStyleBad": "Bu geçerli bir bağımsız CSL stil dosyası değil.",
+  "zlStyleFull": "Stil kaydedilemedi: depolama dolu.",
+  // ZSTY2-TX
+  "zlStyleColT": "Başlık",
+  "zlStyleColU": "Güncellendi",
 }
 export default P

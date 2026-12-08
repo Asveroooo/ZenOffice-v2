@@ -496,6 +496,10 @@ const P: Record<string, string> = {
   "zlLogin": "Se connecter",
   "zlSettings": "Paramètres",
   "zlGeneral": "Général",
+  "zlTrashAuto": "Vider automatiquement la corbeille après",
+  "zlTrashAutoDesc": "Les éléments de la corbeille sont supprimés définitivement après cette durée. Vérifié à l’ouverture de ZenRef.",
+  "zlDays": "jours",
+  "zlNever": "Jamais",
   "zlAccount": "Compte",
   "zlExport": "Exporter",
   "zlCite": "Citer",
@@ -732,5 +736,35 @@ const P: Record<string, string> = {
   "srchCount": "{n} résultats",
   "srchShow": "Afficher dans le dossier",
   "srchScope": "Portée de la recherche",
+  // ZALLOW-TX
+  "zlAllow": "Autoriser les autres applications à communiquer avec ZenRef",
+  "zlAllowDesc": "Permet aux extensions de navigateur compatibles avec Zotero, comme Zotero Connector, d’accéder à ZenRef sur cet appareil. Seules les applications de cet appareil peuvent se connecter.",
+  "zlAllowBusy": "Application…",
+  // ZBIDI-TX
+  "zlLangRegion": "Langue et région",
+  "zlBidi": "Activer les utilitaires d’édition de texte bidirectionnel",
+  "zlBidiDesc": "Affiche chaque titre et champ dans son propre sens d’écriture, afin que le texte arabe se lise correctement dans une interface de gauche à droite, et inversement.",
+  // ZSC-TX
+  "zlShortcuts": "Raccourcis",
+  "zlScBib": "Copier les documents sélectionnés dans le presse-papiers",
+  "zlScCite": "Copier les citations des documents sélectionnés dans le presse-papiers",
+  // ZDD-TX
+  "zlDataDir": "Emplacement du répertoire de données",
+  "zlDataDirDesc": "ZenRef enregistre votre bibliothèque dans le fichier zenref-library.json, dans Documents/ZenOffice sur cet appareil. Copiez ce fichier pour sauvegarder votre bibliothèque.", // ZDD2,
+  // ZCITE-TX
+  "zlCiteOpts": "Options de citation",
+  "zlCiteUrl": "Inclure les URL des articles papier dans les références",
+  "zlCiteUrlDesc": "Lorsque cette option est désactivée, ZenRef inclut les URL pour les articles de revues, de magazines et de journaux uniquement si l’article n’a pas de plage de pages.",
+  // ZSTY-TX
+  "zlStyleMgr": "Gestionnaire de styles",
+  "zlStyleMgrDesc": "ZenRef peut utiliser des styles de citation à partir de fichiers CSL. Ajoutez un style ici pour le rendre disponible dans les listes de bibliographie et de copie rapide.",
+  "zlStyleAdd": "Ajouter depuis un fichier…",
+  "zlStyleNone": "Aucun style ajouté depuis un fichier.",
+  "zlStyleDel": "Supprimer le style",
+  "zlStyleBad": "Ce n’est pas un fichier de style CSL indépendant valide.",
+  "zlStyleFull": "Impossible d’enregistrer le style : stockage plein.",
+  // ZSTY2-TX
+  "zlStyleColT": "Titre",
+  "zlStyleColU": "Mis à jour",
 }
 export default P

@@ -496,6 +496,10 @@ const P: Record<string, string> = {
   "zlLogin": "로그인",
   "zlSettings": "설정",
   "zlGeneral": "일반",
+  "zlTrashAuto": "휴지통 자동 비우기 기간",
+  "zlTrashAutoDesc": "휴지통의 항목은 이 기간이 지나면 영구 삭제됩니다. ZenRef를 열 때 확인합니다.",
+  "zlDays": "일",
+  "zlNever": "안 함",
   "zlAccount": "계정",
   "zlExport": "내보내기",
   "zlCite": "인용",
@@ -732,5 +736,35 @@ const P: Record<string, string> = {
   "srchCount": "결과 {n}개",
   "srchShow": "폴더에서 보기",
   "srchScope": "검색 범위",
+  // ZALLOW-TX
+  "zlAllow": "다른 애플리케이션이 ZenRef와 통신하도록 허용",
+  "zlAllowDesc": "Zotero Connector와 같이 Zotero와 연동되는 브라우저 확장 프로그램이 이 기기의 ZenRef에 접근할 수 있게 합니다. 이 기기의 앱만 연결할 수 있습니다.",
+  "zlAllowBusy": "적용 중…",
+  // ZBIDI-TX
+  "zlLangRegion": "언어 및 지역",
+  "zlBidi": "양방향 텍스트 편집 유틸리티 사용",
+  "zlBidiDesc": "각 제목과 입력란을 고유한 글자 방향으로 표시하여, 왼쪽에서 오른쪽 인터페이스에서도 아랍어가 올바르게 읽히도록 합니다. 반대의 경우도 마찬가지입니다.",
+  // ZSC-TX
+  "zlShortcuts": "단축키",
+  "zlScBib": "선택한 항목을 클립보드에 복사",
+  "zlScCite": "선택한 항목의 인용을 클립보드에 복사",
+  // ZDD-TX
+  "zlDataDir": "데이터 디렉터리 위치",
+  "zlDataDirDesc": "ZenRef는 라이브러리를 이 기기의 Documents/ZenOffice에 zenref-library.json 파일로 저장합니다. 이 파일을 복사하면 백업할 수 있습니다.", // ZDD2,
+  // ZCITE-TX
+  "zlCiteOpts": "인용 옵션",
+  "zlCiteUrl": "참고문헌에 지면 기사의 URL 포함",
+  "zlCiteUrlDesc": "이 옵션을 끄면 ZenRef는 학술지, 잡지, 신문 기사를 인용할 때 쪽 범위가 지정되지 않은 경우에만 URL을 포함합니다.",
+  // ZSTY-TX
+  "zlStyleMgr": "스타일 관리자",
+  "zlStyleMgrDesc": "ZenRef는 CSL 파일의 인용 스타일을 사용할 수 있습니다. 여기에 스타일을 추가하면 참고문헌 및 빠른 복사 목록에서 사용할 수 있습니다.",
+  "zlStyleAdd": "파일에서 추가…",
+  "zlStyleNone": "파일에서 추가한 스타일이 없습니다.",
+  "zlStyleDel": "스타일 제거",
+  "zlStyleBad": "유효한 독립형 CSL 스타일 파일이 아닙니다.",
+  "zlStyleFull": "스타일을 저장할 수 없습니다. 저장 공간이 가득 찼습니다.",
+  // ZSTY2-TX
+  "zlStyleColT": "제목",
+  "zlStyleColU": "업데이트",
 }
 export default P

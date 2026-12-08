@@ -496,6 +496,10 @@ const P: Record<string, string> = {
   "zlLogin": "Log Masuk",
   "zlSettings": "Tetapan",
   "zlGeneral": "Umum",
+  "zlTrashAuto": "Kosongkan Sampah secara automatik selepas",
+  "zlTrashAutoDesc": "Item dalam Sampah dipadam kekal selepas tempoh ini. Disemak apabila ZenRef dibuka.",
+  "zlDays": "hari",
+  "zlNever": "Tidak pernah",
   "zlAccount": "Akaun",
   "zlExport": "Eksport",
   "zlCite": "Petik",
@@ -732,5 +736,35 @@ const P: Record<string, string> = {
   "srchCount": "{n} hasil",
   "srchShow": "Papar dalam folder",
   "srchScope": "Skop carian",
+  // ZALLOW-TX
+  "zlAllow": "Benarkan aplikasi lain berkomunikasi dengan ZenRef",
+  "zlAllowDesc": "Membolehkan sambungan pelayar yang berfungsi dengan Zotero, seperti Zotero Connector, mencapai ZenRef pada peranti ini. Hanya aplikasi pada peranti ini yang boleh bersambung.",
+  "zlAllowBusy": "Menerapkan…",
+  // ZBIDI-TX
+  "zlLangRegion": "Bahasa dan Rantau",
+  "zlBidi": "Dayakan utiliti penyuntingan teks dwiarah",
+  "zlBidiDesc": "Memaparkan setiap tajuk dan medan mengikut arah tulisannya sendiri, supaya teks Arab dibaca dengan betul dalam antara muka kiri-ke-kanan, dan sebaliknya.",
+  // ZSC-TX
+  "zlShortcuts": "Pintasan",
+  "zlScBib": "Salin item dipilih ke papan keratan",
+  "zlScCite": "Salin petikan item dipilih ke papan keratan",
+  // ZDD-TX
+  "zlDataDir": "Lokasi Direktori Data",
+  "zlDataDirDesc": "ZenRef menyimpan pustaka anda sebagai fail zenref-library.json di Documents/ZenOffice pada peranti ini. Salin fail itu untuk membuat sandaran pustaka.", // ZDD2,
+  // ZCITE-TX
+  "zlCiteOpts": "Pilihan Petikan",
+  "zlCiteUrl": "Sertakan URL artikel kertas dalam rujukan",
+  "zlCiteUrlDesc": "Apabila pilihan ini dimatikan, ZenRef menyertakan URL semasa memetik artikel jurnal, majalah dan akhbar hanya jika artikel itu tiada julat halaman.",
+  // ZSTY-TX
+  "zlStyleMgr": "Pengurus Gaya",
+  "zlStyleMgrDesc": "ZenRef boleh menggunakan gaya petikan daripada fail CSL. Tambah gaya di sini supaya tersedia dalam senarai bibliografi dan Salinan Pantas.",
+  "zlStyleAdd": "Tambah daripada Fail…",
+  "zlStyleNone": "Tiada gaya ditambah daripada fail.",
+  "zlStyleDel": "Alih keluar gaya",
+  "zlStyleBad": "Ini bukan fail gaya CSL bebas yang sah.",
+  "zlStyleFull": "Gagal menyimpan gaya: storan penuh.",
+  // ZSTY2-TX
+  "zlStyleColT": "Tajuk",
+  "zlStyleColU": "Dikemas kini",
 }
 export default P

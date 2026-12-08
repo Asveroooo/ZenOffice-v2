@@ -496,6 +496,10 @@ const P: Record<string, string> = {
   "zlLogin": "Anmelden",
   "zlSettings": "Einstellungen",
   "zlGeneral": "Allgemein",
+  "zlTrashAuto": "Papierkorb automatisch leeren nach",
+  "zlTrashAutoDesc": "Objekte im Papierkorb werden nach diesem Zeitraum endgültig gelöscht. Geprüft beim Öffnen von ZenRef.",
+  "zlDays": "Tage",
+  "zlNever": "Nie",
   "zlAccount": "Konto",
   "zlExport": "Exportieren",
   "zlCite": "Zitieren",
@@ -732,5 +736,35 @@ const P: Record<string, string> = {
   "srchCount": "{n} Ergebnisse",
   "srchShow": "Im Ordner anzeigen",
   "srchScope": "Suchbereich",
+  // ZALLOW-TX
+  "zlAllow": "Anderen Anwendungen die Kommunikation mit ZenRef erlauben",
+  "zlAllowDesc": "Erlaubt Browser-Erweiterungen, die mit Zotero arbeiten, z. B. Zotero Connector, auf diesem Gerät auf ZenRef zuzugreifen. Nur Apps auf diesem Gerät können sich verbinden.",
+  "zlAllowBusy": "Wird angewendet…",
+  // ZBIDI-TX
+  "zlLangRegion": "Sprache und Region",
+  "zlBidi": "Hilfsmittel für bidirektionale Textbearbeitung aktivieren",
+  "zlBidiDesc": "Zeigt jeden Titel und jedes Feld in seiner eigenen Schreibrichtung an, sodass arabischer Text auch in einer Oberfläche von links nach rechts richtig gelesen wird, und umgekehrt.",
+  // ZSC-TX
+  "zlShortcuts": "Tastenkürzel",
+  "zlScBib": "Ausgewählte Einträge in die Zwischenablage kopieren",
+  "zlScCite": "Zitate der ausgewählten Einträge in die Zwischenablage kopieren",
+  // ZDD-TX
+  "zlDataDir": "Speicherort des Datenverzeichnisses",
+  "zlDataDirDesc": "ZenRef speichert Ihre Bibliothek als Datei zenref-library.json in Documents/ZenOffice auf diesem Gerät. Kopieren Sie diese Datei, um Ihre Bibliothek zu sichern.", // ZDD2,
+  // ZCITE-TX
+  "zlCiteOpts": "Zitieroptionen",
+  "zlCiteUrl": "URLs von Papierartikeln in Literaturangaben einschließen",
+  "zlCiteUrlDesc": "Wenn diese Option deaktiviert ist, nimmt ZenRef URLs beim Zitieren von Zeitschriften-, Magazin- und Zeitungsartikeln nur dann auf, wenn für den Artikel kein Seitenbereich angegeben ist.",
+  // ZSTY-TX
+  "zlStyleMgr": "Stilverwaltung",
+  "zlStyleMgrDesc": "ZenRef kann Zitierstile aus CSL-Dateien verwenden. Fügen Sie hier einen Stil hinzu, damit er in den Listen für Literaturverzeichnis und Schnellkopie verfügbar ist.",
+  "zlStyleAdd": "Aus Datei hinzufügen…",
+  "zlStyleNone": "Keine Stile aus Dateien hinzugefügt.",
+  "zlStyleDel": "Stil entfernen",
+  "zlStyleBad": "Dies ist keine gültige eigenständige CSL-Stildatei.",
+  "zlStyleFull": "Der Stil konnte nicht gespeichert werden: Speicher voll.",
+  // ZSTY2-TX
+  "zlStyleColT": "Titel",
+  "zlStyleColU": "Aktualisiert",
 }
 export default P

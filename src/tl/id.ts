@@ -496,6 +496,10 @@ const P: Record<string, string> = {
   "zlLogin": "Masuk",
   "zlSettings": "Pengaturan",
   "zlGeneral": "Umum",
+  "zlTrashAuto": "Kosongkan Sampah otomatis setelah",
+  "zlTrashAutoDesc": "Item di Sampah dihapus permanen setelah jangka ini. Diperiksa saat ZenRef dibuka.",
+  "zlDays": "hari",
+  "zlNever": "Tidak pernah",
   "zlAccount": "Akun",
   "zlExport": "Ekspor",
   "zlCite": "Sitasi",
@@ -732,5 +736,35 @@ const P: Record<string, string> = {
   "srchCount": "{n} hasil",
   "srchShow": "Tampilkan di folder",
   "srchScope": "Cakupan pencarian",
+  // ZALLOW-TX
+  "zlAllow": "Izinkan aplikasi lain berkomunikasi dengan ZenRef",
+  "zlAllowDesc": "Memungkinkan ekstensi peramban yang bekerja dengan Zotero, seperti Zotero Connector, menjangkau ZenRef di perangkat ini. Hanya aplikasi di perangkat ini yang dapat terhubung.",
+  "zlAllowBusy": "Menerapkan…",
+  // ZBIDI-TX
+  "zlLangRegion": "Bahasa dan Wilayah",
+  "zlBidi": "Aktifkan utilitas penyuntingan teks dua arah",
+  "zlBidiDesc": "Menampilkan setiap judul dan isian menurut arah tulisnya sendiri, sehingga teks Arab terbaca benar di antarmuka kiri-ke-kanan, dan sebaliknya.",
+  // ZSC-TX
+  "zlShortcuts": "Pintasan",
+  "zlScBib": "Salin item terpilih ke papan klip",
+  "zlScCite": "Salin sitasi item terpilih ke papan klip",
+  // ZDD-TX
+  "zlDataDir": "Lokasi Direktori Data",
+  "zlDataDirDesc": "ZenRef menyimpan pustaka Anda sebagai berkas zenref-library.json di Documents/ZenOffice pada perangkat ini. Salin berkas itu untuk mencadangkan pustaka.", // ZDD2,
+  // ZCITE-TX
+  "zlCiteOpts": "Opsi Sitasi",
+  "zlCiteUrl": "Sertakan URL artikel makalah dalam daftar pustaka",
+  "zlCiteUrlDesc": "Saat opsi ini dimatikan, ZenRef menyertakan URL pada sitasi artikel jurnal, majalah, dan surat kabar hanya jika artikel tidak memiliki rentang halaman.",
+  // ZSTY-TX
+  "zlStyleMgr": "Pengelola Gaya",
+  "zlStyleMgrDesc": "ZenRef dapat memakai gaya sitasi dari berkas CSL. Tambahkan gaya di sini agar tersedia di daftar bibliografi dan Salin Cepat.",
+  "zlStyleAdd": "Tambah dari Berkas…",
+  "zlStyleNone": "Belum ada gaya yang ditambahkan dari berkas.",
+  "zlStyleDel": "Hapus gaya",
+  "zlStyleBad": "Ini bukan berkas gaya CSL mandiri yang valid.",
+  "zlStyleFull": "Gagal menyimpan gaya: penyimpanan penuh.",
+  // ZSTY2-TX
+  "zlStyleColT": "Judul",
+  "zlStyleColU": "Diperbarui",
 }
 export default P

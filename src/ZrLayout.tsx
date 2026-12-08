@@ -6,6 +6,7 @@ import { pushConnectorLibrary } from './zotLibPush' // ZLIB-1
 import { takeConnectorRaw, parseSaveItems, connDedupe, connectorNotify, takeConnectorUpdates, pushConnectorTargets, type ConnIn } from './zotConnect' // ZCONN-5
 import { loadMeta, saveMeta, emptyMeta, gcMeta, autoPurge, itemMeta, setItemMeta, trashItem, restoreItem, purgeTrash, type Meta, type Tag } from './refMeta'
 import { ZrCollections, walk } from './ZrCollections'
+import { readTrashDays } from './zrPrefs' // ZTRASH1
 import { ZrMenu } from './ZrMenu'
 import { ZrCtx, type CtxItem } from './ZrCtx'
 import { ZrReport } from './ZrReport'
@@ -33,6 +34,7 @@ import { ZrTags, tagPool, readFlag, saveFlag } from './ZrTags'
 import { ZrPick } from './ZrPick'
 import { ZrDialog, type ZrDlg } from './ZrDialog'
 import { ZrLogin } from './ZrLogin'
+import './zsBidi' // ZBIDI1
 import { ZcTutorial } from './ZcTutorial'
 import { getAccount } from './zotLogin'
 import { runSync } from './zotRun'
@@ -912,7 +914,7 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
             const ids = new Set(r.map((x) => x.id))
             // item yang ada di pustaka sekaligus di sampah (sisa penyimpanan yang terputus): pustaka menang
             const clean: Meta = { ...m, trash: m.trash.filter((e) => !ids.has(e.item.id)) }
-            const nm = autoPurge(gcMeta(clean, ids), Date.now())
+            const nm = autoPurge(gcMeta(clean, ids), Date.now(), readTrashDays())
             metaRef.current = nm
             setMeta(nm)
             metaOk.current = true

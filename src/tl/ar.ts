@@ -496,6 +496,10 @@ const P: Record<string, string> = {
   "zlLogin": "تسجيل الدخول",
   "zlSettings": "الإعدادات",
   "zlGeneral": "عام",
+  "zlTrashAuto": "إفراغ سلة المحذوفات تلقائيًا بعد",
+  "zlTrashAutoDesc": "تُحذف العناصر في سلة المحذوفات نهائيًا بعد هذه المدة. يتم الفحص عند فتح ZenRef.",
+  "zlDays": "أيام",
+  "zlNever": "أبدًا",
   "zlAccount": "الحساب",
   "zlExport": "تصدير",
   "zlCite": "الاستشهاد",
@@ -732,5 +736,35 @@ const P: Record<string, string> = {
   "srchCount": "{n} نتيجة",
   "srchShow": "إظهار في المجلد",
   "srchScope": "نطاق البحث",
+  // ZALLOW-TX
+  "zlAllow": "السماح للتطبيقات الأخرى بالتواصل مع ZenRef",
+  "zlAllowDesc": "يتيح لإضافات المتصفح التي تعمل مع Zotero، مثل Zotero Connector، الوصول إلى ZenRef على هذا الجهاز. لا يمكن الاتصال إلا للتطبيقات الموجودة على هذا الجهاز.",
+  "zlAllowBusy": "جارٍ التطبيق…",
+  // ZBIDI-TX
+  "zlLangRegion": "اللغة والمنطقة",
+  "zlBidi": "تفعيل أدوات تحرير النصوص ثنائية الاتجاه",
+  "zlBidiDesc": "تعرض كل عنوان وحقل بحسب اتجاه نصه، فيظهر النص العربي صحيحًا في واجهة من اليسار إلى اليمين، والعكس صحيح.",
+  // ZSC-TX
+  "zlShortcuts": "الاختصارات",
+  "zlScBib": "نسخ العناصر المحددة إلى الحافظة",
+  "zlScCite": "نسخ اقتباسات العناصر المحددة إلى الحافظة",
+  // ZDD-TX
+  "zlDataDir": "موقع دليل البيانات",
+  "zlDataDirDesc": "يحفظ ZenRef مكتبتك في ملف zenref-library.json داخل Documents/ZenOffice على هذا الجهاز. انسخ هذا الملف لعمل نسخة احتياطية من مكتبتك.", // ZDD2,
+  // ZCITE-TX
+  "zlCiteOpts": "خيارات الاقتباس",
+  "zlCiteUrl": "تضمين عناوين URL للمقالات الورقية في المراجع",
+  "zlCiteUrlDesc": "عند تعطيل هذا الخيار، يضمّن ZenRef عناوين URL عند الاقتباس من مقالات المجلات العلمية والمجلات والصحف فقط إذا لم يكن للمقالة نطاق صفحات محدد.",
+  // ZSTY-TX
+  "zlStyleMgr": "مدير الأنماط",
+  "zlStyleMgrDesc": "يمكن لـ ZenRef استخدام أنماط الاقتباس من ملفات CSL. أضف نمطًا هنا ليتوفر في قوائم المراجع والنسخ السريع.",
+  "zlStyleAdd": "إضافة من ملف…",
+  "zlStyleNone": "لم تتم إضافة أنماط من ملفات.",
+  "zlStyleDel": "إزالة النمط",
+  "zlStyleBad": "هذا ليس ملف نمط CSL مستقلًا صالحًا.",
+  "zlStyleFull": "تعذر حفظ النمط: التخزين ممتلئ.",
+  // ZSTY2-TX
+  "zlStyleColT": "العنوان",
+  "zlStyleColU": "آخر تحديث",
 }
 export default P

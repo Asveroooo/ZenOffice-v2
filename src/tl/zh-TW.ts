@@ -496,6 +496,10 @@ const P: Record<string, string> = {
   "zlLogin": "登入",
   "zlSettings": "設定",
   "zlGeneral": "一般",
+  "zlTrashAuto": "自動清空資源回收筒的時間",
+  "zlTrashAutoDesc": "資源回收筒中的項目在此期限後將被永久刪除。開啟 ZenRef 時檢查。",
+  "zlDays": "天",
+  "zlNever": "永不",
   "zlAccount": "帳號",
   "zlExport": "匯出",
   "zlCite": "引用",
@@ -732,5 +736,35 @@ const P: Record<string, string> = {
   "srchCount": "{n} 個結果",
   "srchShow": "在資料夾中顯示",
   "srchScope": "搜尋範圍",
+  // ZALLOW-TX
+  "zlAllow": "允許其他應用程式與 ZenRef 通訊",
+  "zlAllowDesc": "允許與 Zotero 搭配使用的瀏覽器擴充功能（如 Zotero Connector）存取此裝置上的 ZenRef。只有此裝置上的應用程式可以連線。",
+  "zlAllowBusy": "正在套用…",
+  // ZBIDI-TX
+  "zlLangRegion": "語言和地區",
+  "zlBidi": "啟用雙向文字編輯工具",
+  "zlBidiDesc": "依各自的文字方向顯示每個標題和欄位，讓阿拉伯文在由左至右的介面中也能正確閱讀，反之亦然。",
+  // ZSC-TX
+  "zlShortcuts": "快速鍵",
+  "zlScBib": "將所選項目複製到剪貼簿",
+  "zlScCite": "將所選項目的引用複製到剪貼簿",
+  // ZDD-TX
+  "zlDataDir": "資料目錄位置",
+  "zlDataDirDesc": "ZenRef 將您的文獻庫儲存為此裝置上 Documents/ZenOffice 中的 zenref-library.json 檔案。複製該檔案即可備份文獻庫。", // ZDD2,
+  // ZCITE-TX
+  "zlCiteOpts": "引用選項",
+  "zlCiteUrl": "在參考文獻中包含紙本文章的 URL",
+  "zlCiteUrlDesc": "停用此選項時，ZenRef 在引用期刊、雜誌和報紙文章時，僅當文章未指定頁碼範圍時才包含 URL。",
+  // ZSTY-TX
+  "zlStyleMgr": "樣式管理員",
+  "zlStyleMgrDesc": "ZenRef 可以使用 CSL 檔案中的引用樣式。在此新增樣式後，即可在參考文獻和快速複製清單中使用。",
+  "zlStyleAdd": "從檔案新增…",
+  "zlStyleNone": "尚未從檔案新增樣式。",
+  "zlStyleDel": "移除樣式",
+  "zlStyleBad": "這不是有效的獨立 CSL 樣式檔案。",
+  "zlStyleFull": "無法儲存樣式：儲存空間已滿。",
+  // ZSTY2-TX
+  "zlStyleColT": "標題",
+  "zlStyleColU": "更新時間",
 }
 export default P

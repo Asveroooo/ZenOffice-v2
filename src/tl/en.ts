@@ -496,6 +496,10 @@ const P: Record<string, string> = {
   "zlLogin": "Log In",
   "zlSettings": "Settings",
   "zlGeneral": "General",
+  "zlTrashAuto": "Empty Trash automatically after",
+  "zlTrashAutoDesc": "Items in Trash are permanently deleted after this period. Checked when ZenRef opens.",
+  "zlDays": "days",
+  "zlNever": "Never",
   "zlAccount": "Account",
   "zlExport": "Export",
   "zlCite": "Cite",
@@ -732,5 +736,35 @@ const P: Record<string, string> = {
   "srchCount": "{n} results",
   "srchShow": "Show in folder",
   "srchScope": "Search scope",
+  // ZALLOW-TX
+  "zlAllow": "Allow other applications to communicate with ZenRef",
+  "zlAllowDesc": "Lets browser extensions that work with Zotero, such as Zotero Connector, reach ZenRef on this device. Only apps on this device can connect.",
+  "zlAllowBusy": "Applying…",
+  // ZBIDI-TX
+  "zlLangRegion": "Language and Region",
+  "zlBidi": "Enable bidirectional text editing utilities",
+  "zlBidiDesc": "Shows each title and field in its own text direction, so Arabic text reads correctly in a left-to-right interface, and the reverse.",
+  // ZSC-TX
+  "zlShortcuts": "Shortcuts",
+  "zlScBib": "Copy Selected Items to Clipboard",
+  "zlScCite": "Copy Selected Item Citations to Clipboard",
+  // ZDD-TX
+  "zlDataDir": "Data Directory Location",
+  "zlDataDirDesc": "ZenRef saves your library as the file zenref-library.json in Documents/ZenOffice on this device. Copy that file to back up your library.", // ZDD2,
+  // ZCITE-TX
+  "zlCiteOpts": "Citation Options",
+  "zlCiteUrl": "Include URLs of paper articles in references",
+  "zlCiteUrlDesc": "When this option is disabled, ZenRef includes URLs when citing journal, magazine, and newspaper articles only if the article does not have a page range specified.",
+  // ZSTY-TX
+  "zlStyleMgr": "Style Manager",
+  "zlStyleMgrDesc": "ZenRef can use citation styles from CSL files. Add a style here to make it available in the bibliography and Quick Copy lists.",
+  "zlStyleAdd": "Add from File…",
+  "zlStyleNone": "No styles added from files.",
+  "zlStyleDel": "Remove style",
+  "zlStyleBad": "This is not a valid independent CSL style file.",
+  "zlStyleFull": "Could not save the style: storage is full.",
+  // ZSTY2-TX
+  "zlStyleColT": "Title",
+  "zlStyleColU": "Updated",
 }
 export default P
