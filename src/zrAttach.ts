@@ -133,9 +133,3 @@ export async function attAutoRename(a: Attachment, it: { author: string; year: s
   }
 }
 
-// ZOPEN1: kirim berkas lampiran ke aplikasi lain lewat daftar Bagikan Android (plugin FileSave.share).
-export async function attShare(name: string, buffer: ArrayBuffer): Promise<void> {
-  const c = (window as any).Capacitor
-  if (!c || typeof c.nativePromise !== 'function') throw new Error('native')
-  await c.nativePromise('FileSave', 'share', { name, data: b64(buffer) })
-}

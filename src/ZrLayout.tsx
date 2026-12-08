@@ -51,7 +51,8 @@ import { setPendingDoc as ntPending } from './pendingDoc'
 import { ntNew, ntMatch, ntNewAtt } from './ntNotes'
 import { ZrItems } from './ZrItems'
 import { ZrInfo } from './ZrInfo'
-import { attStore, attRemove, attSweep, attAutoRename, attShare } from './zrAttach'
+import { attStore, attRemove, attSweep, attAutoRename } from './zrAttach'
+import { zoShareDialog } from './zoShare' // ZOPEN2
 
 // ZUI-2: kerangka tiga panel. Isi panel menyusul di ZUI-3 sampai ZUI-5.
 type Mode = 'wide' | 'mid' | 'narrow'
@@ -549,7 +550,7 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
     try {
       const buffer = await ntReadPath(a.path)
       if (viaApp) {
-        await attShare(a.path.slice(a.path.lastIndexOf('/') + 1), buffer)
+        zoShareDialog({ name: a.path.slice(a.path.lastIndexOf('/') + 1), ext, types: [{ ext, label: ext.toUpperCase() }], getBuffer: async () => buffer }) // ZOPEN2
         return
       }
       ntPending({ title: a.title, fileType: ext, buffer, ephemeral: true, path: a.path })
