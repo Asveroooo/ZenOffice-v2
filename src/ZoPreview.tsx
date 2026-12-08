@@ -20,18 +20,34 @@ function pvSet(on: boolean) {
   }
 }
 
+function opaque(c: string): boolean {
+  const m = /^rgba?\(([^)]*)\)$/.exec(c.trim())
+  if (!m) return false
+  const p = m[1].split(/[,\s/]+/).filter(Boolean)
+  if (p.length < 3) return false
+  if (p.length === 3) return true
+  const a = parseFloat(p[3])
+  return isFinite(a) && a >= 0.99
+}
+
 function themeColors() {
-  let el: Element | null = document.querySelector('.zs-file')
+  const row = document.querySelector('.zs-file')
+  let el: Element | null = row ? row.parentElement : document.body
   let bg = ''
   while (el) {
     const c = getComputedStyle(el).backgroundColor
-    if (c && c !== 'transparent' && !/rgba\(.*,\s*0\)$/.test(c)) {
+    if (opaque(c)) {
       bg = c
       break
     }
     el = el.parentElement
   }
-  return { bg: bg || '#fff', fg: getComputedStyle(document.body).color || '#1f2328' }
+  const fg = getComputedStyle(document.body).color || '#1f2328'
+  if (!bg) {
+    const n = (fg.match(/\d+/g) || ['0', '0', '0']).slice(0, 3).map(Number)
+    bg = n[0] + n[1] + n[2] > 384 ? '#1c1f26' : '#ffffff'
+  }
+  return { bg, fg }
 }
 
 function fmtSize(n: number) {
