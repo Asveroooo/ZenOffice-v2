@@ -628,3 +628,38 @@ svg.zr-mi-g.cg-trash{color:#e5534b;}
 .zl-qc-fl{margin:10px 0 4px}
 .zr-dlg.zl-sub{position:fixed;inset:0;z-index:1050}
 @media (prefers-reduced-motion:reduce){.zl-qc-row,.zl-qc-row.out{animation:none}}
+
+/* ZADV1 */
+.zl-aw{flex-wrap:nowrap}
+.zl-aw-t{flex:1;min-width:0}
+.zl-aw-d{margin:0 0 10px;max-width:46em}
+.zl-sw{position:relative;flex:none;width:38px;height:22px;margin:0;padding:0;border:1px solid var(--zr-line);border-radius:11px;background:var(--zr-tab);cursor:pointer;transition:background .2s ease,border-color .2s ease}
+.zl-sw i{position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.35);transition:transform .2s ease}
+.zl-sw.on{background:var(--zr-sel);border-color:var(--zr-sel)}
+.zl-sw.on i{transform:translateX(16px)}
+[dir="rtl"] .zl-sw i{left:auto;right:2px}
+[dir="rtl"] .zl-sw.on i{transform:translateX(-16px)}
+.zl-sw:disabled{opacity:.55;cursor:default}
+.zl-sw:focus-visible{outline:2px solid var(--zr-sel);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.zl-sw,.zl-sw i{transition:none}}
+\n
+/* ZBIDI1 */
+.zl-ph.zl-sub{margin-top:18px}
+html[data-zbidi="off"] [dir="auto"]{direction:inherit;unicode-bidi:normal}
+/* ZADV3 */
+.zl-aw{padding-inline-end:10px}
+/* ZSC1 */
+.zl-kb{flex:none;display:inline-flex;align-items:center;gap:4px;color:var(--zr-mut)}
+.zl-kb kbd{display:inline-block;min-width:26px;padding:2px 6px;text-align:center;border:1px solid var(--zr-line);border-radius:4px;background:var(--zr-btn);color:var(--zr-ink);font:inherit}
+\n
+/* ZSTY2 */
+.zl-st{border:1px solid var(--zr-line);border-radius:4px;margin:0 0 10px;overflow:hidden}
+.zl-st-h,.zl-st-r{display:grid;grid-template-columns:minmax(0,1fr) 92px 34px;align-items:center;gap:8px;padding:5px 8px}
+.zl-st-h{background:var(--zr-bar);border-bottom:1px solid var(--zr-line);color:var(--zr-mut)}
+.zl-st-b{max-height:230px;overflow-y:auto}
+.zl-st-r:nth-child(even){background:rgba(127,127,127,.08)}
+.zl-st-t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.zl-st-u{color:var(--zr-mut);white-space:nowrap;text-align:start}
+.zl-st-e{padding:10px 8px;color:var(--zr-mut)}
+.zl-st-x{width:26px;height:26px;margin:0;padding:0;border:1px solid var(--zr-line);border-radius:4px;background:var(--zr-btn);color:var(--zr-ink);cursor:pointer;line-height:1}
+/* ZSELW1 */.zr-pop.zr-lb .zr-mi{white-space:nowrap}

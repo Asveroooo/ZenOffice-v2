@@ -3,6 +3,7 @@ import type { ReactElement } from 'react'
 import { createPortal } from 'react-dom'
 
 // ZUI-10: dropdown buatan sendiri (pengganti <select> bawaan Android), dengan animasi buka dan tutup.
+// ZSELW1: daftar melebar sesuai isi (min = lebar tombol), opsi satu baris.
 export type ZrOpt = { v: string; label: string }
 
 export function ZrSelect(props: { value: string; options: ZrOpt[]; onChange: (v: string) => void; label: string }) {
@@ -112,7 +113,7 @@ export function ZrSelect(props: { value: string; options: ZrOpt[]; onChange: (v:
           ref={lst}
           className={`zr-pop zr-lb${out ? ' out' : ''}`}
           role="listbox"
-          style={pos ? { position: 'fixed', top: pos.top ?? 'auto', bottom: pos.bottom ?? 'auto', left: pos.left, right: 'auto', width: pos.width, maxHeight: pos.maxH, zIndex: 1100 } : undefined}
+          style={pos ? { position: 'fixed', top: pos.top ?? 'auto', bottom: pos.bottom ?? 'auto', left: pos.left, right: 'auto', minWidth: pos.width, width: 'max-content', maxWidth: 'calc(100vw - ' + (pos.left + 8) + 'px)', maxHeight: pos.maxH, zIndex: 1100 } : undefined}
         >
           {props.options.map((o) => {
             const on = o.v === props.value
