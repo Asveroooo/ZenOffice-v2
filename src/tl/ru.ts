@@ -809,5 +809,12 @@ const P: Record<string, string> = {
   "zsInserted": "Вставлено в документ",
   "zsBadCites": "Не удалось создать ссылок: {n}; вставлена строка источника",
   "zsInsertFail": "Не удалось вставить",
+  "tabAbout": "О программе",
+  "aboutVersion": "Версия",
+  "aboutCredits": "Благодарности",
+  "aboutCreditsText": "ZenOffice построен на этих проектах и сервисах с открытым исходным кодом.",
+  "aboutSupport": "Поддержать меня",
+  "aboutSupportText": "Если ZenOffice вам полезен, вы можете поддержать его разработку.",
+  "aboutSupportBtn": "Поддержать на Saweria",
 }
 export default P

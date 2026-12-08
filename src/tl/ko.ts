@@ -809,5 +809,12 @@ const P: Record<string, string> = {
   "zsInserted": "문서에 삽입했습니다",
   "zsBadCites": "인용 {n}개가 실패하여 출처 줄로 대체했습니다",
   "zsInsertFail": "삽입하지 못했습니다",
+  "tabAbout": "정보",
+  "aboutVersion": "버전",
+  "aboutCredits": "크레딧",
+  "aboutCreditsText": "ZenOffice는 다음 오픈 소스 프로젝트와 서비스를 기반으로 만들어졌습니다.",
+  "aboutSupport": "후원하기",
+  "aboutSupportText": "ZenOffice가 도움이 되었다면 개발을 후원해 주세요.",
+  "aboutSupportBtn": "Saweria로 후원",
 }
 export default P

@@ -809,5 +809,12 @@ const P: Record<string, string> = {
   "zsInserted": "已插入文件",
   "zsBadCites": "{n} 條引用失敗，已改為出處行",
   "zsInsertFail": "插入失敗",
+  "tabAbout": "關於",
+  "aboutVersion": "版本",
+  "aboutCredits": "致謝",
+  "aboutCreditsText": "ZenOffice 建構於以下開源專案與服務。",
+  "aboutSupport": "支持我",
+  "aboutSupportText": "如果 ZenOffice 對你有幫助，歡迎支持它的開發。",
+  "aboutSupportBtn": "透過 Saweria 支持",
 }
 export default P

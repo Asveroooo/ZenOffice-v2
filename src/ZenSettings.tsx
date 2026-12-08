@@ -10,14 +10,27 @@ import { ZoLayoutPicker } from './ZoLayoutPicker'
 import { ThemePicker } from './ThemePicker'
 import { LanguagePicker } from './LanguagePicker'
 import { useMountTransition } from './useMountTransition'
+import zoLogo from './zoLogoData'
 
-export type SettingsSection = 'profile' | 'appearance' | 'layout' | 'language' | 'files' | 'data'
+const ZO_VERSION = '1.0'
+const ZO_SAWERIA = 'https://saweria.co/zenoffice'
+const ZO_CREDITS = [
+  { name: 'ONLYOFFICE', note: 'onlyoffice.com', url: 'https://www.onlyoffice.com' },
+  { name: 'Zotero', note: 'zotero.org', url: 'https://www.zotero.org' },
+  { name: 'OpenMarkdown AI', note: 'openmarkdown.ai', url: 'https://openmarkdown.ai/' }
+]
+function zoOpenUrl(u: string) {
+  window.open(u, '_blank')
+}
+
+export type SettingsSection = 'profile' | 'appearance' | 'layout' | 'language' | 'files' | 'data' | 'about'
 const SECS: { k: SettingsSection; label: string }[] = [
   { k: 'profile', get label() { return tr('tabProfile') } },
   { k: 'appearance', get label() { return tr('tabAppearance') } },
   { k: 'layout', get label() { return tr('homeLayout') } },
   { k: 'language', get label() { return tr('tabLanguage') } },
-  { k: 'data', get label() { return tr('tabData') } }
+  { k: 'data', get label() { return tr('tabData') } },
+  { k: 'about', get label() { return tr('tabAbout') } }
 ]
 
 export function ZenSettings(props: {
@@ -228,6 +241,34 @@ export function ZenSettings(props: {
                   <button type="button" className={`danger${confirmClear ? ' on' : ''}`} onClick={() => void clearAll()}>
                     {confirmClear ? tr('tapClear') : tr('clearRecent')}
                   </button>
+                </div>
+              )}
+              {sec === 'about' && (
+                <div className="zo-about">
+                  <div className="zo-about-head">
+                    <img className="zo-about-logo" src={zoLogo} alt="" />
+                    <div className="zo-about-name">ZenOffice</div>
+                    <div className="zo-about-ver">{tr('aboutVersion')} {ZO_VERSION}</div>
+                  </div>
+                  <div className="zs-field">
+                    <label>{tr('aboutCredits')}</label>
+                    <p className="zo-about-text">{tr('aboutCreditsText')}</p>
+                    <div className="zo-about-links">
+                      {ZO_CREDITS.map((c) => (
+                        <button key={c.name} type="button" className="zo-about-link" onClick={() => zoOpenUrl(c.url)}>
+                          <span>{c.name}</span>
+                          <small>{c.note}</small>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="zs-field">
+                    <label>{tr('aboutSupport')}</label>
+                    <p className="zo-about-text">{tr('aboutSupportText')}</p>
+                    <button type="button" className="zs-primary" onClick={() => zoOpenUrl(ZO_SAWERIA)}>
+                      {tr('aboutSupportBtn')}
+                    </button>
+                  </div>
                 </div>
               )}
               {msg && <p className="zs-msg">{msg}</p>}
