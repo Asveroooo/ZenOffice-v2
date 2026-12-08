@@ -46,7 +46,7 @@ Dokumenmu tetap berada di perangkatmu. Internet hanya dipakai saat kamu meminta 
 | Aplikasi | Fungsinya |
 | --- | --- |
 | Word Processor | Menulis dan mengedit dokumen teks |
-| Spreadsheet | Tabel, rumus, grafik, dan CSV |
+| Spreadsheet | Tabel, rumus, dan grafik |
 | Presentation | Slide dan bercerita secara visual |
 | PDF Reader | Membaca, mencari, dan menandai PDF |
 | ZenRef | Mengumpulkan referensi dan mengutipnya |
@@ -138,6 +138,7 @@ Alat-alat ini bekerja sebagai panel di dalam editor, sehingga kamu bisa mencari 
 
 ## Keterbatasan saat ini
 
+- **Membuka file CSV belum didukung.**
 - **Cetak (print) belum didukung.**
 - **Empat panel hanya berbahasa Indonesia:** Maktabah Syamilah, Bahits Qurani, Turath, dan Makteb. Bagian aplikasi lainnya tersedia dalam 14 bahasa.
 - Editor PDF bawaan ONLYOFFICE dimatikan. Gunakan PDF Reader ZenOffice.

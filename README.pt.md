@@ -48,7 +48,7 @@ Seus documentos ficam no seu dispositivo. A internet só é usada quando você p
 | App | O que faz |
 | --- | --- |
 | Word Processor | Escrever e editar documentos de texto |
-| Spreadsheet | Tabelas, fórmulas, gráficos e CSV |
+| Spreadsheet | Tabelas, fórmulas e gráficos |
 | Presentation | Slides e narrativa visual |
 | PDF Reader | Ler, pesquisar e marcar PDFs |
 | ZenRef | Reunir referências e citá-las |
@@ -140,6 +140,7 @@ Funcionam como painéis dentro do editor, para que você consulte algo e coloque
 
 ## Limitações conhecidas
 
+- **Abrir arquivos CSV ainda não é suportado.**
 - **A impressão ainda não é suportada.**
 - **Quatro painéis estão apenas em indonésio:** Maktabah Syamilah, Bahits Qurani, Turath e Makteb. O restante do aplicativo está disponível em 14 idiomas.
 - O editor de PDF integrado do ONLYOFFICE está desativado. Use o PDF Reader do ZenOffice.

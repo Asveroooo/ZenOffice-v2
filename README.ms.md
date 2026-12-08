@@ -46,7 +46,7 @@ Dokumen anda kekal pada peranti anda. Internet hanya digunakan apabila anda memi
 | Aplikasi | Fungsinya |
 | --- | --- |
 | Word Processor | Menulis dan menyunting dokumen teks |
-| Spreadsheet | Jadual, formula, carta dan CSV |
+| Spreadsheet | Jadual, formula dan carta |
 | Presentation | Slaid dan penceritaan visual |
 | PDF Reader | Membaca, mencari dan menanda PDF |
 | ZenRef | Mengumpul rujukan dan memetiknya |
@@ -138,6 +138,7 @@ Alat ini berfungsi sebagai panel di dalam editor, supaya anda boleh mencari sesu
 
 ## Had semasa
 
+- **Membuka fail CSV belum disokong.**
 - **Cetakan (print) belum disokong.**
 - **Empat panel hanya dalam bahasa Indonesia:** Maktabah Syamilah, Bahits Qurani, Turath dan Makteb. Bahagian aplikasi yang lain tersedia dalam 14 bahasa.
 - Penyunting PDF terbina dalam ONLYOFFICE dimatikan. Gunakan PDF Reader ZenOffice.

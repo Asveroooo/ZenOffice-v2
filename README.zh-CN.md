@@ -46,7 +46,7 @@ ZenOffice 把 ONLYOFFICE 编辑器、兼容 Zotero 的文献管理器和 Markdow
 | 应用 | 功能 |
 | --- | --- |
 | Word Processor | 撰写和编辑文本文档 |
-| Spreadsheet | 表格、公式、图表和 CSV |
+| Spreadsheet | 表格、公式和图表 |
 | Presentation | 幻灯片与视觉化叙事 |
 | PDF Reader | 阅读、搜索和标注 PDF |
 | ZenRef | 收集参考文献并引用 |
@@ -138,6 +138,7 @@ ZenRef 是一款与 Zotero 保持兼容的文献管理器。它遵循 Zotero 的
 
 ## 已知限制
 
+- **暂不支持打开 CSV 文件。**
 - **暂不支持打印。**
 - **四个面板仅提供印度尼西亚语：** Maktabah Syamilah、Bahits Qurani、Turath 和 Makteb。应用其余部分提供 14 种语言。
 - ONLYOFFICE 内置的 PDF 编辑器已关闭。请使用 ZenOffice 的 PDF Reader。

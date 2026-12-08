@@ -46,7 +46,7 @@ ZenOffice는 ONLYOFFICE 편집기, Zotero 호환 참고문헌 관리자, Markdow
 | 앱 | 기능 |
 | --- | --- |
 | Word Processor | 텍스트 문서 작성 및 편집 |
-| Spreadsheet | 표, 수식, 차트, CSV |
+| Spreadsheet | 표, 수식, 차트 |
 | Presentation | 슬라이드와 시각적 스토리텔링 |
 | PDF Reader | PDF 읽기, 검색, 표시 |
 | ZenRef | 참고문헌 수집 및 인용 |
@@ -138,6 +138,7 @@ OpenMarkdown 기반의 Markdown 노트입니다. Obsidian 스타일 레이아웃
 
 ## 알려진 제한 사항
 
+- **CSV 파일 열기는 아직 지원되지 않습니다.**
 - **인쇄는 아직 지원하지 않습니다.**
 - **네 개의 패널은 인도네시아어로만 제공됩니다:** Maktabah Syamilah, Bahits Qurani, Turath, Makteb. 앱의 나머지 부분은 14개 언어로 제공됩니다.
 - ONLYOFFICE 내장 PDF 편집기는 꺼져 있습니다. ZenOffice PDF Reader를 사용하세요.

@@ -48,7 +48,7 @@ Belgelerin cihazında kalır. İnternet yalnızca çevrimiçi bir özellik isted
 | Uygulama | Ne yapar |
 | --- | --- |
 | Word Processor | Metin belgelerini yazma ve düzenleme |
-| Spreadsheet | Tablolar, formüller, grafikler ve CSV |
+| Spreadsheet | Tablolar, formüller ve grafikler |
 | Presentation | Slaytlar ve görsel anlatım |
 | PDF Reader | PDF’leri okuma, arama ve işaretleme |
 | ZenRef | Kaynak toplama ve atıf yapma |
@@ -140,6 +140,7 @@ Bunlar düzenleyicinin içinde panel olarak çalışır; böylece uygulama deği
 
 ## Bilinen sınırlamalar
 
+- **CSV dosyalarını açma henüz desteklenmiyor.**
 - **Yazdırma henüz desteklenmiyor.**
 - **Dört panel yalnızca Endonezce:** Maktabah Syamilah, Bahits Qurani, Turath ve Makteb. Uygulamanın geri kalanı 14 dilde mevcuttur.
 - ONLYOFFICE’in yerleşik PDF düzenleyicisi kapalıdır. ZenOffice PDF Reader’ı kullan.
