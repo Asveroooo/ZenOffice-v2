@@ -347,6 +347,95 @@ html,body,#side,#main,.card,.box{transition-property:background-color,color,bord
     });
   }
   function grow(t){ t.style.height = 'auto'; t.style.height = (t.scrollHeight + 2) + 'px'; }
+  // MT13: terjemah kartu lewat Google (endpoint translate.googleapis.com)
+  var LANGS = 'af sq am ar hy az eu be bn bs bg ca ceb zh-CN zh-TW co hr cs da nl en eo et fi fr fy gl ka de el gu ht ha haw he hi hmn hu is ig id ga it ja jv kn kk km rw ko ku ky lo la lv lt lb mk mg ms ml mt mi mr mn my ne no ny or ps fa pl pt pa ro ru sm gd sr st sn sd si sk sl so es su sw sv tl tg ta tt te th tr tk uk ur ug uz vi cy xh yi yo zu'.split(' ');
+  var DN = null;
+  try { DN = new Intl.DisplayNames(['id'], {type:'language'}); } catch (e) {}
+  function langName(code){ try { return (DN && DN.of(code)) || code; } catch (e) { return code; } }
+  function trLang(){ try { return localStorage.getItem('mt-trlang') || 'id'; } catch (e) { return 'id'; } }
+  function pieces(text){
+    var out = [], acc = '';
+    text.split('\n').forEach(function(l){
+      while (l.length > 1200) {
+        var cut = Math.max(l.lastIndexOf('. ', 1200), l.lastIndexOf(' ', 1200));
+        if (cut < 300) cut = 1200;
+        if (acc) { out.push(acc); acc = ''; }
+        out.push(l.slice(0, cut + 1)); l = l.slice(cut + 1);
+      }
+      if (acc && (acc + '\n' + l).length > 1200) { out.push(acc); acc = l; }
+      else acc = acc ? acc + '\n' + l : l;
+    });
+    if (acc) out.push(acc);
+    return out;
+  }
+  function gtr(text, tl, done){
+    var parts = pieces(text), out = [], i = 0;
+    (function next(){
+      if (i >= parts.length) { done(null, out.join('\n')); return; }
+      var ac = new AbortController(), tm = setTimeout(function(){ ac.abort(); }, 15000);
+      fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=' + encodeURIComponent(tl) + '&dt=t&q=' + encodeURIComponent(parts[i]), {signal: ac.signal})
+        .then(function(r){
+          clearTimeout(tm);
+          if (!r.ok) throw new Error(r.status === 429 ? 'Google membatasi sementara (429). Coba lagi nanti.' : 'Google menjawab HTTP ' + r.status);
+          return r.json();
+        }).then(function(j){
+          out.push((j[0] || []).map(function(x){ return x[0] || ''; }).join(''));
+          i++; next();
+        }).catch(function(e){
+          clearTimeout(tm);
+          done(e.name === 'AbortError' ? 'Waktu habis (15 detik). Periksa koneksi.' : (e.message === 'Failed to fetch' ? 'Tidak bisa menjangkau Google. Periksa koneksi.' : e.message));
+        });
+    })();
+  }
+  function trDlg(c){
+    modal(function(box, close){
+      var code = (c.tr && c.tr.lang) || trLang(), busy = false, gone = false, first = true, pulse = false;
+      var f = el('input'), ls = el('div'), msg = el('div'), end = el('div', 'row end');
+      f.placeholder = 'Cari bahasa'; f.style.margin = '6px 0';
+      ls.style.cssText = 'max-height:190px;overflow:auto;border:1px solid rgba(128,128,128,.4);border-radius:4px;margin-bottom:6px';
+      msg.style.cssText = 'min-height:18px;opacity:.85;margin-bottom:6px';
+      function fill(){
+        var q = f.value.trim().toLowerCase(), sel = null;
+        ls.textContent = '';
+        LANGS.filter(function(k){ return !q || (langName(k) + ' ' + k).toLowerCase().indexOf(q) >= 0; }).forEach(function(k){
+          var it = el('div', '', (k === code ? '\u2713 ' : '') + langName(k) + ' (' + k + ')');
+          it.style.cssText = 'padding:5px 8px;cursor:pointer' + (k === code ? ';font-weight:bold;background:rgba(128,128,128,.2)' : '');
+          it.onclick = function(){ code = k; pulse = true; fill(); };
+          if (k === code) { sel = it; if (pulse) anim(it, [{background:'rgba(128,128,128,.45)'}, {background:'rgba(128,128,128,.2)'}]); }
+          ls.appendChild(it);
+        });
+        pulse = false;
+        if (sel && first) { first = false; setTimeout(function(){ sel.scrollIntoView({block:'center'}); }, 0); }
+      }
+      f.oninput = fill;
+      var go = btn('Terjemah', '', function(){
+        if (busy) return;
+        var cd = null;
+        try { cd = listOf(find(read(), cur)).filter(function(k){ return k.id === c.id; })[0]; } catch (e) {}
+        var text = cd && String(cd.text || '');
+        if (!text || !text.trim()) { msg.textContent = 'Kartu masih kosong'; anim(msg, [{opacity:0}, {opacity:1}]); return; }
+        busy = true; go.disabled = true; go.textContent = 'Menerjemahkan...';
+        gtr(text, code, function(err, res){
+          busy = false; go.disabled = false; go.textContent = 'Terjemah';
+          if (err || !String(res).trim()) {
+            if (!gone) { msg.textContent = err || 'Google tidak mengembalikan teks'; anim(msg, [{opacity:0}, {opacity:1}]); }
+            return;
+          }
+          try { localStorage.setItem('mt-trlang', code); } catch (e) {}
+          if (!gone) close();
+          if (setCard(c.id, function(k){ k.tr = {lang: code, text: res, at: Date.now()}; })) {
+            try { document.activeElement.blur(); } catch (e) {}
+            setTimeout(render, 220);
+          }
+        });
+      });
+      end.appendChild(btn('Batal', '', function(){ gone = true; close(); }));
+      end.appendChild(go);
+      box.appendChild(el('b', '', 'Terjemahkan kartu ini ke'));
+      box.appendChild(f); box.appendChild(ls); box.appendChild(msg); box.appendChild(end);
+      fill();
+    });
+  }
   function cards(x){
     var box = $('cards');
     if (box.getAttribute('data-id') === x.id && box.contains(document.activeElement) && document.hasFocus()) return;
@@ -357,6 +446,7 @@ html,body,#side,#main,.card,.box{transition-property:background-color,color,bord
       card.setAttribute('data-card', c.id);
       var head = el('div', 'row'), name = el('b', '', TYPES[c.type]);
       name.style.flex = '1'; head.appendChild(name);
+      head.appendChild(btn(c.tr ? 'Terjemah ulang' : 'Terjemah', '', function(){ trDlg(c); }));
       head.appendChild(btn('Hapus', 'red', function(){ dropCard(c.id); }));
       var t = el('textarea'); t.dir = 'auto'; t.value = c.text; t.placeholder = 'Tulis di sini';
       t.oninput = function(){ grow(t); setCard(c.id, function(k){ k.text = t.value; }); };
@@ -366,6 +456,19 @@ html,body,#side,#main,.card,.box{transition-property:background-color,color,bord
         s.placeholder = 'Sumber: kitab, juz, halaman';
         s.oninput = function(){ setCard(c.id, function(k){ k.src = s.value; }); };
         card.appendChild(s);
+      }
+      if (c.tr && c.tr.text != null) {
+        var th = el('div', 'row'), tl = el('b', '', 'Terjemah \u00b7 ' + langName(c.tr.lang));
+        tl.style.flex = '1'; th.style.marginTop = '6px'; th.appendChild(tl);
+        th.appendChild(btn('Hapus terjemah', 'red', function(){
+          if (setCard(c.id, function(k){ delete k.tr; })) {
+            try { document.activeElement.blur(); } catch (e) {}
+            render();
+          }
+        }));
+        var tt = el('textarea'); tt.dir = 'auto'; tt.value = c.tr.text;
+        tt.oninput = function(){ grow(tt); setCard(c.id, function(k){ if (k.tr) k.tr.text = tt.value; }); };
+        card.appendChild(th); card.appendChild(tt); areas.push(tt);
       }
       box.appendChild(card);
     });
