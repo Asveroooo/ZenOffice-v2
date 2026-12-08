@@ -759,7 +759,7 @@ const P: Record<string, string> = {
   "zlScCite": "Копировать цитаты выбранных элементов в буфер обмена",
   // ZDD-TX
   "zlDataDir": "Расположение каталога данных",
-  "zlDataDirDesc": "ZenRef сохраняет вашу библиотеку в файле zenref-library.json в папке Documents/ZenOffice на этом устройстве. Скопируйте этот файл, чтобы сделать резервную копию.", // ZDD2,
+  "zlDataDirDesc": "ZenRef сохраняет вашу библиотеку в файле zenref-library.json в папке Documents/ZenOffice на этом устройстве. Скопируйте этот файл, чтобы сделать резервную копию.",
   // ZCITE-TX
   "zlCiteOpts": "Параметры цитирования",
   "zlCiteUrl": "Включать URL печатных статей в список литературы",

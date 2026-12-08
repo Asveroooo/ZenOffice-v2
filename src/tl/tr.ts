@@ -759,7 +759,7 @@ const P: Record<string, string> = {
   "zlScCite": "Seçili öğelerin atıflarını panoya kopyala",
   // ZDD-TX
   "zlDataDir": "Veri Dizini Konumu",
-  "zlDataDirDesc": "ZenRef kitaplığınızı bu cihazda Documents/ZenOffice içinde zenref-library.json dosyası olarak kaydeder. Kitaplığınızı yedeklemek için bu dosyayı kopyalayın.", // ZDD2,
+  "zlDataDirDesc": "ZenRef kitaplığınızı bu cihazda Documents/ZenOffice içinde zenref-library.json dosyası olarak kaydeder. Kitaplığınızı yedeklemek için bu dosyayı kopyalayın.",
   // ZCITE-TX
   "zlCiteOpts": "Atıf Seçenekleri",
   "zlCiteUrl": "Basılı makalelerin URL’lerini kaynakçaya ekle",

@@ -759,7 +759,7 @@ const P: Record<string, string> = {
   "zlScCite": "선택한 항목의 인용을 클립보드에 복사",
   // ZDD-TX
   "zlDataDir": "데이터 디렉터리 위치",
-  "zlDataDirDesc": "ZenRef는 라이브러리를 이 기기의 Documents/ZenOffice에 zenref-library.json 파일로 저장합니다. 이 파일을 복사하면 백업할 수 있습니다.", // ZDD2,
+  "zlDataDirDesc": "ZenRef는 라이브러리를 이 기기의 Documents/ZenOffice에 zenref-library.json 파일로 저장합니다. 이 파일을 복사하면 백업할 수 있습니다.",
   // ZCITE-TX
   "zlCiteOpts": "인용 옵션",
   "zlCiteUrl": "참고문헌에 지면 기사의 URL 포함",

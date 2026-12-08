@@ -759,7 +759,7 @@ const P: Record<string, string> = {
   "zlScCite": "نسخ اقتباسات العناصر المحددة إلى الحافظة",
   // ZDD-TX
   "zlDataDir": "موقع دليل البيانات",
-  "zlDataDirDesc": "يحفظ ZenRef مكتبتك في ملف zenref-library.json داخل Documents/ZenOffice على هذا الجهاز. انسخ هذا الملف لعمل نسخة احتياطية من مكتبتك.", // ZDD2,
+  "zlDataDirDesc": "يحفظ ZenRef مكتبتك في ملف zenref-library.json داخل Documents/ZenOffice على هذا الجهاز. انسخ هذا الملف لعمل نسخة احتياطية من مكتبتك.",
   // ZCITE-TX
   "zlCiteOpts": "خيارات الاقتباس",
   "zlCiteUrl": "تضمين عناوين URL للمقالات الورقية في المراجع",

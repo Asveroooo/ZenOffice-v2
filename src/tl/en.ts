@@ -759,7 +759,7 @@ const P: Record<string, string> = {
   "zlScCite": "Copy Selected Item Citations to Clipboard",
   // ZDD-TX
   "zlDataDir": "Data Directory Location",
-  "zlDataDirDesc": "ZenRef saves your library as the file zenref-library.json in Documents/ZenOffice on this device. Copy that file to back up your library.", // ZDD2,
+  "zlDataDirDesc": "ZenRef saves your library as the file zenref-library.json in Documents/ZenOffice on this device. Copy that file to back up your library.",
   // ZCITE-TX
   "zlCiteOpts": "Citation Options",
   "zlCiteUrl": "Include URLs of paper articles in references",

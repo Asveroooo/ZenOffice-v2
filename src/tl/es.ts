@@ -759,7 +759,7 @@ const P: Record<string, string> = {
   "zlScCite": "Copiar las citas de los ítems seleccionados al portapapeles",
   // ZDD-TX
   "zlDataDir": "Ubicación del directorio de datos",
-  "zlDataDirDesc": "ZenRef guarda su biblioteca como el archivo zenref-library.json en Documents/ZenOffice de este dispositivo. Copie ese archivo para hacer una copia de seguridad.", // ZDD2,
+  "zlDataDirDesc": "ZenRef guarda su biblioteca como el archivo zenref-library.json en Documents/ZenOffice de este dispositivo. Copie ese archivo para hacer una copia de seguridad.",
   // ZCITE-TX
   "zlCiteOpts": "Opciones de cita",
   "zlCiteUrl": "Incluir las URL de artículos en papel en las referencias",

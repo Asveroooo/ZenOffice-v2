@@ -759,7 +759,7 @@ const P: Record<string, string> = {
   "zlScCite": "将所选条目的引用复制到剪贴板",
   // ZDD-TX
   "zlDataDir": "数据目录位置",
-  "zlDataDirDesc": "ZenRef 将您的文献库保存为此设备上 Documents/ZenOffice 中的 zenref-library.json 文件。复制该文件即可备份文献库。", // ZDD2,
+  "zlDataDirDesc": "ZenRef 将您的文献库保存为此设备上 Documents/ZenOffice 中的 zenref-library.json 文件。复制该文件即可备份文献库。",
   // ZCITE-TX
   "zlCiteOpts": "引用选项",
   "zlCiteUrl": "在参考文献中包含纸质文章的 URL",

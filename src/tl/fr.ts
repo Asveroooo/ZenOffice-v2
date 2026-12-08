@@ -759,7 +759,7 @@ const P: Record<string, string> = {
   "zlScCite": "Copier les citations des documents sélectionnés dans le presse-papiers",
   // ZDD-TX
   "zlDataDir": "Emplacement du répertoire de données",
-  "zlDataDirDesc": "ZenRef enregistre votre bibliothèque dans le fichier zenref-library.json, dans Documents/ZenOffice sur cet appareil. Copiez ce fichier pour sauvegarder votre bibliothèque.", // ZDD2,
+  "zlDataDirDesc": "ZenRef enregistre votre bibliothèque dans le fichier zenref-library.json, dans Documents/ZenOffice sur cet appareil. Copiez ce fichier pour sauvegarder votre bibliothèque.",
   // ZCITE-TX
   "zlCiteOpts": "Options de citation",
   "zlCiteUrl": "Inclure les URL des articles papier dans les références",

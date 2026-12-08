@@ -759,7 +759,7 @@ const P: Record<string, string> = {
   "zlScCite": "將所選項目的引用複製到剪貼簿",
   // ZDD-TX
   "zlDataDir": "資料目錄位置",
-  "zlDataDirDesc": "ZenRef 將您的文獻庫儲存為此裝置上 Documents/ZenOffice 中的 zenref-library.json 檔案。複製該檔案即可備份文獻庫。", // ZDD2,
+  "zlDataDirDesc": "ZenRef 將您的文獻庫儲存為此裝置上 Documents/ZenOffice 中的 zenref-library.json 檔案。複製該檔案即可備份文獻庫。",
   // ZCITE-TX
   "zlCiteOpts": "引用選項",
   "zlCiteUrl": "在參考文獻中包含紙本文章的 URL",

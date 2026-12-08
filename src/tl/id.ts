@@ -759,7 +759,7 @@ const P: Record<string, string> = {
   "zlScCite": "Salin sitasi item terpilih ke papan klip",
   // ZDD-TX
   "zlDataDir": "Lokasi Direktori Data",
-  "zlDataDirDesc": "ZenRef menyimpan pustaka Anda sebagai berkas zenref-library.json di Documents/ZenOffice pada perangkat ini. Salin berkas itu untuk mencadangkan pustaka.", // ZDD2,
+  "zlDataDirDesc": "ZenRef menyimpan pustaka Anda sebagai berkas zenref-library.json di Documents/ZenOffice pada perangkat ini. Salin berkas itu untuk mencadangkan pustaka.",
   // ZCITE-TX
   "zlCiteOpts": "Opsi Sitasi",
   "zlCiteUrl": "Sertakan URL artikel makalah dalam daftar pustaka",
