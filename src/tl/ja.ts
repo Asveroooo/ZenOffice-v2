@@ -496,6 +496,8 @@ const P: Record<string, string> = {
   "zlLogin": "ログイン",
   "zlSettings": "設定",
   "zlGeneral": "一般",
+  "zlAutoTag": "キーワードから項目へ自動でタグ付け",
+  "zlAutoTagDesc": "情報源のキーワードと件名見出しが自動タグになります。Zotero Connector から保存した項目に適用されます。",
   "zlOpenWith": "添付ファイルを開くアプリ",
   "zlOpenEditor": "ZenRef エディタ",
   "zlOpenExternal": "別のアプリ",

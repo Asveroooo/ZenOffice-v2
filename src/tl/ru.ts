@@ -496,6 +496,8 @@ const P: Record<string, string> = {
   "zlLogin": "Войти",
   "zlSettings": "Настройки",
   "zlGeneral": "Общие",
+  "zlAutoTag": "Автоматически добавлять теги из ключевых слов",
+  "zlAutoTagDesc": "Ключевые слова и предметные рубрики источника становятся автоматическими тегами. Относится к записям, сохранённым через Zotero Connector.",
   "zlOpenWith": "Открывать вложения в",
   "zlOpenEditor": "Редактор ZenRef",
   "zlOpenExternal": "Другое приложение",

@@ -496,6 +496,8 @@ const P: Record<string, string> = {
   "zlLogin": "تسجيل الدخول",
   "zlSettings": "الإعدادات",
   "zlGeneral": "عام",
+  "zlAutoTag": "وسم العناصر تلقائيًا من الكلمات المفتاحية",
+  "zlAutoTagDesc": "تتحول الكلمات المفتاحية وعناوين الموضوعات من المصدر إلى وسوم تلقائية. يسري على العناصر المحفوظة من Zotero Connector.",
   "zlOpenWith": "فتح المرفقات باستخدام",
   "zlOpenEditor": "محرر ZenRef",
   "zlOpenExternal": "تطبيق آخر",

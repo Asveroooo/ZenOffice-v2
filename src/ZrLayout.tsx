@@ -6,7 +6,7 @@ import { pushConnectorLibrary } from './zotLibPush' // ZLIB-1
 import { takeConnectorRaw, parseSaveItems, connDedupe, connectorNotify, takeConnectorUpdates, pushConnectorTargets, type ConnIn } from './zotConnect' // ZCONN-5
 import { loadMeta, saveMeta, emptyMeta, gcMeta, autoPurge, itemMeta, setItemMeta, trashItem, restoreItem, purgeTrash, type Meta, type Tag } from './refMeta'
 import { ZrCollections, walk } from './ZrCollections'
-import { readTrashDays, readAutoRename, readOpenWith } from './zrPrefs' // ZTRASH1, ZREN1, ZOPEN1
+import { readTrashDays, readAutoRename, readOpenWith, readAutoTag } from './zrPrefs' // ZTRASH1, ZREN1, ZOPEN1, ZTAG1
 import { ZrMenu } from './ZrMenu'
 import { ZrCtx, type CtxItem } from './ZrCtx'
 import { ZrReport } from './ZrReport'
@@ -783,7 +783,7 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
       const prevM = metaRef.current
       const im: Record<string, any> = { ...prevM.items }
       batch.forEach((b) => {
-        im[b.zin.item.id] = { tags: b.zin.tags, colls: (() => { const pc = b.collId && prevM.collections.some((c) => c.id === b.collId && !c.deleted) ? b.collId : connCollRef.current; return pc ? [pc] : [] })(), related: [], lastRead: 0, pub: false, modified: 0 }
+        im[b.zin.item.id] = { tags: readAutoTag() ? b.zin.tags : b.zin.tags.filter((g) => !g.auto), colls: (() => { const pc = b.collId && prevM.collections.some((c) => c.id === b.collId && !c.deleted) ? b.collId : connCollRef.current; return pc ? [pc] : [] })(), related: [], lastRead: 0, pub: false, modified: 0 }
       })
       const nm: Meta = { ...prevM, items: im }
       const ni = batch.map((b) => b.zin.item).concat(prevI)

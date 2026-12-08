@@ -496,6 +496,8 @@ const P: Record<string, string> = {
   "zlLogin": "Anmelden",
   "zlSettings": "Einstellungen",
   "zlGeneral": "Allgemein",
+  "zlAutoTag": "Einträge automatisch mit Schlagwörtern taggen",
+  "zlAutoTagDesc": "Schlagwörter und Sachtitel aus der Quelle werden zu automatischen Tags. Gilt für Einträge, die über den Zotero Connector gespeichert werden.",
   "zlOpenWith": "Anhänge öffnen mit",
   "zlOpenEditor": "ZenRef-Editor",
   "zlOpenExternal": "Andere App",

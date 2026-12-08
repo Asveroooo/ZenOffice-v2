@@ -496,6 +496,8 @@ const P: Record<string, string> = {
   "zlLogin": "Log Masuk",
   "zlSettings": "Tetapan",
   "zlGeneral": "Umum",
+  "zlAutoTag": "Tag item secara automatik daripada kata kunci",
+  "zlAutoTagDesc": "Kata kunci dan tajuk subjek daripada sumber menjadi tag automatik. Terpakai untuk item yang disimpan daripada Zotero Connector.",
   "zlOpenWith": "Buka lampiran dengan",
   "zlOpenEditor": "Editor ZenRef",
   "zlOpenExternal": "Aplikasi lain",

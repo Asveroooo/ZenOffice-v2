@@ -496,6 +496,8 @@ const P: Record<string, string> = {
   "zlLogin": "Iniciar sessão",
   "zlSettings": "Definições",
   "zlGeneral": "Geral",
+  "zlAutoTag": "Marcar itens automaticamente com palavras-chave",
+  "zlAutoTagDesc": "Palavras-chave e cabeçalhos de assunto da fonte viram tags automáticas. Vale para itens salvos pelo Zotero Connector.",
   "zlOpenWith": "Abrir anexos com",
   "zlOpenEditor": "Editor do ZenRef",
   "zlOpenExternal": "Outro aplicativo",

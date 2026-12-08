@@ -496,6 +496,8 @@ const P: Record<string, string> = {
   "zlLogin": "로그인",
   "zlSettings": "설정",
   "zlGeneral": "일반",
+  "zlAutoTag": "키워드로 항목에 자동 태그 지정",
+  "zlAutoTagDesc": "출처의 키워드와 주제 표목이 자동 태그가 됩니다. Zotero Connector로 저장한 항목에 적용됩니다.",
   "zlOpenWith": "첨부 파일 열기 방식",
   "zlOpenEditor": "ZenRef 편집기",
   "zlOpenExternal": "다른 앱",

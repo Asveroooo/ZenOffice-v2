@@ -37,3 +37,12 @@ export function readOpenWith(): string {
 export function saveOpenWith(v: string) {
   try { localStorage.setItem(KEY_OW, v === 'external' ? 'external' : 'editor') } catch { /* ignore */ }
 }
+
+// ZTAG1: tag otomatis (kata kunci, subject heading) dari konektor. Bawaan hidup, sama seperti Zotero.
+const KEY_TG = 'oo-web-local-zr-autotag'
+export function readAutoTag(): boolean {
+  try { return localStorage.getItem(KEY_TG) !== '0' } catch { return true }
+}
+export function saveAutoTag(on: boolean) {
+  try { localStorage.setItem(KEY_TG, on ? '1' : '0') } catch { /* ignore */ }
+}

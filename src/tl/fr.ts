@@ -496,6 +496,8 @@ const P: Record<string, string> = {
   "zlLogin": "Se connecter",
   "zlSettings": "Paramètres",
   "zlGeneral": "Général",
+  "zlAutoTag": "Étiqueter automatiquement les éléments avec les mots-clés",
+  "zlAutoTagDesc": "Les mots-clés et vedettes-matières de la source deviennent des étiquettes automatiques. S’applique aux éléments enregistrés depuis Zotero Connector.",
   "zlOpenWith": "Ouvrir les pièces jointes avec",
   "zlOpenEditor": "Éditeur ZenRef",
   "zlOpenExternal": "Autre application",

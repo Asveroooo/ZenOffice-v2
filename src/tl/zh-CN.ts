@@ -496,6 +496,8 @@ const P: Record<string, string> = {
   "zlLogin": "登录",
   "zlSettings": "设置",
   "zlGeneral": "常规",
+  "zlAutoTag": "根据关键词自动为条目添加标签",
+  "zlAutoTagDesc": "来源中的关键词和主题词会成为自动标签。适用于通过 Zotero Connector 保存的条目。",
   "zlOpenWith": "打开附件的方式",
   "zlOpenEditor": "ZenRef 编辑器",
   "zlOpenExternal": "其他应用",

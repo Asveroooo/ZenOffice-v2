@@ -496,6 +496,8 @@ const P: Record<string, string> = {
   "zlLogin": "Oturum aç",
   "zlSettings": "Ayarlar",
   "zlGeneral": "Genel",
+  "zlAutoTag": "Öğeleri anahtar kelimelerle otomatik etiketle",
+  "zlAutoTagDesc": "Kaynaktaki anahtar kelimeler ve konu başlıkları otomatik etiket olur. Zotero Connector ile kaydedilen öğeler için geçerlidir.",
   "zlOpenWith": "Ekleri şununla aç",
   "zlOpenEditor": "ZenRef düzenleyicisi",
   "zlOpenExternal": "Başka uygulama",
