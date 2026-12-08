@@ -171,6 +171,8 @@ const P: Record<string, string> = {
   "pvPlace": "位置",
   "pvToggle": "檔案預覽",
   "pvToggleHint": "開啟前顯示檔案詳細資料卡片",
+  "pvLoading": "正在載入預覽…",
+  "pvNoPrev": "此檔案無法預覽",
   "zoShare": "分享",
   "zoShareFormat": "格式",
   "zoShareClose": "關閉",

@@ -171,6 +171,8 @@ const P: Record<string, string> = {
   "pvPlace": "Speicherort",
   "pvToggle": "Dateivorschau",
   "pvToggleHint": "Karte mit Dateidetails vor dem Öffnen anzeigen",
+  "pvLoading": "Vorschau wird geladen…",
+  "pvNoPrev": "Für diese Datei ist keine Vorschau verfügbar",
   "zoShare": "Teilen",
   "zoShareFormat": "Format",
   "zoShareClose": "Schließen",

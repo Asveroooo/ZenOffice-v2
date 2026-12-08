@@ -171,6 +171,8 @@ const P: Record<string, string> = {
   "pvPlace": "Konum",
   "pvToggle": "Dosya önizleme",
   "pvToggleHint": "Açmadan önce dosya ayrıntılarını gösteren kart göster",
+  "pvLoading": "Önizleme yükleniyor…",
+  "pvNoPrev": "Bu dosya için önizleme yok",
   "zoShare": "Paylaş",
   "zoShareFormat": "Biçim",
   "zoShareClose": "Kapat",

@@ -750,7 +750,7 @@ export function HomePage(props: { navigate: (to: string) => void }) {
                   </button>
                 </div>
               </div>
-              {pv && <ZoPreview f={pv} onOpen={(x: any) => void ('native' in x ? openNative(x) : openWorkspaceFile(x))} onClose={() => setPv(null)} />}
+              {pv && <ZoPreview f={pv} read={(x: any) => (x.zsPath ? zsReadPath(x.zsPath) : readNativeFile(x.name))} onOpen={(x: any) => void ('native' in x ? openNative(x) : openWorkspaceFile(x))} onClose={() => setPv(null)} />}
               <ZenFileMenu target={rowMenu} names={nativeFiles.map((f) => f.name)} onClose={() => setRowMenu(null)} canForget={view === 'recent'} pathNames={pathOnlyNames} starredNames={[...nativeItems, ...pathItems].filter((f: any) => stars.includes(skey(f))).map((f: any) => f.name)} onDone={onFileDone} />
               {layout === 'list' && (
                 <div className="zo-cols" aria-hidden="true">

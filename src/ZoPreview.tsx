@@ -41,13 +41,175 @@ function fmtSize(n: number) {
   return (n / 1048576).toFixed(1) + ' MB'
 }
 
-export default function ZoPreview({ f, onOpen, onClose }: { f: any; onOpen: (f: any) => void; onClose: () => void }) {
+async function inflate(d: Uint8Array): Promise<Uint8Array> {
+  const DS = (window as any).DecompressionStream
+  if (!DS) throw new Error('no DecompressionStream')
+  const ds = new DS('deflate-raw')
+  const w = ds.writable.getWriter()
+  void w.write(d)
+  void w.close()
+  return new Uint8Array(await new Response(ds.readable).arrayBuffer())
+}
+
+async function unzip(buf: ArrayBuffer, want: (n: string) => boolean): Promise<Record<string, Uint8Array>> {
+  const u = new Uint8Array(buf)
+  const dv = new DataView(buf)
+  let e = -1
+  for (let i = u.length - 22; i >= Math.max(0, u.length - 65600); i--) {
+    if (dv.getUint32(i, true) === 0x06054b50) {
+      e = i
+      break
+    }
+  }
+  if (e < 0) throw new Error('bukan zip')
+  const n = dv.getUint16(e + 10, true)
+  let p = dv.getUint32(e + 16, true)
+  const out: Record<string, Uint8Array> = {}
+  const dec = new TextDecoder()
+  for (let k = 0; k < n; k++) {
+    if (dv.getUint32(p, true) !== 0x02014b50) break
+    const meth = dv.getUint16(p + 10, true)
+    const csz = dv.getUint32(p + 20, true)
+    const nl = dv.getUint16(p + 28, true)
+    const el = dv.getUint16(p + 30, true)
+    const cl = dv.getUint16(p + 32, true)
+    const lo = dv.getUint32(p + 42, true)
+    const name = dec.decode(u.subarray(p + 46, p + 46 + nl))
+    p += 46 + nl + el + cl
+    if (!want(name)) continue
+    const ln = dv.getUint16(lo + 26, true)
+    const le = dv.getUint16(lo + 28, true)
+    const st = lo + 30 + ln + le
+    const raw = u.subarray(st, st + csz)
+    out[name] = meth === 0 ? raw : meth === 8 ? await inflate(raw) : new Uint8Array(0)
+  }
+  return out
+}
+
+const NS_W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main'
+const NS_A = 'http://schemas.openxmlformats.org/drawingml/2006/main'
+
+type Blk = { k: 'p'; s: string; l: number } | { k: 't'; rows: string[][] }
+type Pv = { t: 'doc'; b: Blk[] } | { t: 'sheet'; rows: string[][] } | { t: 'slides'; s: string[][] } | { t: 'none' }
+
+function wtext(el: Element): string {
+  let s = ''
+  const walk = (n: Element) => {
+    for (const c of Array.from(n.children)) {
+      const ln = c.localName
+      if (ln === 't') s += c.textContent || ''
+      else if (ln === 'tab') s += '\t'
+      else if (ln === 'br' || ln === 'cr') s += '\n'
+      else if (ln === 'pPr' || ln === 'rPr') continue
+      else walk(c)
+    }
+  }
+  walk(el)
+  return s
+}
+
+function wlevel(p: Element): number {
+  const st = p.getElementsByTagNameNS(NS_W, 'pStyle')[0]
+  const v = st ? st.getAttributeNS(NS_W, 'val') || '' : ''
+  const m = /^heading\s*(\d)/i.exec(v)
+  if (m) return Math.min(3, +m[1])
+  if (/^title$/i.test(v)) return 1
+  return 0
+}
+
+function docBlocks(xml: string): Blk[] {
+  const d = new DOMParser().parseFromString(xml, 'application/xml')
+  const body = d.getElementsByTagNameNS(NS_W, 'body')[0]
+  const out: Blk[] = []
+  if (!body) return out
+  for (const c of Array.from(body.children)) {
+    if (out.length >= 150) break
+    if (c.localName === 'p') {
+      const s = wtext(c)
+      if (s.trim()) out.push({ k: 'p', s, l: wlevel(c) })
+    } else if (c.localName === 'tbl') {
+      const rows: string[][] = []
+      for (const row of Array.from(c.children)) {
+        if (row.localName !== 'tr') continue
+        const cells: string[] = []
+        for (const tc of Array.from(row.children)) {
+          if (tc.localName === 'tc') cells.push(Array.from(tc.children).filter((x) => x.localName === 'p').map(wtext).join(' '))
+        }
+        rows.push(cells)
+        if (rows.length >= 30) break
+      }
+      if (rows.length) out.push({ k: 't', rows })
+    }
+  }
+  return out
+}
+
+function slideLines(xml: string): string[] {
+  const d = new DOMParser().parseFromString(xml, 'application/xml')
+  const out: string[] = []
+  for (const p of Array.from(d.getElementsByTagNameNS(NS_A, 'p'))) {
+    let s = ''
+    for (const t of Array.from(p.getElementsByTagNameNS(NS_A, 't'))) s += t.textContent || ''
+    if (s.trim()) out.push(s)
+  }
+  return out
+}
+
+async function load(ext: string, buf: ArrayBuffer): Promise<Pv> {
+  if (buf.byteLength > 30e6) return { t: 'none' }
+  if (ext === 'docx') {
+    const z = await unzip(buf, (n) => n === 'word/document.xml')
+    const x = z['word/document.xml']
+    if (!x) return { t: 'none' }
+    const b = docBlocks(new TextDecoder().decode(x))
+    return b.length ? { t: 'doc', b } : { t: 'none' }
+  }
+  if (ext === 'pptx') {
+    const z = await unzip(buf, (n) => /^ppt\/slides\/slide\d+\.xml$/.test(n))
+    const num = (n: string) => +((/slide(\d+)\.xml$/.exec(n) || [])[1] || 0)
+    const names = Object.keys(z).sort((a, b) => num(a) - num(b)).slice(0, 30)
+    const s = names.map((n) => slideLines(new TextDecoder().decode(z[n])))
+    return s.some((x) => x.length) ? { t: 'slides', s } : { t: 'none' }
+  }
+  if (ext === 'xlsx') {
+    const X: any = await import('xlsx')
+    const L = X.read ? X : X.default
+    const wb = L.read(buf, { type: 'array', sheetRows: 60 })
+    const ws = wb.Sheets[wb.SheetNames[0]]
+    const raw = (L.utils.sheet_to_json(ws, { header: 1, raw: false, blankrows: false }) as any[][]).slice(0, 50)
+    const rows = raw.map((r) => Array.from({ length: Math.min(12, r.length) }, (_, i) => (r[i] == null ? '' : String(r[i]))))
+    return rows.length ? { t: 'sheet', rows } : { t: 'none' }
+  }
+  return { t: 'none' }
+}
+
+export default function ZoPreview({ f, read, onOpen, onClose }: { f: any; read: (f: any) => Promise<any>; onOpen: (f: any) => void; onClose: () => void }) {
   const [on, setOn] = useState(false)
   const [th] = useState(themeColors)
+  const [pv, setPv] = useState<Pv | null>(null)
+
+  const name = String(f.name || '')
+  const ext = String(f.fileType || name.split('.').pop() || '').toLowerCase()
 
   useEffect(() => {
     const id = requestAnimationFrame(() => requestAnimationFrame(() => setOn(true)))
     return () => cancelAnimationFrame(id)
+  }, [])
+
+  useEffect(() => {
+    let dead = false
+    Promise.resolve()
+      .then(() => read(f))
+      .then((b) => load(ext, b))
+      .then((r) => {
+        if (!dead) setPv(r)
+      })
+      .catch(() => {
+        if (!dead) setPv({ t: 'none' })
+      })
+    return () => {
+      dead = true
+    }
   }, [])
 
   function close() {
@@ -63,8 +225,6 @@ export default function ZoPreview({ f, onOpen, onClose }: { f: any; onOpen: (f: 
     return () => window.removeEventListener('keydown', k)
   })
 
-  const name = String(f.name || '')
-  const ext = String(f.fileType || name.split('.').pop() || '').toLowerCase()
   const ts = Number(f.lastModified || f.modified || 0)
   let when = '-'
   try {
@@ -73,20 +233,65 @@ export default function ZoPreview({ f, onOpen, onClose }: { f: any; onOpen: (f: 
     when = '-'
   }
   const place = f.zsPath ? String(f.zsPath).replace(/\/[^/]*$/, '') : NATIVE_DIR
+  const sub = [fmtSize(Number(f.size)), when, place].join(' · ')
 
   return (
     <div className={'zo-pv-back' + (on ? ' in' : '')} onClick={close}>
       <div className="zo-pv" role="dialog" aria-modal="true" style={{ background: th.bg, color: th.fg }} onClick={(e) => e.stopPropagation()}>
-        <div className="zo-pv-badge">{ext.toUpperCase()}</div>
-        <div className="zo-pv-name" dir="auto">{name}</div>
-        <dl className="zo-pv-meta">
-          <dt>{tr('pvSize')}</dt>
-          <dd>{fmtSize(Number(f.size))}</dd>
-          <dt>{tr('pvDate')}</dt>
-          <dd>{when}</dd>
-          <dt>{tr('pvPlace')}</dt>
-          <dd dir="ltr">{place}</dd>
-        </dl>
+        <div className="zo-pv-head">
+          <span className="zo-pv-badge">{ext.toUpperCase()}</span>
+          <div className="zo-pv-name" dir="auto">{name}</div>
+        </div>
+        <div className="zo-pv-sub" dir="ltr">{sub}</div>
+        <div className="zo-pv-body">
+          {pv === null && <div className="zo-pv-msg">{tr('pvLoading')}</div>}
+          {pv && pv.t === 'none' && <div className="zo-pv-msg">{tr('pvNoPrev')}</div>}
+          {pv && pv.t === 'doc' && (
+            <div className="zo-pv-paper">
+              {pv.b.map((b, i) =>
+                b.k === 'p' ? (
+                  <p key={i} dir="auto" className={b.l ? 'h' + b.l : ''}>{b.s}</p>
+                ) : (
+                  <table key={i}>
+                    <tbody>
+                      {b.rows.map((r, j) => (
+                        <tr key={j}>
+                          {r.map((c, k) => (
+                            <td key={k} dir="auto">{c}</td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                ),
+              )}
+            </div>
+          )}
+          {pv && pv.t === 'sheet' && (
+            <div className="zo-pv-sheet">
+              <table>
+                <tbody>
+                  {pv.rows.map((r, j) => (
+                    <tr key={j}>
+                      {r.map((c, k) => (
+                        <td key={k} dir="auto">{c}</td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+          {pv && pv.t === 'slides' &&
+            pv.s.map((ls, i) => (
+              <div className="zo-pv-slide" key={i}>
+                <span className="zo-pv-n">{i + 1}</span>
+                {ls.map((l, j) => (
+                  <div key={j} dir="auto" className={j === 0 ? 't' : ''}>{l}</div>
+                ))}
+              </div>
+            ))}
+        </div>
         <div className="zo-pv-act">
           <button type="button" className="zo-pv-cancel" onClick={close}>{tr('pvCancel')}</button>
           <button type="button" className="zo-pv-open" onClick={() => { onOpen(f); close() }}>{tr('pvOpen')}</button>

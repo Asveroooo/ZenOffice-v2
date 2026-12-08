@@ -171,6 +171,8 @@ const P: Record<string, string> = {
   "pvPlace": "Lokasi",
   "pvToggle": "Pratinjau berkas",
   "pvToggleHint": "Tampilkan kartu rincian berkas sebelum dibuka",
+  "pvLoading": "Memuat pratinjau…",
+  "pvNoPrev": "Pratinjau tidak tersedia untuk berkas ini",
   "zoShare": "Bagikan",
   "zoShareFormat": "Format",
   "zoShareClose": "Tutup",

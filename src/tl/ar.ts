@@ -171,6 +171,8 @@ const P: Record<string, string> = {
   "pvPlace": "الموقع",
   "pvToggle": "معاينة الملف",
   "pvToggleHint": "عرض بطاقة بتفاصيل الملف قبل الفتح",
+  "pvLoading": "جارٍ تحميل المعاينة…",
+  "pvNoPrev": "لا تتوفر معاينة لهذا الملف",
   "zoShare": "مشاركة",
   "zoShareFormat": "التنسيق",
   "zoShareClose": "إغلاق",

@@ -171,6 +171,8 @@ const P: Record<string, string> = {
   "pvPlace": "Lokasi",
   "pvToggle": "Pratonton fail",
   "pvToggleHint": "Papar kad butiran fail sebelum dibuka",
+  "pvLoading": "Memuatkan pratonton…",
+  "pvNoPrev": "Pratonton tidak tersedia untuk fail ini",
   "zoShare": "Kongsi",
   "zoShareFormat": "Format",
   "zoShareClose": "Tutup",
