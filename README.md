@@ -1,5 +1,7 @@
 # ZenOffice
 
+[English](README.md) · [Bahasa Indonesia](README.id.md) · [العربية](README.ar.md) · [Deutsch](README.de.md) · [Español](README.es.md) · [Français](README.fr.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Bahasa Melayu](README.ms.md) · [Português](README.pt.md) · [Русский](README.ru.md) · [Türkçe](README.tr.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md)
+
 **One workspace on Android for documents, spreadsheets, presentations, PDFs, references and notes.**
 
 ZenOffice puts the ONLYOFFICE editors, a Zotero-compatible reference manager and a Markdown notebook into a single app, with extra tools for people who write with Arabic and Islamic sources.
@@ -10,16 +12,20 @@ It’s a solo project, built by me bit by bit. I hope it’s useful to you.
 
 <table>
 <tr>
-<td width="25%"><img src="docs/screenshots/home.jpg" alt="Home"><br><sub>Home</sub></td>
-<td width="25%"><img src="docs/screenshots/word.jpg" alt="Word Processor"><br><sub>Word Processor</sub></td>
-<td width="25%"><img src="docs/screenshots/spreadsheet.jpg" alt="Spreadsheet"><br><sub>Spreadsheet</sub></td>
-<td width="25%"><img src="docs/screenshots/presentation.jpg" alt="Presentation"><br><sub>Presentation</sub></td>
+<td width="50%" align="center"><img src="docs/screenshots/home.jpg" alt="Home"><br><sub>Home</sub></td>
+<td width="50%" align="center"><img src="docs/screenshots/word.jpg" alt="Word Processor"><br><sub>Word Processor</sub></td>
 </tr>
 <tr>
-<td><img src="docs/screenshots/pdf.jpg" alt="PDF Reader"><br><sub>PDF Reader</sub></td>
-<td><img src="docs/screenshots/zenref.jpg" alt="ZenRef"><br><sub>ZenRef</sub></td>
-<td><img src="docs/screenshots/zenmark.jpg" alt="ZenMark"><br><sub>ZenMark</sub></td>
-<td><img src="docs/screenshots/templates.jpg" alt="Templates"><br><sub>Templates</sub></td>
+<td width="50%" align="center"><img src="docs/screenshots/spreadsheet.jpg" alt="Spreadsheet"><br><sub>Spreadsheet</sub></td>
+<td width="50%" align="center"><img src="docs/screenshots/presentation.jpg" alt="Presentation"><br><sub>Presentation</sub></td>
+</tr>
+<tr>
+<td width="50%" align="center"><img src="docs/screenshots/pdf.jpg" alt="PDF Reader"><br><sub>PDF Reader</sub></td>
+<td width="50%" align="center"><img src="docs/screenshots/zenref.jpg" alt="ZenRef"><br><sub>ZenRef</sub></td>
+</tr>
+<tr>
+<td width="50%" align="center"><img src="docs/screenshots/zenmark.jpg" alt="ZenMark"><br><sub>ZenMark</sub></td>
+<td width="50%" align="center"><img src="docs/screenshots/templates.jpg" alt="Templates"><br><sub>Templates</sub></td>
 </tr>
 </table>
 
