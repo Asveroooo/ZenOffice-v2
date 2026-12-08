@@ -211,6 +211,12 @@
     function paste(h, next){
       try { P.executeMethod('PasteHtml', [h], function(){ next(); }); } catch (x) { bad++; next(); }
     }
+    function mvL(cb){
+      try { P.callCommand(function(){ Api.GetDocument().MoveCursorLeft(1); }, false, true, function(){ cb(); }); } catch (x) { cb(); }
+    }
+    function mvR(cb){
+      try { P.callCommand(function(){ Api.GetDocument().MoveCursorRight(1); }, false, true, function(){ cb(); }); } catch (x) { cb(); }
+    }
     function next(){
       if (i >= d.steps.length) { ch.postMessage({cmd: 'done', id: d.id, ok: true, bad: bad}); return; }
       var s = d.steps[i++];
@@ -220,13 +226,14 @@
         function fin(r){
           if (fired) return;
           fired = true; clearTimeout(tm);
-          if (r === 'ok') { next(); return; }
+          mvR(function(){ if (r === 'ok') { next(); return; }
           bad++;
-          if (s.fb) paste(s.fb, next); else next();
+          if (s.fb) paste(s.fb, next); else next(); });
         }
         var tm = setTimeout(function(){ fin('waktu'); }, 60000);
+        mvL(function(){
         if (!window.zsCite) { fin('nofn'); return; }
-        window.zsCite(s.cite.bk, s.cite.loc, fin);
+        window.zsCite(s.cite.bk, s.cite.loc, fin); });
         return;
       }
       next();
