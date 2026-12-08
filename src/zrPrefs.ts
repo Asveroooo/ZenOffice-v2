@@ -28,3 +28,12 @@ export function readAutoRename(): boolean {
 export function saveAutoRename(on: boolean) {
   try { localStorage.setItem(KEY_REN, on ? '1' : '0') } catch { /* ignore */ }
 }
+
+// ZOPEN1: buka lampiran dengan 'editor' (bawaan) atau 'external' (daftar Bagikan Android).
+const KEY_OW = 'oo-web-local-zr-openwith'
+export function readOpenWith(): string {
+  try { return localStorage.getItem(KEY_OW) === 'external' ? 'external' : 'editor' } catch { return 'editor' }
+}
+export function saveOpenWith(v: string) {
+  try { localStorage.setItem(KEY_OW, v === 'external' ? 'external' : 'editor') } catch { /* ignore */ }
+}

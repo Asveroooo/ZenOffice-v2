@@ -6,7 +6,7 @@ import { pushConnectorLibrary } from './zotLibPush' // ZLIB-1
 import { takeConnectorRaw, parseSaveItems, connDedupe, connectorNotify, takeConnectorUpdates, pushConnectorTargets, type ConnIn } from './zotConnect' // ZCONN-5
 import { loadMeta, saveMeta, emptyMeta, gcMeta, autoPurge, itemMeta, setItemMeta, trashItem, restoreItem, purgeTrash, type Meta, type Tag } from './refMeta'
 import { ZrCollections, walk } from './ZrCollections'
-import { readTrashDays, readAutoRename } from './zrPrefs' // ZTRASH1, ZREN1
+import { readTrashDays, readAutoRename, readOpenWith } from './zrPrefs' // ZTRASH1, ZREN1, ZOPEN1
 import { ZrMenu } from './ZrMenu'
 import { ZrCtx, type CtxItem } from './ZrCtx'
 import { ZrReport } from './ZrReport'
@@ -51,7 +51,7 @@ import { setPendingDoc as ntPending } from './pendingDoc'
 import { ntNew, ntMatch, ntNewAtt } from './ntNotes'
 import { ZrItems } from './ZrItems'
 import { ZrInfo } from './ZrInfo'
-import { attStore, attRemove, attSweep, attAutoRename } from './zrAttach'
+import { attStore, attRemove, attSweep, attAutoRename, attShare } from './zrAttach'
 
 // ZUI-2: kerangka tiga panel. Isi panel menyusul di ZUI-3 sampai ZUI-5.
 type Mode = 'wide' | 'mid' | 'narrow'
@@ -545,9 +545,13 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
     const a = metaRef.current.attachments.find((x) => x.id === id)
     if (!a || a.kind !== 'file') return
     const ext = attExt(a.path)
-    if (OPEN_EXT.indexOf(ext) < 0) return
+    const viaApp = OPEN_EXT.indexOf(ext) < 0 || readOpenWith() === 'external' // ZOPEN1
     try {
       const buffer = await ntReadPath(a.path)
+      if (viaApp) {
+        await attShare(a.path.slice(a.path.lastIndexOf('/') + 1), buffer)
+        return
+      }
       ntPending({ title: a.title, fileType: ext, buffer, ephemeral: true, path: a.path })
       props.navigate('/editor?open=' + ext)
     } catch (e) {
@@ -2102,7 +2106,7 @@ export function ZrLayout(props: { onLegacy: () => void; navigate: (to: string) =
               {cur ? (
                 view === 'trash' ? <h3 className="zr-title" dir="auto">{cur.title}</h3> : <ZrInfo key={cur.id} item={cur} onChange={change} fail={fail} {...infoProps(cur.id)} />
               ) : (
-                curAtt ? <NtAttInfo att={curAtt} onDelete={() => delAtt(curAtt.id)} onRename={() => renAtt(curAtt.id)} onOpen={curAtt.kind === 'file' && OPEN_EXT.indexOf(attExt(curAtt.path)) >= 0 ? () => void openAtt(curAtt.id) : undefined} /> : curNote ? <NtEditor key={curNote.id} html={curNote.html} onSave={(h) => saveNote(curNote.id, h)} onDelete={() => delNote(curNote.id)} /> : <div className="zr-empty">{tr('nItems', { n: shown.length })}</div>
+                curAtt ? <NtAttInfo att={curAtt} onDelete={() => delAtt(curAtt.id)} onRename={() => renAtt(curAtt.id)} onOpen={curAtt.kind === 'file' && !!curAtt.path ? () => void openAtt(curAtt.id) : undefined} /> : curNote ? <NtEditor key={curNote.id} html={curNote.html} onSave={(h) => saveNote(curNote.id, h)} onDelete={() => delNote(curNote.id)} /> : <div className="zr-empty">{tr('nItems', { n: shown.length })}</div>
               )}
             </section>
           </>

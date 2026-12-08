@@ -3,12 +3,14 @@
 import { useState } from 'react'
 import { useTx } from './tx'
 import { ZrSelect } from './ZrSelect'
-import { readTrashRaw, saveTrashDays, TRASH_CHOICES, readAutoRename, saveAutoRename } from './zrPrefs' // ZREN1
+import { readTrashRaw, saveTrashDays, TRASH_CHOICES, readAutoRename, saveAutoRename, readOpenWith, saveOpenWith } from './zrPrefs' // ZREN1, ZOPEN1
 
 export function ZrGeneral() {
   const tr = useTx()
   const [days, setDays] = useState(readTrashRaw)
   const [ren, setRen] = useState(readAutoRename)
+  const [ow, setOw] = useState(readOpenWith) // ZOPEN1
+  const owOpts = [{ v: 'editor', label: tr('zlOpenEditor') }, { v: 'external', label: tr('zlOpenExternal') }]
   const opts = TRASH_CHOICES.map((v) => ({ v, label: v === 'never' ? tr('zlNever') : v + ' ' + tr('zlDays') }))
   return (
     <>
@@ -31,6 +33,11 @@ export function ZrGeneral() {
         ><i /></button>
       </div>
       <p className="zr-dm zl-aw-d">{tr('zlAutoRenameDesc')}</p>
+      <div className="zl-row zl-aw">
+        <span className="zl-aw-t">{tr('zlOpenWith')}</span>
+        <ZrSelect value={ow} options={owOpts} onChange={(v) => { setOw(v); saveOpenWith(v) }} label={tr('zlOpenWith')} />
+      </div>
+      <p className="zr-dm zl-aw-d">{tr('zlOpenWithDesc')}</p>
     </>
   )
 }
