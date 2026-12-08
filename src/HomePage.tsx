@@ -30,6 +30,7 @@ import { useLocale } from './i18n'
 import { setPendingDoc } from './pendingDoc'
 import { listRecents, removeRecent, type RecentItem } from './recents'
 import { openFileObject, pickLocalFile, startNew, type Ext } from './newDoc'
+import ZoPreview, { pvEnabled } from './ZoPreview'
 import { getProfile, initials } from './profile'
 import { TemplatesPage } from './TemplatesPage'
 import { TrashPage } from './TrashPage'
@@ -259,6 +260,7 @@ export function HomePage(props: { navigate: (to: string) => void }) {
     } catch {}
   }
 
+  const [pv, setPv] = useState<any>(null)
   function openRowMenu(e: { currentTarget: HTMLElement }, name: string) {
     const r = e.currentTarget.getBoundingClientRect()
     const { bg, fg } = menuColors(e.currentTarget)
@@ -748,6 +750,7 @@ export function HomePage(props: { navigate: (to: string) => void }) {
                   </button>
                 </div>
               </div>
+              {pv && <ZoPreview f={pv} onOpen={(x: any) => void ('native' in x ? openNative(x) : openWorkspaceFile(x))} onClose={() => setPv(null)} />}
               <ZenFileMenu target={rowMenu} names={nativeFiles.map((f) => f.name)} onClose={() => setRowMenu(null)} canForget={view === 'recent'} pathNames={pathOnlyNames} starredNames={[...nativeItems, ...pathItems].filter((f: any) => stars.includes(skey(f))).map((f: any) => f.name)} onDone={onFileDone} />
               {layout === 'list' && (
                 <div className="zo-cols" aria-hidden="true">
@@ -765,7 +768,7 @@ export function HomePage(props: { navigate: (to: string) => void }) {
                 listShown.map((f, i) => (
                   <ZsFrag key={f.name}>
                   {groupOn && (i === 0 || grp(listShown[i - 1]) !== grp(f)) && <div className="zs-group">{grp(f)}</div>}
-                  <div className={`zs-file${f.name === leaving ? ' zs-leave' : ''}`} style={{ '--i': Math.min(i, 14) } as ZsCSS} role="button" tabIndex={0} onClick={() => void ('native' in f ? openNative(f) : openWorkspaceFile(f))}>
+                  <div className={`zs-file${f.name === leaving ? ' zs-leave' : ''}`} style={{ '--i': Math.min(i, 14) } as ZsCSS} role="button" tabIndex={0} onClick={() => (pvEnabled() ? setPv(f) : void ('native' in f ? openNative(f) : openWorkspaceFile(f)))}>
                     <span className={`zs-ficon ${kindOf(f.fileType)}`}>
                       <FormaIcon kind={kindFromCls(kindOf(f.fileType))} size={24} />
                     </span>

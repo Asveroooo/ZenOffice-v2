@@ -2244,3 +2244,26 @@ html:not([data-zo-layout="split"]):not([data-zo-layout="bento"]):not([data-zo-la
 .zo-about-head{display:flex;flex-direction:row;align-items:center;gap:16px}
 .zo-about-a{color:#3b82f6;font-weight:600;text-decoration:none;cursor:pointer}
 .zo-about-a:active{text-decoration:underline}
+
+/* ZO-PV */
+.zo-pv-back{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.38);opacity:0;transition:opacity .2s ease}
+.zo-pv-back.in{opacity:1}
+.zo-pv{width:min(380px,100%);box-sizing:border-box;padding:22px;border-radius:18px;border:1px solid rgba(128,128,128,.25);box-shadow:0 12px 32px rgba(0,0,0,.28);transform:translateY(10px) scale(.94);opacity:0;transition:transform .2s ease,opacity .2s ease}
+.zo-pv-back.in .zo-pv{transform:none;opacity:1}
+.zo-pv-badge{display:inline-block;padding:4px 10px;border-radius:8px;font-size:12px;font-weight:700;letter-spacing:.04em;background:rgba(52,84,209,.14);color:var(--zs-accent,#3454d1)}
+.zo-pv-name{margin:12px 0 14px;font-size:17px;font-weight:600;line-height:1.35;word-break:break-word}
+.zo-pv-meta{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;margin:0 0 20px;font-size:13px}
+.zo-pv-meta dt{opacity:.6}
+.zo-pv-meta dd{margin:0;word-break:break-all}
+.zo-pv-act{display:flex;gap:10px;justify-content:flex-end}
+.zo-pv-act button{padding:9px 18px;border-radius:10px;border:1px solid rgba(128,128,128,.3);background:transparent;color:inherit;font:inherit;font-size:14px;cursor:pointer;transition:transform .12s ease,opacity .12s ease}
+.zo-pv-act button:active{transform:scale(.95)}
+.zo-pv-act .zo-pv-open{background:var(--zs-accent,#3454d1);border-color:transparent;color:#fff}
+.zo-pvset{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:20px;padding-top:16px;border-top:1px solid rgba(128,128,128,.2)}
+.zo-pvset-t{display:flex;flex-direction:column;gap:3px;font-size:14px;min-width:0}
+.zo-pvset-t span{font-size:12px;opacity:.6}
+.zo-sw{position:relative;flex:none;width:44px;height:24px;border-radius:12px;border:0;padding:0;background:rgba(128,128,128,.4);cursor:pointer;transition:background .2s ease}
+.zo-sw i{position:absolute;top:2px;inset-inline-start:2px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s ease}
+.zo-sw.on{background:var(--zs-accent,#3454d1)}
+.zo-sw.on i{transform:translateX(20px)}
+[dir="rtl"] .zo-sw.on i{transform:translateX(-20px)}

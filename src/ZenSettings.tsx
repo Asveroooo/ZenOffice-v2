@@ -11,6 +11,7 @@ import { ThemePicker } from './ThemePicker'
 import { LanguagePicker } from './LanguagePicker'
 import { useMountTransition } from './useMountTransition'
 import zoLogo from './zoLogoData'
+import { ZoPvToggle } from './ZoPreview'
 
 const ZO_VERSION = '1.0'
 const ZO_SAWERIA = 'https://saweria.co/zenoffice'
@@ -222,6 +223,7 @@ export function ZenSettings(props: {
                   <ZoLayoutPicker />
                 </div>
               )}
+              {sec === 'layout' && <ZoPvToggle />}
               {sec === 'files' && (
                 <>
                   <div className="zs-field">
