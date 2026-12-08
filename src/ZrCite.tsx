@@ -1,6 +1,7 @@
 // ZCITE1 + ZSTY1: pane Cite di Settings (Style Manager dan Citation Options).
-import { useRef, useState, type ChangeEvent } from 'react'
+import { useRef, useState, type ChangeEvent, type ReactElement } from 'react'
 import { useTx } from './tx'
+import { createPortal } from 'react-dom' // ZSTYGEN3
 import { readCiteUrl, saveCiteUrl } from './zsCite'
 import { addCustomStyle, readCustom, removeCustomStyle } from './zsStyles'
 import { bibStyleAdd, bibStyleRemove } from './zbStyles'
@@ -78,6 +79,9 @@ export function ZrCite() {
     setErr('')
   }
 
+  const zgHost = gen && fileRef.current ? fileRef.current.closest('.zr') : null // ZSTYGEN3
+  const zgPortal = (n: ReactElement) => (zgHost ? createPortal(n, zgHost) : n)
+
   return (
     <>
       <h4 className="zl-ph">{tr('zlStyleMgr')}</h4>
@@ -104,7 +108,7 @@ export function ZrCite() {
         {err ? <span className="zr-dm" role="alert">{err}</span> : null}
       </div>
       <input ref={fileRef} type="file" hidden onChange={pick} />
-      {gen ? ( /* ZSTYGEN2 */
+      {gen ? zgPortal( /* ZSTYGEN2 */
         <div className={'zg-ov' + (genOut ? ' out' : '')} onClick={genClose}>
           <div className="zr-card zg-card" role="dialog" aria-modal="true" aria-label={tr('zgTitle')} onClick={(e) => e.stopPropagation()}>
             <h4 className="zl-ph">{tr('zgTitle')}</h4>
