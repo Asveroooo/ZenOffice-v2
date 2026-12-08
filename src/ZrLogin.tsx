@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTx } from './tx'
 import { ZrQuickCopy } from './ZrQuickCopy'
+import { ZrAdvanced } from './ZrAdvanced' // ZADV1
+import { ZrGeneral } from './ZrGeneral' // ZGEN1
+import { ZrCite } from './ZrCite' // ZCITE1
 import { cancelLogin, getAccount, logout, startLogin, waitLogin, type Account } from './zotLogin'
 
 // ZLOGIN-3: popup login dan jendela Settings (pane Account). Belum dipanggil dari mana pun.
@@ -17,7 +20,7 @@ export function ZrLogin(props: { mode: Mode; onClose: () => void }) {
   const [wait, setWait] = useState(false)
   const [url, setUrl] = useState('')
   const [err, setErr] = useState('')
-  const [tab, setTab] = useState<'account' | 'export'>('account')
+  const [tab, setTab] = useState<'account' | 'export' | 'adv' | 'cite' | 'general'>('account')
   const stop = useRef<{ cancelled: boolean }>({ cancelled: false })
   const tok = useRef('')
   const alive = useRef(true)
@@ -125,13 +128,13 @@ export function ZrLogin(props: { mode: Mode; onClose: () => void }) {
         <h3 className="zr-dt">{tr('zlSettings')}</h3>
         <div className="zl-body">
           <div className="zl-nav">
-            <button type="button" className="zl-ni" disabled>{tr('zlGeneral')}</button>
+            <button type="button" className={'zl-ni' + (tab === 'general' ? ' on' : '')} aria-current={tab === 'general' ? 'page' : undefined} onClick={() => setTab('general')}>{tr('zlGeneral')}</button>
             <button type="button" className={'zl-ni' + (tab === 'account' ? ' on' : '')} aria-current={tab === 'account' ? 'page' : undefined} onClick={() => setTab('account')}>{tr('zlAccount')}</button>
             <button type="button" className={'zl-ni' + (tab === 'export' ? ' on' : '')} aria-current={tab === 'export' ? 'page' : undefined} onClick={() => setTab('export')}>{tr('zlExport')}</button>
-            <button type="button" className="zl-ni" disabled>{tr('zlCite')}</button>
-            <button type="button" className="zl-ni" disabled>{tr('zlAdvanced')}</button>
+            <button type="button" className={'zl-ni' + (tab === 'cite' ? ' on' : '')} aria-current={tab === 'cite' ? 'page' : undefined} onClick={() => setTab('cite')}>{tr('zlCite')}</button>
+            <button type="button" className={'zl-ni' + (tab === 'adv' ? ' on' : '')} aria-current={tab === 'adv' ? 'page' : undefined} onClick={() => setTab('adv')}>{tr('zlAdvanced')}</button>
           </div>
-          {tab === 'export' ? <div className="zl-pane zl-in" key="ex"><ZrQuickCopy /></div> : <div className="zl-pane zl-in" key="ac">
+          {tab === 'general' ? <div className="zl-pane zl-in" key="ge"><ZrGeneral /></div> : tab === 'cite' ? <div className="zl-pane zl-in" key="ci"><ZrCite /></div> : tab === 'adv' ? <div className="zl-pane zl-in" key="ad"><ZrAdvanced /></div> : tab === 'export' ? <div className="zl-pane zl-in" key="ex"><ZrQuickCopy /></div> : <div className="zl-pane zl-in" key="ac">
             <h4 className="zl-ph">{tr('zlAccount')}</h4>
             {acct ? (
               <>
