@@ -41,6 +41,25 @@ function fmtSize(n: number) {
   return (n / 1048576).toFixed(1) + ' MB'
 }
 
+function kindOf(ext: string) {
+  if (ext === 'docx' || ext === 'doc' || ext === 'odt' || ext === 'rtf') return 'docx'
+  if (ext === 'xlsx' || ext === 'xls' || ext === 'csv' || ext === 'ods') return 'xlsx'
+  if (ext === 'pptx' || ext === 'ppt' || ext === 'odp') return 'pptx'
+  if (ext === 'pdf') return 'pdf'
+  return 'x'
+}
+
+function rowIcon(name: string): string {
+  try {
+    const rows = Array.from(document.querySelectorAll('.zs-file')) as HTMLElement[]
+    const row = rows.find((r) => (r.textContent || '').indexOf(name) >= 0)
+    const el = row ? row.querySelector('svg,img') : null
+    return el ? el.outerHTML : ''
+  } catch {
+    return ''
+  }
+}
+
 async function inflate(d: Uint8Array): Promise<Uint8Array> {
   const DS = (window as any).DecompressionStream
   if (!DS) throw new Error('no DecompressionStream')
@@ -190,6 +209,8 @@ export default function ZoPreview({ f, read, onOpen, onClose }: { f: any; read: 
 
   const name = String(f.name || '')
   const ext = String(f.fileType || name.split('.').pop() || '').toLowerCase()
+  const kind = kindOf(ext)
+  const [ico] = useState(() => rowIcon(name))
 
   useEffect(() => {
     const id = requestAnimationFrame(() => requestAnimationFrame(() => setOn(true)))
@@ -233,24 +254,34 @@ export default function ZoPreview({ f, read, onOpen, onClose }: { f: any; read: 
     when = '-'
   }
   const place = f.zsPath ? String(f.zsPath).replace(/\/[^/]*$/, '') : NATIVE_DIR
-  const sub = [fmtSize(Number(f.size)), when, place].join(' · ')
+  const cols = pv && pv.t === 'sheet' ? pv.rows.reduce((m, r) => Math.max(m, r.length), 1) : 0
+  const colName = (i: number) => String.fromCharCode(65 + i)
 
   return (
     <div className={'zo-pv-back' + (on ? ' in' : '')} onClick={close}>
-      <div className="zo-pv" role="dialog" aria-modal="true" style={{ background: th.bg, color: th.fg }} onClick={(e) => e.stopPropagation()}>
-        <div className="zo-pv-head">
-          <span className="zo-pv-badge">{ext.toUpperCase()}</span>
-          <div className="zo-pv-name" dir="auto">{name}</div>
+      <div className={'zo-pv f-' + kind} role="dialog" aria-modal="true" style={{ background: th.bg, color: th.fg }} onClick={(e) => e.stopPropagation()}>
+        <div className="zo-pv-hero">
+          <div className="zo-pv-ico">
+            {ico ? <span dangerouslySetInnerHTML={{ __html: ico }} /> : <b>{ext.toUpperCase().slice(0, 4)}</b>}
+          </div>
+          <div className="zo-pv-ht">
+            <div className="zo-pv-name" dir="auto">{name}</div>
+            <div className="zo-pv-chips" dir="ltr">
+              <span>{fmtSize(Number(f.size))}</span>
+              <span>{when}</span>
+              <span>{place}</span>
+            </div>
+          </div>
+          <button type="button" className="zo-pv-x" aria-label={tr('pvCancel')} onClick={close}>×</button>
         </div>
-        <div className="zo-pv-sub" dir="ltr">{sub}</div>
         <div className="zo-pv-body">
           {pv === null && <div className="zo-pv-msg">{tr('pvLoading')}</div>}
           {pv && pv.t === 'none' && <div className="zo-pv-msg">{tr('pvNoPrev')}</div>}
           {pv && pv.t === 'doc' && (
-            <div className="zo-pv-paper">
+            <div className="zo-pv-pg">
               {pv.b.map((b, i) =>
                 b.k === 'p' ? (
-                  <p key={i} dir="auto" className={b.l ? 'h' + b.l : ''}>{b.s}</p>
+                  <p key={i} dir="auto" className={b.l ? 'h' + b.l : i === 0 && b.s.length < 90 ? 'h1' : ''}>{b.s}</p>
                 ) : (
                   <table key={i}>
                     <tbody>
@@ -268,13 +299,22 @@ export default function ZoPreview({ f, read, onOpen, onClose }: { f: any; read: 
             </div>
           )}
           {pv && pv.t === 'sheet' && (
-            <div className="zo-pv-sheet">
+            <div className="zo-pv-xs">
               <table>
+                <thead>
+                  <tr>
+                    <th />
+                    {Array.from({ length: cols }, (_, i) => (
+                      <th key={i}>{colName(i)}</th>
+                    ))}
+                  </tr>
+                </thead>
                 <tbody>
                   {pv.rows.map((r, j) => (
                     <tr key={j}>
-                      {r.map((c, k) => (
-                        <td key={k} dir="auto">{c}</td>
+                      <th className="rn">{j + 1}</th>
+                      {Array.from({ length: cols }, (_, k) => (
+                        <td key={k} dir="auto">{r[k] || ''}</td>
                       ))}
                     </tr>
                   ))}
@@ -282,15 +322,18 @@ export default function ZoPreview({ f, read, onOpen, onClose }: { f: any; read: 
               </table>
             </div>
           )}
-          {pv && pv.t === 'slides' &&
-            pv.s.map((ls, i) => (
-              <div className="zo-pv-slide" key={i}>
-                <span className="zo-pv-n">{i + 1}</span>
-                {ls.map((l, j) => (
-                  <div key={j} dir="auto" className={j === 0 ? 't' : ''}>{l}</div>
-                ))}
-              </div>
-            ))}
+          {pv && pv.t === 'slides' && (
+            <div className="zo-pv-sls">
+              {pv.s.map((ls, i) => (
+                <div className="zo-pv-sl" key={i}>
+                  <span className="zo-pv-sn">{i + 1}</span>
+                  {ls.slice(0, 8).map((l, j) => (
+                    <div key={j} dir="auto" className={j === 0 ? 'st' : 'sx'}>{l}</div>
+                  ))}
+                </div>
+              ))}
+            </div>
+          )}
         </div>
         <div className="zo-pv-act">
           <button type="button" className="zo-pv-cancel" onClick={close}>{tr('pvCancel')}</button>
