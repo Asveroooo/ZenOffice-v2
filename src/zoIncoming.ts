@@ -32,8 +32,10 @@ export function zoWatchIncoming(navigate: (to: string) => void): () => void {
   run()
   document.addEventListener('visibilitychange', onVis)
   window.addEventListener('focus', run)
+  window.addEventListener('zo-incoming', run)
   return () => {
     document.removeEventListener('visibilitychange', onVis)
     window.removeEventListener('focus', run)
+    window.removeEventListener('zo-incoming', run)
   }
 }
