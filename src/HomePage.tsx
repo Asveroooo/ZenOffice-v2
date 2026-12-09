@@ -3,7 +3,6 @@ import { ensureLocCss } from './zsLoc'
 import zoLogo from './zoLogoData'
 import './zoLayout'
 import { zoShareDialog } from './zoShare'
-import { zoTypesFor, convertFile } from './zoConvert'
 import { ZoClock, zoFmtStamp } from './ZoClock'
 import { NATIVE_DIR as ZS_NDIR } from './nativeFiles'
 import { zsToast } from './zsToast'
@@ -425,7 +424,7 @@ export function HomePage(props: { navigate: (to: string) => void }) {
       else if ('buffer' in f) buffer = f.buffer
       else buffer = await readFileBuffer(f.handle)
       const ft = String(f.fileType || 'docx').toLowerCase()
-      zoShareDialog({ name: f.name, ext: ft, types: zoTypesFor(ft), getBuffer: async (fmt) => (fmt === ft ? buffer : convertFile(buffer, ft, fmt)) })
+      zoShareDialog({ name: f.name, ext: ft, types: [{ ext: ft, label: ft.toUpperCase() }], getBuffer: async () => buffer })
     } catch (e) {
       setError(tr('openFileFail') + ((e as Error)?.message || e))
     }
