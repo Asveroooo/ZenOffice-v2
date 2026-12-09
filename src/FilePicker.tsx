@@ -7,10 +7,10 @@ import { deletePath, hasAllFiles, listDir, searchFiles, makeDir, readPath, renam
 import { openFileObject, pickLocalFileSystem } from './newDoc'
 
 const FILTERS: { k: string; label: string; exts: string[] }[] = [
-  { k: 'office', get label() { return tr('fl_office') }, exts: ['docx', 'doc', 'odt', 'rtf', 'xlsx', 'xls', 'ods', 'csv', 'pptx', 'ppt', 'odp', 'pdf'] },
-  { k: 'word', get label() { return tr('fl_word') }, exts: ['docx', 'doc', 'odt', 'rtf'] },
-  { k: 'cell', get label() { return tr('fl_cell') }, exts: ['xlsx', 'xls', 'ods', 'csv'] },
-  { k: 'slide', get label() { return tr('fl_slide') }, exts: ['pptx', 'ppt', 'odp'] },
+  { k: 'office', get label() { return tr('fl_office') }, exts: ['docx', 'doc', 'odt', 'rtf', 'xlsx', 'xls', 'ods', 'csv', 'pptx', 'ppt', 'odp', 'pdf', /* ZFP-1 */ 'dotx', 'ott', 'potx', 'xltx'] },
+  { k: 'word', get label() { return tr('fl_word') }, exts: ['docx', 'doc', 'odt', 'rtf', /* ZFP-1 */ 'dotx', 'ott'] },
+  { k: 'cell', get label() { return tr('fl_cell') }, exts: ['xlsx', 'xls', 'ods', 'csv', /* ZFP-1 */ 'xltx'] },
+  { k: 'slide', get label() { return tr('fl_slide') }, exts: ['pptx', 'ppt', 'odp', /* ZFP-1 */ 'potx'] },
   { k: 'pdf', get label() { return tr('fl_pdf') }, exts: ['pdf'] },
   { k: 'all', get label() { return tr('fl_all') }, exts: [] }
 ]
@@ -107,7 +107,7 @@ function acceptExts(accept: string): string[] {
 }
 
 const IMG_EXTS = new Set(['png', 'jpg', 'jpeg', 'gif', 'bmp', 'webp', 'heic', 'heif'])
-const OFFICE_EXTS = new Set(['docx', 'doc', 'odt', 'rtf', 'xlsx', 'xls', 'ods', 'csv', 'pptx', 'ppt', 'odp', 'pdf'])
+const OFFICE_EXTS = new Set(['docx', 'doc', 'odt', 'rtf', 'xlsx', 'xls', 'ods', 'csv', 'pptx', 'ppt', 'odp', 'pdf', /* ZFP-1 */ 'dotx', 'ott', 'potx', 'xltx'])
 const thumbCache = new Map<string, string>()
 const thumbQueue: Array<() => void> = []
 let thumbBusy = 0
