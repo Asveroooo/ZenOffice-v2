@@ -2263,10 +2263,9 @@ html:not([data-zo-layout="split"]):not([data-zo-layout="bento"]):not([data-zo-la
 .zo-pvset-t{display:flex;flex-direction:column;gap:3px;font-size:14px;min-width:0}
 .zo-pvset-t span{font-size:12px;opacity:.6}
 .zo-sw{position:relative;flex:none;width:44px;height:24px;border-radius:12px;border:0;padding:0;background:rgba(128,128,128,.4);cursor:pointer;transition:background .2s ease}
-.zo-sw i{position:absolute;top:2px;inset-inline-start:2px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s ease}
+.zo-sw i{position:absolute;top:2px;inset-inline-start:2px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:inset-inline-start .2s cubic-bezier(.2,.8,.2,1)}
 .zo-sw.on{background:var(--accent,#e85d4c)}
-.zo-sw.on i{transform:translateX(20px)}
-[dir="rtl"] .zo-sw.on i{transform:translateX(-20px)}
+.zo-sw.on i{inset-inline-start:22px}
 
 /* ZO-PV2 */
 .zo-pv{width:min(920px,94vw);height:min(86vh,780px);padding:0;display:flex;flex-direction:column;overflow:hidden}
