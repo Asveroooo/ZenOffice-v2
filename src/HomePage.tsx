@@ -9,6 +9,7 @@ import { zsToast } from './zsToast'
 import { loadRecentPaths, touchRecentPath, forgetRecentPath, type RecentPathItem } from './recentPath'
 import { readPath as zsReadPath } from './nativeFiles'
 import { zoWatchIncoming } from './zoIncoming'
+import { zoDragProps } from './zoDrag'
 import { useEffect as zoUseEffect, useRef as zoUseRef } from 'react'
 import { loadRecentLog, touchRecent, forgetRecent, renameRecent, seedRecentLog, type RecentLogItem } from './recentLog'
 import type { CSSProperties as ZsCSS } from 'react'
@@ -768,7 +769,7 @@ export function HomePage(props: { navigate: (to: string) => void }) {
                 listShown.map((f, i) => (
                   <ZsFrag key={f.name}>
                   {groupOn && (i === 0 || grp(listShown[i - 1]) !== grp(f)) && <div className="zs-group">{grp(f)}</div>}
-                  <div className={`zs-file${f.name === leaving ? ' zs-leave' : ''}`} style={{ '--i': Math.min(i, 14) } as ZsCSS} role="button" tabIndex={0} onClick={() => (pvEnabled() ? setPv(f) : void ('native' in f ? openNative(f) : openWorkspaceFile(f)))}>
+                  <div className={`zs-file${f.name === leaving ? ' zs-leave' : ''}`} style={{ '--i': Math.min(i, 14) } as ZsCSS} role="button" tabIndex={0} {...zoDragProps(f, async () => (f.zsPath ? zsReadPath(f.zsPath) : readNativeFile(f.name)))} onClick={() => (pvEnabled() ? setPv(f) : void ('native' in f ? openNative(f) : openWorkspaceFile(f)))}>
                     <span className={`zs-ficon ${kindOf(f.fileType)}`}>
                       <FormaIcon kind={kindFromCls(kindOf(f.fileType))} size={24} />
                     </span>
