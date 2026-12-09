@@ -34,8 +34,8 @@ function extOf(n: string): string {
 }
 
 function kindCls(ext: string): 'word' | 'cell' | 'slide' | 'pdf' {
-  if (ext === 'xlsx' || ext === 'xls' || ext === 'ods' || ext === 'csv') return 'cell'
-  if (ext === 'pptx' || ext === 'ppt' || ext === 'odp') return 'slide'
+  if (ext === 'xlsx' || ext === 'xltx' || ext === 'ots' /* ZFP-2 */ || ext === 'xls' || ext === 'ods' || ext === 'csv') return 'cell'
+  if (ext === 'pptx' || ext === 'ppt' || ext === 'odp' || ext === 'potx' || ext === 'otp' || ext === 'ppsx' || ext === 'pps' /* ZFP-2 */) return 'slide'
   if (ext === 'pdf') return 'pdf'
   return 'word'
 }
