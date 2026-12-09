@@ -79,8 +79,8 @@ export function kindFromCls(cls: string): FormaKind {
 
 export function kindFromName(name: string): FormaKind {
   const ext = (name.split('.').pop() || '').toLowerCase()
-  if (ext === 'xlsx' || ext === 'xls' || ext === 'ods' || ext === 'csv') return 'xlsx'
-  if (ext === 'pptx' || ext === 'ppt' || ext === 'odp') return 'pptx'
+  if (ext === 'xlsx' || ext === 'xls' || ext === 'ods' || ext === 'csv' || ext === 'xltx' || ext === 'ots') return 'xlsx' // ZICON-2
+  if (ext === 'pptx' || ext === 'ppt' || ext === 'odp' || ext === 'potx' || ext === 'otp' || ext === 'ppsx' || ext === 'pps') return 'pptx'
   if (ext === 'pdf') return 'pdf'
   return 'docx'
 }
