@@ -1,6 +1,29 @@
 <!doctype html>
 <html lang="en">
   <head>
+<script>/*ZM-ITER*/(function(){try{
+var g=typeof globalThis!=='undefined'?globalThis:window;
+var IP=Object.getPrototypeOf(Object.getPrototypeOf([][Symbol.iterator]()));
+var I=g.Iterator;
+if(typeof I==='undefined'){
+I=function Iterator(){};
+I.prototype=IP;
+Object.defineProperty(g,'Iterator',{value:I,writable:true,configurable:true});
+}
+function d(n,f){if(typeof IP[n]!=='function')Object.defineProperty(IP,n,{value:f,writable:true,configurable:true});}
+d('map',function(f){var it=this;return(function*(){var i=0;for(var v of it)yield f(v,i++);})();});
+d('filter',function(f){var it=this;return(function*(){var i=0;for(var v of it)if(f(v,i++))yield v;})();});
+d('take',function(n){var it=this;n=+n;return(function*(){if(!(n>0))return;var i=0;for(var v of it){yield v;if(++i>=n)return;}})();});
+d('drop',function(n){var it=this;n=+n;return(function*(){var i=0;for(var v of it){if(i++<n)continue;yield v;}})();});
+d('flatMap',function(f){var it=this;return(function*(){var i=0;for(var v of it){for(var w of f(v,i++))yield w;}})();});
+d('reduce',function(f){var a=arguments,first=a.length<2,acc=a[1],i=0;for(var v of this){if(first){acc=v;first=false;}else acc=f(acc,v,i);i++;}if(first)throw new TypeError('Reduce of empty iterator with no initial value');return acc;});
+d('toArray',function(){var r=[];for(var v of this)r.push(v);return r;});
+d('forEach',function(f){var i=0;for(var v of this)f(v,i++);});
+d('some',function(f){var i=0;for(var v of this)if(f(v,i++))return true;return false;});
+d('every',function(f){var i=0;for(var v of this)if(!f(v,i++))return false;return true;});
+d('find',function(f){var i=0;for(var v of this)if(f(v,i++))return v;});
+if(typeof I.from!=='function')Object.defineProperty(I,'from',{value:function(o){var it=typeof o[Symbol.iterator]==='function'?o[Symbol.iterator]():o;if(it instanceof I)return it;return(function*(){for(var r=it.next();!r.done;r=it.next())yield r.value;})();},writable:true,configurable:true});
+}catch(e){}})();</script>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
