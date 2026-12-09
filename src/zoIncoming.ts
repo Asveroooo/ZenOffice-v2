@@ -1,7 +1,7 @@
 import { openFileObject } from './newDoc'
 
 // ZO-INCOMING: ambil file yang dikirim Android (Buka dengan / Share) lalu buka sebagai tab
-const OK = ['docx', 'xlsx', 'pptx', 'pdf', 'doc', 'odt', 'ott', 'dotx', 'potx'] // ZDOC-1 ZPOTX-1
+const OK = ['docx', 'xlsx', 'pptx', 'pdf', 'doc', 'odt', 'ott', 'dotx', 'potx', 'xltx'] // ZDOC-1 ZPOTX-1 ZXLTX-1
 let busy = false
 
 async function check(navigate: (to: string) => void) {

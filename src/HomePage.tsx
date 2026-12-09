@@ -80,8 +80,8 @@ function Ico(props: { d: string }) {
 }
 
 function kindOf(ft: string): Exclude<Kind, 'all'> {
-  if (ft === 'xlsx' || ft === 'xls' || ft === 'ods') return 'cell'
-  if (ft === 'pptx' || ft === 'ppt' || ft === 'odp') return 'slide'
+  if (ft === 'xlsx' || ft === 'xltx' || ft === 'ots' || ft === 'xls' || ft === 'ods') return 'cell'
+  if (ft === 'pptx' || ft === 'ppt' || ft === 'odp' || ft === 'potx' || ft === 'otp' || ft === 'ppsx' || ft === 'pps' /* ZICON-1 */) return 'slide'
   if (ft === 'pdf') return 'pdf'
   return 'word'
 }

@@ -11,8 +11,8 @@ type Row = { name: string; path?: string; t: number; star: boolean }
 
 function kindOf(name: string): FormaKind {
   const e = (name.split('.').pop() || '').toLowerCase()
-  if (['xlsx', 'xls', 'ods', 'csv'].includes(e)) return 'xlsx' as FormaKind
-  if (['pptx', 'ppt', 'odp'].includes(e)) return 'pptx' as FormaKind
+  if (['xlsx', 'xltx', 'ots', 'xls', 'ods', 'csv'].includes(e)) return 'xlsx' as FormaKind
+  if (['pptx', 'ppt', 'odp', 'potx', 'otp', 'ppsx', 'pps' /* ZICON-1 */].includes(e)) return 'pptx' as FormaKind
   if (e === 'pdf') return 'pdf' as FormaKind
   return 'docx' as FormaKind
 }
