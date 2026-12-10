@@ -1,5 +1,6 @@
 // TX58
 const P: Record<string, string> = {
+  "boundsToggle": "Límites del texto",
   "hmRecent": "Archivos recientes",
   "hmViewAll": "Ver todo",
   "hmEmpty": "No hay archivos recientes",

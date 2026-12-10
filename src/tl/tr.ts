@@ -1,5 +1,6 @@
 // TX60
 const P: Record<string, string> = {
+  "boundsToggle": "Metin sınırları",
   "hmRecent": "Son dosyalar",
   "hmViewAll": "Tümünü göster",
   "hmEmpty": "Son dosya yok",

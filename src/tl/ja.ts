@@ -1,5 +1,6 @@
 // TX60
 const P: Record<string, string> = {
+  "boundsToggle": "テキストの境界",
   "hmRecent": "最近のファイル",
   "hmViewAll": "すべて表示",
   "hmEmpty": "最近のファイルはありません",

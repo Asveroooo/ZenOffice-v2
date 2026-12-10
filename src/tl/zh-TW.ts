@@ -1,5 +1,6 @@
 // TX62
 const P: Record<string, string> = {
+  "boundsToggle": "文字邊界",
   "hmRecent": "最近檔案",
   "hmViewAll": "檢視全部",
   "hmEmpty": "尚無最近檔案",

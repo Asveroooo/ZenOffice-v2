@@ -1,5 +1,6 @@
 // TX58
 const P: Record<string, string> = {
+  "boundsToggle": "Sempadan teks",
   "hmRecent": "Fail terkini",
   "hmViewAll": "Lihat semua",
   "hmEmpty": "Tiada fail terkini",

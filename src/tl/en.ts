@@ -1,5 +1,6 @@
 // TX57
 const P: Record<string, string> = {
+  "boundsToggle": "Text boundaries",
   "hmRecent": "Recent files",
   "hmViewAll": "View all",
   "hmEmpty": "No recent files",
