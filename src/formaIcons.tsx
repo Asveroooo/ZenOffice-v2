@@ -1,6 +1,6 @@
 import * as React from 'react'
 
-export type FormaKind = 'docx' | 'xlsx' | 'pptx' | 'pdf' | 'ref' | 'md'
+export type FormaKind = 'docx' | 'xlsx' | 'pptx' | 'pdf' | 'ref' | 'md' | 'web'
 
 export function FormaIcon({ kind, size = 24, style }: { kind: FormaKind; size?: number; style?: React.CSSProperties }) {
   const p = { viewBox: '0 0 100 100', width: size, height: size, style, 'aria-hidden': true as const }
@@ -43,6 +43,15 @@ export function FormaIcon({ kind, size = 24, style }: { kind: FormaKind; size?: 
         <rect x="13" y="34" width="39" height="43" rx="9" fill="#6D3FD1" />
         <path d="M25 66V49l7 9 7-9v17" fill="none" stroke="white" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
         <circle cx="75" cy="75" r="9" fill="#A77BF0" />
+      </svg>
+    )
+  if (kind === 'web')
+    return (
+      <svg {...p}>
+        <circle cx="48" cy="48" r="34" fill="#BFE3FF" />
+        <ellipse cx="48" cy="48" rx="15" ry="34" fill="none" stroke="#1D8FD8" strokeWidth="4" />
+        <path d="M14 48h68M20 30h56M20 66h56" stroke="#1D8FD8" strokeWidth="4" strokeLinecap="round" />
+        <circle cx="48" cy="48" r="34" fill="none" stroke="#0E7CC4" strokeWidth="5" />
       </svg>
     )
   if (kind === 'ref')
