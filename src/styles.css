@@ -2388,3 +2388,20 @@ html:not([data-zo-layout="split"]):not([data-zo-layout="bento"]):not([data-zo-la
 
 /* ZB-4: menu sidebar sedikit lebih lega (tinggi 34, jarak 4) */
 @media(min-width:1001px){.zs-side .zs-nav{gap:4px}.zs-side .zs-nav button{padding-top:8px;padding-bottom:8px}}
+
+/* ZB-5: bilah tab di dalam ZenBrowse (properti logis, ikut RTL) */
+.zb-tabrow{display:flex;align-items:center;gap:4px;padding:6px 12px 0;flex:none}
+.zb-tabs{flex:1;min-width:0;display:flex;align-items:center;gap:4px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+.zb-tabs::-webkit-scrollbar{display:none}
+.zb-tab{flex:none;display:flex;align-items:center;gap:8px;height:34px;min-width:110px;max-width:200px;padding-inline:12px 6px;border-radius:10px;cursor:pointer;color:inherit;opacity:.75;overflow:hidden;box-sizing:border-box;transition:max-width .2s ease,min-width .2s ease,padding .2s ease,opacity .2s ease,background .15s ease;animation:zb-tab-in .22s ease backwards}
+.zb-tab:hover{background:color-mix(in srgb,currentColor 6%,transparent);opacity:1}
+.zb-tab.on{opacity:1;background:color-mix(in srgb,#0ea5e9 14%,transparent)}
+.zb-tab.closing{min-width:0;max-width:0;padding-inline:0;opacity:0;pointer-events:none}
+@keyframes zb-tab-in{from{opacity:0;transform:translateY(6px) scale(.94)}to{opacity:1;transform:none}}
+.zb-tt{flex:1;min-width:0;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zb-dot{width:8px;height:8px;margin:1px;border-radius:50%;background:#0ea5e9;opacity:.7;flex:none}
+.zb-spin{width:10px;height:10px;box-sizing:border-box;border-radius:50%;border:2px solid #0ea5e9;border-top-color:transparent;flex:none;animation:zb-rot .8s linear infinite}
+@keyframes zb-rot{to{transform:rotate(360deg)}}
+.zb-x{width:22px;height:22px;flex:none;border:0;border-radius:50%;background:transparent;color:inherit;display:grid;place-items:center;cursor:pointer;opacity:.6;transition:background .15s ease,opacity .15s ease}
+.zb-x:hover{opacity:1;background:color-mix(in srgb,currentColor 12%,transparent)}
+.zb-plus{flex:none}
