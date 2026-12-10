@@ -2382,3 +2382,6 @@ html:not([data-zo-layout="split"]):not([data-zo-layout="bento"]):not([data-zo-la
 .zs-side::-webkit-scrollbar{display:none}
 .zs-side>*{flex-shrink:0}
 @media(max-height:900px){.zs-side{gap:14px;padding-top:16px;padding-bottom:16px}.zs-nav{gap:2px}}
+
+/* ZB-3: tombol menu sidebar lebih rapat (tinggi 36 jadi 32) */
+@media(min-width:1001px){.zs-side .zs-nav button{padding-top:7px;padding-bottom:7px}}
