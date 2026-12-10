@@ -2385,3 +2385,6 @@ html:not([data-zo-layout="split"]):not([data-zo-layout="bento"]):not([data-zo-la
 
 /* ZB-3: tombol menu sidebar lebih rapat (tinggi 36 jadi 32) */
 @media(min-width:1001px){.zs-side .zs-nav button{padding-top:7px;padding-bottom:7px}}
+
+/* ZB-4: menu sidebar sedikit lebih lega (tinggi 34, jarak 4) */
+@media(min-width:1001px){.zs-side .zs-nav{gap:4px}.zs-side .zs-nav button{padding-top:8px;padding-bottom:8px}}
