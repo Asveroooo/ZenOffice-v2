@@ -679,3 +679,28 @@ html[data-zbidi="off"] [dir="auto"]{direction:inherit;unicode-bidi:normal}
 .zg-act{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
 .zg-act .zg-pri{background:#3b6ee6;color:#fff;border-color:#3b6ee6}
 .zg-ov .zr-dm{margin:10px 0 0}
+
+/* ZSTYGEN6: bagian, pencacah, dan baris saklar dialog Buat gaya */
+.zg-sec{margin:18px 0 2px;padding-top:10px;border-top:1px solid rgba(128,128,128,.3);font-size:13px;font-weight:600;letter-spacing:.02em;opacity:.9}
+.zg-sw-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0 0}
+.zg-sw-t{flex:1 1 auto;min-width:0;font-size:13px;opacity:.85}
+.zg-num{display:flex;align-items:center;gap:4px;flex:none}
+.zg-num button{width:32px;height:32px;padding:0;border:1px solid rgba(128,128,128,.45);border-radius:8px;background:transparent;color:inherit;font:inherit;font-size:18px;line-height:1;cursor:pointer;transition:transform .12s,opacity .15s}
+.zg-num button:active:not(:disabled){transform:scale(.92)}
+.zg-num button:disabled{opacity:.35;cursor:default}
+.zg-num span{min-width:28px;text-align:center;font-variant-numeric:tabular-nums}
+
+/* ZSTYGEN7: bagian dialog Buat gaya berupa lipatan */
+.zg-sh{display:flex;width:100%;align-items:center;justify-content:space-between;margin:8px 0 0;padding:11px 2px;border:0;border-top:1px solid rgba(128,128,128,.3);background:transparent;color:inherit;font:inherit;font-size:13px;font-weight:600;cursor:pointer;text-align:start}
+.zg-sh::after{content:"\203A";font-size:18px;line-height:1;opacity:.7;transition:transform .2s ease}
+.zg-sh.on::after{transform:rotate(90deg)}
+.zg-ov .zg-lb{margin:8px 0 4px}
+.zg-sw-row{margin:8px 0 0}
+@media (prefers-reduced-motion:reduce){.zg-sh::after{transition:none}}
+
+/* ZSTYGEN8: animasi buka-tutup lipatan */
+.zg-bd{display:grid;grid-template-rows:0fr;transition:grid-template-rows .26s cubic-bezier(.2,.8,.25,1)}
+.zg-bd.on{grid-template-rows:1fr}
+.zg-bi{min-height:0;overflow:hidden;opacity:0;visibility:hidden;transition:opacity .2s ease,visibility 0s .26s}
+.zg-bd.on .zg-bi{opacity:1;visibility:visible;transition:opacity .22s ease .06s,visibility 0s}
+@media (prefers-reduced-motion:reduce){.zg-bd,.zg-bi,.zg-bd.on .zg-bi{transition:none}}
