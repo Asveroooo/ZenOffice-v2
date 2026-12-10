@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { HomePage } from './HomePage'
 import { RefSwitch } from './RefSwitch' // ZUI-2
 import { MdPage } from './MdPage'
+import { BrowsePage } from './BrowsePage'
 import { NewMenu } from './NewMenu'
 import { HamburgerMenu } from './HamburgerMenu'
 import { ZenSettings, type SettingsSection } from './ZenSettings'
@@ -32,6 +33,7 @@ export default function App() {
   const [active, setActive] = useState('home')
   const [refOpen, setRefOpen] = useState(false)
   const [mdOpen, setMdOpen] = useState(false)
+  const [zbOpen, setZbOpen] = useState(false)
   const [theme, setTheme] = useState<Theme>(getInitialTheme)
   const [saving, setSaving] = useState(false)
   const [menu, setMenu] = useState<{ left: number; bottom: number } | null>(null)
@@ -143,6 +145,11 @@ export default function App() {
     if (to === '/md') {
       setMdOpen(true)
       setActive('md')
+      return
+    }
+    if (to === '/web') {
+      setZbOpen(true)
+      setActive('web')
       return
     }
     if (to === '/ref') {
@@ -311,6 +318,23 @@ export default function App() {
               </button>
             </div>
           ))}
+          {zbOpen && (
+            <div className={`tab${active === 'web' ? ' on' : ''}`} onClick={() => setActive('web')}>
+              <FormaIcon kind="web" size={16} style={{ flex: 'none', marginRight: 6 }} />
+              <span className="name">{tr('zbT')}</span>
+              <button
+                type="button"
+                className="x"
+                onClick={(e) => {
+                  e.stopPropagation()
+                  setZbOpen(false)
+                  if (active === 'web') setActive('home')
+                }}
+              >
+                ✕
+              </button>
+            </div>
+          )}
           {mdOpen && (
             <div className={`tab${active === 'md' ? ' on' : ''}`} onClick={() => setActive('md')}>
               <FormaIcon kind="md" size={16} style={{ flex: 'none', marginRight: 6 }} />
@@ -375,6 +399,7 @@ export default function App() {
           <HomePage navigate={navigate} />
         </div>
         <div className={`view${active === 'md' ? ' on' : ''}`}>{mdOpen && <MdPage />}</div>
+        <div className={`view${active === 'web' ? ' on' : ''}`}>{zbOpen && <BrowsePage active={active === 'web'} />}</div>
         <div className={`view${active === 'ref' ? ' on' : ''}`}>{refOpen && <RefSwitch navigate={navigate} />}</div>
         {tabs.map((tb) => (
           <div key={tb.id} className={`view ed${active === tb.id ? ' on' : ''}`}>

@@ -595,6 +595,10 @@ export function HomePage(props: { navigate: (to: string) => void }) {
                   <FormaIcon kind="md" size={20} />
                   {tr('mdT')}
                 </button>
+                <button type="button" onClick={() => navigate('/web')}>
+                  <FormaIcon kind="web" size={20} />
+                  {tr('zbT')}
+                </button>
             </nav>
           </div>
           <div className="zs-side-bottom">
@@ -670,6 +674,13 @@ export function HomePage(props: { navigate: (to: string) => void }) {
               </span>
               <strong>{tr('mdT')}</strong>
               <small>{tr('mdD')}</small>
+            </button>
+            <button type="button" className="zs-tool" onClick={() => navigate('/web')}>
+              <span className="zs-tile web">
+                <FormaIcon kind="web" size={26} />
+              </span>
+              <strong>{tr('zbT')}</strong>
+              <small>{tr('zbD')}</small>
             </button>
           </section>
 
