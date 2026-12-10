@@ -675,13 +675,6 @@ export function HomePage(props: { navigate: (to: string) => void }) {
               <strong>{tr('mdT')}</strong>
               <small>{tr('mdD')}</small>
             </button>
-            <button type="button" className="zs-tool" onClick={() => navigate('/web')}>
-              <span className="zs-tile web">
-                <FormaIcon kind="web" size={26} />
-              </span>
-              <strong>{tr('zbT')}</strong>
-              <small>{tr('zbD')}</small>
-            </button>
           </section>
 
           <div className="zs-lower">
