@@ -2376,3 +2376,9 @@ html:not([data-zo-layout="split"]):not([data-zo-layout="bento"]):not([data-zo-la
 .zb-body{flex:1;min-height:0;position:relative}
 [dir="rtl"] .zb-flip svg{transform:scaleX(-1)}
 [dir="rtl"] .zb-prog i{animation-name:zb-run-rtl;margin-inline-start:auto}
+
+/* ZB-2: sidebar bisa digulir, bagian bawah (penyimpanan, profil) tidak terpotong */
+.zs-side{overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+.zs-side::-webkit-scrollbar{display:none}
+.zs-side>*{flex-shrink:0}
+@media(max-height:900px){.zs-side{gap:14px;padding-top:16px;padding-bottom:16px}.zs-nav{gap:2px}}
