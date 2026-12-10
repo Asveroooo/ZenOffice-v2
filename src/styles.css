@@ -2405,3 +2405,6 @@ html:not([data-zo-layout="split"]):not([data-zo-layout="bento"]):not([data-zo-la
 .zb-x{width:22px;height:22px;flex:none;border:0;border-radius:50%;background:transparent;color:inherit;display:grid;place-items:center;cursor:pointer;opacity:.6;transition:background .15s ease,opacity .15s ease}
 .zb-x:hover{opacity:1;background:color-mix(in srgb,currentColor 12%,transparent)}
 .zb-plus{flex:none}
+
+/* ZB-6 */
+.zb-tabs{flex:0 1 auto}
