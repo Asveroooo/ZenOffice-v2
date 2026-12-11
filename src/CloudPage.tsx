@@ -22,6 +22,27 @@ function extOf(n: string): string {
   return i < 0 ? '' : n.slice(i + 1).toLowerCase()
 }
 
+// ZCLOUD-9
+const IC_DOC = (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
+    <path d="M14 3v5h5M9 13h6M9 17h6" />
+  </svg>
+)
+const IC_DIR = (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+  </svg>
+)
+
+function fmtDate(ms: number): string {
+  return ms > 0 ? new Date(ms).toLocaleDateString(tr('dateLoc'), { day: 'numeric', month: 'short', year: 'numeric' }) : '—'
+}
+
+function fmtTime(ms: number): string {
+  return ms > 0 ? new Date(ms).toLocaleTimeString(tr('dateLoc'), { hour: '2-digit', minute: '2-digit' }) : '—'
+}
+
 export function CloudPage({ navigate }: { navigate: (to: string) => void }) {
   useTx()
   const ok = nativeFilesOk()
@@ -163,18 +184,34 @@ export function CloudPage({ navigate }: { navigate: (to: string) => void }) {
           {items.length === 0 && !busy ? (
             <div className="trash-empty">{tr('cloudEmpty')}</div>
           ) : (
+            <>
+            <div className="cloud-head" aria-hidden="true">
+              <span />
+              <span>{tr('cloudColName')}</span>
+              <span className="cloud-ty">{tr('cloudColType')}</span>
+              <span>{tr('cloudColDate')}</span>
+              <span>{tr('cloudColTime')}</span>
+            </div>
             <ul className="trash-list">
-              {items.map((en) => {
+              {items.map((en, i) => {
                 const off = !en.dir && !OPENABLE.has(extOf(en.name))
                 return (
-                  <li key={en.id} className={'trash-item cloud-item' + (off ? ' off' : '')} onClick={() => !off && pick(en)}>
-                    <div className="tn">
-                      <b>{(en.dir ? '📁 ' : '📄 ') + en.name}</b>
-                    </div>
+                  <li
+                    key={en.id}
+                    className={'trash-item cloud-item cloud-row' + (off ? ' off' : '')}
+                    style={{ animationDelay: Math.min(i, 8) * 30 + 'ms' }}
+                    onClick={() => !off && pick(en)}
+                  >
+                    <span className="cloud-ic">{en.dir ? IC_DIR : IC_DOC}</span>
+                    <b className="cloud-nm">{en.name}</b>
+                    <span className="cloud-c cloud-ty">{en.dir ? tr('cloudTypeDir') : extOf(en.name).toUpperCase()}</span>
+                    <span className="cloud-c">{fmtDate(en.mod)}</span>
+                    <span className="cloud-c">{fmtTime(en.mod)}</span>
                   </li>
                 )
               })}
             </ul>
+          </>
           )}
         </>
       )}

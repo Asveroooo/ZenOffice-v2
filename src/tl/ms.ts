@@ -910,5 +910,10 @@ const P: Record<string, string> = {
   "cloudCancel": "Batal",
   "cloudHeld": "Tidak disimpan: {n} berubah di awan. Suntingan anda masih ada di sini.",
   "cloudNoCheck": "Disimpan ke {n}, tetapi perubahan dari tempat lain tidak dapat disemak.",
+  "cloudColName": "Nama",
+  "cloudColType": "Jenis",
+  "cloudColDate": "Tarikh",
+  "cloudColTime": "Masa",
+  "cloudTypeDir": "Folder",
 }
 export default P

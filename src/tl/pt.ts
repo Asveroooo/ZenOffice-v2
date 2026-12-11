@@ -910,5 +910,10 @@ const P: Record<string, string> = {
   "cloudCancel": "Cancelar",
   "cloudHeld": "Não salvo: {n} mudou na nuvem. Suas edições continuam aqui.",
   "cloudNoCheck": "Salvo em {n}, mas não foi possível verificar alterações feitas em outro lugar.",
+  "cloudColName": "Nome",
+  "cloudColType": "Tipo",
+  "cloudColDate": "Data",
+  "cloudColTime": "Hora",
+  "cloudTypeDir": "Pasta",
 }
 export default P

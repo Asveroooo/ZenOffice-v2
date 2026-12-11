@@ -2425,3 +2425,15 @@ html:not([data-zo-layout="split"]):not([data-zo-layout="bento"]):not([data-zo-la
 .cloud-crumb button{border:0;background:none;color:inherit;font:inherit;cursor:pointer;padding:4px 6px;border-radius:8px}
 .cloud-crumb button:last-child{font-weight:700}
 .cloud-sec{margin:20px 0 8px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted,#6b7280)}
+
+/* ZCLOUD-9 */
+.cloud-head,.trash-item.cloud-row{display:grid;grid-template-columns:26px minmax(0,1fr) 68px 112px 72px;gap:12px;align-items:center}
+.cloud-head{padding:0 16px;margin:0 0 8px;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted,#6b7280)}
+.trash-item.cloud-row{padding:14px 16px;border-radius:14px;background:var(--soft,#f3f5fa);border:1px solid var(--line,rgba(0,0,0,.08));transition:border-color .15s,background .15s,transform .15s}
+.trash-item.cloud-row:hover{border-color:var(--accent,#e85d4c)}
+.trash-item.cloud-row:active{transform:scale(.99)}
+.trash-item.cloud-row.off:hover{border-color:var(--line,rgba(0,0,0,.08))}
+.cloud-ic{display:grid;place-items:center;color:var(--accent,#e85d4c)}
+.cloud-nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+.cloud-c{font-size:12px;color:var(--muted,#6b7280);white-space:nowrap}
+@media (max-width:640px){.cloud-head,.trash-item.cloud-row{grid-template-columns:26px minmax(0,1fr) 96px 60px}.cloud-ty{display:none}}

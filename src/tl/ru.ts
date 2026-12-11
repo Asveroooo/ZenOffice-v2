@@ -910,5 +910,10 @@ const P: Record<string, string> = {
   "cloudCancel": "Отмена",
   "cloudHeld": "Не сохранено: {n} изменён в облаке. Ваши правки остались здесь.",
   "cloudNoCheck": "Сохранено в {n}, но изменения из других мест проверить не удалось.",
+  "cloudColName": "Имя",
+  "cloudColType": "Тип",
+  "cloudColDate": "Дата",
+  "cloudColTime": "Время",
+  "cloudTypeDir": "Папка",
 }
 export default P

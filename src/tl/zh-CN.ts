@@ -910,5 +910,10 @@ const P: Record<string, string> = {
   "cloudCancel": "取消",
   "cloudHeld": "未保存：{n} 在云端已更改。你的编辑仍保留在这里。",
   "cloudNoCheck": "已保存到 {n}，但无法检查其他地方的更改。",
+  "cloudColName": "名称",
+  "cloudColType": "类型",
+  "cloudColDate": "日期",
+  "cloudColTime": "时间",
+  "cloudTypeDir": "文件夹",
 }
 export default P

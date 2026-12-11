@@ -910,5 +910,10 @@ const P: Record<string, string> = {
   "cloudCancel": "취소",
   "cloudHeld": "저장 안 됨: 클라우드에서 {n}이(가) 변경되었습니다. 편집 내용은 그대로 있습니다.",
   "cloudNoCheck": "{n}에 저장했지만 다른 곳의 변경 사항은 확인하지 못했습니다.",
+  "cloudColName": "이름",
+  "cloudColType": "유형",
+  "cloudColDate": "날짜",
+  "cloudColTime": "시간",
+  "cloudTypeDir": "폴더",
 }
 export default P

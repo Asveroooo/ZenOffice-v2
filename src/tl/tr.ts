@@ -910,5 +910,10 @@ const P: Record<string, string> = {
   "cloudCancel": "İptal",
   "cloudHeld": "Kaydedilmedi: {n} bulutta değişti. Düzenlemeleriniz burada duruyor.",
   "cloudNoCheck": "{n} içine kaydedildi, ancak başka yerlerdeki değişiklikler denetlenemedi.",
+  "cloudColName": "Ad",
+  "cloudColType": "Tür",
+  "cloudColDate": "Tarih",
+  "cloudColTime": "Saat",
+  "cloudTypeDir": "Klasör",
 }
 export default P
