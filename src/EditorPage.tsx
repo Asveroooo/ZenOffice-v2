@@ -188,6 +188,7 @@ export function EditorPage(props: Props) {
         /* nativeLinked: info debug, tidak ditampilkan */
         return
       }
+      if (d.from === 'asc_Save' && nativeFilesOk() && !propsRef.current.doc.handle && !propsRef.current.doc.path && !savedPathRef.current && !savedNameRef.current) return // ZAS-1: autosave tanpa lokasi diam, seperti Word
       propsRef.current.onStatus(propsRef.current.id, tr('saveRequested') + (d.from ? ' (' + d.from + ')' : ''))
       if (savingRef.current) return
       savingRef.current = true
