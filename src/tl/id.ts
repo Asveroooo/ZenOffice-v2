@@ -161,6 +161,8 @@ const P: Record<string, string> = {
   "nativeLinked": "Penyimpanan native tersambung ({how})",
   "saveRequested": "Penyimpanan diminta",
   "autoSaveToggle": "Simpan otomatis",
+  "autoSaveOn": "Aktif",
+  "autoSaveOff": "Mati",
   "editorNotReady": "Editor belum siap",
   "exportedTo": "Diekspor ke {p}",
   "chooseSave": "Pilih lokasi penyimpanan",

@@ -161,6 +161,8 @@ const P: Record<string, string> = {
   "nativeLinked": "Yerel kaydetme bağlandı ({how})",
   "saveRequested": "Kaydetme istendi",
   "autoSaveToggle": "Otomatik kaydet",
+  "autoSaveOn": "Açık",
+  "autoSaveOff": "Kapalı",
   "editorNotReady": "Düzenleyici hazır değil",
   "exportedTo": "{p} konumuna aktarıldı",
   "chooseSave": "Kaydedilecek yeri seçin",

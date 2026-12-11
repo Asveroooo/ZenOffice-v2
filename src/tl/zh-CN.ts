@@ -161,6 +161,8 @@ const P: Record<string, string> = {
   "nativeLinked": "原生保存已连接（{how}）",
   "saveRequested": "已请求保存",
   "autoSaveToggle": "自动保存",
+  "autoSaveOn": "开",
+  "autoSaveOff": "关",
   "editorNotReady": "编辑器尚未就绪",
   "exportedTo": "已导出到 {p}",
   "chooseSave": "选择保存位置",

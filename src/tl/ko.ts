@@ -161,6 +161,8 @@ const P: Record<string, string> = {
   "nativeLinked": "네이티브 저장 연결됨 ({how})",
   "saveRequested": "저장 요청됨",
   "autoSaveToggle": "자동 저장",
+  "autoSaveOn": "켜짐",
+  "autoSaveOff": "꺼짐",
   "editorNotReady": "편집기가 준비되지 않았습니다",
   "exportedTo": "{p}(으)로 내보냈습니다",
   "chooseSave": "저장 위치 선택",

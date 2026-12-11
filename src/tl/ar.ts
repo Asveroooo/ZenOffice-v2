@@ -161,6 +161,8 @@ const P: Record<string, string> = {
   "nativeLinked": "تم ربط الحفظ الأصلي ({how})",
   "saveRequested": "تم طلب الحفظ",
   "autoSaveToggle": "الحفظ التلقائي",
+  "autoSaveOn": "تشغيل",
+  "autoSaveOff": "إيقاف",
   "editorNotReady": "المحرر غير جاهز",
   "exportedTo": "تم التصدير إلى {p}",
   "chooseSave": "اختر مكان الحفظ",

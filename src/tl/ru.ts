@@ -161,6 +161,8 @@ const P: Record<string, string> = {
   "nativeLinked": "Нативное сохранение подключено ({how})",
   "saveRequested": "Запрошено сохранение",
   "autoSaveToggle": "Автосохранение",
+  "autoSaveOn": "Вкл",
+  "autoSaveOff": "Выкл",
   "editorNotReady": "Редактор не готов",
   "exportedTo": "Экспортировано в {p}",
   "chooseSave": "Выберите место сохранения",

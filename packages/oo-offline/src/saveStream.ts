@@ -260,8 +260,9 @@ function hookNativeSave(frame: HTMLIFrameElement, host: HTMLElement): string | n
   return null
 }
 
-// ZAT-1: toggle Simpan otomatis di kiri tombol simpan header, sama dengan kotak centang di Pengaturan Lanjut
+// ZAT-1 ZAT-2: toggle Simpan otomatis di kiri tombol simpan header, sama dengan kotak centang di Pengaturan Lanjut
 const AS_PREFIX: Record<string, string> = {"documenteditor": "de", "spreadsheeteditor": "sse", "presentationeditor": "pe", "pdfeditor": "pdfe"}
+const AS_COLOR: Record<string, string> = { documenteditor: '#2f6fdb', spreadsheeteditor: '#1f9d55', presentationeditor: '#e8743b', pdfeditor: '#e05555' }
 
 function hookAutosaveToggle(frame: HTMLIFrameElement, host: HTMLElement): void {
   try {
@@ -271,7 +272,10 @@ function hookAutosaveToggle(frame: HTMLIFrameElement, host: HTMLElement): void {
     const safe = (f: () => any) => { try { return f() } catch { return undefined } }
     const path = String(safe(() => win.location.pathname) || '')
     let prefix = ''
-    for (const k in AS_PREFIX) if (path.indexOf('/' + k + '/') >= 0) prefix = AS_PREFIX[k]
+    let color = '#3b82f6'
+    for (const k in AS_PREFIX) {
+      if (path.indexOf('/' + k + '/') >= 0) { prefix = AS_PREFIX[k]; color = AS_COLOR[k] || color }
+    }
     if (!prefix) return
     const slot = doc.getElementById('slot-btn-dt-save')
     const C = win.Common
@@ -290,14 +294,22 @@ function hookAutosaveToggle(frame: HTMLIFrameElement, host: HTMLElement): void {
     if (cur === undefined || cur === null) return
     const isOn = (v: any) => parseInt(String(v), 10) !== 0
     const label = host.getAttribute('data-oo-as-label') || 'Autosave'
+    const txOn = host.getAttribute('data-oo-as-on') || 'On'
+    const txOff = host.getAttribute('data-oo-as-off') || 'Off'
     const css = [
-      '#ooAsSw{display:inline-flex;align-items:center;justify-content:center;width:40px;height:32px;margin:0 2px;cursor:pointer;opacity:0;transition:opacity .2s ease;-webkit-tap-highlight-color:transparent;outline:none}',
+      '#ooAsSw{display:inline-flex;align-items:center;gap:6px;height:32px;margin:0 4px 0 2px;padding:0 4px;cursor:pointer;opacity:0;transition:opacity .2s ease;outline:none;-webkit-tap-highlight-color:transparent;user-select:none}',
       '#ooAsSw.oo-as-in{opacity:1}',
-      '#ooAsSw .oo-as-tr{position:relative;width:30px;height:16px;border-radius:8px;background:rgba(128,128,128,.55);transition:background .16s ease}',
-      '#ooAsSw .oo-as-kn{position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#fff;transition:transform .16s ease}',
-      '#ooAsSw[aria-checked="true"] .oo-as-tr{background:#3b82f6}',
-      '#ooAsSw[aria-checked="true"] .oo-as-kn{transform:translateX(14px)}',
-      '#ooAsSw:focus-visible .oo-as-tr{box-shadow:0 0 0 2px rgba(59,130,246,.5)}'
+      '#ooAsSw .oo-as-lb{font-size:12px;line-height:1;white-space:nowrap;color:var(--text-normal,inherit)}',
+      '#ooAsSw .oo-as-tr{position:relative;display:grid;align-items:center;justify-items:center;min-width:44px;height:20px;padding:0 6px 0 22px;box-sizing:border-box;border-radius:10px;background:#8a8f98;transition:background .16s ease,padding .16s ease}',
+      '#ooAsSw .oo-as-tx{grid-area:1/1;font-size:10px;font-weight:700;line-height:1;white-space:nowrap;color:#fff;transition:opacity .16s ease}',
+      '#ooAsSw .oo-as-on{opacity:0}',
+      '#ooAsSw .oo-as-kn{position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:#fff;transition:left .16s ease}',
+      '#ooAsSw[aria-checked="true"] .oo-as-tr{background:' + color + ';padding:0 22px 0 6px}',
+      '#ooAsSw[aria-checked="true"] .oo-as-on{opacity:1}',
+      '#ooAsSw[aria-checked="true"] .oo-as-off{opacity:0}',
+      '#ooAsSw[aria-checked="true"] .oo-as-kn{left:calc(100% - 17px)}',
+      '#ooAsSw:focus-visible .oo-as-tr{box-shadow:0 0 0 2px ' + color + '66}',
+      '@media (max-width:700px){#ooAsSw .oo-as-lb{display:none}}'
     ].join('')
     const st = doc.createElement('style')
     st.textContent = css
@@ -308,7 +320,24 @@ function hookAutosaveToggle(frame: HTMLIFrameElement, host: HTMLElement): void {
     el.setAttribute('tabindex', '0')
     el.setAttribute('aria-label', label)
     el.setAttribute('title', label)
-    el.innerHTML = '<div class="oo-as-tr"><div class="oo-as-kn"></div></div>'
+    const lb = doc.createElement('span')
+    lb.className = 'oo-as-lb'
+    lb.textContent = label
+    const tr = doc.createElement('span')
+    tr.className = 'oo-as-tr'
+    const a = doc.createElement('span')
+    a.className = 'oo-as-tx oo-as-on'
+    a.textContent = txOn
+    const b = doc.createElement('span')
+    b.className = 'oo-as-tx oo-as-off'
+    b.textContent = txOff
+    const kn = doc.createElement('i')
+    kn.className = 'oo-as-kn'
+    tr.appendChild(a)
+    tr.appendChild(b)
+    tr.appendChild(kn)
+    el.appendChild(lb)
+    el.appendChild(tr)
     const set = (on: boolean) => el.setAttribute('aria-checked', on ? 'true' : 'false')
     set(isOn(cur))
     const toggle = () => {
@@ -324,9 +353,9 @@ function hookAutosaveToggle(frame: HTMLIFrameElement, host: HTMLElement): void {
     })
     const orig = api.asc_setAutoSaveGap
     if (!orig.__ooAs) {
-      const f: any = function (this: any, ...a: any[]) {
-        const r = orig.apply(this, a)
-        if (a[0] !== undefined) safe(() => set(isOn(a[0])))
+      const f: any = function (this: any, ...args: any[]) {
+        const r = orig.apply(this, args)
+        if (args[0] !== undefined) safe(() => set(isOn(args[0])))
         return r
       }
       f.__ooAs = true

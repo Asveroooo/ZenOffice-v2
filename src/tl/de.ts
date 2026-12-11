@@ -161,6 +161,8 @@ const P: Record<string, string> = {
   "nativeLinked": "Native Speicherung verknüpft ({how})",
   "saveRequested": "Speichern angefordert",
   "autoSaveToggle": "Automatisch speichern",
+  "autoSaveOn": "Ein",
+  "autoSaveOff": "Aus",
   "editorNotReady": "Editor nicht bereit",
   "exportedTo": "Exportiert nach {p}",
   "chooseSave": "Speicherort wählen",

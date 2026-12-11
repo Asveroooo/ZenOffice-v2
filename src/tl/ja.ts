@@ -161,6 +161,8 @@ const P: Record<string, string> = {
   "nativeLinked": "ネイティブ保存を接続しました ({how})",
   "saveRequested": "保存を要求しました",
   "autoSaveToggle": "自動保存",
+  "autoSaveOn": "オン",
+  "autoSaveOff": "オフ",
   "editorNotReady": "エディターの準備ができていません",
   "exportedTo": "{p} にエクスポートしました",
   "chooseSave": "保存先を選択",
