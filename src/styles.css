@@ -2408,3 +2408,6 @@ html:not([data-zo-layout="split"]):not([data-zo-layout="bento"]):not([data-zo-la
 
 /* ZB-6 */
 .zb-tabs{flex:0 1 auto}
+
+/* ZFGAP-1: jarak nama berkas dan keterangan */
+.zs-fname>small,.zs-scroll.grid .zs-file>.zs-fname>small{margin-top:4px}
