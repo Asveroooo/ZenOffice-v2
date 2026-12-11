@@ -31,6 +31,23 @@ export default function App() {
   const { t } = useLocale()
   const [tabs, setTabs] = useState<Tab[]>([])
   const [active, setActive] = useState('home')
+  // ZBACK-2: tombol back Android (dipanggil MainActivity ZBACK-1)
+  useEffect(() => {
+    ;(window as any).__zoBack = () => {
+      try {
+        const f = Array.from(document.querySelectorAll('iframe')).find((x) => (x as HTMLElement).offsetWidth > 0) as HTMLIFrameElement | undefined
+        const d = f && f.contentDocument
+        const pv = d ? (d.getElementById('pe-preview') as HTMLElement | null) : null
+        if (d && pv && pv.offsetWidth > 0) {
+          const b = d.getElementById('btn-preview-close') as HTMLElement | null
+          if (b) { b.click(); return 'handled' }
+        }
+      } catch (e) { /* lanjut */ }
+      if (active !== 'home') { setActive('home'); return 'handled' }
+      return 'none'
+    }
+    return () => { delete (window as any).__zoBack }
+  }, [active])
   const [refOpen, setRefOpen] = useState(false)
   const [mdOpen, setMdOpen] = useState(false)
   const [zbOpen, setZbOpen] = useState(false)
