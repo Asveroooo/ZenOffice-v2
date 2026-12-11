@@ -4,7 +4,7 @@ import { addRecent } from './recents'
 import { touchRecent } from './recentLog'
 import { touchRecentPath, bufToB64 } from './recentPath'
 import { savePath as zsSavePath, nativeFilesOk, NATIVE_DIR } from './nativeFiles'
-import { zoSavedToast } from './zoToast'
+import { zoSavedToast, zoCloudToast } from './zoToast' // ZCLOUD-7
 import { applyZen } from './zenTheme'
 import { saveNative } from './nativeSave'
 import { cloudSave, cloudCheck } from './zoCloud' // ZCLOUD-3
@@ -299,11 +299,12 @@ export function EditorPage(props: Props) {
         const chk = await cloudCheck(doc.cloud) // ZCLOUD-6
         if (chk === 'changed' && (await askCloudConflict(String(doc.cloud.name))) !== 'overwrite') {
           onStatus(id, tr('cloudHeld', { n: String(doc.cloud.name) }))
+          zoCloudToast('held', String(doc.cloud.name), false)
           return
         }
         const st = await cloudSave(doc.cloud, result.buffer)
         if (st === 'ok') {
-          onStatus(id, chk === 'unreadable' ? tr('cloudNoCheck', { n: String(doc.cloud.name) }) : tr('savedTo', { p: String(doc.cloud.name) })); zoSavedToast(String(doc.cloud.name), zoAsQuiet())
+          onStatus(id, chk === 'unreadable' ? tr('cloudNoCheck', { n: String(doc.cloud.name) }) : tr('savedTo', { p: String(doc.cloud.name) })); zoCloudToast(chk === 'unreadable' ? 'nocheck' : 'saved', String(doc.cloud.name), zoAsQuiet())
         } else {
           onStatus(id, tr('cloudWaiting', { n: String(doc.cloud.name) }))
         }
