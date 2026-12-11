@@ -260,6 +260,86 @@ function hookNativeSave(frame: HTMLIFrameElement, host: HTMLElement): string | n
   return null
 }
 
+// ZAT-1: toggle Simpan otomatis di kiri tombol simpan header, sama dengan kotak centang di Pengaturan Lanjut
+const AS_PREFIX: Record<string, string> = {"documenteditor": "de", "spreadsheeteditor": "sse", "presentationeditor": "pe", "pdfeditor": "pdfe"}
+
+function hookAutosaveToggle(frame: HTMLIFrameElement, host: HTMLElement): void {
+  try {
+    const win = frame.contentWindow as any
+    const doc = frame.contentDocument as any
+    if (!win || !doc || doc.__ooAsDone) return
+    const safe = (f: () => any) => { try { return f() } catch { return undefined } }
+    const path = String(safe(() => win.location.pathname) || '')
+    let prefix = ''
+    for (const k in AS_PREFIX) if (path.indexOf('/' + k + '/') >= 0) prefix = AS_PREFIX[k]
+    if (!prefix) return
+    const slot = doc.getElementById('slot-btn-dt-save')
+    const C = win.Common
+    if (!slot || !slot.parentNode || !C || !C.localStorage || !C.Utils || !C.Utils.InternalSettings) return
+    const api = [
+      safe(() => win.Asc && win.Asc.editor),
+      safe(() => win.editor),
+      safe(() => win.DE.getController('Main').api),
+      safe(() => win.SSE.getController('Main').api),
+      safe(() => win.PE.getController('Main').api),
+      safe(() => win.PDFE.getController('Main').api)
+    ].find((a: any) => a && typeof a.asc_setAutoSaveGap === 'function')
+    if (!api) return
+    const key = prefix + '-settings-autosave'
+    const cur = safe(() => C.Utils.InternalSettings.get(key))
+    if (cur === undefined || cur === null) return
+    const isOn = (v: any) => parseInt(String(v), 10) !== 0
+    const label = host.getAttribute('data-oo-as-label') || 'Autosave'
+    const css = [
+      '#ooAsSw{display:inline-flex;align-items:center;justify-content:center;width:40px;height:32px;margin:0 2px;cursor:pointer;opacity:0;transition:opacity .2s ease;-webkit-tap-highlight-color:transparent;outline:none}',
+      '#ooAsSw.oo-as-in{opacity:1}',
+      '#ooAsSw .oo-as-tr{position:relative;width:30px;height:16px;border-radius:8px;background:rgba(128,128,128,.55);transition:background .16s ease}',
+      '#ooAsSw .oo-as-kn{position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#fff;transition:transform .16s ease}',
+      '#ooAsSw[aria-checked="true"] .oo-as-tr{background:#3b82f6}',
+      '#ooAsSw[aria-checked="true"] .oo-as-kn{transform:translateX(14px)}',
+      '#ooAsSw:focus-visible .oo-as-tr{box-shadow:0 0 0 2px rgba(59,130,246,.5)}'
+    ].join('')
+    const st = doc.createElement('style')
+    st.textContent = css
+    ;(doc.head || doc.documentElement).appendChild(st)
+    const el = doc.createElement('div')
+    el.id = 'ooAsSw'
+    el.setAttribute('role', 'switch')
+    el.setAttribute('tabindex', '0')
+    el.setAttribute('aria-label', label)
+    el.setAttribute('title', label)
+    el.innerHTML = '<div class="oo-as-tr"><div class="oo-as-kn"></div></div>'
+    const set = (on: boolean) => el.setAttribute('aria-checked', on ? 'true' : 'false')
+    set(isOn(cur))
+    const toggle = () => {
+      const n = el.getAttribute('aria-checked') === 'true' ? 0 : 1
+      safe(() => C.localStorage.setItem(key, n))
+      safe(() => C.Utils.InternalSettings.set(key, n))
+      safe(() => api.asc_setAutoSaveGap(n))
+      set(n === 1)
+    }
+    el.addEventListener('click', toggle)
+    el.addEventListener('keydown', (e: KeyboardEvent) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle() }
+    })
+    const orig = api.asc_setAutoSaveGap
+    if (!orig.__ooAs) {
+      const f: any = function (this: any, ...a: any[]) {
+        const r = orig.apply(this, a)
+        if (a[0] !== undefined) safe(() => set(isOn(a[0])))
+        return r
+      }
+      f.__ooAs = true
+      api.asc_setAutoSaveGap = f
+    }
+    slot.parentNode.insertBefore(el, slot)
+    doc.__ooAsDone = true
+    win.requestAnimationFrame(() => el.classList.add('oo-as-in'))
+  } catch {
+    /* ignore */
+  }
+}
+
 export function prepareSaveStream(container: HTMLElement): () => void {
   let attempts = 0
   const timer = window.setInterval(() => {
@@ -268,6 +348,7 @@ export function prepareSaveStream(container: HTMLElement): () => void {
     if (frame) hookDownloadInFrame(frame)
     if (frame) hookNativeSave(frame, container)
     if (frame) hookNativeClicks(frame, container)
+    if (frame) hookAutosaveToggle(frame, container) // ZAT-1
     if (attempts > 150) window.clearInterval(timer)
   }, 200)
 

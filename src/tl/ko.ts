@@ -160,6 +160,7 @@ const P: Record<string, string> = {
   "unsavedText": "“{n}”에 저장하지 않은 변경 내용이 있습니다.",
   "nativeLinked": "네이티브 저장 연결됨 ({how})",
   "saveRequested": "저장 요청됨",
+  "autoSaveToggle": "자동 저장",
   "editorNotReady": "편집기가 준비되지 않았습니다",
   "exportedTo": "{p}(으)로 내보냈습니다",
   "chooseSave": "저장 위치 선택",

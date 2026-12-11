@@ -160,6 +160,7 @@ const P: Record<string, string> = {
   "unsavedText": "\"{n}\" memiliki perubahan yang belum disimpan.",
   "nativeLinked": "Penyimpanan native tersambung ({how})",
   "saveRequested": "Penyimpanan diminta",
+  "autoSaveToggle": "Simpan otomatis",
   "editorNotReady": "Editor belum siap",
   "exportedTo": "Diekspor ke {p}",
   "chooseSave": "Pilih lokasi penyimpanan",

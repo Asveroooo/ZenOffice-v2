@@ -160,6 +160,7 @@ const P: Record<string, string> = {
   "unsavedText": "“{n}” содержит несохранённые изменения.",
   "nativeLinked": "Нативное сохранение подключено ({how})",
   "saveRequested": "Запрошено сохранение",
+  "autoSaveToggle": "Автосохранение",
   "editorNotReady": "Редактор не готов",
   "exportedTo": "Экспортировано в {p}",
   "chooseSave": "Выберите место сохранения",

@@ -160,6 +160,7 @@ const P: Record<string, string> = {
   "unsavedText": "“{n}” contient des modifications non enregistrées.",
   "nativeLinked": "Enregistrement natif lié ({how})",
   "saveRequested": "Enregistrement demandé",
+  "autoSaveToggle": "Enregistrement automatique",
   "editorNotReady": "L’éditeur n’est pas prêt",
   "exportedTo": "Exporté vers {p}",
   "chooseSave": "Choisissez où enregistrer",

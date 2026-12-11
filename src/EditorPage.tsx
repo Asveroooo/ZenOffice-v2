@@ -179,6 +179,10 @@ export function EditorPage(props: Props) {
       recDel(recKey.current).catch(() => {}) // recDead
     }
   }, [])
+  useEffect(() => { // ZAT-1: teks tooltip toggle Simpan otomatis diteruskan ke editor
+    const h = mountRef.current
+    if (h) h.setAttribute('data-oo-as-label', tr('autoSaveToggle'))
+  }, [])
   useEffect(() => {
     const hostEl = mountRef.current
     if (!hostEl) return

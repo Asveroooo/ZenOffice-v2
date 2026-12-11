@@ -160,6 +160,7 @@ const P: Record<string, string> = {
   "unsavedText": "“{n}” içinde kaydedilmemiş değişiklikler var.",
   "nativeLinked": "Yerel kaydetme bağlandı ({how})",
   "saveRequested": "Kaydetme istendi",
+  "autoSaveToggle": "Otomatik kaydet",
   "editorNotReady": "Düzenleyici hazır değil",
   "exportedTo": "{p} konumuna aktarıldı",
   "chooseSave": "Kaydedilecek yeri seçin",

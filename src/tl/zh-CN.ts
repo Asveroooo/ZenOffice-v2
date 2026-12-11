@@ -160,6 +160,7 @@ const P: Record<string, string> = {
   "unsavedText": "“{n}”有未保存的更改。",
   "nativeLinked": "原生保存已连接（{how}）",
   "saveRequested": "已请求保存",
+  "autoSaveToggle": "自动保存",
   "editorNotReady": "编辑器尚未就绪",
   "exportedTo": "已导出到 {p}",
   "chooseSave": "选择保存位置",

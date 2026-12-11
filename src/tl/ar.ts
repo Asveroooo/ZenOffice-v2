@@ -160,6 +160,7 @@ const P: Record<string, string> = {
   "unsavedText": "“{n}” يحتوي على تغييرات غير محفوظة.",
   "nativeLinked": "تم ربط الحفظ الأصلي ({how})",
   "saveRequested": "تم طلب الحفظ",
+  "autoSaveToggle": "الحفظ التلقائي",
   "editorNotReady": "المحرر غير جاهز",
   "exportedTo": "تم التصدير إلى {p}",
   "chooseSave": "اختر مكان الحفظ",
