@@ -203,5 +203,20 @@ export async function cloudOpen(ref: CloudRef, navigate: (to: string) => void): 
   navigate('/editor?open=' + ext)
 }
 
-;(window as any).__zoCloud = { cloudConnect, cloudList, cloudPendingList, cloudFlush, cloudAccounts }
+// ZCLOUD-Buat berkas baru
+const ZC_MIME: Record<string, string> = {
+  docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+  pdf: 'application/pdf'
+}
+
+export async function cloudCreate(tree: string, parent: string, name: string): Promise<CloudRef> {
+  const ext = (name.split('.').pop() || '').toLowerCase()
+  const r = await call('cloudCreate', { tree, parent, name, mime: ZC_MIME[ext] || 'application/octet-stream' })
+  if (!r || !r.id) throw new Error('cloudCreate gagal')
+  return { tree, id: String(r.id), name: String(r.name || name) }
+}
+
+;(window as any).__zoCloud = { cloudConnect, cloudList, cloudPendingList, cloudFlush, cloudAccounts, cloudCreate }
 window.setTimeout(() => { void cloudFlush().catch(() => {}) }, 3000)
