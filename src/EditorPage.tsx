@@ -230,6 +230,10 @@ export function EditorPage(props: Props) {
     propsRef.current.onStatus(id, tr('exportedTo', { p: String(p) }))
   }
 
+  function zoAsQuiet(): boolean { // ZTOAST-1
+    return mountRef.current?.getAttribute('data-oo-as-state') === '1'
+  }
+
   function askSaveLocation(buf: ArrayBuffer) {
     const { id, doc, onStatus } = propsRef.current
     if (document.querySelector('.fp[role="dialog"]')) return
@@ -267,7 +271,7 @@ export function EditorPage(props: Props) {
               }
               pickedRef.current = true
               window.dispatchEvent(new CustomEvent('zs-tab-rename', { detail: { id, title } }))
-              propsRef.current.onStatus(id, tr('savedTo', { p: String(shown) })); zoSavedToast(String(shown))
+              propsRef.current.onStatus(id, tr('savedTo', { p: String(shown) })); zoSavedToast(String(shown), zoAsQuiet())
               propsRef.current.onModified(id, false); recClear(buf)
             }
           }
@@ -296,7 +300,7 @@ export function EditorPage(props: Props) {
         const known = doc.path || savedPathRef.current
         if (known) {
           await zsSavePath(known, bufToB64(result.buffer))
-          onStatus(id, tr('savedTo', { p: String(known) })); zoSavedToast(String(known))
+          onStatus(id, tr('savedTo', { p: String(known) })); zoSavedToast(String(known), zoAsQuiet())
           onModified(id, false); recClear(result.buffer)
           touchRecentPath(known, result.buffer.byteLength)
           return
@@ -315,9 +319,9 @@ export function EditorPage(props: Props) {
         onStatus(id, `${tRef.current('savedLocal')}${doc.title}`)
       } else if (doc.path) {
         await zsSavePath(doc.path, bufToB64(result.buffer))
-        onStatus(id, tr('savedTo', { p: String(doc.path) })); zoSavedToast(String(doc.path))
+        onStatus(id, tr('savedTo', { p: String(doc.path) })); zoSavedToast(String(doc.path), zoAsQuiet())
       } else if (nativeRes) {
-        onStatus(id, tr('savedTo', { p: String(nativeRes.path) })); zoSavedToast(String(nativeRes.path))
+        onStatus(id, tr('savedTo', { p: String(nativeRes.path) })); zoSavedToast(String(nativeRes.path), zoAsQuiet())
       } else {
         const a = document.createElement('a')
         a.href = URL.createObjectURL(new Blob([result.buffer]))

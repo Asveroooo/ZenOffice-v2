@@ -1,8 +1,8 @@
 import { NATIVE_DIR } from './nativeFiles'
 import { tr } from './tx'
 
-export function zoSavedToast(p: string): void {
-  if (!p || p.startsWith(NATIVE_DIR + '/')) return
+export function zoSavedToast(p: string, quiet?: boolean): void { // ZTOAST-1
+  if (quiet || !p || p.startsWith(NATIVE_DIR + '/')) return
   document.querySelectorAll('.zo-nt').forEach((x) => x.remove())
   const el = document.createElement('div')
   el.className = 'zs-toast zo-nt'

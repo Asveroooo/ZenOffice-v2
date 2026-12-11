@@ -338,7 +338,10 @@ function hookAutosaveToggle(frame: HTMLIFrameElement, host: HTMLElement): void {
     tr.appendChild(kn)
     el.appendChild(lb)
     el.appendChild(tr)
-    const set = (on: boolean) => el.setAttribute('aria-checked', on ? 'true' : 'false')
+    const set = (on: boolean) => { // ZTOAST-1: status autosave dibaca EditorPage untuk menyembunyikan toast simpan
+      el.setAttribute('aria-checked', on ? 'true' : 'false')
+      host.setAttribute('data-oo-as-state', on ? '1' : '0')
+    }
     set(isOn(cur))
     const toggle = () => {
       const n = el.getAttribute('aria-checked') === 'true' ? 0 : 1
