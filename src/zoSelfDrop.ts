@@ -28,6 +28,7 @@ export function zoRelPath(f: any): string {
     const v = f[k]
     if (typeof v === 'string' && v && !/^content:/.test(v)) return norm(v.replace(/\/+$/, '') + '/' + name)
   }
+  if (f.native === true) return MAIN + '/' + name // ZDROP-2d: kartu Files tidak membawa path
   return ''
 }
 
