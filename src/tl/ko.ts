@@ -892,5 +892,17 @@ const P: Record<string, string> = {
   "zoDropCopy": "복사",
   "zoDropMove": "이동",
   "zoDropFail": "완료할 수 없습니다: {e}",
+  "vCloud": "클라우드",
+  "cloudNote": "Google 드라이브 등 클라우드 폴더의 파일을 바로 편집하세요. 저장하면 자동으로 업로드됩니다.",
+  "cloudConnect": "클라우드 폴더 연결",
+  "cloudAccounts": "연결된 폴더",
+  "cloudNoAcc": "아직 클라우드 폴더가 없습니다. 드라이브 등에서 폴더를 선택하세요.",
+  "cloudForget": "제거",
+  "cloudEmpty": "이 폴더는 비어 있습니다",
+  "cloudPendingH": "업로드 대기 중",
+  "cloudRetry": "다시 시도",
+  "cloudFail": "실패: {e}",
+  "cloudWaiting": "클라우드 업로드 대기 중: {n}",
+  "cloudNoNative": "Android 앱에서만 사용할 수 있습니다.",
 }
 export default P

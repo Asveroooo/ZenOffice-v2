@@ -892,5 +892,17 @@ const P: Record<string, string> = {
   "zoDropCopy": "نسخ",
   "zoDropMove": "نقل",
   "zoDropFail": "تعذّر الإكمال: {e}",
+  "vCloud": "السحابة",
+  "cloudNote": "حرّر الملفات مباشرة في Google Drive أو مجلدات سحابية أخرى. تُرفع التغييرات المحفوظة تلقائيًا.",
+  "cloudConnect": "ربط مجلد سحابي",
+  "cloudAccounts": "المجلدات المرتبطة",
+  "cloudNoAcc": "لا يوجد مجلد سحابي بعد. اختر مجلدًا في Drive أو سحابة أخرى.",
+  "cloudForget": "إزالة",
+  "cloudEmpty": "هذا المجلد فارغ",
+  "cloudPendingH": "بانتظار الرفع",
+  "cloudRetry": "إعادة المحاولة",
+  "cloudFail": "فشل: {e}",
+  "cloudWaiting": "بانتظار الرفع إلى السحابة: {n}",
+  "cloudNoNative": "متاح فقط في تطبيق أندرويد.",
 }
 export default P

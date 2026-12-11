@@ -892,5 +892,17 @@ const P: Record<string, string> = {
   "zoDropCopy": "Copier",
   "zoDropMove": "Déplacer",
   "zoDropFail": "Impossible de terminer : {e}",
+  "vCloud": "Cloud",
+  "cloudNote": "Modifiez les fichiers directement dans Google Drive ou d’autres dossiers cloud. Les enregistrements sont envoyés automatiquement.",
+  "cloudConnect": "Connecter un dossier cloud",
+  "cloudAccounts": "Dossiers connectés",
+  "cloudNoAcc": "Aucun dossier cloud pour l’instant. Choisissez un dossier dans Drive ou un autre cloud.",
+  "cloudForget": "Retirer",
+  "cloudEmpty": "Ce dossier est vide",
+  "cloudPendingH": "En attente d’envoi",
+  "cloudRetry": "Réessayer",
+  "cloudFail": "Échec : {e}",
+  "cloudWaiting": "En attente d’envoi vers le cloud : {n}",
+  "cloudNoNative": "Disponible uniquement dans l’application Android.",
 }
 export default P

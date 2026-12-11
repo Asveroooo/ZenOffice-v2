@@ -2415,3 +2415,13 @@ html:not([data-zo-layout="split"]):not([data-zo-layout="bento"]):not([data-zo-la
 /* ZDROP-2: tujuan seret berkas */
 [data-zodrop]{transition:transform .18s ease,background-color .18s ease,box-shadow .18s ease}
 [data-zodrop].zo-drop-hot{transform:scale(1.04);background:rgba(53,89,216,.14)!important;box-shadow:inset 0 0 0 2px rgba(53,89,216,.45)}
+
+/* ZCLOUD-4 */
+.zs-main.cloud-on > :not(.zs-top):not(.cloud-page){display:none !important}
+.cloud-item{cursor:pointer}
+.cloud-item.off{opacity:.5;cursor:default}
+.cloud-item .tn small{display:block}
+.cloud-crumb{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:0 0 12px;font-size:13px;color:var(--muted,#6b7280)}
+.cloud-crumb button{border:0;background:none;color:inherit;font:inherit;cursor:pointer;padding:4px 6px;border-radius:8px}
+.cloud-crumb button:last-child{font-weight:700}
+.cloud-sec{margin:20px 0 8px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted,#6b7280)}

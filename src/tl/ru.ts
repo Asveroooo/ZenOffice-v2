@@ -892,5 +892,17 @@ const P: Record<string, string> = {
   "zoDropCopy": "Копировать",
   "zoDropMove": "Переместить",
   "zoDropFail": "Не удалось выполнить: {e}",
+  "vCloud": "Облако",
+  "cloudNote": "Редактируйте файлы прямо в Google Диске или других облачных папках. Сохранённое загружается автоматически.",
+  "cloudConnect": "Подключить облачную папку",
+  "cloudAccounts": "Подключённые папки",
+  "cloudNoAcc": "Облачных папок пока нет. Выберите папку в Диске или другом облаке.",
+  "cloudForget": "Убрать",
+  "cloudEmpty": "Эта папка пуста",
+  "cloudPendingH": "Ожидает загрузки",
+  "cloudRetry": "Повторить",
+  "cloudFail": "Ошибка: {e}",
+  "cloudWaiting": "Ожидает загрузки в облако: {n}",
+  "cloudNoNative": "Доступно только в приложении для Android.",
 }
 export default P

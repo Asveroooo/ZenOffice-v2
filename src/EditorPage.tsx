@@ -299,7 +299,7 @@ export function EditorPage(props: Props) {
         if (st === 'ok') {
           onStatus(id, tr('savedTo', { p: String(doc.cloud.name) })); zoSavedToast(String(doc.cloud.name), zoAsQuiet())
         } else {
-          onStatus(id, 'Menunggu unggah ke awan: ' + doc.cloud.name)
+          onStatus(id, tr('cloudWaiting', { n: String(doc.cloud.name) }))
         }
         onModified(id, false); recClear(result.buffer)
         return

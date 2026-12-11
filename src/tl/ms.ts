@@ -892,5 +892,17 @@ const P: Record<string, string> = {
   "zoDropCopy": "Salin",
   "zoDropMove": "Pindah",
   "zoDropFail": "Tidak dapat diselesaikan: {e}",
+  "vCloud": "Awan",
+  "cloudNote": "Sunting fail terus di Google Drive atau folder awan lain. Simpanan dimuat naik secara automatik.",
+  "cloudConnect": "Sambungkan folder awan",
+  "cloudAccounts": "Folder tersambung",
+  "cloudNoAcc": "Belum ada folder awan. Pilih satu folder di Drive atau awan lain.",
+  "cloudForget": "Buang",
+  "cloudEmpty": "Folder ini kosong",
+  "cloudPendingH": "Menunggu muat naik",
+  "cloudRetry": "Cuba lagi",
+  "cloudFail": "Gagal: {e}",
+  "cloudWaiting": "Menunggu muat naik ke awan: {n}",
+  "cloudNoNative": "Hanya tersedia dalam aplikasi Android.",
 }
 export default P

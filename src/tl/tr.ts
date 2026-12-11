@@ -892,5 +892,17 @@ const P: Record<string, string> = {
   "zoDropCopy": "Kopyala",
   "zoDropMove": "Taşı",
   "zoDropFail": "Tamamlanamadı: {e}",
+  "vCloud": "Bulut",
+  "cloudNote": "Dosyaları doğrudan Google Drive veya diğer bulut klasörlerinde düzenleyin. Kaydedilenler otomatik yüklenir.",
+  "cloudConnect": "Bulut klasörü bağla",
+  "cloudAccounts": "Bağlı klasörler",
+  "cloudNoAcc": "Henüz bulut klasörü yok. Drive’da veya başka bir bulutta bir klasör seçin.",
+  "cloudForget": "Kaldır",
+  "cloudEmpty": "Bu klasör boş",
+  "cloudPendingH": "Yükleme bekleniyor",
+  "cloudRetry": "Yeniden dene",
+  "cloudFail": "Başarısız: {e}",
+  "cloudWaiting": "Buluta yükleme bekleniyor: {n}",
+  "cloudNoNative": "Yalnızca Android uygulamasında kullanılabilir.",
 }
 export default P

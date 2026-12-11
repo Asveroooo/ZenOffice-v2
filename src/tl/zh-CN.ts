@@ -892,5 +892,17 @@ const P: Record<string, string> = {
   "zoDropCopy": "复制",
   "zoDropMove": "移动",
   "zoDropFail": "未能完成：{e}",
+  "vCloud": "云端",
+  "cloudNote": "直接编辑 Google 云端硬盘等云端文件夹中的文件，保存后自动上传。",
+  "cloudConnect": "连接云端文件夹",
+  "cloudAccounts": "已连接的文件夹",
+  "cloudNoAcc": "还没有云端文件夹。请在云端硬盘或其他云服务中选择一个文件夹。",
+  "cloudForget": "移除",
+  "cloudEmpty": "此文件夹为空",
+  "cloudPendingH": "等待上传",
+  "cloudRetry": "重试",
+  "cloudFail": "失败：{e}",
+  "cloudWaiting": "等待上传到云端：{n}",
+  "cloudNoNative": "仅在 Android 应用中可用。",
 }
 export default P

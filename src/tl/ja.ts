@@ -892,5 +892,17 @@ const P: Record<string, string> = {
   "zoDropCopy": "コピー",
   "zoDropMove": "移動",
   "zoDropFail": "完了できませんでした: {e}",
+  "vCloud": "クラウド",
+  "cloudNote": "Google ドライブなどのクラウドフォルダ上のファイルを直接編集できます。保存すると自動でアップロードされます。",
+  "cloudConnect": "クラウドフォルダを接続",
+  "cloudAccounts": "接続済みフォルダ",
+  "cloudNoAcc": "クラウドフォルダはまだありません。ドライブなどのフォルダを選んでください。",
+  "cloudForget": "解除",
+  "cloudEmpty": "このフォルダは空です",
+  "cloudPendingH": "アップロード待ち",
+  "cloudRetry": "再試行",
+  "cloudFail": "失敗: {e}",
+  "cloudWaiting": "クラウドへのアップロード待ち: {n}",
+  "cloudNoNative": "Android アプリでのみ利用できます。",
 }
 export default P

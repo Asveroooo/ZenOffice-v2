@@ -892,5 +892,17 @@ const P: Record<string, string> = {
   "zoDropCopy": "複製",
   "zoDropMove": "移動",
   "zoDropFail": "無法完成：{e}",
+  "vCloud": "雲端",
+  "cloudNote": "直接編輯 Google 雲端硬碟等雲端資料夾中的檔案，儲存後自動上傳。",
+  "cloudConnect": "連接雲端資料夾",
+  "cloudAccounts": "已連接的資料夾",
+  "cloudNoAcc": "尚無雲端資料夾。請在雲端硬碟或其他雲端服務中選擇一個資料夾。",
+  "cloudForget": "移除",
+  "cloudEmpty": "此資料夾是空的",
+  "cloudPendingH": "等待上傳",
+  "cloudRetry": "重試",
+  "cloudFail": "失敗：{e}",
+  "cloudWaiting": "等待上傳至雲端：{n}",
+  "cloudNoNative": "僅限 Android 應用程式使用。",
 }
 export default P

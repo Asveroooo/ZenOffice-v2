@@ -36,10 +36,11 @@ import { openFileObject, pickLocalFile, startNew, type Ext } from './newDoc'
 import ZoPreview, { pvEnabled } from './ZoPreview'
 import { getProfile, initials } from './profile'
 import { TemplatesPage } from './TemplatesPage'
+import { CloudPage } from './CloudPage' // ZCLOUD-4
 import { TrashPage } from './TrashPage'
 
 type Kind = 'all' | 'word' | 'cell' | 'slide' | 'pdf'
-type View = 'recent' | 'starred' | 'files' | 'templates' | 'trash'
+type View = 'recent' | 'starred' | 'files' | 'templates' | 'trash' | 'cloud'
 type Item = WorkspaceFile | RecentItem
 
 const CARDS: { ext: Ext; label: string; cls: string }[] = [
@@ -67,6 +68,7 @@ const INFO: Record<string, { title: string; desc: string }> = {
 const D_HOME = 'M3 11l9-8 9 8M5 10v10h14V10'
 const D_FILES = 'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'
 const D_TPL = 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'
+const D_CLOUD = 'M19.35 10.04A7.49 7.49 0 0 0 12 4C9.11 4 6.6 5.64 5.35 8.04A5.994 5.994 0 0 0 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96z'
 const D_TRASH = 'M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z'
 const D_STAR = 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z'
 
@@ -527,7 +529,7 @@ export function HomePage(props: { navigate: (to: string) => void }) {
   const totalSize = merged.reduce((n, f) => n + (Number(f.size) || 0), 0)
   const activity = [...merged].sort((a, b) => b.lastModified - a.lastModified).slice(0, 20)
   const pct = disk.total ? Math.min(100, Math.max(2, (totalSize / disk.total) * 100)) : 0
-  const viewLabel = view === 'trash' ? tr('vTrash') : view === 'templates' ? tr('vTemplates') : view === 'starred' ? tr('vStarred') : view === 'files' ? tr('vFiles') : tr('vHome')
+  const viewLabel = view === 'cloud' ? tr('vCloud') : view === 'trash' ? tr('vTrash') : view === 'templates' ? tr('vTemplates') : view === 'starred' ? tr('vStarred') : view === 'files' ? tr('vFiles') : tr('vHome')
   const panelTitle = view === 'starred' ? tr('panelStarred') : view === 'files' ? tr('vFiles') : tr('panelRecent')
 
   return (
@@ -578,6 +580,10 @@ export function HomePage(props: { navigate: (to: string) => void }) {
               <button type="button" className={view === 'files' ? 'on' : ''} data-zodrop="files" onClick={() => goView('files')}>
                 <Ico d={D_FILES} />
                 {tr('vFiles')}
+              </button>
+              <button type="button" className={view === 'cloud' ? 'on' : ''} onClick={() => goView('cloud')}>
+                <Ico d={D_CLOUD} />
+                {tr('vCloud')}
               </button>
               <button type="button" className={view === 'starred' ? 'on' : ''} onClick={() => goView('starred')}>
                 <Ico d={D_STAR} />
@@ -639,7 +645,7 @@ export function HomePage(props: { navigate: (to: string) => void }) {
           </div>
         </aside>
 
-        <main className={'zs-main' + (view === 'templates' ? ' tpl-on' : '') + (view === 'trash' ? ' trash-on' : '')}>
+        <main className={'zs-main' + (view === 'templates' ? ' tpl-on' : '') + (view === 'trash' ? ' trash-on' : '') + (view === 'cloud' ? ' cloud-on' : '')}>
           <header className="zs-top">
             <div className={`zs-crumb${zoClock ? ' zo-crumb-clock' : ''}`}>
               {tr('workspaceCrumb')} <span> / </span> <b>{viewLabel}</b>
@@ -655,6 +661,7 @@ export function HomePage(props: { navigate: (to: string) => void }) {
 
           {view === 'templates' && <TemplatesPage navigate={navigate} />}
           {view === 'trash' && <TrashPage />}
+          {view === 'cloud' && <CloudPage navigate={navigate} />}
 
           {error && <div className="banner warn">{error}</div>}
 
