@@ -904,5 +904,11 @@ const P: Record<string, string> = {
   "cloudFail": "Gagal: {e}",
   "cloudWaiting": "Menunggu unggah ke awan: {n}",
   "cloudNoNative": "Hanya tersedia di aplikasi Android.",
+  "cloudConflictT": "Berkas berubah di awan",
+  "cloudConflictX": "{n} diubah di tempat lain setelah Anda membukanya. Timpa dengan versi Anda?",
+  "cloudOverwrite": "Timpa",
+  "cloudCancel": "Batal",
+  "cloudHeld": "Tidak disimpan: {n} berubah di awan. Suntingan Anda masih ada di sini.",
+  "cloudNoCheck": "Disimpan ke {n}, tetapi perubahan dari tempat lain tidak bisa diperiksa.",
 }
 export default P

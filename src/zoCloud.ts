@@ -102,6 +102,47 @@ async function idb<T>(mode: IDBTransactionMode, f: (s: IDBObjectStore) => IDBReq
 
 const keyOf = (tree: string, id: string) => tree + '|' + id
 
+// ZCLOUD-6: sidik jari byte saat dibuka dan setelah ditulis, untuk mendeteksi perubahan dari luar
+const base = new Map<string, string>()
+
+async function fp(buf: ArrayBuffer): Promise<string> {
+  const sub = (window as any).crypto && (window as any).crypto.subtle
+  if (sub && sub.digest) {
+    const d = new Uint8Array(await sub.digest('SHA-256', buf))
+    let h = ''
+    for (let i = 0; i < d.length; i++) h += (d[i] < 16 ? '0' : '') + d[i].toString(16)
+    return h + ':' + buf.byteLength
+  }
+  const b = new Uint8Array(buf)
+  let x = 0x811c9dc5
+  for (let i = 0; i < b.length; i++) {
+    x ^= b[i]
+    x = Math.imul(x, 0x01000193) >>> 0
+  }
+  return 'f' + x.toString(16) + ':' + b.length
+}
+
+async function noteBase(key: string, buf: ArrayBuffer): Promise<void> {
+  try {
+    base.set(key, await fp(buf))
+  } catch (e) {
+    base.delete(key)
+  }
+}
+
+/** same = isi di awan sama dengan yang kita buka/tulis terakhir; changed = beda; nobase = belum ada catatan; unreadable = gagal membaca. */
+export async function cloudCheck(ref: CloudRef): Promise<'same' | 'changed' | 'nobase' | 'unreadable'> {
+  const b0 = base.get(keyOf(ref.tree, ref.id))
+  if (!b0) return 'nobase'
+  try {
+    const now = await fp(await cloudDownload(ref.tree, ref.id))
+    return now === b0 ? 'same' : 'changed'
+  } catch (e) {
+    return 'unreadable'
+  }
+}
+
+
 let chain: Promise<unknown> = Promise.resolve()
 function enqueue<T>(f: () => Promise<T>): Promise<T> {
   const p = chain.then(f, f)
@@ -118,6 +159,7 @@ async function pushOne(p0: Pend): Promise<boolean> {
   } catch (e) { /* pakai p0 */ }
   try {
     await call('cloudWrite', { tree: p.tree, id: p.id, data: toB64(p.buffer) })
+    await noteBase(keyOf(p.tree, p.id), p.buffer)
   } catch (e) {
     return false
   }
@@ -155,6 +197,7 @@ export async function cloudFlush(): Promise<number> {
 /** ZCLOUD-3: unduh lalu buka di editor. Dokumen membawa referensi awan, jadi simpan mengarah ke awan. */
 export async function cloudOpen(ref: CloudRef, navigate: (to: string) => void): Promise<void> {
   const buffer = await cloudDownload(ref.tree, ref.id)
+  await noteBase(keyOf(ref.tree, ref.id), buffer)
   const ext = (ref.name.split('.').pop() || 'docx').toLowerCase()
   setPendingDoc({ title: ref.name, fileType: ext, buffer, cloud: ref })
   navigate('/editor?open=' + ext)

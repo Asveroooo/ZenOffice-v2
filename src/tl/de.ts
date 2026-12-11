@@ -904,5 +904,11 @@ const P: Record<string, string> = {
   "cloudFail": "Fehlgeschlagen: {e}",
   "cloudWaiting": "Wartet auf Upload in die Cloud: {n}",
   "cloudNoNative": "Nur in der Android-App verfügbar.",
+  "cloudConflictT": "Datei in der Cloud geändert",
+  "cloudConflictX": "{n} wurde nach dem Öffnen woanders geändert. Mit Ihrer Version überschreiben?",
+  "cloudOverwrite": "Überschreiben",
+  "cloudCancel": "Abbrechen",
+  "cloudHeld": "Nicht gespeichert: {n} wurde in der Cloud geändert. Ihre Änderungen sind noch hier.",
+  "cloudNoCheck": "In {n} gespeichert, Änderungen von anderswo konnten aber nicht geprüft werden.",
 }
 export default P

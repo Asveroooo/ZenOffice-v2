@@ -904,5 +904,11 @@ const P: Record<string, string> = {
   "cloudFail": "失敗：{e}",
   "cloudWaiting": "等待上傳至雲端：{n}",
   "cloudNoNative": "僅限 Android 應用程式使用。",
+  "cloudConflictT": "雲端檔案已變更",
+  "cloudConflictX": "開啟後，{n} 已在其他地方被修改。要用你的版本覆蓋嗎？",
+  "cloudOverwrite": "覆蓋",
+  "cloudCancel": "取消",
+  "cloudHeld": "未儲存：{n} 在雲端已變更。你的編輯仍保留在這裡。",
+  "cloudNoCheck": "已儲存到 {n}，但無法檢查其他地方的變更。",
 }
 export default P

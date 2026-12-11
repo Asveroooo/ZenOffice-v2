@@ -904,5 +904,11 @@ const P: Record<string, string> = {
   "cloudFail": "실패: {e}",
   "cloudWaiting": "클라우드 업로드 대기 중: {n}",
   "cloudNoNative": "Android 앱에서만 사용할 수 있습니다.",
+  "cloudConflictT": "클라우드에서 파일이 변경됨",
+  "cloudConflictX": "연 이후 다른 곳에서 {n}이(가) 변경되었습니다. 내 버전으로 덮어쓸까요?",
+  "cloudOverwrite": "덮어쓰기",
+  "cloudCancel": "취소",
+  "cloudHeld": "저장 안 됨: 클라우드에서 {n}이(가) 변경되었습니다. 편집 내용은 그대로 있습니다.",
+  "cloudNoCheck": "{n}에 저장했지만 다른 곳의 변경 사항은 확인하지 못했습니다.",
 }
 export default P
