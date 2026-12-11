@@ -59,6 +59,14 @@ export function applyZen(frame: HTMLIFrameElement | null, theme: Theme) {
   unwatchTabs(doc)
   doc.getElementById('zen-theme')?.remove()
   ensureAnim(doc)
+  // ZOMOD-1: samakan #viewport dengan kanvas, khusus tema Modern
+  doc.getElementById('zo-modern')?.remove()
+  if (theme === 'modern-light' || theme === 'modern-dark') {
+    const m = doc.createElement('style')
+    m.id = 'zo-modern'
+    m.textContent = 'html body #viewport{background-color:var(--canvas-background) !important;}'
+    doc.head.appendChild(m)
+  }
   const refresh = () => { try { (frame!.contentWindow as any)?.Common?.UI?.Themes?.refreshTheme?.(true) } catch {} }
   const css = theme === 'zen-light' ? build(light, '0 1px 4px rgba(0,0,0,.08), 0 0 18px rgba(0,0,0,.12)') : theme === 'zen-dark' ? build(dark, '0 1px 4px rgba(0,0,0,.40), 0 0 18px rgba(0,0,0,.40)') : ''
   if (!css) { if (had) refresh(); scheduleWatch(doc); return }
