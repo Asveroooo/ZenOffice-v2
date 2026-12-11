@@ -64,7 +64,7 @@ export function applyZen(frame: HTMLIFrameElement | null, theme: Theme) {
   if (theme === 'modern-light' || theme === 'modern-dark') {
     const m = doc.createElement('style')
     m.id = 'zo-modern'
-    m.textContent = 'html body #viewport{background-color:var(--canvas-background) !important;}'
+    m.textContent = 'html body #viewport#viewport{background-color:var(--canvas-background) !important;}'
     doc.head.appendChild(m)
   }
   const refresh = () => { try { (frame!.contentWindow as any)?.Common?.UI?.Themes?.refreshTheme?.(true) } catch {} }
