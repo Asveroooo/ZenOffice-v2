@@ -887,5 +887,10 @@ const P: Record<string, string> = {
   "zgSortAlpha": "按字母顺序",
   "zgSortOrder": "按引用顺序",
   "zgUrl": "包含网址",
+  "zoDropTitle": "添加到 ZenOffice 文件夹",
+  "zoDropAsk": "{n} 不在 ZenOffice 文件夹中。要复制过去还是移动过去？",
+  "zoDropCopy": "复制",
+  "zoDropMove": "移动",
+  "zoDropFail": "未能完成：{e}",
 }
 export default P

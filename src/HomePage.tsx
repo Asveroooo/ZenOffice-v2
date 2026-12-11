@@ -10,6 +10,7 @@ import { loadRecentPaths, touchRecentPath, forgetRecentPath, type RecentPathItem
 import { readPath as zsReadPath } from './nativeFiles'
 import { zoWatchIncoming } from './zoIncoming'
 import { zoDragProps } from './zoDrag'
+import { installSelfDrop } from './zoSelfDrop' // ZDROP-2
 import { useEffect as zoUseEffect, useRef as zoUseRef } from 'react'
 import { loadRecentLog, touchRecent, forgetRecent, renameRecent, seedRecentLog, type RecentLogItem } from './recentLog'
 import type { CSSProperties as ZsCSS } from 'react'
@@ -316,6 +317,16 @@ export function HomePage(props: { navigate: (to: string) => void }) {
     if (kind !== 'copy') void removeRecent(name).then(() => listRecents().then(setRecents)).catch(() => {})
   }
 
+  // ZDROP-2: seret Recent ke Files / Trash
+  const zoDropCtx = zoUseRef<any>(null)
+  zoDropCtx.current = {
+    onFileDone,
+    nativeNames: nativeFiles.map((x: any) => x.name),
+    dropRecent: (n: string) => { void removeRecent(n).then(() => listRecents().then(setRecents)).catch(() => {}) },
+    menuColors,
+  }
+  zoUseEffect(() => installSelfDrop(() => zoDropCtx.current), [])
+
   function zsRecentAction(kind: 'open' | 'pin' | 'openCopy', name: string) {
     const f: any = nativeByName.get(name) || pathItems.find((x: any) => x.name === name)
     if (!f) return
@@ -561,7 +572,7 @@ export function HomePage(props: { navigate: (to: string) => void }) {
                 <Ico d={D_HOME} />
                 {tr('vHome')}
               </button>
-              <button type="button" className={view === 'files' ? 'on' : ''} onClick={() => goView('files')}>
+              <button type="button" className={view === 'files' ? 'on' : ''} data-zodrop="files" onClick={() => goView('files')}>
                 <Ico d={D_FILES} />
                 {tr('vFiles')}
               </button>
@@ -573,7 +584,7 @@ export function HomePage(props: { navigate: (to: string) => void }) {
                 <Ico d={D_TPL} />
                 {tr('vTemplates')}
               </button>
-              <button type="button" className={view === 'trash' ? 'on' : ''} onClick={() => goView('trash')}>
+              <button type="button" className={view === 'trash' ? 'on' : ''} data-zodrop="trash" onClick={() => goView('trash')}>
                 <Ico d={D_TRASH} />
                 {tr('vTrash')}
               </button>
@@ -699,7 +710,7 @@ export function HomePage(props: { navigate: (to: string) => void }) {
                 <button type="button" className={view === 'starred' ? 'on' : ''} onClick={() => goView('starred')}>
                   {tr('vStarred')}
                 </button>
-                <button type="button" className={view === 'files' ? 'on' : ''} onClick={() => goView('files')}>
+                <button type="button" className={view === 'files' ? 'on' : ''} data-zodrop="files" onClick={() => goView('files')}>
                   {tr('vFiles')}
                 </button>
               </div>

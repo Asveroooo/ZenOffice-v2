@@ -887,5 +887,10 @@ const P: Record<string, string> = {
   "zgSortAlpha": "알파벳순",
   "zgSortOrder": "인용 순서",
   "zgUrl": "URL 포함",
+  "zoDropTitle": "ZenOffice 폴더에 추가",
+  "zoDropAsk": "{n}은(는) ZenOffice 폴더 밖에 있습니다. 복사할까요, 이동할까요?",
+  "zoDropCopy": "복사",
+  "zoDropMove": "이동",
+  "zoDropFail": "완료할 수 없습니다: {e}",
 }
 export default P

@@ -887,5 +887,10 @@ const P: Record<string, string> = {
   "zgSortAlpha": "По алфавиту",
   "zgSortOrder": "По порядку цитирования",
   "zgUrl": "Включать URL",
+  "zoDropTitle": "Добавить в папку ZenOffice",
+  "zoDropAsk": "{n} находится вне папки ZenOffice. Скопировать или переместить туда?",
+  "zoDropCopy": "Копировать",
+  "zoDropMove": "Переместить",
+  "zoDropFail": "Не удалось выполнить: {e}",
 }
 export default P

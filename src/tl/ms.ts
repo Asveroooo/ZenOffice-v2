@@ -887,5 +887,10 @@ const P: Record<string, string> = {
   "zgSortAlpha": "Mengikut abjad",
   "zgSortOrder": "Susunan petikan",
   "zgUrl": "Sertakan URL",
+  "zoDropTitle": "Tambah ke folder ZenOffice",
+  "zoDropAsk": "{n} berada di luar folder ZenOffice. Salin ke sana, atau pindahkan?",
+  "zoDropCopy": "Salin",
+  "zoDropMove": "Pindah",
+  "zoDropFail": "Tidak dapat diselesaikan: {e}",
 }
 export default P

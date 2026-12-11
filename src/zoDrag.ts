@@ -8,6 +8,7 @@ let blockUntil = 0
 
 interface Gest { x: number; y: number; type: string; timer: number; fired: boolean }
 let cur: Gest | null = null
+export let zoDragFile: any = null // ZDROP-2: berkas yang sedang diseret
 
 function cap(): any {
   const c = (window as any).Capacitor
@@ -61,6 +62,7 @@ export function zoDragProps(f: any, read: () => Promise<any>): any {
         g.timer = window.setTimeout(() => { void fire(g, f.name, read) }, LONG_MS)
       }
       cur = g
+      zoDragFile = f // ZDROP-2
     },
     onPointerMove: (e: RPE) => {
       const g = cur
