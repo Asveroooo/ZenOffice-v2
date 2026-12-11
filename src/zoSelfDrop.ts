@@ -3,6 +3,7 @@
 import { tr } from './tx'
 import { zoDragFile } from './zoDrag'
 import { moveToTrash } from './zoTrash'
+import { loadRecentPaths, forgetRecentPath } from './recentPath' // ZDROP-2b
 
 const MAIN = 'Documents/ZenOffice'
 const st: any = ((window as any).__zoSelfDrop = { step: 2 })
@@ -10,7 +11,6 @@ const st: any = ((window as any).__zoSelfDrop = { step: 2 })
 export interface SelfDropCtx {
   onFileDone: (kind: any, name: string, to?: string, size?: number) => void
   nativeNames: string[]
-  dropRecent: (name: string) => void
   menuColors: (el: HTMLElement) => any
 }
 
@@ -29,6 +29,10 @@ export function zoRelPath(f: any): string {
     if (typeof v === 'string' && v && !/^content:/.test(v)) return norm(v.replace(/\/+$/, '') + '/' + name)
   }
   return ''
+}
+
+function forgetMoved(rel: string): void { // ZDROP-2b: buang kartu Recent berpath milik berkas asal
+  for (const it of loadRecentPaths()) if (norm(it.path) === rel) forgetRecentPath(it.path)
 }
 
 function dirOf(p: string): string {
@@ -72,7 +76,8 @@ function allowed(el: HTMLElement | null): HTMLElement | null {
 async function toTrash(ctx: SelfDropCtx, f: any, rel: string): Promise<void> {
   try {
     await moveToTrash(rel)
-    ctx.onFileDone('delete', String(f.name))
+    if (dirOf(rel) === MAIN) ctx.onFileDone('delete', String(f.name))
+    forgetMoved(rel)
     st.done = 'trash:' + rel
   } catch (e: any) {
     st.error = 'trash:' + (e && e.message ? e.message : String(e))
@@ -138,7 +143,8 @@ function ask(ctx: SelfDropCtx, f: any, rel: string, anchor: HTMLElement): void {
         await c.nativePromise('FileSave', 'movePath', { path: rel, to: dest })
       }
       ctx.onFileDone('copy', String(f.name), to, typeof f.size === 'number' ? f.size : 0)
-      if (mode === 'move') ctx.dropRecent(String(f.name))
+      if (mode === 'move') forgetMoved(rel)
+      window.setTimeout(() => { try { st.inFiles = st.get().nativeNames.includes(to) } catch (e) { st.inFiles = 'err' } }, 800)
       st.done = mode + ':' + dest
       close()
     } catch (e: any) {
@@ -153,6 +159,7 @@ function ask(ctx: SelfDropCtx, f: any, rel: string, anchor: HTMLElement): void {
 }
 
 export function installSelfDrop(get: () => SelfDropCtx): () => void {
+  st.get = get
   let hot: HTMLElement | null = null
   const setHot = (el: HTMLElement | null) => {
     if (hot === el) return

@@ -322,7 +322,7 @@ export function HomePage(props: { navigate: (to: string) => void }) {
   zoDropCtx.current = {
     onFileDone,
     nativeNames: nativeFiles.map((x: any) => x.name),
-    dropRecent: (n: string) => { void removeRecent(n).then(() => listRecents().then(setRecents)).catch(() => {}) },
+    // ZDROP-2b: dropRecent dibuang, Recent berpath diurus zoSelfDrop
     menuColors,
   }
   zoUseEffect(() => installSelfDrop(() => zoDropCtx.current), [])
