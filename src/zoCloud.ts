@@ -1,0 +1,164 @@
+import { setPendingDoc } from './pendingDoc'
+/** ZCLOUD-2: pustaka awan lewat Android SAF (Drive dan penyedia lain). Belum dipanggil UI. */
+export type CloudAcc = { id: string; tree: string; root: string; name: string; auth: string }
+export type CloudEntry = { id: string; name: string; dir: boolean; size: number; mod: number }
+export type CloudRef = { tree: string; id: string; name: string }
+
+const ACC_KEY = 'oo-web-local-cloud-accounts'
+const DB = 'oo-web-local-cloud'
+const ST = 'pending'
+
+type Pend = { key: string; tree: string; id: string; name: string; buffer: ArrayBuffer; t: number }
+
+function cap(): any {
+  const c = (window as any).Capacitor
+  if (!c || typeof c.nativePromise !== 'function') return null
+  return c
+}
+
+async function call(method: string, args: Record<string, unknown>): Promise<any> {
+  const c = cap()
+  if (!c) throw new Error('Native tidak tersedia')
+  return c.nativePromise('FileSave', method, args)
+}
+
+function toB64(buf: ArrayBuffer): string {
+  const b = new Uint8Array(buf)
+  let s = ''
+  const CH = 0x8000
+  for (let i = 0; i < b.length; i += CH) {
+    s += String.fromCharCode.apply(null, b.subarray(i, i + CH) as unknown as number[])
+  }
+  return btoa(s)
+}
+
+function fromB64(d: string): ArrayBuffer {
+  const s = atob(d)
+  const b = new Uint8Array(s.length)
+  for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i)
+  return b.buffer
+}
+
+export function cloudAccounts(): CloudAcc[] {
+  try {
+    const a = JSON.parse(localStorage.getItem(ACC_KEY) || '[]')
+    return Array.isArray(a) ? a : []
+  } catch (e) {
+    return []
+  }
+}
+
+function putAccounts(a: CloudAcc[]) {
+  try { localStorage.setItem(ACC_KEY, JSON.stringify(a)) } catch (e) { /* abaikan */ }
+}
+
+/** Membuka layar izin Android sekali. null = dibatalkan. */
+export async function cloudConnect(): Promise<CloudAcc | null> {
+  const r = await call('cloudConnect', {})
+  if (!r || !r.uri) return null
+  const acc: CloudAcc = { id: String(r.uri), tree: String(r.uri), root: String(r.root || ''), name: String(r.name || ''), auth: String(r.auth || '') }
+  const all = cloudAccounts().filter((x) => x.tree !== acc.tree)
+  all.push(acc)
+  putAccounts(all)
+  return acc
+}
+
+export function cloudForget(tree: string) {
+  putAccounts(cloudAccounts().filter((x) => x.tree !== tree))
+}
+
+export async function cloudList(tree: string, id: string): Promise<CloudEntry[]> {
+  const r = await call('cloudList', { tree, id })
+  const a: any[] = (r && r.list) || []
+  return a.map((o) => ({ id: String(o.id), name: String(o.name || ''), dir: !!o.dir, size: Number(o.size) || 0, mod: Number(o.mod) || 0 }))
+}
+
+export async function cloudDownload(tree: string, id: string): Promise<ArrayBuffer> {
+  const r = await call('cloudRead', { tree, id })
+  return fromB64(String((r && r.data) || ''))
+}
+
+function openDb(): Promise<IDBDatabase> {
+  return new Promise((res, rej) => {
+    const rq = indexedDB.open(DB, 1)
+    rq.onupgradeneeded = () => {
+      rq.result.createObjectStore(ST, { keyPath: 'key' })
+    }
+    rq.onsuccess = () => res(rq.result)
+    rq.onerror = () => rej(rq.error)
+  })
+}
+
+async function idb<T>(mode: IDBTransactionMode, f: (s: IDBObjectStore) => IDBRequest<T>): Promise<T> {
+  const db = await openDb()
+  return new Promise<T>((res, rej) => {
+    const t = db.transaction(ST, mode)
+    const rq = f(t.objectStore(ST))
+    t.oncomplete = () => { db.close(); res(rq.result) }
+    t.onerror = () => { db.close(); rej(t.error) }
+    t.onabort = () => { db.close(); rej(t.error) }
+  })
+}
+
+const keyOf = (tree: string, id: string) => tree + '|' + id
+
+let chain: Promise<unknown> = Promise.resolve()
+function enqueue<T>(f: () => Promise<T>): Promise<T> {
+  const p = chain.then(f, f)
+  chain = p.catch(() => {})
+  return p
+}
+
+async function pushOne(p0: Pend): Promise<boolean> {
+  let p = p0
+  try {
+    const latest = await idb<Pend | undefined>('readonly', (s) => s.get(p0.key) as IDBRequest<Pend | undefined>)
+    if (!latest) return true
+    p = latest
+  } catch (e) { /* pakai p0 */ }
+  try {
+    await call('cloudWrite', { tree: p.tree, id: p.id, data: toB64(p.buffer) })
+  } catch (e) {
+    return false
+  }
+  try {
+    const cur = await idb<Pend | undefined>('readonly', (s) => s.get(p.key) as IDBRequest<Pend | undefined>)
+    if (cur && cur.t === p.t) await idb('readwrite', (s) => s.delete(p.key))
+  } catch (e) { /* penanda tersisa, dicoba ulang nanti */ }
+  return true
+}
+
+/** Simpan ke awan. Byte ditulis ke IndexedDB dulu; 'ok' = sudah naik, 'pending' = menunggu unggah. Galat = byte gagal diamankan. */
+export async function cloudSave(ref: CloudRef, buffer: ArrayBuffer): Promise<'ok' | 'pending'> {
+  const p: Pend = { key: keyOf(ref.tree, ref.id), tree: ref.tree, id: ref.id, name: ref.name, buffer, t: Date.now() }
+  await idb('readwrite', (s) => s.put(p))
+  const ok = await enqueue(() => pushOne(p))
+  return ok ? 'ok' : 'pending'
+}
+
+export async function cloudPendingList(): Promise<{ key: string; name: string; t: number }[]> {
+  const a = await idb<Pend[]>('readonly', (s) => s.getAll() as IDBRequest<Pend[]>)
+  return a.map((x) => ({ key: x.key, name: x.name, t: x.t }))
+}
+
+/** Coba ulang semua yang menunggu. Mengembalikan jumlah yang masih tersisa. */
+export async function cloudFlush(): Promise<number> {
+  const a = await idb<Pend[]>('readonly', (s) => s.getAll() as IDBRequest<Pend[]>)
+  let left = 0
+  for (const p of a) {
+    const ok = await enqueue(() => pushOne(p))
+    if (!ok) left++
+  }
+  return left
+}
+
+/** ZCLOUD-3: unduh lalu buka di editor. Dokumen membawa referensi awan, jadi simpan mengarah ke awan. */
+export async function cloudOpen(ref: CloudRef, navigate: (to: string) => void): Promise<void> {
+  const buffer = await cloudDownload(ref.tree, ref.id)
+  const ext = (ref.name.split('.').pop() || 'docx').toLowerCase()
+  setPendingDoc({ title: ref.name, fileType: ext, buffer, cloud: ref })
+  navigate('/editor?open=' + ext)
+}
+
+;(window as any).__zoCloud = { cloudConnect, cloudList, cloudPendingList, cloudFlush, cloudAccounts }
+window.setTimeout(() => { void cloudFlush().catch(() => {}) }, 3000)

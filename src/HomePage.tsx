@@ -19,6 +19,7 @@ import { Fragment as ZsFrag } from 'react'
 import { useCallback, useEffect, useMemo, useState, type DragEvent } from 'react'
 import { FormaIcon, kindFromCls } from './formaIcons'
 import { NATIVE_DIR, listNativeFiles, nativeFilesOk, readNativeFile, storageInfo } from './nativeFiles'
+import { cloudOpen } from './zoCloud' // ZCLOUD-3
 import {
   clearDirectoryHandle,
   ensurePermission,
@@ -416,6 +417,8 @@ export function HomePage(props: { navigate: (to: string) => void }) {
       }
     }
   }
+
+  ;(window as any).__zoCloudOpen = (tree: string, id: string, name: string) => cloudOpen({ tree, id, name }, navigate) // ZCLOUD-3 sementara, diganti tab Cloud
 
   async function openNative(f: any) {
     try {

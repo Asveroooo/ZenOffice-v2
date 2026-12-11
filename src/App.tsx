@@ -217,6 +217,7 @@ export default function App() {
       buffer: r.buffer,
       path: r.path || undefined,
       nativeName: r.nativeName || undefined,
+      cloud: r.cloud,
       recovered: true,
       recKey: r.key
     })

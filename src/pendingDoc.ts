@@ -9,6 +9,7 @@ export type PendingDoc = {
   path?: string
   recovered?: boolean
   recKey?: string
+  cloud?: { tree: string; id: string; name: string }
 }
 
 let pending: PendingDoc | null = null

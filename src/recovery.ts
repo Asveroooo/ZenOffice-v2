@@ -5,6 +5,7 @@ export type RecRec = {
   fileType: string
   path: string
   nativeName: string
+  cloud?: { tree: string; id: string; name: string }
   buffer: ArrayBuffer
   t: number
 }

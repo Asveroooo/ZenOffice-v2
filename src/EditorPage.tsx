@@ -7,6 +7,7 @@ import { savePath as zsSavePath, nativeFilesOk, NATIVE_DIR } from './nativeFiles
 import { zoSavedToast } from './zoToast'
 import { applyZen } from './zenTheme'
 import { saveNative } from './nativeSave'
+import { cloudSave } from './zoCloud' // ZCLOUD-3
 import { zoShareDialog } from './zoShare'
 import { recPut, recDel, recStat, recHash } from './recovery'
 import { useEffect, useRef } from 'react'
@@ -121,6 +122,7 @@ export function EditorPage(props: Props) {
         fileType: d.fileType,
         path: d.path || savedPathRef.current || '',
         nativeName: savedNameRef.current || d.nativeName || '',
+        cloud: d.cloud,
         buffer: r.buffer,
         t: Date.now()
       })
@@ -283,13 +285,23 @@ export function EditorPage(props: Props) {
   async function onSave() {
     const editor = editorRef.current
     const { id, doc: asal, onStatus, onModified, onError } = propsRef.current
-    const doc = pickedRef.current ? { ...asal, path: undefined, handle: undefined } : asal
+    const doc = pickedRef.current ? { ...asal, path: undefined, handle: undefined, cloud: undefined } : asal
     if (!editor) return
     onError(id, '')
     try {
       const result = await editor.save(doc.fileType)
       if (doc.fileType === 'pdf' && pdfNoPages(result.buffer)) {
         onError(id, 'Simpan dibatalkan: hasil PDF kosong (0 halaman)')
+        return
+      }
+      if (doc.cloud) { // ZCLOUD-3
+        const st = await cloudSave(doc.cloud, result.buffer)
+        if (st === 'ok') {
+          onStatus(id, tr('savedTo', { p: String(doc.cloud.name) })); zoSavedToast(String(doc.cloud.name), zoAsQuiet())
+        } else {
+          onStatus(id, 'Menunggu unggah ke awan: ' + doc.cloud.name)
+        }
+        onModified(id, false); recClear(result.buffer)
         return
       }
       if (nativePdfRef.current && !pickedRef.current && nativeFilesOk()) {
