@@ -269,7 +269,8 @@ export function HomePage(props: { navigate: (to: string) => void }) {
     const h = 172
     const x = Math.max(8, Math.min(r.right - w, window.innerWidth - w - 8))
     const y = r.bottom + 4 + h > window.innerHeight ? Math.max(8, r.top - h - 4) : r.bottom + 4
-    setRowMenu({ name, x, y, bg, fg })
+    const up = r.bottom + 4 + h > window.innerHeight ? r.top : undefined // ZFMUP-1
+    setRowMenu({ name, x, y, bg, fg, up })
   }
 
   function onFileDone(kind: 'rename' | 'delete' | 'copy' | 'forget' | 'open' | 'pin' | 'openCopy', name: string, to?: string, size?: number) {

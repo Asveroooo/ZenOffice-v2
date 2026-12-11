@@ -1,11 +1,11 @@
 import { tr } from './tx'
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { createPortal } from 'react-dom'
 import { NATIVE_DIR, hasAllFiles, readNativeFile, renamePath, savePath } from './nativeFiles'
 import { moveToTrash } from './zoTrash'
 import { useMountTransition } from './useMountTransition'
 
-export type MenuTarget = { name: string; x: number; y: number; bg: string; fg: string }
+export type MenuTarget = { up?: number; /* ZFMUP-1 */ name: string; x: number; y: number; bg: string; fg: string }
 type Dlg = { kind: 'rename' | 'delete'; name: string; bg: string; fg: string }
 
 export function menuColors(el: Element): { bg: string; fg: string } {
@@ -67,6 +67,12 @@ export function ZenFileMenu(props: {
   const [err, setErr] = useState('')
   const [toast, setToast] = useState('')
   const timer = useRef<number | undefined>(undefined)
+  const fmEl = useRef<HTMLDivElement | null>(null) // ZFMUP-1: menu ke atas menempel ke tombol
+  useLayoutEffect(() => {
+    const el = fmEl.current
+    const t = (target || lastT.current) as MenuTarget | null
+    if (el && t && t.up != null) el.style.top = Math.max(8, t.up - el.offsetHeight - 4) + 'px'
+  })
   const lastT = useRef<MenuTarget | null>(target)
   const lastD = useRef<Dlg | null>(dlg)
   if (target) lastT.current = target
@@ -196,7 +202,7 @@ export function ZenFileMenu(props: {
         createPortal(
           <>
             <div className="zs-fm-bg" style={{ pointerEvents: 'none' }} onClick={onClose} />
-            <div className={`zs-fm${mm.visible ? ' in' : ''}`} role="menu" style={{ left: tg.x, top: tg.y, background: tg.bg, color: tg.fg }}>
+            <div className={`zs-fm${mm.visible ? ' in' : ''}`} ref={fmEl} role="menu" style={{ left: tg.x, top: tg.y, background: tg.bg, color: tg.fg }}>
               {canForget || pathOnly ? (
                 <>
                   <button type="button" style={idx(0)} onClick={() => pick('open')}>
