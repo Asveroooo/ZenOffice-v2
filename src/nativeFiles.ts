@@ -76,6 +76,19 @@ export async function listDir(path: string): Promise<DirEntry[]> {
   }))
 }
 
+export type VolEntry = { id: string; path: string; label: string }
+
+export async function listVolumes(): Promise<VolEntry[]> {
+  const c = cap()
+  if (!c) return []
+  try {
+    const r = await c.nativePromise('FileSave', 'listVolumes', {})
+    return (r.volumes || []).map((v: any) => ({ id: String(v.id), path: String(v.path), label: String(v.label || v.id) }))
+  } catch {
+    return []
+  }
+}
+
 export async function readPath(path: string): Promise<ArrayBuffer> {
   const c = cap()
   if (!c) throw new Error('Native tidak tersedia')

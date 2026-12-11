@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type
 import { createRoot } from 'react-dom/client'
 import { FormaIcon, kindFromCls } from './formaIcons'
 import { ZoFileIcon } from './zoFileIcons'
-import { deletePath, hasAllFiles, listDir, searchFiles, makeDir, readPath, renamePath, requestAllFiles, storageInfo, thumbPath, lastSaveDir, rememberSaveDir, type DirEntry } from './nativeFiles'
+import { deletePath, hasAllFiles, listDir, listVolumes, searchFiles, makeDir, readPath, renamePath, requestAllFiles, storageInfo, thumbPath, lastSaveDir, rememberSaveDir, type DirEntry } from './nativeFiles'
 import { openFileObject, pickLocalFileSystem } from './newDoc'
 
 const FILTERS: { k: string; label: string; exts: string[] }[] = [
@@ -382,6 +382,7 @@ const PLACE_D: Record<string, string> = {
   Documents: 'M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5',
   ZenOffice: 'M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z',
   Pictures: 'M4 5h16v14H4zM4 16l4.5-5 4 4 3-3L20 16M15 9h.01',
+  zoSD: 'M8 3h6l4 4v14H8zM11 7v3M14 7v3',
   DCIM: 'M4 8h3l1.5-2h7L17 8h3v11H4zM12 16.5a3.2 3.2 0 100-6.4 3.2 3.2 0 000 6.4z',
   folder: 'M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z'
 }
@@ -407,6 +408,10 @@ function Picker(props: { navigate: (to: string) => void; onDone: () => void; opt
   const FL = useMemo(() => (opts && opts.save && opts.save.types ? opts.save.types.map((t) => ({ k: t.ext, label: t.label, exts: [t.ext] })) : ax.length ? [{ k: 'accept', label: opts && opts.save && ax[0] ? ax[0].toUpperCase() + ' files' : 'Supported files', exts: ax }, ...FILTERS] : FILTERS), [ax.join(',')])
   const [shown, setShown] = useState(false)
   const [perm, setPerm] = useState<boolean | null>(null)
+  const [vols, setVols] = useState<{ id: string; path: string; label: string }[]>([])
+  useEffect(() => {
+    void listVolumes().then(setVols).catch(() => {})
+  }, [])
   const [hist, setHist] = useState<string[]>([opts && opts.save ? lastSaveDir() : 'Download'])
   const [hi, setHi] = useState(0)
   const [data, setData] = useState<{ p: string; list: DirEntry[] } | null>(null)
@@ -635,7 +640,8 @@ function Picker(props: { navigate: (to: string) => void; onDone: () => void; opt
     }
   }
   function up() {
-    if (path) go(path.split('/').slice(0, -1).join('/'))
+    if (!path || /^@vol\/[^/]+$/.test(path)) return
+    go(path.split('/').slice(0, -1).join('/'))
   }
   function openMenu(x: number, y: number, item: DirEntry | null) {
     setMenuOut(false)
@@ -952,6 +958,10 @@ function openItem(it: DirEntry) {
   }
 
   const segs = path ? path.split('/') : []
+  const volM = /^@vol\/([^/]+)(?:\/(.*))?$/.exec(path)
+  const volCur = volM ? vols.find((v) => v.id === volM[1]) : undefined
+  const crumbBase = volM ? '@vol/' + volM[1] : ''
+  const crumbSegs = volM ? (volM[2] ? volM[2].split('/') : []) : segs
   const curFilter = FL.find((f) => f.k === filter) ?? FL[0]
   const selItem = items.find((x) => x.name === sel)
 
@@ -994,9 +1004,9 @@ function openItem(it: DirEntry) {
 
         <div className="fp-body">
           <nav className="fp-places">
-            {PLACES.map((p) => (
+            {[...PLACES, ...vols.map((v) => ({ label: v.label, path: v.path }))].map((p) => (
               <button key={p.label} type="button" className={path === p.path ? 'on' : ''} onClick={() => go(p.path)}>
-                <PlaceIcon k={p.label} />
+                <PlaceIcon k={p.path.startsWith('@vol/') ? 'zoSD' : p.label} />
                 {PLTR[p.label] ? tr(PLTR[p.label]) : p.label}
               </button>
             ))}
@@ -1010,15 +1020,15 @@ function openItem(it: DirEntry) {
               <button type="button" className="fp-ib" disabled={hi >= hist.length - 1} onClick={fwd} aria-label={tr('forward')} title={tr('forwardTip')}>
                 <Ic d="M9 5l7 7-7 7" />
               </button>
-              <button type="button" className="fp-ib" disabled={!path} onClick={up} aria-label={tr('up')} title={tr('upTip')}>
+              <button type="button" className="fp-ib" disabled={!path || /^@vol\/[^/]+$/.test(path)} onClick={up} aria-label={tr('up')} title={tr('upTip')}>
                 <Ic d="M12 19V5M5 12l7-7 7 7" />
               </button>
               <div className="fp-crumbs">
-                <button type="button" onClick={() => go('')}>{tr('plInternal')}</button>
-                {segs.map((s, i) => (
+                <button type="button" onClick={() => go(crumbBase)}>{volM ? (volCur ? volCur.label : volM[1]) : tr('plInternal')}</button>
+                {crumbSegs.map((s, i) => (
                   <span key={i} className="fp-crumb">
                     <i>›</i>
-                    <button type="button" onClick={() => go(segs.slice(0, i + 1).join('/'))}>{s}</button>
+                    <button type="button" onClick={() => go((crumbBase ? crumbBase + '/' : '') + crumbSegs.slice(0, i + 1).join('/'))}>{s}</button>
                   </span>
                 ))}
               </div>
