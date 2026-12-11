@@ -260,7 +260,7 @@ function hookNativeSave(frame: HTMLIFrameElement, host: HTMLElement): string | n
   return null
 }
 
-// ZAT-1 ZAT-2: toggle Simpan otomatis di kiri tombol simpan header, sama dengan kotak centang di Pengaturan Lanjut
+// ZAT-1 ZAT-2 ZAT-3: toggle Simpan otomatis di kiri tombol simpan header, sama dengan kotak centang di Pengaturan Lanjut
 const AS_PREFIX: Record<string, string> = {"documenteditor": "de", "spreadsheeteditor": "sse", "presentationeditor": "pe", "pdfeditor": "pdfe"}
 const AS_COLOR: Record<string, string> = { documenteditor: '#2f6fdb', spreadsheeteditor: '#1f9d55', presentationeditor: '#e8743b', pdfeditor: '#e05555' }
 
@@ -297,7 +297,7 @@ function hookAutosaveToggle(frame: HTMLIFrameElement, host: HTMLElement): void {
     const txOn = host.getAttribute('data-oo-as-on') || 'On'
     const txOff = host.getAttribute('data-oo-as-off') || 'Off'
     const css = [
-      '#ooAsSw{display:inline-flex;align-items:center;gap:6px;height:32px;margin:0 4px 0 2px;padding:0 4px;cursor:pointer;opacity:0;transition:opacity .2s ease;outline:none;-webkit-tap-highlight-color:transparent;user-select:none}',
+      '#ooAsSw{display:inline-flex;align-items:center;gap:6px;height:32px;margin:0 4px 0 -8px;padding:0 4px;cursor:pointer;opacity:0;transition:opacity .2s ease;outline:none;-webkit-tap-highlight-color:transparent;user-select:none}',
       '#ooAsSw.oo-as-in{opacity:1}',
       '#ooAsSw .oo-as-lb{font-size:12px;line-height:1;white-space:nowrap;color:var(--text-normal,inherit)}',
       '#ooAsSw .oo-as-tr{position:relative;display:grid;align-items:center;justify-items:center;min-width:44px;height:20px;padding:0 6px 0 22px;box-sizing:border-box;border-radius:10px;background:#8a8f98;transition:background .16s ease,padding .16s ease}',
