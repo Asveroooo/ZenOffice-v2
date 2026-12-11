@@ -915,5 +915,11 @@ const P: Record<string, string> = {
   "cloudColDate": "Tanggal",
   "cloudColTime": "Jam",
   "cloudTypeDir": "Folder",
+  "cloudPrevH": "Pratinjau",
+  "cloudSearch": "Cari berkas...",
+  "cloudCount": "{n} berkas",
+  "cloudModified": "Diubah {d}",
+  "cloudNoSel": "Pilih berkas untuk melihat detail",
+  "cloudOpenBtn": "Buka",
 }
 export default P

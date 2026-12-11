@@ -915,5 +915,11 @@ const P: Record<string, string> = {
   "cloudColDate": "日期",
   "cloudColTime": "時間",
   "cloudTypeDir": "資料夾",
+  "cloudPrevH": "預覽",
+  "cloudSearch": "搜尋檔案...",
+  "cloudCount": "{n} 個檔案",
+  "cloudModified": "修改於 {d}",
+  "cloudNoSel": "選擇檔案以查看詳細資料",
+  "cloudOpenBtn": "開啟",
 }
 export default P

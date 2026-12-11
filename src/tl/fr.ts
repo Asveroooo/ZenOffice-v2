@@ -915,5 +915,11 @@ const P: Record<string, string> = {
   "cloudColDate": "Date",
   "cloudColTime": "Heure",
   "cloudTypeDir": "Dossier",
+  "cloudPrevH": "Aperçu",
+  "cloudSearch": "Rechercher des fichiers...",
+  "cloudCount": "{n} fichiers",
+  "cloudModified": "Modifié {d}",
+  "cloudNoSel": "Sélectionnez un fichier pour voir les détails",
+  "cloudOpenBtn": "Ouvrir",
 }
 export default P

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react' // ZCLOUD-10
 import { tr, useTx } from './tx'
 import { nativeFilesOk } from './nativeFiles'
 import { cloudAccounts, cloudConnect, cloudFlush, cloudForget, cloudList, cloudOpen, cloudPendingList } from './zoCloud'
@@ -22,7 +22,7 @@ function extOf(n: string): string {
   return i < 0 ? '' : n.slice(i + 1).toLowerCase()
 }
 
-// ZCLOUD-9
+// ZCLOUD-9, ZCLOUD-10
 const IC_DOC = (
   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
@@ -39,6 +39,11 @@ function fmtDate(ms: number): string {
   return ms > 0 ? new Date(ms).toLocaleDateString(tr('dateLoc'), { day: 'numeric', month: 'short', year: 'numeric' }) : '—'
 }
 
+function fmtSize(n: number): string {
+  if (n <= 0) return '\u2014'
+  return n < 1048576 ? Math.max(1, Math.round(n / 1024)) + ' KB' : (n / 1048576).toFixed(1) + ' MB'
+}
+
 function fmtTime(ms: number): string {
   return ms > 0 ? new Date(ms).toLocaleTimeString(tr('dateLoc'), { hour: '2-digit', minute: '2-digit' }) : '—'
 }
@@ -52,6 +57,11 @@ export function CloudPage({ navigate }: { navigate: (to: string) => void }) {
   const [items, setItems] = useState<CloudEntry[]>([])
   const [busy, setBusy] = useState(false)
   const [pend, setPend] = useState<Pend[]>([])
+  const [sel, setSel] = useState<string | null>(null)
+  const [q, setQ] = useState('')
+  const qq = q.trim().toLowerCase()
+  const shown = qq ? items.filter((x) => x.name.toLowerCase().includes(qq)) : items
+  const selEn = items.find((x) => x.id === sel) || null
 
   const loadPend = useCallback(() => {
     void cloudPendingList().then(setPend).catch(() => {})
@@ -68,6 +78,8 @@ export function CloudPage({ navigate }: { navigate: (to: string) => void }) {
       setAcc(a)
       setTrail(t)
       setItems(l)
+      setSel(null)
+      setQ('')
     } catch (e: any) {
       toast(tr('cloudFail', { e: String((e && e.message) || e) }))
     } finally {
@@ -111,6 +123,14 @@ export function CloudPage({ navigate }: { navigate: (to: string) => void }) {
     cloudOpen({ tree: acc.tree, id: en.id, name: en.name }, navigate)
       .catch((e: any) => toast(tr('cloudFail', { e: String((e && e.message) || e) })))
       .finally(() => setBusy(false))
+  }
+
+  function rowClick(en: CloudEntry) {
+    if (en.dir || !window.matchMedia('(min-width: 900px)').matches) {
+      pick(en)
+      return
+    }
+    setSel(en.id)
   }
 
   async function retry() {
@@ -185,6 +205,10 @@ export function CloudPage({ navigate }: { navigate: (to: string) => void }) {
             <div className="trash-empty">{tr('cloudEmpty')}</div>
           ) : (
             <>
+            <div className="cloud-split">
+            <div className="cloud-main">
+            <input className="cloud-q" type="search" value={q} placeholder={tr('cloudSearch')} onChange={(e) => setQ(e.target.value)} />
+            <div className="cloud-cnt">{tr('cloudCount', { n: String(shown.length) })}</div>
             <div className="cloud-head" aria-hidden="true">
               <span />
               <span>{tr('cloudColName')}</span>
@@ -193,14 +217,15 @@ export function CloudPage({ navigate }: { navigate: (to: string) => void }) {
               <span>{tr('cloudColTime')}</span>
             </div>
             <ul className="trash-list">
-              {items.map((en, i) => {
+              {shown.map((en, i) => {
                 const off = !en.dir && !OPENABLE.has(extOf(en.name))
                 return (
                   <li
                     key={en.id}
-                    className={'trash-item cloud-item cloud-row' + (off ? ' off' : '')}
+                    className={'trash-item cloud-item cloud-row' + (off ? ' off' : '') + (en.id === sel ? ' sel' : '')}
                     style={{ animationDelay: Math.min(i, 8) * 30 + 'ms' }}
-                    onClick={() => !off && pick(en)}
+                    onClick={() => !off && rowClick(en)}
+                    onDoubleClick={() => !off && pick(en)}
                   >
                     <span className="cloud-ic">{en.dir ? IC_DIR : IC_DOC}</span>
                     <b className="cloud-nm">{en.name}</b>
@@ -211,6 +236,24 @@ export function CloudPage({ navigate }: { navigate: (to: string) => void }) {
                 )
               })}
             </ul>
+            </div>
+            <aside className="cloud-prev">
+              <div className="cloud-ph">{tr('cloudPrevH')}</div>
+              {selEn ? (
+                <>
+                  <div className="cloud-thumb"><i /><i /><i /><i /><i /></div>
+                  <b className="cloud-pn">{selEn.name}</b>
+                  <small>{extOf(selEn.name).toUpperCase() + ' \u00b7 ' + fmtSize(selEn.size)}</small>
+                  <small>{tr('cloudModified', { d: fmtDate(selEn.mod) + ', ' + fmtTime(selEn.mod) })}</small>
+                  <button type="button" className="trash-btn cloud-go" onClick={() => pick(selEn)}>
+                    {tr('cloudOpenBtn')}
+                  </button>
+                </>
+              ) : (
+                <div className="cloud-nosel">{tr('cloudNoSel')}</div>
+              )}
+            </aside>
+          </div>
           </>
           )}
         </>
@@ -224,7 +267,7 @@ export function CloudPage({ navigate }: { navigate: (to: string) => void }) {
               <li key={p.key} className="trash-item">
                 <div className="tn">
                   <b>{p.name}</b>
-                  <small>{new Date(p.t).toLocaleString()}</small>
+                  <small>{new Date(p.t).toLocaleString(tr('dateLoc'))}</small>
                 </div>
                 <div className="trash-acts">
                   <button type="button" className="trash-btn" onClick={() => void retry()}>
