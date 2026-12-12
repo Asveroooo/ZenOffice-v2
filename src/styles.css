@@ -2828,3 +2828,27 @@ html:not([data-zo-layout="split"]):not([data-zo-layout="bento"]):not([data-zo-la
 [dir=rtl] .zcn-nav button.flip svg{transform:scaleX(-1)}
 .zcn-stat{padding:6px 20px;font-size:12px;color:var(--muted,#6b7280);border-top:1px solid var(--line,rgba(0,0,0,.06))}
 @keyframes zcn-spin{to{transform:rotate(360deg)}}
+
+/* ZCLOUD-VIEW */
+.zcn-search{width:180px}
+.zcn-cols button.r{text-align:end}
+.zcn-sortw{position:relative}
+.zcn-nav button.act{background:var(--soft,#f3f5fa)}
+.zcn-swap{display:grid;animation:zcn-swap .2s ease both}
+@keyframes zcn-swap{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+.zcn-menu{position:absolute;top:40px;inset-inline-end:0;z-index:5;min-width:190px;padding:6px;background:var(--panel,#fff);border:1px solid var(--line,rgba(0,0,0,.1));border-radius:14px;box-shadow:0 14px 38px rgba(15,30,60,.26);opacity:0;visibility:hidden;transform:translateY(-6px) scale(.95);transform-origin:top;transition:opacity .16s,transform .16s,visibility 0s .16s}
+.zcn-menu.open{opacity:1;visibility:visible;transform:none;transition:opacity .16s,transform .16s}
+.zcn-nav .zcn-menu button{display:flex;align-items:center;gap:8px;width:100%;height:36px;padding:0 10px;border-radius:9px;text-align:start;white-space:nowrap}
+.zcn-menu button.on{font-weight:700}
+.zcn-menu b{width:14px;color:#1f6fe5}
+.zcn-menu hr{border:0;height:1px;margin:5px 4px;background:var(--line,rgba(0,0,0,.1))}
+.zcn-list.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));grid-auto-rows:max-content;align-content:start;gap:6px}
+.zcn-list.grid .zcn-load,.zcn-list.grid .zcn-empty{grid-column:1/-1}
+.zcn-list.grid .zcn-row{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 8px;text-align:center}
+.zcn-list.grid .zcn-nm{flex-direction:column;gap:8px;width:100%}
+.zcn-list.grid .zcn-nm b{white-space:normal;word-break:break-word;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:13px}
+.zcn-list.grid .zcn-fold,.zcn-list.grid .zcn-nm .zs-ficon{width:60px;height:60px}
+.zcn-list.grid .zcn-fold svg{width:56px;height:56px}
+.zcn-list.grid .zcn-row .zcn-c:nth-child(2){display:block;font-size:11.5px}
+.zcn-list.grid .zcn-c.r{display:none}
+@media (max-width:760px){.zcn-cols button:nth-child(2){display:none}.zcn-search{width:120px}}

@@ -49,7 +49,37 @@ const FMT: Record<string, string> = {
   pdf: 'PDF Document (*.pdf)'
 }
 
+type SortKey = 'name' | 'size' | 'modified' | 'type' // ZCLOUD-VIEW
+type View = { grid: boolean; key: SortKey; asc: boolean }
+const VIEW_KEY = 'oo-web-local-cloud-view'
+const KEYS: SortKey[] = ['name', 'size', 'modified', 'type']
+
+function loadView(): View {
+  const d: View = { grid: false, key: 'name', asc: true }
+  try {
+    const v = JSON.parse(localStorage.getItem(VIEW_KEY) || '{}')
+    return { grid: !!v.grid, key: KEYS.indexOf(v.key) >= 0 ? v.key : d.key, asc: v.asc !== false }
+  } catch (e) {
+    return d
+  }
+}
+
+function keyLabel(k: SortKey): string {
+  return k === 'name' ? tr('byName') : k === 'size' ? tr('bySize') : k === 'modified' ? tr('colModified') : tr('colType')
+}
+
+function ordLabel(k: SortKey, asc: boolean): string {
+  if (k === 'size') return asc ? tr('ordSmall') : tr('ordLarge')
+  if (k === 'modified') return asc ? tr('ordOld') : tr('ordNew')
+  return asc ? tr('ordAZ') : tr('ordZA')
+}
+
+const extOf = (n: string) => (n.indexOf('.') >= 0 ? (n.split('.').pop() || '').toLowerCase() : '')
+
 const SV = { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round' } as const
+const IC_LIST = (<svg {...SV}><path d="M4 7h16M4 12h16M4 17h16" /></svg>)
+const IC_GRID = (<svg {...SV}><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" /></svg>)
+const IC_SORT = (<svg {...SV}><path d="M8 5v14M4 15l4 4 4-4M16 19V5M12 9l4-4 4 4" /></svg>)
 const IC_BACK = (<svg {...SV}><path d="M15 5l-7 7 7 7" /></svg>)
 const IC_FWD = (<svg {...SV}><path d="M9 5l7 7-7 7" /></svg>)
 const IC_UP = (<svg {...SV}><path d="M12 19V5M5 12l7-7 7 7" /></svg>)
@@ -79,7 +109,24 @@ function Dlg(props: { o: CloudSaveOpts; onClose: () => void }) {
   const [err, setErr] = useState('')
   const [conf, setConf] = useState(false)
   const [q, setQ] = useState('')
-  const [desc, setDesc] = useState(false)
+  const [view, setView] = useState<View>(loadView)
+  const [sOpen, setSOpen] = useState(false)
+  const sortBox = useRef<HTMLDivElement | null>(null)
+
+  useEffect(() => {
+    try { localStorage.setItem(VIEW_KEY, JSON.stringify(view)) } catch (e) { /* abaikan */ }
+  }, [view])
+
+  useEffect(() => {
+    if (!sOpen) return
+    const h = (e: Event) => { if (!sortBox.current?.contains(e.target as Node)) setSOpen(false) }
+    window.addEventListener('pointerdown', h, true)
+    return () => window.removeEventListener('pointerdown', h, true)
+  }, [sOpen])
+
+  function sortBy(k: SortKey) {
+    setView((v) => ({ ...v, key: k, asc: v.key === k ? !v.asc : true }))
+  }
   const [shown, setShown] = useState(false)
   const closing = useRef(false)
   const nameIn = useRef<HTMLInputElement | null>(null)
@@ -187,7 +234,13 @@ function Dlg(props: { o: CloudSaveOpts; onClose: () => void }) {
   const list = items
     .filter((e) => !ql || e.name.toLowerCase().indexOf(ql) >= 0)
     .slice()
-    .sort((a, b) => (a.dir === b.dir ? (desc ? -1 : 1) * a.name.localeCompare(b.name) : a.dir ? -1 : 1))
+    .sort((a, b) => {
+      if (a.dir !== b.dir) return a.dir ? -1 : 1
+      const x = view.key === 'size' ? a.size - b.size
+        : view.key === 'modified' ? a.mod - b.mod
+        : view.key === 'type' ? extOf(a.name).localeCompare(extOf(b.name)) : 0
+      return (view.asc ? 1 : -1) * (x || a.name.localeCompare(b.name))
+    })
   const accName = acc ? acc.name || acc.auth : ''
 
   return (
@@ -238,20 +291,43 @@ function Dlg(props: { o: CloudSaveOpts; onClose: () => void }) {
                   <div className="zcn-nav">
                     <button type="button" className={loading ? 'spin' : ''} disabled={loading} onClick={() => setNonce((v) => v + 1)} aria-label={tr('refresh')} title={tr('refresh')}>{IC_REFRESH}</button>
                   </div>
+                  <div className="zcn-nav">
+                    <button type="button" onClick={() => setView((v) => ({ ...v, grid: !v.grid }))} aria-label={tr('toggleView')} title={tr('listGrid')}>
+                      <span key={view.grid ? 'l' : 'g'} className="zcn-swap">{view.grid ? IC_LIST : IC_GRID}</span>
+                    </button>
+                    <div className="zcn-sortw" ref={sortBox}>
+                      <button type="button" className={sOpen ? 'act' : ''} onClick={() => setSOpen(!sOpen)} aria-label={tr('sort')} title={tr('sort')}>{IC_SORT}</button>
+                      <div className={'zcn-menu' + (sOpen ? ' open' : '')}>
+                        {KEYS.map((k) => (
+                          <button key={k} type="button" className={view.key === k ? 'on' : ''} onClick={() => { setView((v) => ({ ...v, key: k })); setSOpen(false) }}>
+                            <b>{view.key === k ? '\u2713' : ''}</b>{keyLabel(k)}
+                          </button>
+                        ))}
+                        <hr />
+                        {[true, false].map((a) => (
+                          <button key={String(a)} type="button" className={view.asc === a ? 'on' : ''} onClick={() => { setView((v) => ({ ...v, asc: a })); setSOpen(false) }}>
+                            <b>{view.asc === a ? '\u2713' : ''}</b>{ordLabel(view.key, a)}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
                   <label className="zcn-search">
                     {IC_SEARCH}
                     <input value={q} placeholder={tr('search')} onChange={(e) => setQ(e.target.value)} />
                   </label>
                 </div>
-                <div className="zcn-cols">
-                  <button type="button" onClick={() => setDesc(!desc)}>
-                    {tr('cloudColName')}
-                    <em>{desc ? '\u25BE' : '\u25B4'}</em>
-                  </button>
-                  <span>{tr('cloudColDate')}</span>
-                  <span className="r">Size</span>
-                </div>
-                <div className="zcn-list">
+                {!view.grid && (
+                  <div className="zcn-cols">
+                    {([['name', tr('cloudColName')], ['modified', tr('cloudColDate')], ['size', tr('bySize')]] as [SortKey, string][]).map(([k, label]) => (
+                      <button key={k} type="button" className={k === 'size' ? 'r' : ''} onClick={() => sortBy(k)}>
+                        {label}
+                        {view.key === k && <em>{view.asc ? '\u25B4' : '\u25BE'}</em>}
+                      </button>
+                    ))}
+                  </div>
+                )}
+                <div key={view.grid ? 'g' : 'l'} className={'zcn-list' + (view.grid ? ' grid' : '')}>
                   {loading && <div className="zcn-load"><Spin /></div>}
                   {!loading && list.length === 0 && !err && <div className="zcn-empty">{tr('cloudEmpty')}</div>}
                   {!loading && list.map((it) =>
@@ -263,7 +339,7 @@ function Dlg(props: { o: CloudSaveOpts; onClose: () => void }) {
                       </button>
                     ) : (
                       <button key={it.id} type="button" className="zcn-row file" onClick={() => { setFname(it.name); setConf(false) }}>
-                        <span className="zcn-nm"><FileIco name={it.name} size={20} /><b>{it.name}</b></span>
+                        <span className="zcn-nm"><FileIco name={it.name} size={view.grid ? 34 : 20} /><b>{it.name}</b></span>
                         <span className="zcn-c">{fmtMod(it.mod)}</span>
                         <span className="zcn-c r">{fmtSize(it.size)}</span>
                       </button>
