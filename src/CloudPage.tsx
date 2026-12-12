@@ -388,9 +388,9 @@ export function CloudPage({ navigate, chips, kindOf, layout, pickLayout, zoClock
                             {en.dir ? <span className="zs-ficon zcf-dir">{IC_DIR}</span> : <FileIco name={en.name} size={24} />}
                             <span className="zs-fname">
                               <strong>{en.name}</strong>
-                              <small>{en.dir ? tr('cloudTypeDir') : extOf(en.name).toUpperCase() + (en.size > 0 ? ' · ' + zcfSize(en.size) : '') + (zoClock && en.mod ? ' · ' + fmtDate(en.mod) + ' ' + fmtTime(en.mod) : '')}{showLoc && <span className="zs-loc"> · {trail.map((t) => t.name).join('/')}</span>}</small>
+                              <small>{en.dir ? tr('cloudTypeDir') : extOf(en.name).toUpperCase() + (en.size > 0 ? ' · ' + zcfSize(en.size) : '') + (zoClock && layout === 'list' && en.mod ? ' · ' + fmtDate(en.mod) + ' ' + fmtTime(en.mod) : '')}{showLoc && <span className="zs-loc"> · {trail.map((t) => t.name).join('/')}</span>}</small>
                             </span>
-                            <time>{fmtDate(en.mod)}</time>
+                            <time>{fmtDate(en.mod)}{layout === 'grid' && zoClock && en.mod ? ' · ' + fmtTime(en.mod) : ''}</time>
                           </div>
                         )
                       })
