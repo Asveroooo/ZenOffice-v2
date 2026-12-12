@@ -240,6 +240,11 @@ export function EditorPage(props: Props) {
     return mountRef.current?.getAttribute('data-oo-as-state') === '1'
   }
 
+  function zoCloudState(v: 'busy' | 'ok' | 'idle') { // ZCLOUDBTN
+    const fr = mountRef.current?.querySelector('iframe') as HTMLIFrameElement | null
+    fr?.contentWindow?.postMessage({ zoCloudState: v }, '*')
+  }
+
   function zoCloudSaveAs(buf: ArrayBuffer) { // ZCLOUD-Simpan ke awan
     const { id, doc } = propsRef.current
     const ext = String(doc.fileType || 'docx').toLowerCase()
@@ -254,6 +259,7 @@ export function EditorPage(props: Props) {
         window.dispatchEvent(new CustomEvent('zs-tab-rename', { detail: { id, title: ref.name } }))
         propsRef.current.onStatus(id, st === 'ok' ? tr('savedTo', { p: ref.name }) : tr('cloudWaiting', { n: ref.name }))
         if (st === 'ok') zoCloudToast('saved', ref.name, false)
+        zoCloudState(st === 'ok' ? 'ok' : 'idle')
         propsRef.current.onModified(id, false)
         recClear(buf)
       }
@@ -334,7 +340,9 @@ export function EditorPage(props: Props) {
           zoCloudToast('held', String(doc.cloud.name), false)
           return
         }
-        const st = await cloudSave(doc.cloud, result.buffer)
+        zoCloudState('busy')
+        const st = await cloudSave(doc.cloud, result.buffer).catch((e) => { zoCloudState('idle'); throw e })
+        zoCloudState(st === 'ok' ? 'ok' : 'idle')
         cloudWarnedRef.current = false
         if (st === 'ok') {
           onStatus(id, chk === 'unreadable' ? tr('cloudNoCheck', { n: String(doc.cloud.name) }) : tr('savedTo', { p: String(doc.cloud.name) })); zoCloudToast(chk === 'unreadable' ? 'nocheck' : 'saved', String(doc.cloud.name), zoAsQuiet())
@@ -468,6 +476,29 @@ export function EditorPage(props: Props) {
         blobUrlRef.current = null
       }
     }
+  }, [])
+
+  // ZCLOUDBTN: tombol awan di header editor
+  useEffect(() => {
+    let opening = false
+    const onMsg = async (e: MessageEvent) => {
+      const d: any = e.data
+      if (!d || d.zoCloudOpen !== 1 || opening) return
+      const fr = mountRef.current?.querySelector('iframe') as HTMLIFrameElement | null
+      const editor = editorRef.current
+      if (!fr || e.source !== fr.contentWindow || !editor) return
+      opening = true
+      const { id, doc, onError } = propsRef.current
+      try {
+        zoCloudSaveAs((await editor.save(doc.fileType)).buffer)
+      } catch (err) {
+        onError(id, String((err as Error)?.message || err))
+      } finally {
+        opening = false
+      }
+    }
+    window.addEventListener('message', onMsg)
+    return () => window.removeEventListener('message', onMsg)
   }, [])
 
   // ZO-SHARE2: Share dari header editor (iframe) dan dari PDF buatan sendiri (event zo-share)
