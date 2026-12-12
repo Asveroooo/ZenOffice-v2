@@ -5,6 +5,7 @@ import { FormaIcon, kindFromCls } from './formaIcons'
 import { ZoFileIcon } from './zoFileIcons'
 import { deletePath, hasAllFiles, listDir, listVolumes, searchFiles, makeDir, readPath, renamePath, requestAllFiles, storageInfo, thumbPath, lastSaveDir, rememberSaveDir, type DirEntry } from './nativeFiles'
 import { openFileObject, pickLocalFileSystem } from './newDoc'
+import { useZoomFlip } from './zoFlip'
 import { ZcCat } from './ZcCat'
 import { zoAllowOpen } from './zoOpenGuard'
 
@@ -494,6 +495,7 @@ function Picker(props: { navigate: (to: string) => void; onDone: () => void; opt
     setDark((0.299 * +m[0] + 0.587 * +m[1] + 0.114 * +m[2]) / 255 < 0.5)
   }, [])
 
+  useZoomFlip(zoom, '.fp .fp-grid .fp-tile') // ZO-FLIP
   const zoomRef = useRef(zoom)
   zoomRef.current = zoom
   const setHovEl = useCallback((row: HTMLElement | null) => {
