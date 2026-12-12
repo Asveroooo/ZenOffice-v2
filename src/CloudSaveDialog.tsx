@@ -4,7 +4,7 @@ import { createRoot } from 'react-dom/client'
 import { tr } from './tx'
 import { cloudAccounts, cloudConnect, cloudList, cloudSaveNew } from './zoCloud'
 import type { CloudAcc, CloudEntry, CloudRef } from './zoCloud'
-import { ProvIcon, Spin, FileIco } from './CloudIcons'
+import { ProvIcon, Spin } from './CloudIcons'
 import { FormaIcon, kindFromCls } from './formaIcons'
 import { ZoFileIcon } from './zoFileIcons'
 
@@ -83,12 +83,17 @@ const CELL = ['xlsx', 'xltx', 'ots', 'xls', 'ods', 'csv']
 const SLIDE = ['pptx', 'ppt', 'odp', 'potx', 'otp', 'ppsx', 'pps']
 const OFFICE = ['docx', 'doc', 'odt', 'rtf', 'dotx', 'ott', 'pdf', ...CELL, ...SLIDE]
 
-function gridIcon(name: string) {
+function typeLabel(name: string): string { // ZCLOUD-LIST
+  const x = extOf(name)
+  return /^[a-z0-9]{1,5}$/.test(x) ? tr('typeExtFile', { e: x.toUpperCase() }) : tr('typeFile')
+}
+
+function gridIcon(name: string, size: number) {
   const x = extOf(name)
   const e = /^[a-z0-9]{1,5}$/.test(x) ? x : '' // nama Google Docs bisa mengandung titik
-  if (e && OFFICE.indexOf(e) < 0) return <ZoFileIcon ext={e} size={72} />
+  if (e && OFFICE.indexOf(e) < 0) return <ZoFileIcon ext={e} size={size} />
   const k = CELL.indexOf(e) >= 0 ? 'cell' : SLIDE.indexOf(e) >= 0 ? 'slide' : e === 'pdf' ? 'pdf' : 'word'
-  return <FormaIcon kind={kindFromCls(k)} size={72} />
+  return <FormaIcon kind={kindFromCls(k)} size={size} />
 }
 
 const SV = { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round' } as const
@@ -334,9 +339,9 @@ function Dlg(props: { o: CloudSaveOpts; onClose: () => void }) {
                 </div>
                 {!view.grid && (
                   <div className="zcn-cols">
-                    {([['name', tr('cloudColName')], ['modified', tr('cloudColDate')], ['size', tr('bySize')]] as [SortKey, string][]).map(([k, label]) => (
-                      <button key={k} type="button" className={k === 'size' ? 'r' : ''} onClick={() => sortBy(k)}>
-                        {label}
+                    {KEYS.map((k) => (
+                      <button key={k} type="button" onClick={() => sortBy(k)}>
+                        {keyLabel(k)}
                         {view.key === k && <em>{view.asc ? '\u25B4' : '\u25BE'}</em>}
                       </button>
                     ))}
@@ -350,13 +355,13 @@ function Dlg(props: { o: CloudSaveOpts; onClose: () => void }) {
                       <button key={it.id} type="button" className="zcn-row" onClick={() => enter([...trail, { id: it.id, name: it.name }])}>
                         <span className="zcn-nm"><span className="zcn-fold">{IC_FOLDER}</span><b>{it.name}</b></span>
                         <span className="zcn-c">{fmtMod(it.mod)}</span>
-                        <span className="zcn-c r" />
+                        <span className="zcn-c r" /><span className="zcn-c zcn-t">{tr('typeFolder')}</span>
                       </button>
                     ) : (
                       <button key={it.id} type="button" className="zcn-row file" onClick={() => { setFname(it.name); setConf(false) }}>
-                        <span className="zcn-nm">{view.grid ? <span className="zcn-ic">{gridIcon(it.name)}</span> : <FileIco name={it.name} size={20} />}<b>{it.name}</b></span>
+                        <span className="zcn-nm"><span className="zcn-ic">{gridIcon(it.name, view.grid ? 72 : 26)}</span><b>{it.name}</b></span>
                         <span className="zcn-c">{fmtMod(it.mod)}</span>
-                        <span className="zcn-c r">{fmtSize(it.size)}</span>
+                        <span className="zcn-c r">{fmtSize(it.size)}</span><span className="zcn-c zcn-t">{typeLabel(it.name)}</span>
                       </button>
                     )
                   )}

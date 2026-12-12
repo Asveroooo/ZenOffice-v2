@@ -2863,3 +2863,25 @@ html:not([data-zo-layout="split"]):not([data-zo-layout="bento"]):not([data-zo-la
 .zcn-list.grid .zcn-ic,.zcn-list.grid .zcn-fold{display:grid;place-items:center;width:72px;height:72px}
 .zcn-list.grid .zcn-fold svg{width:72px;height:72px}
 .zcn-list.grid .zcn-row .zcn-c:nth-child(2){font-size:11px;line-height:1.25;opacity:.85;white-space:normal}
+
+/* ZCLOUD-LIST */
+.zcn-cols,.zcn-list:not(.grid) .zcn-row{grid-template-columns:minmax(0,1fr) 84px 150px 80px;gap:10px}
+.zcn-cols{padding:0 20px;height:36px;font-size:13px;font-weight:500}
+.zcn-cols button{font-weight:500}
+.zcn-cols button:first-child{padding-inline-start:44px}
+.zcn-list:not(.grid){padding:0;gap:0}
+.zcn-list:not(.grid) .zcn-row{flex:none;height:42px;padding:0 20px;border-radius:0}
+.zcn-list:not(.grid) .zcn-row:hover{background:var(--soft,#f3f5fa)}
+.zcn-list:not(.grid) .zcn-nm b,.zcn-list:not(.grid) .zcn-row.file b{font-size:13px;font-weight:400}
+.zcn-list:not(.grid) .zcn-ic,.zcn-list:not(.grid) .zcn-fold{display:grid;place-items:center;flex:none;width:32px;height:32px}
+.zcn-list:not(.grid) .zcn-fold svg{width:26px;height:26px}
+.zcn-list:not(.grid) .zcn-c{font-size:12px;overflow:hidden;text-overflow:ellipsis}
+.zcn-list:not(.grid) .zcn-c.r{order:1;text-align:start}
+.zcn-list:not(.grid) .zcn-c:nth-child(2){order:2}
+.zcn-list:not(.grid) .zcn-t{order:3}
+.zcn-list.grid .zcn-t{display:none}
+@media (max-width:760px){
+.zcn-cols,.zcn-list:not(.grid) .zcn-row{grid-template-columns:minmax(0,1fr) 84px}
+.zcn-cols button:nth-child(2){display:block}
+.zcn-cols button:nth-child(n+3),.zcn-list:not(.grid) .zcn-t{display:none}
+}
