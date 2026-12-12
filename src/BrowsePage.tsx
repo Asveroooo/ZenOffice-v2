@@ -2,16 +2,66 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { tr, useTx } from './tx'
 
-// ZB-5: ZenBrowse dengan banyak tab (maksimal 10). Tiap tab adalah satu WebView native (plugin ZenBrowse).
+// ZB-7: ZenBrowse, banyak tab (maks 10) + riwayat tersimpan (localStorage). Tiap tab adalah satu WebView native (plugin ZenBrowse).
 const HOME = 'https://search.brave.com/'
 const BRAVE = 'https://search.brave.com/search?q='
 const MAX_TABS = 10
+const HKEY = 'zb.history.v1'
+const HMAX = 500
 
 type St = { id: string; url: string; title: string; canBack: boolean; canForward: boolean; loading: boolean }
 type Tb = St & { closing: boolean }
+type He = { k: string; u: string; t: string; q: boolean; ts: number }
 
 function fresh(id: string): Tb {
   return { id, url: '', title: '', canBack: false, canForward: false, loading: true, closing: false }
+}
+
+function loadHist(): He[] {
+  try {
+    const v = JSON.parse(localStorage.getItem(HKEY) || '[]')
+    if (!Array.isArray(v)) return []
+    return v.filter((x: any) => x && typeof x.k === 'string' && typeof x.u === 'string' && typeof x.t === 'string')
+  } catch {
+    return []
+  }
+}
+
+function saveHist(h: He[]) {
+  try {
+    localStorage.setItem(HKEY, JSON.stringify(h))
+  } catch (e) {
+    console.warn('zenbrowse history save', e)
+  }
+}
+
+function histEntry(e: St): He | null {
+  if (!e.url || e.loading) return null
+  let u: URL
+  try {
+    u = new URL(e.url)
+  } catch {
+    return null
+  }
+  if (u.protocol !== 'https:' && u.protocol !== 'http:') return null
+  if (u.hostname === 'search.brave.com') {
+    if (u.pathname === '/search') {
+      const q = (u.searchParams.get('q') || '').trim()
+      if (!q) return null
+      return { k: 'q:' + q.toLowerCase(), u: BRAVE + encodeURIComponent(q), t: q, q: true, ts: Date.now() }
+    }
+    if (u.pathname === '/') return null
+  }
+  u.hash = ''
+  return { k: 'u:' + u.href, u: u.href, t: e.title || u.hostname, q: false, ts: Date.now() }
+}
+
+function hostOf(u: string): string {
+  try {
+    return new URL(u).hostname
+  } catch {
+    return u
+  }
 }
 
 function cap(): any {
@@ -40,17 +90,12 @@ export function zbToUrl(raw: string): string {
 
 function label(t: Tb): string {
   if (t.title) return t.title
-  if (t.url) {
-    try {
-      return new URL(t.url).hostname
-    } catch {
-      return t.url
-    }
-  }
+  if (t.url) return hostOf(t.url)
   return tr('zbNew')
 }
 
 const ICO = { width: 20, height: 20, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const }
+const ICS = { width: 18, height: 18, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const }
 
 export function BrowsePage({ active }: { active: boolean }) {
   useTx()
@@ -61,6 +106,10 @@ export function BrowsePage({ active }: { active: boolean }) {
   const [tabs, setTabs] = useState<Tb[]>(() => [fresh('zb-1')])
   const [activeId, setActiveId] = useState('zb-1')
   const [addr, setAddr] = useState('')
+  const [focused, setFocused] = useState(false)
+  const [edited, setEdited] = useState(false)
+  const histRef = useRef<He[]>(loadHist())
+  const [hist, setHist] = useState<He[]>(() => histRef.current)
   const tabsRef = useRef(tabs)
   tabsRef.current = tabs
   const activeIdRef = useRef(activeId)
@@ -87,6 +136,13 @@ export function BrowsePage({ active }: { active: boolean }) {
         if (!e || !e.id) return
         setTabs((ts) => ts.map((t) => (t.id === e.id ? { ...t, url: e.url, title: e.title, canBack: e.canBack, canForward: e.canForward, loading: e.loading } : t)))
         if (e.id === activeIdRef.current && !focusRef.current) setAddr(e.url)
+        const en = histEntry(e)
+        if (en) {
+          const next = [en, ...histRef.current.filter((x) => x.k !== en.k)].slice(0, HMAX)
+          histRef.current = next
+          setHist(next)
+          saveHist(next)
+        }
       })
     } catch (err) {
       console.warn('zenbrowse listener', err)
@@ -97,7 +153,7 @@ export function BrowsePage({ active }: { active: boolean }) {
       await nat('open', { id: 'zb-1', url: HOME })
       if (dead) return
       readyRef.current = true
-      await nat('setVisible', { visible: activeRef.current })
+      await nat('setVisible', { visible: activeRef.current && !focusRef.current })
     })()
     const ro = new ResizeObserver(() => {
       sync()
@@ -129,8 +185,8 @@ export function BrowsePage({ active }: { active: boolean }) {
   useEffect(() => {
     if (!readyRef.current) return
     if (active) sync()
-    nat('setVisible', { visible: active })
-  }, [active, sync])
+    nat('setVisible', { visible: active && !focused })
+  }, [active, focused, sync])
 
   useEffect(() => {
     const el = stripRef.current
@@ -200,7 +256,25 @@ export function BrowsePage({ active }: { active: boolean }) {
   const nav = (op: string) => {
     nat('nav', { id: activeIdRef.current, op })
   }
+  const pick = (h: He) => {
+    nat('load', { id: activeIdRef.current, url: h.u })
+    setAddr(h.u)
+    if (inputRef.current) inputRef.current.blur()
+  }
+  const delHist = (k: string) => {
+    const next = histRef.current.filter((x) => x.k !== k)
+    histRef.current = next
+    setHist(next)
+    saveHist(next)
+  }
+  const clearHist = () => {
+    histRef.current = []
+    setHist([])
+    saveHist([])
+  }
   const loading = !!(cur && cur.loading)
+  const needle = edited ? addr.trim().toLowerCase() : ''
+  const rows = (needle ? hist.filter((h) => h.t.toLowerCase().includes(needle) || h.u.toLowerCase().includes(needle)) : hist).slice(0, 40)
 
   return (
     <div className="zb-wrap">
@@ -276,13 +350,19 @@ export function BrowsePage({ active }: { active: boolean }) {
           className="zb-addr"
           dir="auto"
           value={addr}
-          onChange={(e) => setAddr(e.target.value)}
+          onChange={(e) => {
+            setAddr(e.target.value)
+            setEdited(true)
+          }}
           onFocus={(e) => {
             focusRef.current = true
+            setEdited(false)
+            setFocused(true)
             e.target.select()
           }}
           onBlur={() => {
             focusRef.current = false
+            setFocused(false)
           }}
           placeholder={tr('zbPh')}
           inputMode="url"
@@ -295,7 +375,60 @@ export function BrowsePage({ active }: { active: boolean }) {
       <div className={`zb-prog${loading ? ' on' : ''}`}>
         <i />
       </div>
-      <div className="zb-body" ref={bodyRef} />
+      <div className="zb-body" ref={bodyRef}>
+        {focused && (
+          <div
+            className="zb-hist"
+            onPointerDown={(e) => {
+              e.preventDefault()
+            }}
+            onClick={(e) => {
+              if (e.target === e.currentTarget && inputRef.current) inputRef.current.blur()
+            }}
+          >
+            <div className="zb-hhead">{tr('zbHist')}</div>
+            {rows.length === 0 && <div className="zb-hempty">{tr('zbHistEmpty')}</div>}
+            {rows.map((h) => (
+              <div key={h.k} className="zb-hrow" onClick={() => pick(h)}>
+                {h.q ? (
+                  <svg {...ICS}>
+                    <circle cx="11" cy="11" r="7" />
+                    <path d="M20 20l-3.5-3.5" />
+                  </svg>
+                ) : (
+                  <svg {...ICS}>
+                    <circle cx="12" cy="12" r="9" />
+                    <path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" />
+                  </svg>
+                )}
+                <span className="zb-hmain">
+                  <b dir="auto">{h.t}</b>
+                  {!h.q && <small>{hostOf(h.u)}</small>}
+                </span>
+                <button
+                  type="button"
+                  className="zb-x"
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    delHist(h.k)
+                  }}
+                  title={tr('zbHistDel')}
+                  aria-label={tr('zbHistDel')}
+                >
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
+                    <path d="M6 6l12 12M18 6L6 18" />
+                  </svg>
+                </button>
+              </div>
+            ))}
+            {hist.length > 0 && (
+              <button type="button" className="zb-hclear" onClick={clearHist}>
+                {tr('zbHistClear')}
+              </button>
+            )}
+          </div>
+        )}
+      </div>
     </div>
   )
 }
