@@ -261,6 +261,8 @@ const P: Record<string, string> = {
   "folderEmpty": "Folder ini kosong",
   "nItems": "{n} item",
   "fileName": "Nama berkas",
+  "rejectTitle": "Berkas tidak didukung",
+  "rejectText": "Hanya dokumen Office dan PDF yang bisa dibuka.",
   "systemPicker": "Pemilih sistem",
   "opening": "Membuka…",
   "replaceFile": "Ganti berkas",

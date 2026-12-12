@@ -205,6 +205,19 @@ export default function App() {
     setActive(id)
   }
 
+  useEffect(() => {
+    const f = (e: Event) => {
+      const n = String((e as CustomEvent).detail || '')
+      setDlg({
+        title: tr('rejectTitle'),
+        text: n + ' — ' + tr('rejectText'),
+        actions: [{ label: tr('ok'), tone: 'primary', onClick: () => setDlg(null) }]
+      })
+    }
+    window.addEventListener('zo-reject', f)
+    return () => window.removeEventListener('zo-reject', f)
+  }, [])
+  
   function dropRec(r: RecRec) {
     const rest = recItems.filter((x) => x.key !== r.key)
     setRecItems(rest)

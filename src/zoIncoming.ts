@@ -1,7 +1,7 @@
+import { zoAllowOpen } from './zoOpenGuard'
 import { openFileObject } from './newDoc'
 
 // ZO-INCOMING: ambil file yang dikirim Android (Buka dengan / Share) lalu buka sebagai tab
-const OK = ['docx', 'xlsx', 'pptx', 'pdf', 'doc', 'odt', 'ott', 'dotx', 'potx', 'xltx'] // ZDOC-1 ZPOTX-1 ZXLTX-1
 let busy = false
 
 async function check(navigate: (to: string) => void) {
@@ -13,8 +13,7 @@ async function check(navigate: (to: string) => void) {
     const r = await c.nativePromise('FileSave', 'getIncoming', {})
     if (!r || !r.has) return
     const name = String(r.name || 'file')
-    const ext = (name.split('.').pop() || '').toLowerCase()
-    if (OK.indexOf(ext) < 0) return
+    if (!zoAllowOpen(name)) return
     const bin = atob(String(r.data || ''))
     const bytes = new Uint8Array(bin.length)
     for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i)

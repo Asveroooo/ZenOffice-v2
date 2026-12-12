@@ -1,5 +1,6 @@
 import { setPendingDoc } from './pendingDoc'
 import { nativeFilesOk, NATIVE_DIR } from './nativeFiles'
+import { zoAllowOpen } from './zoOpenGuard'
 import { touchRecent } from './recentLog'
 import { touchRecentPath } from './recentPath'
 
@@ -11,6 +12,7 @@ export function startNew(ext: Ext, title: string, navigate: (to: string) => void
 }
 
 export async function openFileObject(file: File, navigate: (to: string) => void, path?: string) {
+  if (!zoAllowOpen(file.name)) return
   const fileType = file.name.split('.').pop()?.toLowerCase() || 'docx'
   const buffer = await file.arrayBuffer()
   let nativeName: string | undefined

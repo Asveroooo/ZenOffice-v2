@@ -261,6 +261,8 @@ const P: Record<string, string> = {
   "folderEmpty": "This folder is empty",
   "nItems": "{n} items",
   "fileName": "File name",
+  "rejectTitle": "Unsupported file",
+  "rejectText": "Only Office documents and PDF can be opened.",
   "systemPicker": "System picker",
   "opening": "Opening…",
   "replaceFile": "Replace file",

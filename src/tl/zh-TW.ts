@@ -261,6 +261,8 @@ const P: Record<string, string> = {
   "folderEmpty": "此資料夾是空的",
   "nItems": "{n} 個項目",
   "fileName": "檔案名稱",
+  "rejectTitle": "不支援的檔案",
+  "rejectText": "只能開啟 Office 文件和 PDF。",
   "systemPicker": "系統選擇器",
   "opening": "正在開啟…",
   "replaceFile": "取代檔案",

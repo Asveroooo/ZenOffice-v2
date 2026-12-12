@@ -261,6 +261,8 @@ const P: Record<string, string> = {
   "folderEmpty": "이 폴더는 비어 있습니다",
   "nItems": "항목 {n}개",
   "fileName": "파일 이름",
+  "rejectTitle": "Unsupported file",
+  "rejectText": "Only Office documents and PDF can be opened.",
   "systemPicker": "시스템 선택기",
   "opening": "여는 중…",
   "replaceFile": "파일 바꾸기",

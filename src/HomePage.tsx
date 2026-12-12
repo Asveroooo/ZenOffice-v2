@@ -12,6 +12,7 @@ import { zoWatchIncoming } from './zoIncoming'
 import { zoDragProps } from './zoDrag'
 import { installSelfDrop } from './zoSelfDrop' // ZDROP-2
 import { useEffect as zoUseEffect, useRef as zoUseRef } from 'react'
+import { zoAllowOpen } from './zoOpenGuard'
 import { loadRecentLog, touchRecent, forgetRecent, renameRecent, seedRecentLog, type RecentLogItem } from './recentLog'
 import type { CSSProperties as ZsCSS } from 'react'
 import { ZenFileMenu, menuColors, type MenuTarget } from './ZenFileMenu'
@@ -351,6 +352,7 @@ export function HomePage(props: { navigate: (to: string) => void }) {
     }
     void (async () => {
       try {
+        if (!zoAllowOpen(f.name)) return
         const buf = f.zsPath ? await zsReadPath(f.zsPath) : await readNativeFile(f.name)
         setPendingDoc({ title: tr('copyOf', { n: String(f.name) }), fileType: f.fileType, buffer: buf, ephemeral: true })
         navigate('/editor?open=' + f.fileType)
@@ -393,6 +395,7 @@ export function HomePage(props: { navigate: (to: string) => void }) {
       return
     }
     try {
+      if (!zoAllowOpen(file.name)) return
       const buffer = 'buffer' in file ? file.buffer : await readFileBuffer(file.handle)
       setPendingDoc({ title: file.name, fileType: file.fileType, buffer, handle: 'buffer' in file ? undefined : file.handle })
       navigate(`/editor?open=${file.fileType}`)
@@ -402,6 +405,7 @@ export function HomePage(props: { navigate: (to: string) => void }) {
   }
 
   async function openByPath(p: string) {
+    if (!zoAllowOpen(p)) return
     try {
       const buffer = await zsReadPath(p)
       const name = p.split('/').pop() || p
@@ -423,6 +427,7 @@ export function HomePage(props: { navigate: (to: string) => void }) {
   ;(window as any).__zoCloudOpen = (tree: string, id: string, name: string) => cloudOpen({ tree, id, name }, navigate) // ZCLOUD-3 sementara, diganti tab Cloud
 
   async function openNative(f: any) {
+    if (!zoAllowOpen(f.name)) return
     try {
       const buffer = await readNativeFile(f.name)
       touchRecent(f.name)

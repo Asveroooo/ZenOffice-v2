@@ -261,6 +261,8 @@ const P: Record<string, string> = {
   "folderEmpty": "このフォルダーは空です",
   "nItems": "{n} 個の項目",
   "fileName": "ファイル名",
+  "rejectTitle": "Unsupported file",
+  "rejectText": "Only Office documents and PDF can be opened.",
   "systemPicker": "システムの選択画面",
   "opening": "開いています…",
   "replaceFile": "ファイルの置換",

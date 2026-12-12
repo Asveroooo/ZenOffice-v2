@@ -261,6 +261,8 @@ const P: Record<string, string> = {
   "folderEmpty": "Папка пуста",
   "nItems": "Элементов: {n}",
   "fileName": "Имя файла",
+  "rejectTitle": "Unsupported file",
+  "rejectText": "Only Office documents and PDF can be opened.",
   "systemPicker": "Системный выбор",
   "opening": "Открытие…",
   "replaceFile": "Заменить файл",

@@ -261,6 +261,8 @@ const P: Record<string, string> = {
   "folderEmpty": "Dieser Ordner ist leer",
   "nItems": "{n} Elemente",
   "fileName": "Dateiname",
+  "rejectTitle": "Nicht unterstützte Datei",
+  "rejectText": "Nur Office-Dokumente und PDF können geöffnet werden.",
   "systemPicker": "Systemauswahl",
   "opening": "Wird geöffnet…",
   "replaceFile": "Datei ersetzen",

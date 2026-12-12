@@ -261,6 +261,8 @@ const P: Record<string, string> = {
   "folderEmpty": "هذا المجلد فارغ",
   "nItems": "{n} عنصر",
   "fileName": "اسم الملف",
+  "rejectTitle": "ملف غير مدعوم",
+  "rejectText": "يمكن فتح مستندات Office وملفات PDF فقط.",
   "systemPicker": "منتقي النظام",
   "opening": "جارٍ الفتح…",
   "replaceFile": "استبدال الملف",

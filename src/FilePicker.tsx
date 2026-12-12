@@ -108,7 +108,7 @@ function acceptExts(accept: string): string[] {
 }
 
 const IMG_EXTS = new Set(['png', 'jpg', 'jpeg', 'gif', 'bmp', 'webp', 'heic', 'heif'])
-const OFFICE_EXTS = new Set(['docx', 'doc', 'odt', 'rtf', 'xlsx', 'xls', 'ods', 'csv', 'pptx', 'ppt', 'odp', 'pdf', /* ZFP-1 */ 'dotx', 'ott', 'potx', 'xltx'])
+export const OFFICE_EXTS = new Set(['docx', 'doc', 'odt', 'rtf', 'xlsx', 'xls', 'ods', 'csv', 'pptx', 'ppt', 'odp', 'pdf', /* ZFP-1 */ 'dotx', 'ott', 'potx', 'xltx'])
 const thumbCache = new Map<string, string>()
 const thumbQueue: Array<() => void> = []
 let thumbBusy = 0

@@ -261,6 +261,8 @@ const P: Record<string, string> = {
   "folderEmpty": "Bu klasör boş",
   "nItems": "{n} öğe",
   "fileName": "Dosya adı",
+  "rejectTitle": "Unsupported file",
+  "rejectText": "Only Office documents and PDF can be opened.",
   "systemPicker": "Sistem seçici",
   "opening": "Açılıyor…",
   "replaceFile": "Dosyayı değiştir",

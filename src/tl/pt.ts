@@ -261,6 +261,8 @@ const P: Record<string, string> = {
   "folderEmpty": "Esta pasta está vazia",
   "nItems": "{n} itens",
   "fileName": "Nome do arquivo",
+  "rejectTitle": "Arquivo não suportado",
+  "rejectText": "Somente documentos do Office e PDF podem ser abertos.",
   "systemPicker": "Seletor do sistema",
   "opening": "Abrindo…",
   "replaceFile": "Substituir arquivo",
