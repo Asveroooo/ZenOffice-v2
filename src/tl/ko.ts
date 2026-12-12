@@ -351,6 +351,8 @@ const P: Record<string, string> = {
   "zbHistEmpty": "아직 기록이 없습니다",
   "zbHistClear": "모든 기록 삭제",
   "zbHistDel": "삭제",
+  "zbVivaldi": "Vivaldi에서 열기",
+  "zbNoVivaldi": "Vivaldi가 설치되어 있지 않습니다",
   "toolsAvail6": "사용 가능한 도구 6개",
   "refEmpty": "여기에 참고문헌 라이브러리가 표시됩니다",
   "toolsAvail5": "사용 가능한 도구 5개",

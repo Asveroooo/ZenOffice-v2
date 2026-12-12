@@ -351,6 +351,8 @@ const P: Record<string, string> = {
   "zbHistEmpty": "暂无历史记录",
   "zbHistClear": "清除全部历史记录",
   "zbHistDel": "删除",
+  "zbVivaldi": "在 Vivaldi 中打开",
+  "zbNoVivaldi": "未安装 Vivaldi",
   "toolsAvail6": "6 个可用工具",
   "refEmpty": "你的参考文献库将显示在这里",
   "toolsAvail5": "5 个可用工具",

@@ -2918,3 +2918,7 @@ html:not([data-zo-layout="split"]):not([data-zo-layout="bento"]):not([data-zo-la
 .zb-hmain b{font-weight:500;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .zb-hmain small{font-size:12px;opacity:.55;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .zb-hclear{display:block;margin:12px 12px 0;border:0;background:transparent;color:#0ea5e9;font:inherit;font-size:14px;cursor:pointer;padding:8px 0}
+
+/* ZB-8: catatan kecil di bilah (tidak memakai toast karena toast tertutup lapisan web) */
+.zb-note{flex:none;overflow:hidden;max-height:0;opacity:0;padding-inline:16px;font-size:13px;color:#d97706;transition:max-height .2s ease,opacity .2s ease,padding .2s ease}
+.zb-note.on{max-height:32px;opacity:1;padding-block:4px}

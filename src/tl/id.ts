@@ -351,6 +351,8 @@ const P: Record<string, string> = {
   "zbHistEmpty": "Belum ada riwayat",
   "zbHistClear": "Hapus semua riwayat",
   "zbHistDel": "Hapus",
+  "zbVivaldi": "Buka di Vivaldi",
+  "zbNoVivaldi": "Vivaldi belum terpasang",
   "toolsAvail6": "6 ALAT TERSEDIA",
   "refEmpty": "Pustaka referensimu akan tampil di sini",
   "toolsAvail5": "5 ALAT TERSEDIA",

@@ -351,6 +351,8 @@ const P: Record<string, string> = {
   "zbHistEmpty": "Ainda sem histórico",
   "zbHistClear": "Limpar todo o histórico",
   "zbHistDel": "Remover",
+  "zbVivaldi": "Abrir no Vivaldi",
+  "zbNoVivaldi": "O Vivaldi não está instalado",
   "toolsAvail6": "6 FERRAMENTAS DISPONÍVEIS",
   "refEmpty": "Sua biblioteca de referências aparecerá aqui",
   "toolsAvail5": "5 FERRAMENTAS DISPONÍVEIS",

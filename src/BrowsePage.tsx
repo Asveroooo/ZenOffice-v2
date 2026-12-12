@@ -108,6 +108,10 @@ export function BrowsePage({ active }: { active: boolean }) {
   const [addr, setAddr] = useState('')
   const [focused, setFocused] = useState(false)
   const [edited, setEdited] = useState(false)
+  const [note, setNote] = useState('')
+  const [noteOn, setNoteOn] = useState(false)
+  const noteTimer = useRef(0)
+  useEffect(() => () => window.clearTimeout(noteTimer.current), [])
   const histRef = useRef<He[]>(loadHist())
   const [hist, setHist] = useState<He[]>(() => histRef.current)
   const tabsRef = useRef(tabs)
@@ -272,6 +276,20 @@ export function BrowsePage({ active }: { active: boolean }) {
     setHist([])
     saveHist([])
   }
+  const openVivaldi = async () => {
+    const u = cur ? cur.url : ''
+    if (!u) return
+    const c = cap()
+    if (!c) return
+    try {
+      await c.nativePromise('ZenBrowse', 'openExternal', { url: u })
+    } catch (e) {
+      setNote(tr('zbNoVivaldi'))
+      setNoteOn(true)
+      window.clearTimeout(noteTimer.current)
+      noteTimer.current = window.setTimeout(() => setNoteOn(false), 2800)
+    }
+  }
   const loading = !!(cur && cur.loading)
   const needle = edited ? addr.trim().toLowerCase() : ''
   const rows = (needle ? hist.filter((h) => h.t.toLowerCase().includes(needle) || h.u.toLowerCase().includes(needle)) : hist).slice(0, 40)
@@ -371,9 +389,24 @@ export function BrowsePage({ active }: { active: boolean }) {
           spellCheck={false}
           enterKeyHint="go"
         />
+        <button
+          type="button"
+          className="zb-btn"
+          disabled={!cur || !/^https?:\/\//i.test(cur.url)}
+          onClick={openVivaldi}
+          title={tr('zbVivaldi')}
+          aria-label={tr('zbVivaldi')}
+        >
+          <svg {...ICO}>
+            <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
+          </svg>
+        </button>
       </form>
       <div className={`zb-prog${loading ? ' on' : ''}`}>
         <i />
+      </div>
+      <div className={`zb-note${noteOn ? ' on' : ''}`} role="status">
+        {note}
       </div>
       <div className="zb-body" ref={bodyRef}>
         {focused && (

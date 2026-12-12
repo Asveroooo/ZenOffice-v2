@@ -351,6 +351,8 @@ const P: Record<string, string> = {
   "zbHistEmpty": "Noch kein Verlauf",
   "zbHistClear": "Gesamten Verlauf löschen",
   "zbHistDel": "Entfernen",
+  "zbVivaldi": "In Vivaldi öffnen",
+  "zbNoVivaldi": "Vivaldi ist nicht installiert",
   "toolsAvail6": "6 VERFÜGBARE TOOLS",
   "refEmpty": "Deine Literaturbibliothek erscheint hier",
   "toolsAvail5": "5 VERFÜGBARE TOOLS",

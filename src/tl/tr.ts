@@ -351,6 +351,8 @@ const P: Record<string, string> = {
   "zbHistEmpty": "Henüz geçmiş yok",
   "zbHistClear": "Tüm geçmişi temizle",
   "zbHistDel": "Kaldır",
+  "zbVivaldi": "Vivaldi'de aç",
+  "zbNoVivaldi": "Vivaldi yüklü değil",
   "toolsAvail6": "6 ARAÇ MEVCUT",
   "refEmpty": "Kaynak kitaplığınız burada görünecek",
   "toolsAvail5": "5 KULLANILABİLİR ARAÇ",

@@ -351,6 +351,8 @@ const P: Record<string, string> = {
   "zbHistEmpty": "履歴はまだありません",
   "zbHistClear": "履歴をすべて削除",
   "zbHistDel": "削除",
+  "zbVivaldi": "Vivaldi で開く",
+  "zbNoVivaldi": "Vivaldi がインストールされていません",
   "toolsAvail6": "利用可能なツール 6 個",
   "refEmpty": "ここに文献ライブラリが表示されます",
   "toolsAvail5": "利用可能なツール 5 件",

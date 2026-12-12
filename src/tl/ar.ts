@@ -351,6 +351,8 @@ const P: Record<string, string> = {
   "zbHistEmpty": "لا يوجد سجل بعد",
   "zbHistClear": "مسح كل السجل",
   "zbHistDel": "حذف",
+  "zbVivaldi": "فتح في Vivaldi",
+  "zbNoVivaldi": "Vivaldi غير مثبت",
   "toolsAvail6": "6 أدوات متاحة",
   "refEmpty": "ستظهر مكتبة مراجعك هنا",
   "toolsAvail5": "5 أدوات متاحة",
