@@ -1,4 +1,5 @@
 import { useRef } from 'react'
+import { createPortal } from 'react-dom'
 import { useMountTransition } from './useMountTransition'
 
 export type DialogAction = { label: string; tone?: 'primary' | 'danger' | 'plain'; onClick: () => void }
@@ -10,8 +11,8 @@ export function Dialog(props: { spec: DialogSpec | null; onDismiss: () => void }
   if (props.spec) last.current = props.spec
   const s = props.spec ?? last.current
   if (!mounted || !s) return null
-  return (
-    <div className={`dlg-back${visible ? ' in' : ''}`}>
+  return createPortal(
+    <div style={{ zIndex: 100050 }} className={`dlg-back${visible ? ' in' : ''}`}>
       <div className="dlg" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
         <h3>{s.title}</h3>
         <p>{s.text}</p>
@@ -23,6 +24,7 @@ export function Dialog(props: { spec: DialogSpec | null; onDismiss: () => void }
           ))}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   )
 }
