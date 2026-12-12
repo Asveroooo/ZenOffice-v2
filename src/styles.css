@@ -2765,3 +2765,7 @@ html:not([data-zo-layout="split"]):not([data-zo-layout="bento"]):not([data-zo-la
 .cloud-mid .zs-star:active,.cloud-mid .zo-shic:active{transform:scale(.85)}
 .cloud-mid .zs-star.on{animation:zcl-pop .3s ease}
 @keyframes zcl-pop{50%{transform:scale(1.35)}}
+
+/* ZO-FPCAT */
+.fp-places .fp-cat{order:100;margin-top:auto;flex:none;padding-top:8px;pointer-events:none}
+.fp-places .fp-cat .zct-cat{display:block;width:100%;height:auto;max-width:164px;margin:0 auto}

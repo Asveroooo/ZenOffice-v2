@@ -5,6 +5,7 @@ import { FormaIcon, kindFromCls } from './formaIcons'
 import { ZoFileIcon } from './zoFileIcons'
 import { deletePath, hasAllFiles, listDir, listVolumes, searchFiles, makeDir, readPath, renamePath, requestAllFiles, storageInfo, thumbPath, lastSaveDir, rememberSaveDir, type DirEntry } from './nativeFiles'
 import { openFileObject, pickLocalFileSystem } from './newDoc'
+import { ZcCat } from './ZcCat'
 import { zoAllowOpen } from './zoOpenGuard'
 
 const FILTERS: { k: string; label: string; exts: string[] }[] = [
@@ -1018,6 +1019,7 @@ function openItem(it: DirEntry) {
                 {PLTR[p.label] ? tr(PLTR[p.label]) : p.label}
               </button>
             ))}
+            <div className="fp-cat"><ZcCat /></div>
           </nav>
 
           <section className="fp-main" style={{ '--fpz': zoom } as any}>
