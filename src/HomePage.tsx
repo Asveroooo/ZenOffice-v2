@@ -581,13 +581,13 @@ export function HomePage(props: { navigate: (to: string) => void }) {
                 <Ico d={D_FILES} />
                 {tr('vFiles')}
               </button>
-              <button type="button" className={view === 'cloud' ? 'on' : ''} onClick={() => goView('cloud')}>
-                <Ico d={D_CLOUD} />
-                {tr('vCloud')}
-              </button>
               <button type="button" className={view === 'starred' ? 'on' : ''} onClick={() => goView('starred')}>
                 <Ico d={D_STAR} />
                 {tr('vStarred')}
+              </button>
+              <button type="button" className={view === 'cloud' ? 'on' : ''} onClick={() => goView('cloud')}>
+                <Ico d={D_CLOUD} />
+                {tr('vCloud')}
               </button>
               <button type="button" className={view === 'templates' ? 'on' : ''} onClick={() => goView('templates')}>
                 <Ico d={D_TPL} />
