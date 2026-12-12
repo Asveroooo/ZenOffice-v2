@@ -5,6 +5,8 @@ import { tr } from './tx'
 import { cloudAccounts, cloudConnect, cloudList, cloudSaveNew } from './zoCloud'
 import type { CloudAcc, CloudEntry, CloudRef } from './zoCloud'
 import { ProvIcon, Spin, FileIco } from './CloudIcons'
+import { FormaIcon, kindFromCls } from './formaIcons'
+import { ZoFileIcon } from './zoFileIcons'
 
 type Crumb = { id: string; name: string }
 type Loc = { acc: CloudAcc | null; trail: Crumb[] }
@@ -36,7 +38,7 @@ function fmtSize(n: number): string {
 function fmtMod(ms: number): string {
   if (!ms || ms < 0) return ''
   try {
-    return new Date(ms).toLocaleString(undefined, { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
+    return new Date(ms).toLocaleString(tr('dateLoc'), { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
   } catch (e) {
     return ''
   }
@@ -75,6 +77,19 @@ function ordLabel(k: SortKey, asc: boolean): string {
 }
 
 const extOf = (n: string) => (n.indexOf('.') >= 0 ? (n.split('.').pop() || '').toLowerCase() : '')
+
+// ZCLOUD-GRID: ikon tampilan grid disamakan dengan FilePicker
+const CELL = ['xlsx', 'xltx', 'ots', 'xls', 'ods', 'csv']
+const SLIDE = ['pptx', 'ppt', 'odp', 'potx', 'otp', 'ppsx', 'pps']
+const OFFICE = ['docx', 'doc', 'odt', 'rtf', 'dotx', 'ott', 'pdf', ...CELL, ...SLIDE]
+
+function gridIcon(name: string) {
+  const x = extOf(name)
+  const e = /^[a-z0-9]{1,5}$/.test(x) ? x : '' // nama Google Docs bisa mengandung titik
+  if (e && OFFICE.indexOf(e) < 0) return <ZoFileIcon ext={e} size={72} />
+  const k = CELL.indexOf(e) >= 0 ? 'cell' : SLIDE.indexOf(e) >= 0 ? 'slide' : e === 'pdf' ? 'pdf' : 'word'
+  return <FormaIcon kind={kindFromCls(k)} size={72} />
+}
 
 const SV = { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round' } as const
 const IC_LIST = (<svg {...SV}><path d="M4 7h16M4 12h16M4 17h16" /></svg>)
@@ -339,7 +354,7 @@ function Dlg(props: { o: CloudSaveOpts; onClose: () => void }) {
                       </button>
                     ) : (
                       <button key={it.id} type="button" className="zcn-row file" onClick={() => { setFname(it.name); setConf(false) }}>
-                        <span className="zcn-nm"><FileIco name={it.name} size={view.grid ? 34 : 20} /><b>{it.name}</b></span>
+                        <span className="zcn-nm">{view.grid ? <span className="zcn-ic">{gridIcon(it.name)}</span> : <FileIco name={it.name} size={20} />}<b>{it.name}</b></span>
                         <span className="zcn-c">{fmtMod(it.mod)}</span>
                         <span className="zcn-c r">{fmtSize(it.size)}</span>
                       </button>
