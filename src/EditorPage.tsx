@@ -274,7 +274,7 @@ export function EditorPage(props: Props) {
     import('./FilePicker')
       .then((m) =>
         m.showFilePicker(() => {}, {
-          onCloud: () => zoCloudSaveAs(buf), // ZCLOUD-Simpan ke awan
+          onCloud: nativePdfRef.current ? () => zoCloudSaveAs(buf) : undefined, // ZCLOUDBTN2
           accept: '.' + ext,
           save: {
             name: doc.title,
