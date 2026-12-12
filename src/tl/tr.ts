@@ -930,5 +930,8 @@ const P: Record<string, string> = {
   "cloudKindCell": "Hesap tablosu",
   "cloudKindSlide": "Sunu",
   "cloudKindPdf": "PDF belgesi",
+  "fontRecent": "Son kullanılanlar",
+  "fontAdded": "Eklenen yazı tipleri",
+  "fontSystem": "Sistem yazı tipleri",
 }
 export default P

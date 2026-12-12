@@ -930,5 +930,8 @@ const P: Record<string, string> = {
   "cloudKindCell": "Feuille de calcul",
   "cloudKindSlide": "Présentation",
   "cloudKindPdf": "Document PDF",
+  "fontRecent": "Récentes",
+  "fontAdded": "Polices ajoutées",
+  "fontSystem": "Polices système",
 }
 export default P

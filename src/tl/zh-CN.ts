@@ -930,5 +930,8 @@ const P: Record<string, string> = {
   "cloudKindCell": "电子表格",
   "cloudKindSlide": "演示文稿",
   "cloudKindPdf": "PDF 文档",
+  "fontRecent": "最近使用",
+  "fontAdded": "添加的字体",
+  "fontSystem": "系统字体",
 }
 export default P
