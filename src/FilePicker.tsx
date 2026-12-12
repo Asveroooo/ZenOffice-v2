@@ -5,6 +5,7 @@ import { FormaIcon, kindFromCls } from './formaIcons'
 import { ZoFileIcon } from './zoFileIcons'
 import { deletePath, hasAllFiles, listDir, listVolumes, searchFiles, makeDir, readPath, renamePath, requestAllFiles, storageInfo, thumbPath, lastSaveDir, rememberSaveDir, type DirEntry } from './nativeFiles'
 import { openFileObject, pickLocalFileSystem } from './newDoc'
+import { zoAllowOpen } from './zoOpenGuard'
 
 const FILTERS: { k: string; label: string; exts: string[] }[] = [
   { k: 'office', get label() { return tr('fl_office') }, exts: ['docx', 'doc', 'odt', 'rtf', 'xlsx', 'xls', 'ods', 'csv', 'pptx', 'ppt', 'odp', 'pdf', /* ZFP-1 */ 'dotx', 'ott', 'potx', 'xltx'] },
@@ -789,6 +790,7 @@ function Picker(props: { navigate: (to: string) => void; onDone: () => void; opt
       void doSave(name)
       return
     }
+    if (!(opts && opts.onPick) && !zoAllowOpen(name)) return // ZO-REJECT2
     setBusy(true)
     try {
       const buf = await readPath(join(name))
@@ -992,7 +994,6 @@ function openItem(it: DirEntry) {
         if (menu && !t.closest('.fp-menu')) closeMenu()
         if (fOpen && !t.closest('.fp-fd')) setFOpen(false)
         if (sOpen && !t.closest('.fp-sd')) setSOpen(false)
-        if (e.target === e.currentTarget) close()
       }}
     >
       <div className="fp" role="dialog" aria-label={opts && opts.save ? tr('saveAs') : tr('openLocalNoDots')}>
@@ -1265,9 +1266,6 @@ function openItem(it: DirEntry) {
         {dlg && (
           <div
             className={`fp-dback${dlgShown ? ' in' : ''}`}
-            onMouseDown={(e) => {
-              if (e.target === e.currentTarget) closeDlg()
-            }}
           >
             <form
               className="fp-dlg"
@@ -1308,9 +1306,6 @@ function openItem(it: DirEntry) {
         {conf !== null && (
           <div
             className="fp-dback pop"
-            onMouseDown={(e) => {
-              if (e.target === e.currentTarget) setConf(null)
-            }}
           >
             <div className="fp-dlg">
               <div className="fp-title">

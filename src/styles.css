@@ -429,7 +429,7 @@ body { background: var(--bg); }
 .nm-head.tone-pdf .w1 { fill: #f0452f; }        .nm-head.tone-pdf .w2 { fill: #c8180a; }
 
 /* dialog */
-.dlg-back { position: fixed; inset: 0; z-index: 10000; display: grid; place-items: center; pointer-events: none;
+.dlg-back { position: fixed; inset: 0; z-index: 10080; display: grid; place-items: center; pointer-events: none;
   background: rgba(0,0,0,0); transition: background .2s ease; }
 .dlg-back.in { background: rgba(0,0,0,.5); pointer-events: auto; }
 .dlg { width: min(380px, calc(100vw - 32px)); background: var(--panel); color: var(--ink); border: 1px solid var(--line);

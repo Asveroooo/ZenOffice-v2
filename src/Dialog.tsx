@@ -11,7 +11,7 @@ export function Dialog(props: { spec: DialogSpec | null; onDismiss: () => void }
   const s = props.spec ?? last.current
   if (!mounted || !s) return null
   return (
-    <div className={`dlg-back${visible ? ' in' : ''}`} onClick={props.onDismiss}>
+    <div className={`dlg-back${visible ? ' in' : ''}`}>
       <div className="dlg" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
         <h3>{s.title}</h3>
         <p>{s.text}</p>
