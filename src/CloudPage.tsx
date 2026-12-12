@@ -1,4 +1,6 @@
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react' // ZCLOUD-11
+import { cloudReorder } from './zoCloud' // ZCLOUD-Urut
+import type { PointerEvent as RPointerEvent } from 'react'
 import { tr, useTx } from './tx'
 import { nativeFilesOk } from './nativeFiles'
 import { cloudAccounts, cloudConnect, cloudDownload, cloudFlush, cloudForget, cloudList, cloudOpen, cloudPendingList } from './zoCloud'
@@ -101,6 +103,98 @@ export function CloudPage({ navigate, chips, kindOf, layout, pickLayout, zoClock
   const [sortKey, setSortKey] = useState<'date' | 'name' | 'size'>('name')
   const [sortAsc, setSortAsc] = useState(true)
   const prevRef = useRef<HTMLElement>(null)
+  const [pg, setPg] = useState(false) // ZCLOUD-Slide
+  useEffect(() => { if (!acc) setPg(false) }, [acc])
+  const noClick = useRef(false) // ZCLOUD-Urut
+  function accDown(e: RPointerEvent<HTMLButtonElement>, from: number) {
+    if (e.button !== 0 || accs.length < 2) return
+    const host = e.currentTarget.parentElement
+    if (!host) return
+    const btns = Array.from(host.querySelectorAll<HTMLElement>(':scope > .cloud-acc'))
+    const el = btns[from]
+    if (!el || btns.length !== accs.length) return
+    const pid = e.pointerId
+    const sx = e.clientX
+    const sy = e.clientY
+    let on = false
+    let to = from
+    let done = false
+    let rects: DOMRect[] = []
+    let shift = 0
+    const tm = window.setTimeout(() => {
+      on = true
+      rects = btns.map((b) => b.getBoundingClientRect())
+      shift = rects[from].height + (parseFloat(getComputedStyle(el).marginBottom) || 0)
+      el.classList.add('zc-lift')
+      el.style.transition = 'transform .18s ease, box-shadow .18s'
+      el.style.transform = 'scale(1.03)'
+      btns.forEach((b, i) => { if (i !== from) b.style.transition = 'transform .2s ease' })
+      try { if (navigator.vibrate) navigator.vibrate(15) } catch (er) { /* abaikan */ }
+    }, 420)
+    const mv = (ev: PointerEvent) => {
+      if (ev.pointerId !== pid) return
+      if (!on) {
+        if (Math.hypot(ev.clientX - sx, ev.clientY - sy) > 8) fin(false)
+        return
+      }
+      const lo = rects[0].top - rects[from].top
+      const hi = rects[rects.length - 1].bottom - rects[from].bottom
+      const dy = Math.max(lo, Math.min(hi, ev.clientY - sy))
+      el.style.transition = 'box-shadow .18s'
+      el.style.transform = 'translateY(' + dy + 'px) scale(1.03)'
+      const mid = (rects[from].top + rects[from].bottom) / 2 + dy
+      let n = 0
+      rects.forEach((r, i) => { if (i !== from && (r.top + r.bottom) / 2 < mid) n++ })
+      to = n
+      btns.forEach((b, i) => {
+        if (i === from) return
+        let off = 0
+        if (from < to && i > from && i <= to) off = -shift
+        else if (from > to && i < from && i >= to) off = shift
+        b.style.transform = off ? 'translateY(' + off + 'px)' : ''
+      })
+    }
+    const up = (ev: PointerEvent) => { if (ev.pointerId === pid) fin(true) }
+    const cancel = (ev: PointerEvent) => { if (ev.pointerId === pid) fin(false) }
+    const tmv = (ev: TouchEvent) => { if (on && ev.cancelable) ev.preventDefault() }
+    const fin = (commit: boolean) => {
+      if (done) return
+      done = true
+      window.clearTimeout(tm)
+      window.removeEventListener('pointermove', mv)
+      window.removeEventListener('pointerup', up)
+      window.removeEventListener('pointercancel', cancel)
+      window.removeEventListener('touchmove', tmv)
+      if (!on) return
+      noClick.current = true
+      window.setTimeout(() => { noClick.current = false }, 400)
+      const dst = commit ? to : from
+      let off = 0
+      if (dst > from) off = rects[dst].bottom - rects[from].height - rects[from].top
+      else if (dst < from) off = rects[dst].top - rects[from].top
+      el.style.transition = 'transform .18s ease, box-shadow .18s'
+      el.style.transform = 'translateY(' + off + 'px)'
+      if (dst === from) btns.forEach((b, i) => { if (i !== from) b.style.transform = '' })
+      window.setTimeout(() => {
+        btns.forEach((b) => { b.style.transition = 'none'; b.style.transform = ''; b.style.zIndex = '' })
+        el.classList.remove('zc-lift')
+        if (dst !== from) {
+          const nx = accs.slice()
+          const m = nx.splice(from, 1)[0]
+          nx.splice(dst, 0, m)
+          setAccs(nx)
+          cloudReorder(nx)
+        }
+        window.requestAnimationFrame(() => window.requestAnimationFrame(() => {
+          btns.forEach((b) => { b.style.transition = '' })
+        }))
+      }, 200)
+    }
+    window.addEventListener('pointermove', mv)
+    window.addEventListener('pointerup', up)
+    window.addEventListener('pointercancel', cancel)
+    window.addEventListener('touchmove', tmv, { passive: false })
+  }
   const qq = q.trim().toLowerCase()
   const starKey = (x: CloudEntry) => 'cloud:' + (acc ? acc.tree : '') + '|' + x.id
   const isPin = (x: CloudEntry) => !x.dir && stars.includes(starKey(x))
@@ -152,10 +246,15 @@ export function CloudPage({ navigate, chips, kindOf, layout, pickLayout, zoClock
         void browse(acc, trail.slice(0, -1))
         return true
       }
+      const cp = document.querySelector('.cloud-page') as HTMLElement | null // ZCLOUD-BackPg
+      if (pg && cp && cp.clientWidth <= 560) {
+        setPg(false)
+        return true
+      }
       return false
     }
     return () => { delete (window as any).__zoCloudBack }
-  }, [acc, trail])
+  }, [acc, trail, pg])
   useEffect(() => { // ZCLOUD-Muat: daftar memanjang sampai dasar kartu
     const fit = () => {
       const el = document.querySelector('.cloud-mid .zs-scroll') as HTMLElement | null
@@ -273,7 +372,7 @@ export function CloudPage({ navigate, chips, kindOf, layout, pickLayout, zoClock
         </div>
       ) : (
         <>
-          <div className="cloud-3">
+          <div className={'cloud-3' + (pg ? ' zc-p2' : '')}>
             <div className="cloud-side">
               <h2>{tr('vCloud')}</h2>
               <p>{tr('cloudNote')}</p>
@@ -281,12 +380,15 @@ export function CloudPage({ navigate, chips, kindOf, layout, pickLayout, zoClock
               {accs.length === 0 ? (
                 <div className="cloud-hint">{tr('cloudNoAcc')}</div>
               ) : (
-                accs.map((a) => (
+                <div className="cloud-accs">{accs.map((a, ai) => (
                   <button
                     key={a.tree}
                     type="button"
                     className={'cloud-acc' + (acc && acc.tree === a.tree ? ' on' : '')}
-                    onClick={() => void browse(a, rootOf(a))}
+                    onClick={() => { setPg(true); void browse(a, rootOf(a)) }}
+                    onPointerDown={(e) => accDown(e, ai)}
+                    onClickCapture={(e) => { if (noClick.current) { e.preventDefault(); e.stopPropagation() } }}
+                    onContextMenu={(e) => e.preventDefault()}
                   >
                     <ProvIcon auth={a.auth} name={a.name} />
                     <span>
@@ -294,7 +396,7 @@ export function CloudPage({ navigate, chips, kindOf, layout, pickLayout, zoClock
                       <small>{a.auth}</small>
                     </span>
                   </button>
-                ))
+                ))}</div>
               )}
               <div className={"zcl-load" + (busy ? " on" : "")} aria-hidden={!busy}>
                 <Spin />
@@ -312,6 +414,10 @@ export function CloudPage({ navigate, chips, kindOf, layout, pickLayout, zoClock
             </div>
 
             <div className="cloud-mid">
+              <button type="button" className="zc-back" onClick={() => setPg(false)}>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
+                {tr('back')}
+              </button>
               {acc && (
                 <>
                   <input className="cloud-q" type="search" value={q} placeholder={tr('cloudSearch')} onChange={(e) => setQ(e.target.value)} />

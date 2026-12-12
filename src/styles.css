@@ -2773,3 +2773,45 @@ html:not([data-zo-layout="split"]):not([data-zo-layout="bento"]):not([data-zo-la
 /* ZO-FPCAT2: warna maskot di file picker */
 .fp-places .fp-cat .zct-cat{--zr-sel:#4072e5;--zr-mut:#737373}
 .fp-dark .fp-places .fp-cat .zct-cat{--zr-mut:#a8a8a8}
+
+/* ZCLOUD-Sempit: aturan satu kolom harus di bawah ZCLOUD-Samakan beranda */
+@container (max-width:560px){
+  .cloud-3{grid-template-columns:minmax(0,1fr);min-height:0}
+  .cloud-mid{border-inline-start:0;border-top:1px solid var(--line,rgba(0,0,0,.08))}
+  .cloud-side,.cloud-mid{padding:16px}
+}
+
+/* ZCLOUD-Slide: dua halaman geser di jendela sempit */
+.zc-back{display:none}
+@container (max-width:560px){
+  .zc-back{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;margin:0 0 12px;padding-block:8px;padding-inline:8px 12px;border:0;border-radius:10px;background:var(--soft,#f3f5fa);color:inherit;font:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:transform .15s}
+  .zc-back:active{transform:scale(.96)}
+  .zc-back svg{width:16px;height:16px}
+  .cloud-3{display:flex;overflow:hidden}
+  .cloud-3 > .cloud-side,.cloud-3 > .cloud-mid{flex:0 0 100%;box-sizing:border-box}
+  .cloud-3 > .cloud-mid{border-top:0;visibility:hidden;max-height:70vh;overflow:hidden;transition:transform .32s ease,visibility 0s linear .32s}
+  .cloud-3 > .cloud-side{visibility:visible;transition:transform .32s ease,visibility 0s linear 0s}
+  .cloud-3.zc-p2 > .cloud-side{visibility:hidden;max-height:70vh;overflow:hidden;transform:translateX(-100%);transition:transform .32s ease,visibility 0s linear .32s}
+  .cloud-3.zc-p2 > .cloud-mid{visibility:visible;max-height:none;overflow:visible;transform:translateX(-100%);transition:transform .32s ease,visibility 0s linear 0s}
+  [dir="rtl"] .cloud-3.zc-p2 > .cloud-side,[dir="rtl"] .cloud-3.zc-p2 > .cloud-mid{transform:translateX(100%)}
+  [dir="rtl"] .zc-back svg{transform:scaleX(-1)}
+}
+@media (prefers-reduced-motion:reduce){.cloud-3 > .cloud-side,.cloud-3 > .cloud-mid{transition:none !important}}
+
+/* ZCLOUD-Urut: seret susunan akun */
+.cloud-acc{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.cloud-acc.zc-lift{position:relative;z-index:6;box-shadow:0 12px 30px rgba(0,0,0,.2)}
+
+/* ZCLOUD-Gulir: hanya daftar kartu akun yang menggulir */
+.cloud-side{overflow:hidden}
+.cloud-accs{flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin-inline:-6px;padding:2px 6px 8px;scrollbar-width:thin}
+.zs-main.cloud-on .cloud-page > .cloud-3{flex:1 1 auto;min-height:0;grid-template-rows:minmax(0,1fr)}
+
+/* ZCLOUD-Jarak: jarak putih di atas tombol Disconnect */
+.cloud-accs{margin-block-end:14px}
+
+/* ZCLOUD-Warna */
+.zcn .zcn-save,.zcn .zcn-save svg{color:#fff}
+.zcn .zcn-save:disabled{color:#fff}
+.zcn .zcn-save,.zcn .zcn-cancel{flex:none}
+.zcn .zcn-fmt{flex:0 1 auto;min-width:0}

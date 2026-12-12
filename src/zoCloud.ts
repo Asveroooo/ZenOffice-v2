@@ -39,6 +39,13 @@ function fromB64(d: string): ArrayBuffer {
   return b.buffer
 }
 
+export function cloudReorder(list: CloudAcc[]): void { // ZCLOUD-Urut
+  const pos = new Map<string, number>()
+  list.forEach((a, i) => { pos.set(a.tree, i) })
+  const out = cloudAccounts().sort((x, y) => (pos.has(x.tree) ? (pos.get(x.tree) as number) : 1e9) - (pos.has(y.tree) ? (pos.get(y.tree) as number) : 1e9))
+  try { localStorage.setItem(ACC_KEY, JSON.stringify(out)) } catch (e) { /* abaikan */ }
+}
+
 export function cloudAccounts(): CloudAcc[] {
   try {
     const a = JSON.parse(localStorage.getItem(ACC_KEY) || '[]')
