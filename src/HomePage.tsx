@@ -661,7 +661,7 @@ export function HomePage(props: { navigate: (to: string) => void }) {
 
           {view === 'templates' && <TemplatesPage navigate={navigate} />}
           {view === 'trash' && <TrashPage />}
-          {view === 'cloud' && <CloudPage navigate={navigate} chips={CHIPS} kindOf={kindOf} layout={layout} pickLayout={pickLayout} zoClock={zoClock} toggleClock={toggleClock} showLoc={showLoc} toggleLoc={toggleLoc} />}
+          {view === 'cloud' && <CloudPage navigate={navigate} chips={CHIPS} kindOf={kindOf} layout={layout} pickLayout={pickLayout} zoClock={zoClock} toggleClock={toggleClock} showLoc={showLoc} toggleLoc={toggleLoc} stars={stars} toggleStar={toggleStar} onShare={(f: any) => void zoShareRow(f)} />}
 
           {error && <div className="banner warn">{error}</div>}
 

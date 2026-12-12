@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useRef, useState } from 'react' // ZCLOUD-11
+import { Fragment, useCallback, useEffect, useRef, useState } from 'react' // ZCLOUD-11
 import { tr, useTx } from './tx'
 import { nativeFilesOk } from './nativeFiles'
-import { cloudAccounts, cloudConnect, cloudFlush, cloudForget, cloudList, cloudOpen, cloudPendingList } from './zoCloud'
+import { cloudAccounts, cloudConnect, cloudDownload, cloudFlush, cloudForget, cloudList, cloudOpen, cloudPendingList } from './zoCloud'
 import { ProvIcon, Spin, FileIco } from './CloudIcons' // ZCLOUD-Ikon provider
 import type { CloudAcc, CloudEntry } from './zoCloud'
 
@@ -80,9 +80,12 @@ type CloudProps = { // ZCLOUD-TOOLBAR
   toggleClock: () => void
   showLoc: boolean
   toggleLoc: () => void
+  stars: string[] // ZCLOUD-STAR
+  toggleStar: (key: string) => void
+  onShare: (f: { name: string; fileType: string; buffer: ArrayBuffer }) => void
 }
 
-export function CloudPage({ navigate, chips, kindOf, layout, pickLayout, zoClock, toggleClock, showLoc, toggleLoc }: CloudProps) {
+export function CloudPage({ navigate, chips, kindOf, layout, pickLayout, zoClock, toggleClock, showLoc, toggleLoc, stars, toggleStar, onShare }: CloudProps) {
   useTx()
   const ok = nativeFilesOk()
   const [accs, setAccs] = useState<CloudAcc[]>(() => cloudAccounts())
@@ -99,9 +102,26 @@ export function CloudPage({ navigate, chips, kindOf, layout, pickLayout, zoClock
   const [sortAsc, setSortAsc] = useState(true)
   const prevRef = useRef<HTMLElement>(null)
   const qq = q.trim().toLowerCase()
+  const starKey = (x: CloudEntry) => 'cloud:' + (acc ? acc.tree : '') + '|' + x.id
+  const isPin = (x: CloudEntry) => !x.dir && stars.includes(starKey(x))
+  async function shareEntry(en: CloudEntry) {
+    if (!acc || busy) return
+    setBusy(true)
+    setOpenId(en.id)
+    try {
+      const buffer = await cloudDownload(acc.tree, en.id)
+      onShare({ name: en.name, fileType: extOf(en.name), buffer })
+    } catch (e: any) {
+      toast(tr('cloudFail', { e: String((e && e.message) || e) }))
+    } finally {
+      setBusy(false)
+      setOpenId(null)
+    }
+  }
   const shown = items
     .filter((x) => (!qq || x.name.toLowerCase().includes(qq)) && (kind === 'all' || x.dir || (OPENABLE.has(extOf(x.name)) && kindOf(extOf(x.name)) === kind)))
     .sort((x, y) => {
+      if (isPin(x) !== isPin(y)) return isPin(x) ? -1 : 1
       if (x.dir !== y.dir) return x.dir ? -1 : 1
       const byName = x.name.localeCompare(y.name, undefined, { numeric: true, sensitivity: 'base' })
       const r = sortKey === 'date' ? (x.mod || 0) - (y.mod || 0) : sortKey === 'size' ? (x.size || 0) - (y.size || 0) : byName
@@ -376,8 +396,10 @@ export function CloudPage({ navigate, chips, kindOf, layout, pickLayout, zoClock
                       shown.map((en, i) => {
                         const off = !en.dir && !OPENABLE.has(extOf(en.name))
                         return (
+                          <Fragment key={en.id}>
+                          {isPin(en) && i === 0 && <div className="zs-group">{tr('pinned')}</div>}
+                          {!isPin(en) && i > 0 && isPin(shown[i - 1]) && <div className="zs-group">{tr('vFiles')}</div>}
                           <div
-                            key={en.id}
                             className={'zs-file' + (off ? ' off' : '') + (en.id === sel ? ' sel' : '')}
                             style={{ '--i': Math.min(i, 14) } as any}
                             role="button"
@@ -388,10 +410,22 @@ export function CloudPage({ navigate, chips, kindOf, layout, pickLayout, zoClock
                             {en.dir ? <span className="zs-ficon zcf-dir">{IC_DIR}</span> : <FileIco name={en.name} size={24} />}
                             <span className="zs-fname">
                               <strong>{en.name}</strong>
-                              <small>{en.dir ? tr('cloudTypeDir') : extOf(en.name).toUpperCase() + (en.size > 0 ? ' · ' + zcfSize(en.size) : '') + (zoClock && layout === 'list' && en.mod ? ' · ' + fmtDate(en.mod) + ' ' + fmtTime(en.mod) : '')}{showLoc && <span className="zs-loc"> · {trail.map((t) => t.name).join('/')}</span>}</small>
+                              <small>{en.dir ? tr('cloudTypeDir') : extOf(en.name).toUpperCase() + (en.size > 0 ? ' · ' + zcfSize(en.size) : '') + (zoClock && layout === 'list' && en.mod ? ' · ' + fmtTime(en.mod) : '')}{showLoc && <span className="zs-loc"> · {trail.map((t) => t.name).join('/')}</span>}</small>
                             </span>
                             <time>{fmtDate(en.mod)}{layout === 'grid' && zoClock && en.mod ? ' · ' + fmtTime(en.mod) : ''}</time>
+                            {!en.dir && !off && (
+                              <>
+                                <button type="button" className={'zs-star' + (isPin(en) ? ' on' : '')} aria-label={tr('star')} onClick={(e) => { e.stopPropagation(); toggleStar(starKey(en)) }}>
+                                  {isPin(en) ? '★' : '☆'}
+                                </button>
+                                <button type="button" className="zo-shic" aria-label={tr('zoShare')} title={tr('zoShare')} onClick={(e) => { e.stopPropagation(); void shareEntry(en) }}>
+                                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4" /></svg>
+                                </button>
+                                <span className="zs-more-ph" />
+                              </>
+                            )}
                           </div>
+                          </Fragment>
                         )
                       })
                     )}

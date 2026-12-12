@@ -2759,3 +2759,9 @@ html:not([data-zo-layout="split"]):not([data-zo-layout="bento"]):not([data-zo-la
 .zcl-title{margin:0;font-size:17px;font-weight:600;animation:zs13-fade .3s ease both}
 .zcl-title span{font-size:12px;font-weight:400;color:var(--muted)}
 .zcl-head .zs-tabs{margin-inline-start:auto}
+
+/* ZCLOUD-STAR */
+.cloud-mid .zs-star,.cloud-mid .zo-shic{cursor:pointer;transition:color .2s ease,transform .15s ease}
+.cloud-mid .zs-star:active,.cloud-mid .zo-shic:active{transform:scale(.85)}
+.cloud-mid .zs-star.on{animation:zcl-pop .3s ease}
+@keyframes zcl-pop{50%{transform:scale(1.35)}}
