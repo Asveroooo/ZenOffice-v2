@@ -308,14 +308,19 @@ export function CloudPage({ navigate, chips, kindOf, layout, pickLayout, zoClock
                         </span>
                       ))}
                     </div>
-                    <span className="zcf-n">{tr('cloudCount', { n: String(shown.length) })}</span>
+                    
                     {busy && <Spin />}
                   </div>
                   <div className="zcl-tools">
-                    <div className="zs-tabs">
+                    <div className="zcl-head">
+                      <h3 className="zcl-title" key={kind}>
+                        {kind === 'all' ? tr('vFiles') : (chips.find((ch) => ch.k === kind) || { label: '' }).label} <span>· {shown.length}</span>
+                      </h3>
+                      <div className="zs-tabs">
                       {chips.map((ch) => (
                         <button key={ch.k} type="button" className={kind === ch.k ? 'on' : ''} onClick={() => setKind(ch.k)}>{ch.label}</button>
                       ))}
+                    </div>
                     </div>
                     <div className="zs-sortbar">
                       <span>{tr('sort')}</span>

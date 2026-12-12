@@ -2753,3 +2753,9 @@ html:not([data-zo-layout="split"]):not([data-zo-layout="bento"]):not([data-zo-la
 .zcl-tools .zs-tabs{align-self:flex-end;max-width:100%;overflow-x:auto}
 .zcl-tools button{cursor:pointer;transition:background .2s ease,color .2s ease,border-color .2s ease,transform .15s ease}
 .zcl-tools button:active{transform:scale(.93)}
+
+/* ZCLOUD-TITLE */
+.zcl-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.zcl-title{margin:0;font-size:17px;font-weight:600;animation:zs13-fade .3s ease both}
+.zcl-title span{font-size:12px;font-weight:400;color:var(--muted)}
+.zcl-head .zs-tabs{margin-inline-start:auto}
