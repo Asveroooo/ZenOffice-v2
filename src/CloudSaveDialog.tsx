@@ -96,10 +96,30 @@ function gridIcon(name: string, size: number) {
   return <FormaIcon kind={kindFromCls(k)} size={size} />
 }
 
+type Scope = 'here' | 'sub' | 'all' // ZCLOUD-SEARCH
+type From = { acc: CloudAcc; trail: Crumb[] }
+type Hit = CloudEntry & { from?: From }
+const SCOPE_KEY = 'oo-web-local-cloud-scope'
+const SCOPES: Scope[] = ['here', 'sub', 'all']
+
+function loadScope(): Scope {
+  try {
+    const v = localStorage.getItem(SCOPE_KEY)
+    return v === 'sub' || v === 'all' ? v : 'here'
+  } catch (e) {
+    return 'here'
+  }
+}
+
 const SV = { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round' } as const
 const IC_LIST = (<svg {...SV}><path d="M4 7h16M4 12h16M4 17h16" /></svg>)
 const IC_GRID = (<svg {...SV}><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" /></svg>)
 const IC_SORT = (<svg {...SV}><path d="M8 5v14M4 15l4 4 4-4M16 19V5M12 9l4-4 4 4" /></svg>)
+const SC_IC = {
+  here: (<svg {...SV}><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z" /></svg>),
+  sub: (<svg {...SV}><path d="M4 4h6v5H4zM14 15h6v5h-6zM7 9v8.5h7" /></svg>),
+  all: (<svg {...SV}><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" /></svg>)
+}
 const IC_BACK = (<svg {...SV}><path d="M15 5l-7 7 7 7" /></svg>)
 const IC_FWD = (<svg {...SV}><path d="M9 5l7 7-7 7" /></svg>)
 const IC_UP = (<svg {...SV}><path d="M12 19V5M5 12l7-7 7 7" /></svg>)
@@ -193,7 +213,73 @@ function Dlg(props: { o: CloudSaveOpts; onClose: () => void }) {
     return () => { dead = true }
   }, [acc, cur ? cur.id : '', nonce])
 
+  const [sx, setSx] = useState(false)
+  const [scope, setScope] = useState<Scope>(loadScope)
+  const [scOpen, setScOpen] = useState(false)
+  const [found, setFound] = useState<Hit[]>([])
+  const [seeking, setSeeking] = useState(false)
+  const sxIn = useRef<HTMLInputElement | null>(null)
+  const scBox = useRef<HTMLDivElement | null>(null)
+  const ql = q.trim().toLowerCase()
+  const deep = !!ql && scope !== 'here'
+
+  useEffect(() => {
+    try { localStorage.setItem(SCOPE_KEY, scope) } catch (e) { /* abaikan */ }
+  }, [scope])
+
+  useEffect(() => {
+    if (!scOpen) return
+    const h = (e: Event) => { if (!scBox.current?.contains(e.target as Node)) setScOpen(false) }
+    window.addEventListener('pointerdown', h, true)
+    return () => window.removeEventListener('pointerdown', h, true)
+  }, [scOpen])
+
+  useEffect(() => {
+    if (!deep || !acc) return
+    let dead = false
+    setFound([])
+    setSeeking(true)
+    const t = window.setTimeout(async () => {
+      const out: Hit[] = []
+      const queue: From[] = scope === 'all' ? accs.map((a) => ({ acc: a, trail: [{ id: a.root, name: a.name }] })) : [{ acc, trail }]
+      for (let n = 0; n < queue.length && n < 300 && out.length < 500 && !dead; n++) {
+        const d = queue[n]
+        try {
+          const l = await cloudList(d.acc.tree, d.trail[d.trail.length - 1].id)
+          for (const e of l) {
+            if (e.name.toLowerCase().indexOf(ql) >= 0) out.push({ ...e, from: d })
+            if (e.dir) queue.push({ acc: d.acc, trail: [...d.trail, { id: e.id, name: e.name }] })
+          }
+        } catch (e) { /* folder yang gagal dibaca dilewati */ }
+        if (!dead) setFound(out.slice())
+      }
+      if (!dead) setSeeking(false)
+    }, 400)
+    return () => { dead = true; window.clearTimeout(t) }
+  }, [deep, ql, scope, acc, cur ? cur.id : '', nonce])
+
+  function openSx() {
+    setSx(true)
+    window.setTimeout(() => sxIn.current?.focus(), 120)
+  }
+
+  function openDir(it: Hit) {
+    const f = it.from
+    visit({ acc: f ? f.acc : acc, trail: [...(f ? f.trail : trail), { id: it.id, name: it.name }] })
+  }
+
+  function pickFile(it: Hit) {
+    if (it.from) visit(it.from)
+    setFname(it.name)
+    setConf(false)
+  }
+
+  function where(it: Hit) {
+    return it.from ? <small className="zcn-from">{it.from.trail.map((x) => x.name).join(' / ')}</small> : null
+  }
+
   function reset() {
+    setSx(false)
     setConf(false)
     setQ('')
     setErr('')
@@ -250,9 +336,7 @@ function Dlg(props: { o: CloudSaveOpts; onClose: () => void }) {
     }
   }
 
-  const ql = q.trim().toLowerCase()
-  const list = items
-    .filter((e) => !ql || e.name.toLowerCase().indexOf(ql) >= 0)
+  const list: Hit[] = (deep ? found : items.filter((e) => !ql || e.name.toLowerCase().indexOf(ql) >= 0))
     .slice()
     .sort((a, b) => {
       if (a.dir !== b.dir) return a.dir ? -1 : 1
@@ -290,7 +374,7 @@ function Dlg(props: { o: CloudSaveOpts; onClose: () => void }) {
               <div className="zcn-empty">{tr('cloudNoAcc')}</div>
             ) : (
               <>
-                <div className="zcn-bar">
+                <div className={'zcn-bar' + (sx ? ' sx' : '')}>
                   <div className="zcn-nav">
                     <button type="button" className="flip" disabled={nav.i === 0} onClick={() => step(-1)} aria-label={tr('back')} title={tr('back')}>{IC_BACK}</button>
                     <button type="button" className="flip" disabled={nav.i >= nav.h.length - 1} onClick={() => step(1)} aria-label={tr('forward')} title={tr('forward')}>{IC_FWD}</button>
@@ -308,8 +392,33 @@ function Dlg(props: { o: CloudSaveOpts; onClose: () => void }) {
                       </span>
                     ))}
                   </div>
+                  <div className="zcn-sx">
+                    <button type="button" className="zcn-sbtn" onClick={openSx} aria-label={tr('search')} title={tr('search')}>{IC_SEARCH}</button>
+                    <div className="zcn-sbox">
+                      {IC_SEARCH}
+                      <input
+                        ref={sxIn}
+                        value={q}
+                        tabIndex={sx ? 0 : -1}
+                        placeholder={tr('search')}
+                        onChange={(e) => setQ(e.target.value)}
+                        onBlur={() => { if (!q) setSx(false) }}
+                        onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); setQ(''); setSx(false); e.currentTarget.blur() } }}
+                      />
+                      <button type="button" onClick={() => { setQ(''); setSx(false) }} aria-label={tr('cancel')}>{IC_CLOSE}</button>
+                    </div>
+                  </div>
                   <div className="zcn-nav">
-                    <button type="button" className={loading ? 'spin' : ''} disabled={loading} onClick={() => setNonce((v) => v + 1)} aria-label={tr('refresh')} title={tr('refresh')}>{IC_REFRESH}</button>
+                    <div className="zcn-sortw" ref={scBox}>
+                      <button type="button" className={(scOpen ? 'act' : '') + (scope !== 'here' ? ' dot' : '')} onClick={() => setScOpen(!scOpen)} aria-label={tr('srchScope')} title={tr('srchScope')}>{SC_IC[scope]}</button>
+                      <div className={'zcn-menu' + (scOpen ? ' open' : '')}>
+                        {SCOPES.map((v) => (
+                          <button key={v} type="button" className={scope === v ? 'on' : ''} onClick={() => { setScope(v); setScOpen(false) }}>
+                            <b>{scope === v ? '\u2713' : ''}</b>{v === 'all' ? tr('srchAll') : v === 'sub' ? tr('srchSub') : tr('srchHere')}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
                   </div>
                   <div className="zcn-nav">
                     <button type="button" onClick={() => setView((v) => ({ ...v, grid: !v.grid }))} aria-label={tr('toggleView')} title={tr('listGrid')}>
@@ -332,10 +441,9 @@ function Dlg(props: { o: CloudSaveOpts; onClose: () => void }) {
                       </div>
                     </div>
                   </div>
-                  <label className="zcn-search">
-                    {IC_SEARCH}
-                    <input value={q} placeholder={tr('search')} onChange={(e) => setQ(e.target.value)} />
-                  </label>
+                  <div className="zcn-nav">
+                    <button type="button" className={loading ? 'spin' : ''} disabled={loading} onClick={() => setNonce((v) => v + 1)} aria-label={tr('refresh')} title={tr('refresh')}>{IC_REFRESH}</button>
+                  </div>
                 </div>
                 {!view.grid && (
                   <div className="zcn-cols">
@@ -348,25 +456,25 @@ function Dlg(props: { o: CloudSaveOpts; onClose: () => void }) {
                   </div>
                 )}
                 <div key={view.grid ? 'g' : 'l'} className={'zcn-list' + (view.grid ? ' grid' : '')}>
-                  {loading && <div className="zcn-load"><Spin /></div>}
-                  {!loading && list.length === 0 && !err && <div className="zcn-empty">{tr('cloudEmpty')}</div>}
-                  {!loading && list.map((it) =>
+                  {(deep ? seeking : loading) && <div className="zcn-load"><Spin /></div>}
+                  {!(deep ? seeking : loading) && list.length === 0 && !err && <div className="zcn-empty">{ql ? tr('noResults') : tr('cloudEmpty')}</div>}
+                  {(deep || !loading) && list.map((it) =>
                     it.dir ? (
-                      <button key={it.id} type="button" className="zcn-row" onClick={() => enter([...trail, { id: it.id, name: it.name }])}>
-                        <span className="zcn-nm"><span className="zcn-fold">{IC_FOLDER}</span><b>{it.name}</b></span>
+                      <button key={(it.from ? it.from.acc.tree : '') + it.id} type="button" className="zcn-row" onClick={() => openDir(it)}>
+                        <span className="zcn-nm"><span className="zcn-fold">{IC_FOLDER}</span><b>{it.name}{where(it)}</b></span>
                         <span className="zcn-c">{fmtMod(it.mod)}</span>
                         <span className="zcn-c r" /><span className="zcn-c zcn-t">{tr('typeFolder')}</span>
                       </button>
                     ) : (
-                      <button key={it.id} type="button" className="zcn-row file" onClick={() => { setFname(it.name); setConf(false) }}>
-                        <span className="zcn-nm"><span className="zcn-ic">{gridIcon(it.name, view.grid ? 72 : 26)}</span><b>{it.name}</b></span>
+                      <button key={(it.from ? it.from.acc.tree : '') + it.id} type="button" className="zcn-row file" onClick={() => pickFile(it)}>
+                        <span className="zcn-nm"><span className="zcn-ic">{gridIcon(it.name, view.grid ? 72 : 26)}</span><b>{it.name}{where(it)}</b></span>
                         <span className="zcn-c">{fmtMod(it.mod)}</span>
                         <span className="zcn-c r">{fmtSize(it.size)}</span><span className="zcn-c zcn-t">{typeLabel(it.name)}</span>
                       </button>
                     )
                   )}
                 </div>
-                <div className="zcn-stat">{loading ? '\u2026' : tr('nItems', { n: list.length })}</div>
+                <div className="zcn-stat">{deep ? (seeking ? tr('srchBusy') : tr('srchCount', { n: list.length })) : loading ? '\u2026' : tr('nItems', { n: list.length })}</div>
                 {err && <div className="zcn-err">{err}</div>}
                 {conf && (
                   <div className="zcn-conf">
