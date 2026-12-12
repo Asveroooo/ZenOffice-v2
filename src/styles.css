@@ -2769,3 +2769,7 @@ html:not([data-zo-layout="split"]):not([data-zo-layout="bento"]):not([data-zo-la
 /* ZO-FPCAT */
 .fp-places .fp-cat{order:100;margin-top:auto;flex:none;padding-top:8px;pointer-events:none}
 .fp-places .fp-cat .zct-cat{display:block;width:100%;height:auto;max-width:164px;margin:0 auto}
+
+/* ZO-FPCAT2: warna maskot di file picker */
+.fp-places .fp-cat .zct-cat{--zr-sel:#4072e5;--zr-mut:#737373}
+.fp-dark .fp-places .fp-cat .zct-cat{--zr-mut:#a8a8a8}
