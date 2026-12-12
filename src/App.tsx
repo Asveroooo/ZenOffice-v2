@@ -34,6 +34,7 @@ export default function App() {
   // ZBACK-2: tombol back Android (dipanggil MainActivity ZBACK-1)
   useEffect(() => {
     ;(window as any).__zoBack = () => {
+      try { const cb = (window as any).__zoCloudBack; if (active === 'home' && cb && cb()) return 'handled' } catch (e) { /* lanjut */ } // ZCLOUD-Back
       try {
         const f = Array.from(document.querySelectorAll('iframe')).find((x) => (x as HTMLElement).offsetWidth > 0) as HTMLIFrameElement | undefined
         const d = f && f.contentDocument

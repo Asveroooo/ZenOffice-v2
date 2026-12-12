@@ -921,5 +921,12 @@ const P: Record<string, string> = {
   "cloudModified": "修改于 {d}",
   "cloudNoSel": "选择文件以查看详情",
   "cloudOpenBtn": "打开",
+  "cloudForgetBtn": "断开文件夹",
+  "cloudOpenIn": "在{a}中打开",
+  "cloudSynced": "已同步到 {n}",
+  "cloudKindWord": "Word 文档",
+  "cloudKindCell": "电子表格",
+  "cloudKindSlide": "演示文稿",
+  "cloudKindPdf": "PDF 文档",
 }
 export default P

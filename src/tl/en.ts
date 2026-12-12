@@ -921,5 +921,12 @@ const P: Record<string, string> = {
   "cloudModified": "Modified {d}",
   "cloudNoSel": "Select a file to see details",
   "cloudOpenBtn": "Open",
+  "cloudForgetBtn": "Disconnect folder",
+  "cloudOpenIn": "Open in {a}",
+  "cloudSynced": "Synced to {n}",
+  "cloudKindWord": "Word document",
+  "cloudKindCell": "Spreadsheet",
+  "cloudKindSlide": "Presentation",
+  "cloudKindPdf": "PDF document",
 }
 export default P

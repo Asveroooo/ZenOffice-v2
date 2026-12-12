@@ -72,6 +72,7 @@ export type PickOpts = {
   onPick?: (f: File, path?: string) => void
   onCancel?: () => void
   onSystem?: () => void
+  onCloud?: () => void // ZCLOUD-Simpan ke awan
   save?: { name: string; ext: string; types?: { ext: string; label: string }[]; onSave: (dir: string, name: string, ext?: string) => Promise<void> }
 }
 
@@ -1004,6 +1005,12 @@ function openItem(it: DirEntry) {
 
         <div className="fp-body">
           <nav className="fp-places">
+            {opts && opts.save && opts.onCloud && ( // ZCLOUD-Simpan ke awan
+              <button type="button" className="zcs-place" onClick={() => { const f = opts.onCloud; close(); if (f) f() }}>
+                <Ic d="M7 18a4 4 0 010-8 5 5 0 019.6-1.2A4.5 4.5 0 0117 18z" />
+                {tr('vCloud')}
+              </button>
+            )}
             {[...PLACES, ...vols.map((v) => ({ label: v.label, path: v.path }))].map((p) => (
               <button key={p.label} type="button" className={path === p.path ? 'on' : ''} onClick={() => go(p.path)}>
                 <PlaceIcon k={p.path.startsWith('@vol/') ? 'zoSD' : p.label} />

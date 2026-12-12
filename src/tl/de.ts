@@ -921,5 +921,12 @@ const P: Record<string, string> = {
   "cloudModified": "Geändert {d}",
   "cloudNoSel": "Datei auswählen, um Details zu sehen",
   "cloudOpenBtn": "Öffnen",
+  "cloudForgetBtn": "Ordner trennen",
+  "cloudOpenIn": "In {a} öffnen",
+  "cloudSynced": "Synchronisiert mit {n}",
+  "cloudKindWord": "Word-Dokument",
+  "cloudKindCell": "Tabelle",
+  "cloudKindSlide": "Präsentation",
+  "cloudKindPdf": "PDF-Dokument",
 }
 export default P

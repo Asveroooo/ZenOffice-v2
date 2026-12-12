@@ -9,6 +9,7 @@ import { applyZen } from './zenTheme'
 import { saveNative } from './nativeSave'
 import { cloudSave, cloudCheck } from './zoCloud' // ZCLOUD-3
 import { askCloudConflict } from './zoCloudConflict' // ZCLOUD-6
+import { showCloudSave } from './CloudSaveDialog' // ZCLOUD-Simpan ke awan
 import { zoShareDialog } from './zoShare'
 import { recPut, recDel, recStat, recHash } from './recovery'
 import { useEffect, useRef } from 'react'
@@ -88,7 +89,9 @@ export function EditorPage(props: Props) {
   const savingRef = useRef(false)
   const savedNameRef = useRef<string | null>(propsRef.current.doc.nativeName ?? null)
   const savedPathRef = useRef<string | null>(null)
+  const cloudWarnedRef = useRef(false) // ZCLOUD-8: toast konflik autosave sekali saja
   const pickedRef = useRef(false)
+  const cloudRefRef = useRef<{ tree: string; id: string; name: string } | null>(null) // ZCLOUD-Simpan ke awan
   const nativePdfRef = useRef(false)
 
   const recKey = useRef(propsRef.current.doc.recKey || 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6))
@@ -199,11 +202,11 @@ export function EditorPage(props: Props) {
         /* nativeLinked: info debug, tidak ditampilkan */
         return
       }
-      if (d.from === 'asc_Save' && nativeFilesOk() && !propsRef.current.doc.handle && !propsRef.current.doc.path && !savedPathRef.current && !savedNameRef.current) return // ZAS-1: autosave tanpa lokasi diam, seperti Word
+      if (d.from === 'asc_Save' && nativeFilesOk() && !propsRef.current.doc.handle && !propsRef.current.doc.path && !savedPathRef.current && !savedNameRef.current && !propsRef.current.doc.cloud && !cloudRefRef.current) return // ZAS-1 (ZCLOUD-8: dokumen awan lolos): autosave tanpa lokasi diam, seperti Word
       propsRef.current.onStatus(propsRef.current.id, tr('saveRequested') + (d.from ? ' (' + d.from + ')' : ''))
       if (savingRef.current) return
       savingRef.current = true
-      void onSave().finally(() => {
+      void onSave(d.from === 'asc_Save').finally(() => { // ZCLOUD-8
         setTimeout(() => {
           savingRef.current = false
         }, 1500)
@@ -237,6 +240,26 @@ export function EditorPage(props: Props) {
     return mountRef.current?.getAttribute('data-oo-as-state') === '1'
   }
 
+  function zoCloudSaveAs(buf: ArrayBuffer) { // ZCLOUD-Simpan ke awan
+    const { id, doc } = propsRef.current
+    const ext = String(doc.fileType || 'docx').toLowerCase()
+    showCloudSave({
+      name: doc.title,
+      ext,
+      buffer: buf,
+      onDone: (ref, st) => {
+        cloudRefRef.current = ref
+        savedPathRef.current = null
+        pickedRef.current = true
+        window.dispatchEvent(new CustomEvent('zs-tab-rename', { detail: { id, title: ref.name } }))
+        propsRef.current.onStatus(id, st === 'ok' ? tr('savedTo', { p: ref.name }) : tr('cloudWaiting', { n: ref.name }))
+        if (st === 'ok') zoCloudToast('saved', ref.name, false)
+        propsRef.current.onModified(id, false)
+        recClear(buf)
+      }
+    })
+  }
+
   function askSaveLocation(buf: ArrayBuffer) {
     const { id, doc, onStatus } = propsRef.current
     if (document.querySelector('.fp[role="dialog"]')) return
@@ -245,6 +268,7 @@ export function EditorPage(props: Props) {
     import('./FilePicker')
       .then((m) =>
         m.showFilePicker(() => {}, {
+          onCloud: () => zoCloudSaveAs(buf), // ZCLOUD-Simpan ke awan
           accept: '.' + ext,
           save: {
             name: doc.title,
@@ -283,10 +307,10 @@ export function EditorPage(props: Props) {
       .catch(() => propsRef.current.onError(id, tr('saveDialogFail')))
   }
 
-  async function onSave() {
+  async function onSave(auto = false) { // ZCLOUD-8
     const editor = editorRef.current
     const { id, doc: asal, onStatus, onModified, onError } = propsRef.current
-    const doc = pickedRef.current ? { ...asal, path: undefined, handle: undefined, cloud: undefined } : asal
+    const doc = pickedRef.current ? { ...asal, path: undefined, handle: undefined, cloud: cloudRefRef.current || undefined } : asal
     if (!editor) return
     onError(id, '')
     try {
@@ -297,12 +321,21 @@ export function EditorPage(props: Props) {
       }
       if (doc.cloud) { // ZCLOUD-3
         const chk = await cloudCheck(doc.cloud) // ZCLOUD-6
+        if (auto && chk === 'nobase') return // ZCLOUD-8: autosave tanpa catatan dasar tidak menimpa
+        if (auto && chk === 'changed') {
+          if (!cloudWarnedRef.current) {
+            cloudWarnedRef.current = true
+            zoCloudToast('held', String(doc.cloud.name), false)
+          }
+          return
+        }
         if (chk === 'changed' && (await askCloudConflict(String(doc.cloud.name))) !== 'overwrite') {
           onStatus(id, tr('cloudHeld', { n: String(doc.cloud.name) }))
           zoCloudToast('held', String(doc.cloud.name), false)
           return
         }
         const st = await cloudSave(doc.cloud, result.buffer)
+        cloudWarnedRef.current = false
         if (st === 'ok') {
           onStatus(id, chk === 'unreadable' ? tr('cloudNoCheck', { n: String(doc.cloud.name) }) : tr('savedTo', { p: String(doc.cloud.name) })); zoCloudToast(chk === 'unreadable' ? 'nocheck' : 'saved', String(doc.cloud.name), zoAsQuiet())
         } else {

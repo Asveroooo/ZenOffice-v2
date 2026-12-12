@@ -218,5 +218,19 @@ export async function cloudCreate(tree: string, parent: string, name: string): P
   return { tree, id: String(r.id), name: String(r.name || name) }
 }
 
-;(window as any).__zoCloud = { cloudConnect, cloudList, cloudPendingList, cloudFlush, cloudAccounts, cloudCreate }
+// ZCLOUD-Simpan ke awan
+export async function cloudSaveNew(tree: string, parent: string, name: string, buffer: ArrayBuffer, existingId?: string): Promise<{ ref: CloudRef; st: 'ok' | 'pending' }> {
+  const ref: CloudRef = existingId ? { tree, id: existingId, name } : await cloudCreate(tree, parent, name)
+  await noteBase(keyOf(ref.tree, ref.id), buffer)
+  const st = await cloudSave(ref, buffer)
+  return { ref, st }
+}
+
+// ZCLOUD-Ukur
+export async function cloudStat(tree: string, id: string): Promise<{ size: number; mod: number }> {
+  const r = await call('cloudStat', { tree, id })
+  return { size: Number(r && r.size), mod: Number(r && r.mod) }
+}
+
+;(window as any).__zoCloud = { cloudConnect, cloudList, cloudPendingList, cloudFlush, cloudAccounts, cloudCreate, cloudStat, cloudDownload }
 window.setTimeout(() => { void cloudFlush().catch(() => {}) }, 3000)

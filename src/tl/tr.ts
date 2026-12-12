@@ -921,5 +921,12 @@ const P: Record<string, string> = {
   "cloudModified": "Değiştirildi: {d}",
   "cloudNoSel": "Ayrıntılar için bir dosya seçin",
   "cloudOpenBtn": "Aç",
+  "cloudForgetBtn": "Klasörü ayır",
+  "cloudOpenIn": "{a} ile aç",
+  "cloudSynced": "{n} ile eşitlendi",
+  "cloudKindWord": "Word belgesi",
+  "cloudKindCell": "Hesap tablosu",
+  "cloudKindSlide": "Sunu",
+  "cloudKindPdf": "PDF belgesi",
 }
 export default P
