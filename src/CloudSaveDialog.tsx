@@ -216,6 +216,16 @@ function Dlg(props: { o: CloudSaveOpts; onClose: () => void }) {
   const [sx, setSx] = useState(false)
   const [scope, setScope] = useState<Scope>(loadScope)
   const [scOpen, setScOpen] = useState(false)
+  const [allAcc, setAllAcc] = useState(() => { // ZCLOUD-ACC
+    try { return localStorage.getItem(SCOPE_KEY + '-allacc') === '1' } catch (e) { return false }
+  })
+
+  function pickRange(v: boolean) {
+    setAllAcc(v)
+    setScope('all')
+    setScOpen(false)
+    try { localStorage.setItem(SCOPE_KEY + '-allacc', v ? '1' : '0') } catch (e) { /* abaikan */ }
+  }
   const [found, setFound] = useState<Hit[]>([])
   const [seeking, setSeeking] = useState(false)
   const sxIn = useRef<HTMLInputElement | null>(null)
@@ -241,7 +251,7 @@ function Dlg(props: { o: CloudSaveOpts; onClose: () => void }) {
     setSeeking(true)
     const t = window.setTimeout(async () => {
       const out: Hit[] = []
-      const queue: From[] = scope === 'all' ? accs.map((a) => ({ acc: a, trail: [{ id: a.root, name: a.name }] })) : [{ acc, trail }]
+      const queue: From[] = scope === 'all' ? (allAcc ? accs : [acc]).map((a) => ({ acc: a, trail: [{ id: a.root, name: a.name }] })) : [{ acc, trail }]
       for (let n = 0; n < queue.length && n < 300 && out.length < 500 && !dead; n++) {
         const d = queue[n]
         try {
@@ -256,7 +266,7 @@ function Dlg(props: { o: CloudSaveOpts; onClose: () => void }) {
       if (!dead) setSeeking(false)
     }, 400)
     return () => { dead = true; window.clearTimeout(t) }
-  }, [deep, ql, scope, acc, cur ? cur.id : '', nonce])
+  }, [deep, ql, scope, allAcc, acc, cur ? cur.id : '', nonce])
 
   function openSx() {
     setSx(true)
@@ -415,6 +425,12 @@ function Dlg(props: { o: CloudSaveOpts; onClose: () => void }) {
                         {SCOPES.map((v) => (
                           <button key={v} type="button" className={scope === v ? 'on' : ''} onClick={() => { setScope(v); setScOpen(false) }}>
                             <b>{scope === v ? '\u2713' : ''}</b>{v === 'all' ? tr('srchAll') : v === 'sub' ? tr('srchSub') : tr('srchHere')}
+                          </button>
+                        ))}
+                        <hr />
+                        {[false, true].map((v) => (
+                          <button key={String(v)} type="button" className={allAcc === v ? 'on' : ''} onClick={() => pickRange(v)}>
+                            <b>{allAcc === v ? '\u2713' : ''}</b>{v ? tr('cloudAccAll') : tr('cloudAccCur')}
                           </button>
                         ))}
                       </div>

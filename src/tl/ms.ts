@@ -905,6 +905,8 @@ const P: Record<string, string> = {
   "cloudRetry": "Cuba lagi",
   "cloudFail": "Gagal: {e}",
   "cloudWaiting": "Menunggu muat naik ke awan: {n}",
+  "cloudAccCur": "Akaun dipilih sahaja",
+  "cloudAccAll": "Semua akaun",
   "cloudNoNative": "Hanya tersedia dalam aplikasi Android.",
   "cloudConflictT": "Fail berubah di awan",
   "cloudConflictX": "{n} diubah di tempat lain selepas anda membukanya. Tulis ganti dengan versi anda?",

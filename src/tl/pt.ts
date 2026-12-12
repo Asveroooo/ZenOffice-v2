@@ -905,6 +905,8 @@ const P: Record<string, string> = {
   "cloudRetry": "Tentar de novo",
   "cloudFail": "Falha: {e}",
   "cloudWaiting": "Aguardando envio para a nuvem: {n}",
+  "cloudAccCur": "Somente a conta selecionada",
+  "cloudAccAll": "Todas as contas",
   "cloudNoNative": "Disponível apenas no app Android.",
   "cloudConflictT": "O arquivo mudou na nuvem",
   "cloudConflictX": "{n} foi alterado em outro lugar depois que você o abriu. Substituir pela sua versão?",

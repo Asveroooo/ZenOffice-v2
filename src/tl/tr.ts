@@ -905,6 +905,8 @@ const P: Record<string, string> = {
   "cloudRetry": "Yeniden dene",
   "cloudFail": "Başarısız: {e}",
   "cloudWaiting": "Buluta yükleme bekleniyor: {n}",
+  "cloudAccCur": "Yalnızca seçili hesap",
+  "cloudAccAll": "Tüm hesaplar",
   "cloudNoNative": "Yalnızca Android uygulamasında kullanılabilir.",
   "cloudConflictT": "Dosya bulutta değişti",
   "cloudConflictX": "{n} siz açtıktan sonra başka bir yerde değiştirildi. Sizin sürümünüzle üzerine yazılsın mı?",
