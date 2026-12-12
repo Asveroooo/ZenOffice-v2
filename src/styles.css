@@ -2747,3 +2747,9 @@ html:not([data-zo-layout="split"]):not([data-zo-layout="bento"]):not([data-zo-la
 .zcl-load{display:flex;align-items:center;justify-content:center;gap:10px;max-height:0;opacity:0;margin:0;padding:0 12px;overflow:hidden;transform:translateY(-6px);border-radius:12px;color:#1f6fe5;font-size:13px;font-weight:600;background:linear-gradient(100deg,rgba(31,111,229,.10) 30%,rgba(31,111,229,.24) 50%,rgba(31,111,229,.10) 70%) 0 0/200% 100%;transition:max-height .28s ease,opacity .22s ease,transform .28s ease,margin .28s ease,padding .28s ease;pointer-events:none}
 .zcl-load.on{max-height:52px;opacity:1;transform:none;margin:0 0 10px;padding:12px;animation:zcl-sh 1.4s linear infinite}
 .zcl-load .zpi-spin{width:18px;height:18px}
+
+/* ZCLOUD-TOOLBAR */
+.zcl-tools{display:flex;flex-direction:column;gap:2px;margin:8px 0 4px}
+.zcl-tools .zs-tabs{align-self:flex-end;max-width:100%;overflow-x:auto}
+.zcl-tools button{cursor:pointer;transition:background .2s ease,color .2s ease,border-color .2s ease,transform .15s ease}
+.zcl-tools button:active{transform:scale(.93)}

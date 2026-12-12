@@ -70,7 +70,19 @@ function provName(a: CloudAcc): string {
   return /google/i.test(a.auth) ? 'Google Drive' : a.name || a.auth
 }
 
-export function CloudPage({ navigate }: { navigate: (to: string) => void }) {
+type CloudProps = { // ZCLOUD-TOOLBAR
+  navigate: (to: string) => void
+  chips: { k: string; label: string }[]
+  kindOf: (ft: string) => string
+  layout: 'list' | 'grid'
+  pickLayout: (l: 'list' | 'grid') => void
+  zoClock: boolean
+  toggleClock: () => void
+  showLoc: boolean
+  toggleLoc: () => void
+}
+
+export function CloudPage({ navigate, chips, kindOf, layout, pickLayout, zoClock, toggleClock, showLoc, toggleLoc }: CloudProps) {
   useTx()
   const ok = nativeFilesOk()
   const [accs, setAccs] = useState<CloudAcc[]>(() => cloudAccounts())
@@ -82,9 +94,26 @@ export function CloudPage({ navigate }: { navigate: (to: string) => void }) {
   const [pend, setPend] = useState<Pend[]>([])
   const [sel, setSel] = useState<string | null>(null)
   const [q, setQ] = useState('')
+  const [kind, setKind] = useState('all')
+  const [sortKey, setSortKey] = useState<'date' | 'name' | 'size'>('name')
+  const [sortAsc, setSortAsc] = useState(true)
   const prevRef = useRef<HTMLElement>(null)
   const qq = q.trim().toLowerCase()
-  const shown = qq ? items.filter((x) => x.name.toLowerCase().includes(qq)) : items
+  const shown = items
+    .filter((x) => (!qq || x.name.toLowerCase().includes(qq)) && (kind === 'all' || x.dir || (OPENABLE.has(extOf(x.name)) && kindOf(extOf(x.name)) === kind)))
+    .sort((x, y) => {
+      if (x.dir !== y.dir) return x.dir ? -1 : 1
+      const byName = x.name.localeCompare(y.name, undefined, { numeric: true, sensitivity: 'base' })
+      const r = sortKey === 'date' ? (x.mod || 0) - (y.mod || 0) : sortKey === 'size' ? (x.size || 0) - (y.size || 0) : byName
+      return (sortAsc ? r : -r) || byName
+    })
+  const pickSort = (k: 'date' | 'name' | 'size') => {
+    if (k === sortKey) setSortAsc(!sortAsc)
+    else {
+      setSortKey(k)
+      setSortAsc(k === 'name')
+    }
+  }
   const selEn = items.find((x) => x.id === sel) || null
   const selKind = selEn ? KIND[extOf(selEn.name)] : undefined
 
@@ -128,7 +157,7 @@ export function CloudPage({ navigate }: { navigate: (to: string) => void }) {
     const t = window.setTimeout(fit, 120)
     window.addEventListener('resize', fit)
     return () => { window.clearTimeout(t); window.removeEventListener('resize', fit) }
-  }, [acc, trail, items.length, busy])
+  }, [acc, trail, items.length, busy, kind, sortKey, sortAsc, layout])
 
   async function browse(a: CloudAcc, t: Crumb[]) {
     setBusy(true)
@@ -282,6 +311,46 @@ export function CloudPage({ navigate }: { navigate: (to: string) => void }) {
                     <span className="zcf-n">{tr('cloudCount', { n: String(shown.length) })}</span>
                     {busy && <Spin />}
                   </div>
+                  <div className="zcl-tools">
+                    <div className="zs-tabs">
+                      {chips.map((ch) => (
+                        <button key={ch.k} type="button" className={kind === ch.k ? 'on' : ''} onClick={() => setKind(ch.k)}>{ch.label}</button>
+                      ))}
+                    </div>
+                    <div className="zs-sortbar">
+                      <span>{tr('sort')}</span>
+                      {(['date', 'name', 'size'] as const).map((k) => (
+                        <button key={k} type="button" className={sortKey === k ? 'on' : ''} onClick={() => pickSort(k)}>
+                          {k === 'date' ? tr('byDate') : k === 'name' ? tr('byName') : tr('bySize')}
+                          {sortKey === k ? (sortAsc ? ' ↑' : ' ↓') : ''}
+                        </button>
+                      ))}
+                      <button type="button" className="zs-sortdir" aria-label={tr('reverse')} title={tr('reverse')} onClick={() => setSortAsc(!sortAsc)}>
+                        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ transform: sortAsc ? 'rotate(180deg)' : 'none', transition: 'transform .3s cubic-bezier(.2,.8,.2,1)' }}>
+                          <path d="M12 5v14M6 13l6 6 6-6" />
+                        </svg>
+                      </button>
+                      <span className="zs-sp" />
+                      <div className="zs-layout" role="group" aria-label={tr('zohClock')} style={{ marginInlineEnd: 8 }}>
+                        <button type="button" className={zoClock ? 'on' : ''} aria-label={tr('zohClock')} aria-pressed={zoClock} title={tr('zohClock')} onClick={toggleClock}>
+                          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+                        </button>
+                      </div>
+                      <div className="zs-layout" role="group" aria-label={tr('location')} style={{ marginInlineEnd: 8 }}>
+                        <button type="button" className={showLoc ? 'on' : ''} aria-label={tr('showLoc')} aria-pressed={showLoc} title={tr('showLoc')} onClick={toggleLoc}>
+                          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></svg>
+                        </button>
+                      </div>
+                      <div className="zs-layout" role="group" aria-label={tr('layout')}>
+                        <button type="button" className={layout === 'list' ? 'on' : ''} aria-label={tr('listView')} onClick={() => pickLayout('list')}>
+                          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
+                        </button>
+                        <button type="button" className={layout === 'grid' ? 'on' : ''} aria-label={tr('gridView')} onClick={() => pickLayout('grid')}>
+                          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"><path d="M4 4h6.5v6.5H4zM13.5 4H20v6.5h-6.5zM4 13.5h6.5V20H4zM13.5 13.5H20V20h-6.5z" /></svg>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
                   {openId && (
                     <div className="zcl-ov">
                       <Spin />
@@ -289,11 +358,11 @@ export function CloudPage({ navigate }: { navigate: (to: string) => void }) {
                       <b>{(items.find((x) => x.id === openId) || { name: '' }).name}</b>
                     </div>
                   )}
-                  <div className="zo-cols" aria-hidden="true">
+                  {layout === 'list' && (<div className="zo-cols" aria-hidden="true">
                     <span>{tr('zohColName')}</span>
                     <span>{tr('zohColModified')}</span>
-                  </div>
-                  <div className="zs-scroll" key={acc.tree + '|' + (trail.length ? trail[trail.length - 1].id : '')}>
+                  </div>)}
+                  <div className={'zs-scroll' + (layout === 'grid' ? ' grid' : '')} key={[acc.tree, trail.length ? trail[trail.length - 1].id : '', kind, sortKey, sortAsc, layout].join('|')}>
                     {busy && items.length === 0 ? (
                       <div className="zpi-load"><Spin /></div>
                     ) : shown.length === 0 ? (
@@ -314,7 +383,7 @@ export function CloudPage({ navigate }: { navigate: (to: string) => void }) {
                             {en.dir ? <span className="zs-ficon zcf-dir">{IC_DIR}</span> : <FileIco name={en.name} size={24} />}
                             <span className="zs-fname">
                               <strong>{en.name}</strong>
-                              <small>{en.dir ? tr('cloudTypeDir') : extOf(en.name).toUpperCase() + (en.size > 0 ? ' · ' + zcfSize(en.size) : '') + (en.mod ? ' · ' + fmtTime(en.mod) : '')}</small>
+                              <small>{en.dir ? tr('cloudTypeDir') : extOf(en.name).toUpperCase() + (en.size > 0 ? ' · ' + zcfSize(en.size) : '') + (zoClock && en.mod ? ' · ' + fmtDate(en.mod) + ' ' + fmtTime(en.mod) : '')}{showLoc && <span className="zs-loc"> · {trail.map((t) => t.name).join('/')}</span>}</small>
                             </span>
                             <time>{fmtDate(en.mod)}</time>
                           </div>
