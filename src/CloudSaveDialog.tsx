@@ -7,6 +7,11 @@ import type { CloudAcc, CloudEntry, CloudRef } from './zoCloud'
 import { ProvIcon, Spin, FileIco } from './CloudIcons'
 
 type Crumb = { id: string; name: string }
+type Loc = { acc: CloudAcc | null; trail: Crumb[] }
+
+function rootLoc(a: CloudAcc | undefined): Loc { // ZCLOUD-NAV
+  return a ? { acc: a, trail: [{ id: a.root, name: a.name }] } : { acc: null, trail: [] }
+}
 export type CloudSaveOpts = {
   name: string
   ext: string
@@ -45,7 +50,10 @@ const FMT: Record<string, string> = {
 }
 
 const SV = { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round' } as const
-const IC_HOME = (<svg {...SV}><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10" /></svg>)
+const IC_BACK = (<svg {...SV}><path d="M15 5l-7 7 7 7" /></svg>)
+const IC_FWD = (<svg {...SV}><path d="M9 5l7 7-7 7" /></svg>)
+const IC_UP = (<svg {...SV}><path d="M12 19V5M5 12l7-7 7 7" /></svg>)
+const IC_REFRESH = (<svg {...SV}><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5" /></svg>)
 const IC_SEARCH = (<svg {...SV}><circle cx="11" cy="11" r="6.5" /><path d="M20 20l-4.2-4.2" /></svg>)
 const IC_CHEV = (<svg {...SV}><path d="M9 6l6 6-6 6" /></svg>)
 const IC_PLUS = (<svg {...SV}><circle cx="12" cy="12" r="9" /><path d="M12 8v8M8 12h8" /></svg>)
@@ -61,8 +69,9 @@ const IC_SAVE = (<svg {...SV}><path d="M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6" 
 function Dlg(props: { o: CloudSaveOpts; onClose: () => void }) {
   const { o, onClose } = props
   const [accs, setAccs] = useState<CloudAcc[]>(() => cloudAccounts())
-  const [acc, setAcc] = useState<CloudAcc | null>(() => accs[0] || null)
-  const [trail, setTrail] = useState<Crumb[]>(() => (accs[0] ? [{ id: accs[0].root, name: accs[0].name }] : []))
+  const [nav, setNav] = useState<{ h: Loc[]; i: number }>(() => ({ h: [rootLoc(accs[0])], i: 0 }))
+  const { acc, trail } = nav.h[nav.i]
+  const [nonce, setNonce] = useState(0)
   const [items, setItems] = useState<CloudEntry[]>([])
   const [loading, setLoading] = useState(false)
   const [fname, setFname] = useState(() => fixName(o.name, o.ext))
@@ -115,19 +124,32 @@ function Dlg(props: { o: CloudSaveOpts; onClose: () => void }) {
         setLoading(false)
       })
     return () => { dead = true }
-  }, [acc, cur ? cur.id : ''])
+  }, [acc, cur ? cur.id : '', nonce])
 
-  function pickAcc(a: CloudAcc) {
-    setAcc(a)
-    setTrail([{ id: a.root, name: a.name }])
+  function reset() {
     setConf(false)
     setQ('')
+    setErr('')
+  }
+
+  function visit(l: Loc) {
+    setNav((n) => ({ h: [...n.h.slice(0, n.i + 1), l], i: n.i + 1 }))
+    reset()
+  }
+
+  function step(d: number) {
+    setNav((n) => ({ h: n.h, i: Math.max(0, Math.min(n.h.length - 1, n.i + d)) }))
+    reset()
+  }
+
+  function pickAcc(a: CloudAcc) {
+    if (acc && a.tree === acc.tree && trail.length === 1) return
+    visit(rootLoc(a))
   }
 
   function enter(c: Crumb[]) {
-    setTrail(c)
-    setConf(false)
-    setQ('')
+    if (c.length === trail.length) return
+    visit({ acc, trail: c })
   }
 
   async function addCloud() {
@@ -196,8 +218,12 @@ function Dlg(props: { o: CloudSaveOpts; onClose: () => void }) {
             ) : (
               <>
                 <div className="zcn-bar">
+                  <div className="zcn-nav">
+                    <button type="button" className="flip" disabled={nav.i === 0} onClick={() => step(-1)} aria-label={tr('back')} title={tr('back')}>{IC_BACK}</button>
+                    <button type="button" className="flip" disabled={nav.i >= nav.h.length - 1} onClick={() => step(1)} aria-label={tr('forward')} title={tr('forward')}>{IC_FWD}</button>
+                    <button type="button" disabled={trail.length < 2} onClick={() => enter(trail.slice(0, -1))} aria-label={tr('up')} title={tr('up')}>{IC_UP}</button>
+                  </div>
                   <div className="zcn-crumbs">
-                    <button type="button" className="zcn-home" onClick={() => enter([trail[0]])} aria-label={tr('up')}>{IC_HOME}</button>
                     <button type="button" className="zcn-pill" onClick={() => enter([trail[0]])}>
                       <ProvIcon auth={acc.auth} name={acc.name} />
                       {accName}
@@ -208,6 +234,9 @@ function Dlg(props: { o: CloudSaveOpts; onClose: () => void }) {
                         <button type="button" onClick={() => enter(trail.slice(0, i + 2))}>{c.name}</button>
                       </span>
                     ))}
+                  </div>
+                  <div className="zcn-nav">
+                    <button type="button" className={loading ? 'spin' : ''} disabled={loading} onClick={() => setNonce((v) => v + 1)} aria-label={tr('refresh')} title={tr('refresh')}>{IC_REFRESH}</button>
                   </div>
                   <label className="zcn-search">
                     {IC_SEARCH}
@@ -225,7 +254,7 @@ function Dlg(props: { o: CloudSaveOpts; onClose: () => void }) {
                 <div className="zcn-list">
                   {loading && <div className="zcn-load"><Spin /></div>}
                   {!loading && list.length === 0 && !err && <div className="zcn-empty">{tr('cloudEmpty')}</div>}
-                  {list.map((it) =>
+                  {!loading && list.map((it) =>
                     it.dir ? (
                       <button key={it.id} type="button" className="zcn-row" onClick={() => enter([...trail, { id: it.id, name: it.name }])}>
                         <span className="zcn-nm"><span className="zcn-fold">{IC_FOLDER}</span><b>{it.name}</b></span>
@@ -241,6 +270,7 @@ function Dlg(props: { o: CloudSaveOpts; onClose: () => void }) {
                     )
                   )}
                 </div>
+                <div className="zcn-stat">{loading ? '\u2026' : tr('nItems', { n: list.length })}</div>
                 {err && <div className="zcn-err">{err}</div>}
                 {conf && (
                   <div className="zcn-conf">

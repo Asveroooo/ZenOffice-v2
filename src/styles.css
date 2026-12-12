@@ -2815,3 +2815,16 @@ html:not([data-zo-layout="split"]):not([data-zo-layout="bento"]):not([data-zo-la
 .zcn .zcn-save:disabled{color:#fff}
 .zcn .zcn-save,.zcn .zcn-cancel{flex:none}
 .zcn .zcn-fmt{flex:0 1 auto;min-width:0}
+
+/* ZCLOUD-NAV */
+.zcn-nav{display:flex;flex:none;gap:2px}
+.zcn-nav button{border:0;background:transparent;cursor:pointer;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;transition:background .15s,opacity .15s,transform .1s}
+.zcn-nav button:hover:not(:disabled){background:var(--soft,#f3f5fa)}
+.zcn-nav button:active:not(:disabled){transform:scale(.88)}
+.zcn-nav button:disabled{opacity:.35;cursor:default}
+.zcn-nav svg{width:18px;height:18px}
+.zcn-nav button.spin{opacity:1}
+.zcn-nav button.spin svg{animation:zcn-spin .8s linear infinite}
+[dir=rtl] .zcn-nav button.flip svg{transform:scaleX(-1)}
+.zcn-stat{padding:6px 20px;font-size:12px;color:var(--muted,#6b7280);border-top:1px solid var(--line,rgba(0,0,0,.06))}
+@keyframes zcn-spin{to{transform:rotate(360deg)}}
