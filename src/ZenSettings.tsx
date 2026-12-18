@@ -13,7 +13,7 @@ import { useMountTransition } from './useMountTransition'
 import zoLogo from './zoLogoData'
 import { ZoPvToggle } from './ZoPreview'
 
-const ZO_VERSION = '1.0'
+const ZO_VERSION = '1.1.0'
 const ZO_SAWERIA = 'https://saweria.co/zenoffice'
 const ZO_DANA = '0882002810961'
 function zoCopyDana() {
