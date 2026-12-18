@@ -7,6 +7,7 @@ import type { CloudAcc, CloudEntry, CloudRef } from './zoCloud'
 import { ProvIcon, Spin } from './CloudIcons'
 import { FormaIcon, kindFromCls } from './formaIcons'
 import { ZoFileIcon } from './zoFileIcons'
+import { useZoomFlip } from './zoFlip'
 
 type Crumb = { id: string; name: string }
 type Loc = { acc: CloudAcc | null; trail: Crumb[] }
@@ -111,6 +112,20 @@ function loadScope(): Scope {
   }
 }
 
+const ZMIN = 0.7 // ZCLOUD-ZOOM
+const ZMAX = 2.5
+const ZOOM_KEY = 'oo-web-local-cloud-zoom'
+const clampZ = (z: number) => Math.min(ZMAX, Math.max(ZMIN, Math.round(z * 100) / 100))
+
+function loadZoom(): number {
+  try {
+    const v = parseFloat(localStorage.getItem(ZOOM_KEY) || '')
+    return v >= ZMIN && v <= ZMAX ? v : 1
+  } catch (e) {
+    return 1
+  }
+}
+
 const SV = { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round' } as const
 const IC_LIST = (<svg {...SV}><path d="M4 7h16M4 12h16M4 17h16" /></svg>)
 const IC_GRID = (<svg {...SV}><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" /></svg>)
@@ -150,6 +165,63 @@ function Dlg(props: { o: CloudSaveOpts; onClose: () => void }) {
   const [conf, setConf] = useState(false)
   const [q, setQ] = useState('')
   const [view, setView] = useState<View>(loadView)
+  const [zoom, setZoom] = useState(loadZoom)
+  const [listEl, setListEl] = useState<HTMLDivElement | null>(null)
+  const zoomRef = useRef(zoom)
+  zoomRef.current = zoom
+  useZoomFlip(zoom, '.zcn .zcn-list.grid .zcn-row')
+
+  useEffect(() => {
+    try { localStorage.setItem(ZOOM_KEY, String(zoom)) } catch (e) { /* abaikan */ }
+  }, [zoom])
+
+  useEffect(() => {
+    let acc = 0
+    const onWheel = (e: WheelEvent) => {
+      if (!e.ctrlKey) return
+      e.preventDefault()
+      e.stopImmediatePropagation()
+      const t = e.target as HTMLElement | null
+      if (!t || !t.closest || !t.closest('.zcn-main')) return
+      acc += e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY
+      if (Math.abs(acc) < 50) return
+      const dir = acc < 0 ? 1 : -1
+      acc = 0
+      setZoom((z) => clampZ(z + dir * 0.15))
+    }
+    window.addEventListener('wheel', onWheel, { passive: false, capture: true })
+    return () => window.removeEventListener('wheel', onWheel, true)
+  }, [])
+
+  useEffect(() => {
+    const el = listEl
+    if (!el) return undefined
+    let d0 = 0
+    let z0 = 1
+    const dist = (t: TouchList) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY)
+    const ts = (e: TouchEvent) => {
+      if (e.touches.length === 2) {
+        d0 = dist(e.touches)
+        z0 = zoomRef.current
+      } else d0 = 0
+    }
+    const tm = (e: TouchEvent) => {
+      if (e.touches.length !== 2 || d0 <= 0) return
+      e.preventDefault()
+      setZoom(clampZ((z0 * dist(e.touches)) / d0))
+    }
+    const te = () => { d0 = 0 }
+    el.addEventListener('touchstart', ts, { passive: true })
+    el.addEventListener('touchmove', tm, { passive: false })
+    el.addEventListener('touchend', te, { passive: true })
+    el.addEventListener('touchcancel', te, { passive: true })
+    return () => {
+      el.removeEventListener('touchstart', ts)
+      el.removeEventListener('touchmove', tm)
+      el.removeEventListener('touchend', te)
+      el.removeEventListener('touchcancel', te)
+    }
+  }, [listEl])
   const [sOpen, setSOpen] = useState(false)
   const sortBox = useRef<HTMLDivElement | null>(null)
 
@@ -379,7 +451,7 @@ function Dlg(props: { o: CloudSaveOpts; onClose: () => void }) {
               <span>{tr('cloudConnect')}</span>
             </button>
           </aside>
-          <section className="zcn-main">
+          <section className="zcn-main" style={{ '--zcz': zoom } as any}>
             {!acc || !cur ? (
               <div className="zcn-empty">{tr('cloudNoAcc')}</div>
             ) : (
@@ -471,7 +543,7 @@ function Dlg(props: { o: CloudSaveOpts; onClose: () => void }) {
                     ))}
                   </div>
                 )}
-                <div key={view.grid ? 'g' : 'l'} className={'zcn-list' + (view.grid ? ' grid' : '')}>
+                <div key={view.grid ? 'g' : 'l'} className={'zcn-list' + (view.grid ? ' grid' : '')} ref={setListEl}>
                   {(deep ? seeking : loading) && <div className="zcn-load"><Spin /></div>}
                   {!(deep ? seeking : loading) && list.length === 0 && !err && <div className="zcn-empty">{ql ? tr('noResults') : tr('cloudEmpty')}</div>}
                   {(deep || !loading) && list.map((it) =>
@@ -483,7 +555,7 @@ function Dlg(props: { o: CloudSaveOpts; onClose: () => void }) {
                       </button>
                     ) : (
                       <button key={(it.from ? it.from.acc.tree : '') + it.id} type="button" className="zcn-row file" onClick={() => pickFile(it)}>
-                        <span className="zcn-nm"><span className="zcn-ic">{gridIcon(it.name, view.grid ? 72 : 26)}</span><b>{it.name}{where(it)}</b></span>
+                        <span className="zcn-nm"><span className="zcn-ic">{gridIcon(it.name, Math.round((view.grid ? 72 : 26) * zoom))}</span><b>{it.name}{where(it)}</b></span>
                         <span className="zcn-c">{fmtMod(it.mod)}</span>
                         <span className="zcn-c r">{fmtSize(it.size)}</span><span className="zcn-c zcn-t">{typeLabel(it.name)}</span>
                       </button>
